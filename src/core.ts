@@ -1,124 +1,295 @@
 // The core: one function per operation of the manifest in tower_defense.manifest.yaml.
 // `satisfies DomainCore` makes `verify` (gate 1) fail when a function is missing or has the wrong type.
-import { answer, type DomainCore } from './generated/tower_defense.generated';
+import {
+  answer,
+  type Cell,
+  type DomainCore,
+  type EnemyKind,
+  type EnemyRecord,
+  type MatchState,
+  type TowerRecord,
+  type TowerSpecs,
+  type EnemySpecs,
+  type TowerType,
+  type EnemySpec,
+} from './generated/tower_defense.generated';
 
-const STANDARD_TOWER_SPECS = {
-  basic: { cost: 50, damage: 10, range: 2, rate: 2 },
-  sniper: { cost: 100, damage: 25, range: 4, rate: 3 },
-  splash: { cost: 85, damage: 12, range: 2, rate: 2 },
-} as const;
+const COLS = 20;
+const ROWS = 12;
+const MAX_WAVES = 10;
+const STARTING_GOLD = 100;
+const STARTING_LIVES = 20;
 
-const STANDARD_ENEMY_SPECS = {
+const TOWER_SPECS: Record<TowerType, { cost: number; tier_cost_2: number; tier_cost_3: number; damage: number; range: number; rate: number }> = {
+  basic: { cost: 50, tier_cost_2: 60, tier_cost_3: 80, damage: 10, range: 2, rate: 2 },
+  sniper: { cost: 100, tier_cost_2: 120, tier_cost_3: 160, damage: 25, range: 4, rate: 3 },
+  splash: { cost: 85, tier_cost_2: 105, tier_cost_3: 140, damage: 12, range: 2, rate: 2 },
+};
+
+const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   runner: { hp: 10, speed: 2, reward: 8 },
   soldier: { hp: 25, speed: 1, reward: 12 },
   tank: { hp: 60, speed: 1, reward: 25 },
-} as const;
+};
 
-export const core = {
-  new_game: ({ starting_lives, starting_gold, path_length }) => {
-    const path = Array.from({ length: path_length }, (_, i) => ({ col: i, row: 0 }));
-    return answer('started', {
-      wave_number: 0,
-      lives: starting_lives,
-      gold: starting_gold,
-      tick_count: 0,
-      path,
-      towers: [],
-      enemies: [],
-      tower_specs: Object.fromEntries(Object.entries(STANDARD_TOWER_SPECS)),
-      enemy_specs: Object.fromEntries(Object.entries(STANDARD_ENEMY_SPECS)),
-    });
-  },
+const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
+  1: ['runner', 'runner', 'runner'],
+  2: ['runner', 'soldier', 'runner', 'soldier'],
+  3: ['runner', 'runner', 'soldier', 'soldier', 'runner'],
+  4: ['tank', 'soldier', 'runner', 'soldier'],
+  5: ['runner', 'runner', 'soldier', 'soldier', 'runner'],
+  6: ['tank', 'soldier', 'tank'],
+  7: ['runner', 'runner', 'soldier', 'soldier', 'soldier', 'runner'],
+  8: ['tank', 'tank', 'soldier', 'soldier'],
+  9: ['tank', 'soldier', 'soldier', 'runner', 'runner'],
+  10: ['tank', 'tank', 'tank', 'soldier', 'soldier', 'runner'],
+};
 
-  place_tower: ({ state, cell, kind }) => {
-    const spec = state.tower_specs[kind];
-    if (!spec) return answer('refused', state);
-    if (state.towers.some((t) => t.cell.col === cell.col && t.cell.row === cell.row)) return answer('refused', state);
-    if (state.path.some((p) => p.col === cell.col && p.row === cell.row)) return answer('refused', state);
-    if (state.gold < spec.cost) return answer('refused', state);
-    return answer('placed', {
+function buildPath(): Cell[] {
+  const cells: Cell[] = [];
+  for (let c = 0; c <= 8; c++) cells.push({ col: c, row: 5 });
+  for (let r = 6; r <= 10; r++) cells.push({ col: 8, row: r });
+  for (let c = 9; c <= 15; c++) cells.push({ col: c, row: 10 });
+  for (let r = 9; r >= 6; r--) cells.push({ col: 15, row: r });
+  for (let c = 16; c <= 19; c++) cells.push({ col: c, row: 6 });
+  return cells;
+}
+
+function freshTowerSpecs(): TowerSpecs {
+  return Object.fromEntries(
+    Object.entries(TOWER_SPECS).map(([kind, spec]) => [kind, { ...spec }]),
+  ) as TowerSpecs;
+}
+
+function freshEnemySpecs(): EnemySpecs {
+  return Object.fromEntries(
+    Object.entries(ENEMY_SPECS).map(([kind, spec]) => [kind, { ...spec }]),
+  ) as EnemySpecs;
+}
+
+interface SpawnResult {
+  readonly enemies: EnemyRecord[];
+  readonly nextId: number;
+}
+
+function spawnWave(wave: number, nextId: number): SpawnResult {
+  const composition = WAVE_COMPOSITIONS[wave];
+  if (!composition) return { enemies: [], nextId };
+  const enemies: EnemyRecord[] = [];
+  let id = nextId;
+  for (const kind of composition) {
+    const spec = ENEMY_SPECS[kind];
+    enemies.push({ enemy_id: id, kind, hp: spec.hp, max_hp: spec.hp, position: 0 });
+    id += 1;
+  }
+  return { enemies, nextId: id };
+}
+
+function freshState(startingLives: number = STARTING_LIVES): MatchState {
+  const { enemies, nextId } = spawnWave(1, 1);
+  return {
+    status: 'ongoing',
+    gold: STARTING_GOLD,
+    lives: startingLives,
+    wave: 1,
+    tick: 0,
+    next_tower_id: 1,
+    next_enemy_id: nextId,
+    cols: COLS,
+    rows: ROWS,
+    path: buildPath(),
+    towers: [],
+    enemies,
+    tower_specs: freshTowerSpecs(),
+    enemy_specs: freshEnemySpecs(),
+  };
+}
+
+function sameCell(a: Cell, b: Cell): boolean {
+  return a.col === b.col && a.row === b.row;
+}
+
+function upgradeCost(kind: TowerType, tier: number): number {
+  const spec = TOWER_SPECS[kind];
+  return tier === 2 ? spec.tier_cost_2 : spec.tier_cost_3;
+}
+
+/* ---------------- place / upgrade / sell ---------------- */
+
+function placeOn(state: MatchState, input: { tower_type: TowerType; cell: Cell }) {
+  const spec = state.tower_specs[input.tower_type];
+  const { cell, tower_type } = input;
+  if (!isCellOnBoard(state, cell)) {
+    return answer('refused', { state, reason: 'out of board' as const });
+  }
+  if (state.path.some((p) => sameCell(p, cell))) {
+    return answer('refused', { state, reason: 'cell on path' as const });
+  }
+  if (state.towers.some((t) => sameCell(t.cell, cell))) {
+    return answer('refused', { state, reason: 'occupied' as const });
+  }
+  if (!spec || state.gold < spec.cost) {
+    return answer('refused', { state, reason: 'not enough gold' as const });
+  }
+  const tower: TowerRecord = {
+    tower_id: state.next_tower_id,
+    kind: tower_type,
+    tier: 1,
+    cell: { col: cell.col, row: cell.row },
+    invested: spec.cost,
+    cooldown: 0,
+  };
+  return answer('placed', {
+    state: {
       ...state,
       gold: state.gold - spec.cost,
-      towers: [...state.towers, { cell: { col: cell.col, row: cell.row }, kind, tier: 1, invested: spec.cost }],
-    });
-  },
+      towers: [...state.towers, tower],
+      next_tower_id: state.next_tower_id + 1,
+    },
+    tower_id: tower.tower_id,
+  });
+}
 
-  sell_tower: ({ state, cell }) => {
-    const tower = state.towers.find((t) => t.cell.col === cell.col && t.cell.row === cell.row);
-    if (!tower) return answer('refused', state);
-    return answer('sold', {
+function isCellOnBoard(state: MatchState, cell: Cell): boolean {
+  return cell.col >= 0 && cell.col < state.cols && cell.row >= 0 && cell.row < state.rows;
+}
+
+function upgradeTower(state: MatchState, input: { tower_id: number }) {
+  const tower = state.towers.find((t) => t.tower_id === input.tower_id);
+  if (!tower) {
+    return answer('refused', { state, reason: 'no such tower' as const });
+  }
+  if (tower.tier >= 3) {
+    return answer('refused', { state, reason: 'already at max tier' as const });
+  }
+  const cost = upgradeCost(tower.kind, tower.tier + 1);
+  if (state.gold < cost) {
+    return answer('refused', { state, reason: 'not enough gold' as const });
+  }
+  return answer('upgraded', {
+    state: {
+      ...state,
+      gold: state.gold - cost,
+      towers: state.towers.map((t) =>
+        t.tower_id === tower.tower_id
+          ? { ...t, tier: t.tier + 1, invested: t.invested + cost, cooldown: 0 }
+          : t,
+      ),
+    },
+    tower_id: tower.tower_id,
+  });
+}
+
+function sellTower(state: MatchState, input: { tower_id: number }) {
+  const tower = state.towers.find((t) => t.tower_id === input.tower_id);
+  if (!tower) {
+    return answer('refused', { state, reason: 'no such tower' as const });
+  }
+  return answer('sold', {
+    state: {
       ...state,
       gold: state.gold + Math.floor(tower.invested / 2),
-      towers: state.towers.filter((t) => t !== tower),
+      towers: state.towers.filter((t) => t.tower_id !== tower.tower_id),
+    },
+    tower_id: tower.tower_id,
+  });
+}
+
+/* ---------------- the battle ---------------- */
+
+function enemyCell(path: readonly Cell[], position: number): Cell | undefined {
+  return position >= 0 && position < path.length ? path[position] : undefined;
+}
+
+function distanceFrom(cell: Cell, towerCell: Cell): number {
+  return Math.abs(cell.col - towerCell.col) + Math.abs(cell.row - towerCell.row);
+}
+
+function advance(state: MatchState): MatchState {
+  let gold = state.gold;
+  let lives = state.lives;
+  const tick = state.tick + 1;
+  let wave = state.wave;
+  let nextEnemyId = state.next_enemy_id;
+  let enemies = state.enemies.map((e) => ({ ...e }));
+  const towers = state.towers.map((t) => ({ ...t }));
+  const pathLength = state.path.length;
+
+  // Fire the towers.
+  for (const tower of towers) {
+    const spec = state.tower_specs[tower.kind];
+    if (!spec) continue;
+    tower.cooldown = Math.max(0, tower.cooldown - 1);
+    if (tower.cooldown > 0) continue;
+    const damage = spec.damage * tower.tier;
+    const targets = enemies.filter((enemy) => {
+      const cell = enemyCell(state.path, enemy.position);
+      if (!cell) return false;
+      return distanceFrom(cell, tower.cell) <= spec.range;
     });
-  },
-
-  start_wave: ({ state, new_enemies }) =>
-    answer('wave_started', {
-      ...state,
-      wave_number: state.wave_number + 1,
-      enemies: [...state.enemies, ...new_enemies],
-    }),
-
-  tick: ({ state }) => {
-    const pathLength = state.path.length;
-    const enemySpecs = state.enemy_specs;
-    let lives = state.lives;
-    let gold = state.gold;
-    let enemies = state.enemies.map((e) => ({ ...e }));
-
-    // Towers fire at the enemy closest to the end of the path that is within range.
-    for (const tower of state.towers) {
-      const spec = state.tower_specs[tower.kind];
-      if (!spec) continue;
-      let targetIndex = -1;
-      let bestPosition = -1;
-      for (let i = 0; i < enemies.length; i++) {
-        const enemy = enemies[i];
-        if (enemy.position >= pathLength) continue;
-        const cell = state.path[enemy.position];
-        if (!cell) continue;
-        const distance = Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row);
-        if (distance > spec.range) continue;
-        if (enemy.position > bestPosition) {
-          bestPosition = enemy.position;
-          targetIndex = i;
-        }
-      }
-      if (targetIndex >= 0) {
-        enemies[targetIndex] = { ...enemies[targetIndex], hp: enemies[targetIndex].hp - spec.damage * tower.tier };
-      }
+    if (tower.kind === 'splash') {
+      for (const enemy of targets) enemy.hp = enemy.hp - damage;
+    } else if (targets.length > 0) {
+      const best = targets.reduce((a, b) => (b.position > a.position ? b : a));
+      best.hp = best.hp - damage;
     }
+    tower.cooldown = spec.rate;
+  }
 
-    // Dead enemies are removed and their gold is collected.
-    enemies = enemies.filter((enemy) => {
-      if (enemy.hp > 0) return true;
-      const spec = enemySpecs[enemy.kind];
+  // Dead enemies are removed and their reward is collected.
+  const survivors: EnemyRecord[] = [];
+  for (const enemy of enemies) {
+    if (enemy.hp <= 0) {
+      const spec = state.enemy_specs[enemy.kind];
       if (spec) gold += spec.reward;
-      return false;
-    });
-
-    // Enemies advance; enemies past the end of the path are removed and cost a life.
-    const survivors: typeof enemies = [];
-    let lost = 0;
-    for (const enemy of enemies) {
-      const spec = enemySpecs[enemy.kind];
-      const speed = spec ? spec.speed : 1;
-      const next = { ...enemy, position: enemy.position + speed };
-      if (next.position >= pathLength) {
-        lost += 1;
-        continue;
-      }
-      survivors.push(next);
+      continue;
     }
-    lives = Math.max(0, lives - lost);
+    survivors.push(enemy);
+  }
+  enemies = survivors;
 
-    return answer('ticked', {
-      ...state,
-      lives,
-      gold,
-      tick_count: state.tick_count + 1,
-      enemies: survivors,
-    });
-  },
+  // Enemies advance along the path.
+  const remaining: EnemyRecord[] = [];
+  let lost = 0;
+  for (const enemy of enemies) {
+    const spec = state.enemy_specs[enemy.kind];
+    const speed = spec ? spec.speed : 1;
+    const position = enemy.position + speed;
+    if (position >= pathLength) {
+      lost += 1;
+      continue;
+    }
+    remaining.push({ ...enemy, position });
+  }
+  enemies = remaining;
+  lives = Math.max(0, lives - lost);
+
+  // The match is lost when lives hit zero.
+  let status: MatchState['status'] = state.status;
+  if (lives <= 0) {
+    lives = 0;
+    status = 'loss';
+  }
+
+  // Waves advance only while ongoing and the wave is clear.
+  if (status === 'ongoing' && enemies.length === 0) {
+    if (wave < MAX_WAVES) {
+      wave += 1;
+      const fresh = spawnWave(wave, nextEnemyId);
+      enemies = fresh.enemies;
+      nextEnemyId = fresh.nextId;
+    } else {
+      status = 'win';
+    }
+  }
+
+  return { ...state, status, gold, lives, wave, tick, next_enemy_id: nextEnemyId, enemies, towers };
+}
+
+export const core = {
+  start_match: (input) => answer('started', freshState(input.starting_lives ?? STARTING_LIVES)),
+  place_tower: (input) => placeOn(input.state, input),
+  upgrade_tower: (input) => upgradeTower(input.state, input),
+  sell_tower: (input) => sellTower(input.state, input),
+  advance_match: (input) => answer('advanced', advance(input.state)),
 } satisfies DomainCore;

@@ -1,43 +1,62 @@
 // The web layer of the tower defense game. It talks to the game only through
-// `runOperation`, so every transition of the game is proven by the contract.
+// runOperation, so every transition of the game is proven by the contract.
 import { core } from '../src/core';
-import { runOperation } from '../src/generated/tower_defense.generated';
-import type { GameState, OperationName, TowerKind } from '../src/generated/tower_defense.generated';
+import {
+  runOperation,
+  type Cell,
+  type MatchState,
+  type TowerRecord,
+  type TowerType,
+} from '../src/generated/tower_defense.generated';
 
+/* ------------------------------------------------------------------ *
+ *  Configuration
+ * ------------------------------------------------------------------ */
+const TICK_MS = 100;
 const COLS = 20;
-const ROWS = 8;
-const PATH_LENGTH = 10;
-const TICK_MS = 350;
+const ROWS = 12;
+const CELL = 44;
 const MAX_WAVES = 10;
 
-const TOWER_COST: Record<TowerKind, number> = { basic: 50, sniper: 100, splash: 85 };
-const TOWER_COLOR: Record<TowerKind, string> = { basic: '#7ec8ff', sniper: '#ffd36b', splash: '#c792ea' };
-
-const WAVE_COMPOSITIONS: Record<number, Array<'runner' | 'soldier' | 'tank'>> = {
-  1: ['runner', 'runner', 'runner'],
-  2: ['runner', 'runner', 'soldier', 'runner'],
-  3: ['soldier', 'runner', 'soldier'],
-  4: ['tank', 'soldier', 'runner'],
-  5: ['runner', 'runner', 'soldier', 'soldier', 'runner'],
-  6: ['tank', 'soldier', 'tank'],
-  7: ['runner', 'runner', 'soldier', 'soldier', 'soldier', 'runner'],
-  8: ['tank', 'tank', 'soldier'],
-  9: ['tank', 'soldier', 'soldier', 'runner', 'runner'],
-  10: ['tank', 'tank', 'tank', 'soldier', 'soldier', 'runner'],
+const TOWER_COLOR: Record<TowerType, string> = {
+  basic: '#3df5ff',
+  sniper: '#ffd36b',
+  splash: '#ff3df0',
 };
 
-interface Enemy { id: number; kind: 'runner' | 'soldier' | 'tank'; hp: number; position: number }
-
-interface Game {
-  state: GameState;
-  nextId: number;
-  wave: number;
-  paused: boolean;
-  over: boolean;
-  selected: TowerKind;
-  selectedTower: { col: number; row: number } | null;
+/* ------------------------------------------------------------------ *
+ *  View state
+ * ------------------------------------------------------------------ */
+interface Tracer {
+  readonly fromCol: number;
+  readonly fromRow: number;
+  readonly toCol: number;
+  readonly toRow: number;
+  readonly born: number;
 }
 
+interface Burst {
+  readonly col: number;
+  readonly row: number;
+  readonly born: number;
+}
+
+interface View {
+  state: MatchState;
+  prev: MatchState | null;
+  tickStartedAt: number;
+  paused: boolean;
+  over: boolean;
+  selectedKind: TowerType;
+  selectedTowerId: number | null;
+  tracers: Tracer[];
+  bursts: Burst[];
+  hoverCell: Cell | null;
+}
+
+/* ------------------------------------------------------------------ *
+ *  DOM
+ * ------------------------------------------------------------------ */
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`missing #${id}`);
@@ -54,272 +73,502 @@ const messageEl = $('message');
 const overlay = $('overlay');
 const overlayText = $('overlay-text');
 const againBtn = $<HTMLButtonElement>('again-btn');
-const sellBtn = $<HTMLButtonElement>('sell-btn');
-const waveBtn = $<HTMLButtonElement>('wave-btn');
-const pauseBtn = $<HTMLButtonElement>('pause-btn');
 const newBtn = $<HTMLButtonElement>('new-btn');
+const pauseBtn = $<HTMLButtonElement>('pause-btn');
+const panel = $('panel');
+const panelTitle = $('panel-title');
+const panelDetail = $('panel-detail');
+const upgradeBtn = $<HTMLButtonElement>('upgrade-btn');
+const sellBtn = $<HTMLButtonElement>('sell-btn');
 const towerButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tower-btn'));
-let game: Game;
 
-function run<N extends OperationName>(operation: N, input: unknown) {
-  return runOperation(core, operation, input);
-}
+let view: View;
 
-function freshGame(): Game {
-  const started = run<'new_game'>('new_game', { starting_lives: 20, starting_gold: 150, path_length: PATH_LENGTH });
-  if (!started.ok) throw new Error('new_game failed');
-  return {
-    state: started.value,
-    nextId: 1,
-    wave: 0,
-    paused: false,
+/* ------------------------------------------------------------------ *
+ *  Game actions — every one goes through runOperation
+ * ------------------------------------------------------------------ */
+function startMatch(): void {
+  const result = runOperation(core, 'start_match', {});
+  if (!result.ok) throw new Error(`start_match failed: ${result.failures.map((f) => f.failure_message).join('; ')}`);
+  view = {
+    state: result.value,
+    prev: null,
+    tickStartedAt: performance.now(),
+    paused: true,
     over: false,
-    selected: 'basic',
-    selectedTower: null,
+    selectedKind: 'basic',
+    selectedTowerId: null,
+    tracers: [],
+    bursts: [],
+    hoverCell: null,
   };
+  overlay.classList.add('hidden');
+  messageEl.textContent = 'Match started — build your towers';
 }
 
-function startWave() {
-  const nextWave = game.wave + 1;
-  const composition = WAVE_COMPOSITIONS[nextWave];
-  if (!composition) {
-    showMessage('The game is over');
-    return;
-  }
-  const specs = game.state.enemy_specs;
-  const newEnemies: Enemy[] = composition.map((kind) => ({
-    id: game.nextId++,
-    kind,
-    hp: specs[kind] ? specs[kind].hp : 1,
-    position: 0,
-  }));
-  const started = run<'start_wave'>('start_wave', { state: game.state, new_enemies: newEnemies });
-  if (!started.ok) throw new Error('start_wave failed');
-  game.state = started.value;
-  game.wave = nextWave;
-  showMessage(`Wave ${nextWave}: ${composition.length} enemies`);
-}
-
-function tick() {
-  const started = run<'tick'>('tick', { state: game.state });
-  if (!started.ok) throw new Error('tick failed');
-  game.state = started.value;
-  game.selectedTower = null;
-  checkEnd();
-}
-
-function checkEnd() {
-  if (game.state.lives <= 0 && !game.over) {
-    game.over = true;
-    showOverlay('Defeat — the tower fell');
-  } else if (game.wave >= MAX_WAVES && game.state.enemies.length === 0) {
-    game.over = true;
+function advance(): void {
+  if (view.over) return;
+  const prev = view.state;
+  const result = runOperation(core, 'advance_match', { state: prev });
+  if (!result.ok) throw new Error(`advance_match failed: ${result.failures.map((f) => f.failure_message).join('; ')}`);
+  const next = result.value;
+  view.prev = prev;
+  view.state = next;
+  view.tickStartedAt = performance.now();
+  detectShotsAndBursts(prev, next);
+  if (next.status === 'win') {
+    view.over = true;
     showOverlay('Victory — all waves cleared');
+  } else if (next.status === 'loss') {
+    view.over = true;
+    showOverlay('Defeat — the tower fell');
   }
+  renderAndHUD();
 }
 
-function showOverlay(text: string) {
+function showOverlay(text: string): void {
   overlayText.textContent = text;
   overlay.classList.remove('hidden');
 }
 
-function hideOverlay() { overlay.classList.add('hidden'); }
-
-function showMessage(text: string) { messageEl.textContent = text; }
-
-function placeTowerAt(col: number, row: number) {
-  if (game.over || game.paused) return;
-  const result = run<'place_tower'>('place_tower', {
-    state: game.state,
-    cell: { col, row },
-    kind: game.selected,
-  });
-  if (!result.ok) { showMessage(`Could not place ${game.selected} — check the board`); return; }
-  if (result.output === 'refused') { showMessage(`Not enough gold for a ${game.selected} tower`); return; }
-  game.state = result.value;
-  game.selectedTower = { col, row };
-  showMessage(`Placed a ${game.selected} tower`);
-  render();
+function hideOverlay(): void {
+  overlay.classList.add('hidden');
 }
 
-function sellSelected() {
-  if (game.over || game.paused || !game.selectedTower) return;
-  const result = run<'sell_tower'>('sell_tower', {
-    state: game.state,
-    cell: { col: game.selectedTower.col, row: game.selectedTower.row },
-  });
-  if (!result.ok) { showMessage('Could not sell'); return; }
-  if (result.output === 'refused') { showMessage('No tower at that cell'); return; }
-  game.state = result.value;
-  game.selectedTower = null;
-  showMessage('Tower sold — half the invested gold back');
-  render();
+function selectedTower(): TowerRecord | null {
+  if (view.selectedTowerId == null) return null;
+  return view.state.towers.find((t) => t.tower_id === view.selectedTowerId) ?? null;
 }
 
-function selectTowerKind(kind: TowerKind) {
-  game.selected = kind;
-  towerButtons.forEach((btn) => btn.classList.toggle('selected', btn.dataset.kind === kind));
+function upgradeCost(tower: TowerRecord): number | null {
+  const spec = view.state.tower_specs[tower.kind];
+  if (!spec) return null;
+  if (tower.tier === 1) return spec.tier_cost_2;
+  if (tower.tier === 2) return spec.tier_cost_3;
+  return null;
 }
 
-function onCanvasClick(event: MouseEvent) {
-  const rect = canvas.getBoundingClientRect();
-  const cellSize = rect.width / COLS;
-  const col = Math.floor((event.clientX - rect.left) / cellSize);
-  const row = Math.floor((event.clientY - rect.top) / cellSize);
-  if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return;
-  const tower = game.state.towers.find((t) => t.cell.col === col && t.cell.row === row);
-  if (tower) {
-    game.selectedTower = { col, row };
-    showMessage(`${tower.kind} tower, tier ${tower.tier} — press Sell to refund half`);
-    render();
+function placeSelectedAt(cell: Cell): void {
+  const result = runOperation(core, 'place_tower', { state: view.state, tower_type: view.selectedKind, cell });
+  if (!result.ok) {
+    showMessage('Could not place the tower');
     return;
   }
-  placeTowerAt(col, row);
+  if (result.output === 'placed') {
+    view.state = result.value.state;
+    view.prev = null;
+    view.selectedTowerId = null;
+    showMessage(`Placed a ${view.selectedKind} tower`);
+  } else {
+    const reason = result.value.reason;
+    showMessage(reason === 'not enough gold' ? `Not enough gold for a ${view.selectedKind} tower` : `Cannot place a ${view.selectedKind} tower: ${reason}`);
+  }
+  renderAndHUD();
 }
 
-function cellSize() {
+function upgradeSelected(): void {
+  const tower = selectedTower();
+  if (!tower) return;
+  const result = runOperation(core, 'upgrade_tower', { state: view.state, tower_id: tower.tower_id });
+  if (!result.ok) { showMessage('Could not upgrade the tower'); return; }
+  if (result.output === 'upgraded') {
+    view.state = result.value.state;
+    view.prev = null;
+    showMessage(`${tower.kind} tower upgraded to tier ${result.value.state.towers.find((t) => t.tower_id === tower.tower_id)?.tier ?? tower.tier + 1}`);
+  } else {
+    showMessage(result.value.reason === 'not enough gold' ? 'Not enough gold to upgrade' : `Cannot upgrade: ${result.value.reason}`);
+  }
+  renderAndHUD();
+}
+
+function sellSelected(): void {
+  const tower = selectedTower();
+  if (!tower) return;
+  const result = runOperation(core, 'sell_tower', { state: view.state, tower_id: tower.tower_id });
+  if (!result.ok) { showMessage('Could not sell the tower'); return; }
+  if (result.output === 'sold') {
+    view.state = result.value.state;
+    view.prev = null;
+    view.selectedTowerId = null;
+    showMessage('Tower sold — half the invested gold back');
+  } else {
+    showMessage(`Cannot sell: ${result.value.reason}`);
+  }
+  renderAndHUD();
+}
+
+function showMessage(text: string): void {
+  messageEl.textContent = text;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Tracers and death bursts — visual effects derived from the state
+ * ------------------------------------------------------------------ */
+function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
+  const now = performance.now();
+  for (const tower of next.towers) {
+    const before = prev.towers.find((t) => t.tower_id === tower.tower_id);
+    if (!before) continue;
+    const spec = next.tower_specs[tower.kind];
+    if (!spec) continue;
+    const fired = before.cooldown <= 1;
+    if (!fired) continue;
+    const targets = prev.enemies.filter((enemy) => {
+      const cell = enemyCellOf(prev, enemy.position);
+      if (!cell) return false;
+      return Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row) <= spec.range;
+    });
+    if (targets.length === 0) continue;
+    const target = targets.reduce((a, b) => (b.position > a.position ? b : a));
+    const cell = enemyCellOf(prev, target.position);
+    if (!cell) continue;
+    view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now });
+  }
+  for (const enemy of prev.enemies) {
+    const stillThere = next.enemies.some((e) => e.enemy_id === enemy.enemy_id);
+    if (stillThere) continue;
+    const cell = enemyCellOf(prev, enemy.position);
+    if (!cell) continue;
+    view.bursts.push({ col: cell.col, row: cell.row, born: now });
+  }
+  view.tracers = view.tracers.filter((t) => now - t.born < 350);
+  view.bursts = view.bursts.filter((b) => now - b.born < 600);
+}
+
+function enemyCellOf(state: MatchState, position: number): Cell | null {
+  if (position < 0 || position >= state.path.length) return null;
+  const cell = state.path[position];
+  return cell ? { col: cell.col, row: cell.row } : null;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Board geometry and rendering
+ * ------------------------------------------------------------------ */
+function cellSize(): number {
   return canvas.width / COLS;
 }
 
-function pathCells(): Array<{ col: number; row: number }> { return [...game.state.path]; }
-
-function isPath(col: number, row: number): boolean {
-  return game.state.path.some((p) => p.col === col && p.row === row);
+function isPath(cell: Cell): boolean {
+  return view.state.path.some((p) => p.col === cell.col && p.row === cell.row);
 }
 
-function enemyCellCell(enemy: typeof game.state.enemies[number]) {
-  const cell = game.state.path[enemy.position];
-  return cell ?? null;
+function isTowerAt(cell: Cell): TowerRecord | undefined {
+  return view.state.towers.find((t) => t.cell.col === cell.col && t.cell.row === cell.row);
 }
 
-function draw() {
+function isBuildable(cell: Cell): boolean {
+  return (
+    cell.col >= 0 && cell.col < view.state.cols &&
+    cell.row >= 0 && cell.row < view.state.rows &&
+    !isPath(cell) && !isTowerAt(cell)
+  );
+}
+
+function interpolatedEnemy(enemy: MatchState['enemies'][number], r: number) {
+  const cell = enemyCellOf(view.state, enemy.position);
+  if (!cell) return null;
+  const prev = view.prev?.enemies.find((e) => e.enemy_id === enemy.enemy_id);
+  if (!prev) return { col: cell.col, row: cell.row, enemy };
+  const prevCell = enemyCellOf(view.prev ?? view.state, prev.position);
+  if (!prevCell) return { col: cell.col, row: cell.row, enemy };
+  return {
+    col: prevCell.col + (cell.col - prevCell.col) * r,
+    row: prevCell.row + (cell.row - prevCell.row) * r,
+    enemy,
+  };
+}
+
+function draw(): void {
   const size = cellSize();
-  // board background
-  ctx.fillStyle = '#18241a';
+  const now = performance.now();
+  const r = Math.min(1, Math.max(0, (now - view.tickStartedAt) / TICK_MS));
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Grid board
+  ctx.fillStyle = '#160e2a';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  // grid
-  ctx.strokeStyle = '#233029';
+  ctx.strokeStyle = 'rgba(61, 245, 255, 0.14)';
   ctx.lineWidth = 1;
-  for (let col = 1; col < COLS; col++) {
-    ctx.beginPath(); ctx.moveTo(col * size, 0); ctx.lineTo(col * size, canvas.height); ctx.stroke();
+  for (let c = 1; c < COLS; c++) {
+    ctx.beginPath(); ctx.moveTo(c * size, 0); ctx.lineTo(c * size, canvas.height); ctx.stroke();
   }
   for (let row = 1; row < ROWS; row++) {
     ctx.beginPath(); ctx.moveTo(0, row * size); ctx.lineTo(canvas.width, row * size); ctx.stroke();
   }
-  // path
-  for (const cell of pathCells()) {
-    ctx.fillStyle = '#4a3f2f';
-    ctx.fillRect(cell.col * size + 1, cell.row * size + 1, size - 2, size - 2);
-    ctx.fillStyle = '#5a4e38';
-    ctx.fillRect(cell.col * size + size / 2 - 2, cell.row * size + 2, 4, 4);
+
+  // Path
+  for (const cell of view.state.path) {
+    ctx.fillStyle = '#35204a';
+    roundRect(cell.col * size + 1, cell.row * size + 1, size - 2, size - 2, 6);
+    ctx.fillStyle = 'rgba(255, 61, 240, 0.18)';
+    ctx.fillRect(cell.col * size + size / 2 - 2, cell.row * size + 4, 4, size - 8);
   }
-  // hovered tower range
-  if (game.selectedTower) {
-    const tower = game.state.towers.find((t) => t.cell.col === game.selectedTower!.col && t.cell.row === game.selectedTower!.row);
-    const spec = tower ? game.state.tower_specs[tower.kind] : null;
-    if (spec) {
-      ctx.beginPath();
-      ctx.arc((game.selectedTower.col + 0.5) * size, (game.selectedTower.row + 0.5) * size, spec.range * size, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(245, 197, 66, 0.10)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 197, 66, 0.4)';
-      ctx.stroke();
+
+  // Hover highlight
+  if (view.hoverCell) {
+    const cell = view.hoverCell;
+    if (isBuildable(cell)) {
+      ctx.fillStyle = 'rgba(61, 245, 255, 0.16)';
+      ctx.fillRect(cell.col * size + 1, cell.row * size + 1, size - 2, size - 2);
     }
   }
-  // towers
-  for (const tower of game.state.towers) {
-    const x = (tower.cell.col + 0.5) * size;
-    const y = (tower.cell.row + 0.5) * size;
+
+  // Selected tower range + cell highlight
+  const selected = selectedTower();
+  if (selected) {
+    const spec = view.state.tower_specs[selected.kind];
+    const cx = (selected.cell.col + 0.5) * size;
+    const cy = (selected.cell.row + 0.5) * size;
+    if (spec) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, spec.range * size + size * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(61, 245, 255, 0.08)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(61, 245, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#3df5ff';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(selected.cell.col * size + 1.5, selected.cell.row * size + 1.5, size - 3, size - 3);
+  }
+
+  // Towers
+  for (const tower of view.state.towers) {
+    const cx = (tower.cell.col + 0.5) * size;
+    const cy = (tower.cell.row + 0.5) * size;
     const color = TOWER_COLOR[tower.kind];
-    ctx.fillStyle = '#11161d';
-    ctx.beginPath(); ctx.arc(x, y, size * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0e0718';
+    ctx.beginPath(); ctx.arc(cx, cy, size * 0.34, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, size * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0e1116';
-    ctx.font = `bold ${Math.max(9, size * 0.22)}px sans-serif`;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(cx, cy, size * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    // tier pips
+    ctx.fillStyle = '#0e0718';
+    ctx.font = `bold ${Math.max(9, size * 0.22)}px ui-monospace, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(tower.tier), x, y);
+    for (let i = 0; i < tower.tier; i++) {
+      ctx.fillStyle = '#f3eefc';
+      ctx.fillRect(cx - size * 0.26 + i * size * 0.18, cy - size * 0.34, size * 0.12, size * 0.12);
+    }
   }
-  // enemies
-  for (const enemy of game.state.enemies) {
-    const cell = enemyCellCell(enemy);
-    if (!cell) continue;
-    const x = (cell.col + 0.5) * size;
-    const y = (cell.row + 0.5) * size;
-    const spec = game.state.enemy_specs[enemy.kind];
-    const maxHp = spec ? spec.hp : 1;
+
+  // Enemies — interpolated
+  for (const enemy of view.state.enemies) {
+    const pos = interpolatedEnemy(enemy, r);
+    if (!pos) continue;
+    const spec = view.state.enemy_specs[enemy.kind];
+    const maxHp = spec ? spec.hp : Math.max(1, enemy.max_hp);
+    const x = (pos.col + 0.5) * size;
+    const y = (pos.row + 0.5) * size;
+    ctx.fillStyle = enemyColor(enemy.kind);
+    ctx.shadowColor = enemyColor(enemy.kind);
+    ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(x, y, size * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    // health bar
     const ratio = Math.max(0, Math.min(1, enemy.hp / maxHp));
-    ctx.fillStyle = '#c94f4f';
-    ctx.beginPath(); ctx.arc(x, y, size * 0.26, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7ec87e';
-    ctx.beginPath(); ctx.arc(x, y, size * 0.26 * ratio, 0, Math.PI * 2); ctx.fill();
+    const barW = size * 0.62;
+    const barH = Math.max(2, size * 0.09);
+    const barX = x - barW / 2;
+    const barY = y - size * 0.38;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = ratio > 0.5 ? '#7ee787' : ratio > 0.25 ? '#ffd36b' : '#ff5d7a';
+    ctx.fillRect(barX, barY, barW * ratio, barH);
   }
-  // selection
-  if (game.selectedTower) {
-    ctx.strokeStyle = '#f5c542';
+
+  // Tracer lines — fade out
+  for (const tracer of view.tracers) {
+    const age = now - tracer.born;
+    const alpha = Math.max(0, 1 - age / 350);
+    if (alpha <= 0) continue;
+    const x1 = (tracer.fromCol + 0.5) * size;
+    const y1 = (tracer.fromRow + 0.5) * size;
+    const x2 = (tracer.toCol + 0.5) * size;
+    const y2 = (tracer.toRow + 0.5) * size;
+    ctx.strokeStyle = `rgba(255, 61, 240, ${alpha})`;
     ctx.lineWidth = 2;
-    ctx.strokeRect(game.selectedTower.col * size + 1, game.selectedTower.row * size + 1, size - 2, size - 2);
+    ctx.shadowColor = '#ff3df0';
+    ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.shadowBlur = 0;
   }
+  view.tracers = view.tracers.filter((t) => now - t.born < 350);
+
+  // Death bursts
+  for (const burst of view.bursts) {
+    const age = now - burst.born;
+    const alpha = Math.max(0, 1 - age / 600);
+    if (alpha <= 0) continue;
+    const cx = (burst.col + 0.5) * size;
+    const cy = (burst.row + 0.5) * size;
+    const radius = 6 + (1 - alpha) * size * 0.8;
+    ctx.strokeStyle = `rgba(255, 61, 240, ${alpha})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(61, 245, 255, ${alpha * 0.6})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, radius * 0.55, 0, Math.PI * 2); ctx.stroke();
+  }
+  view.bursts = view.bursts.filter((b) => now - b.born < 600);
 }
 
-function render() {
+function enemyColor(kind: string): string {
+  if (kind === 'tank') return '#ff5d7a';
+  if (kind === 'soldier') return '#ffd36b';
+  return '#7ec8ff';
+}
+
+function roundRect(x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function renderAndHUD(): void {
   draw();
-  goldEl.textContent = String(game.state.gold);
-  livesEl.textContent = String(game.state.lives);
-  waveEl.textContent = String(game.wave);
-  tickEl.textContent = String(game.state.tick_count);
-  sellBtn.disabled = !game.selectedTower;
-  waveBtn.disabled = game.over || game.wave >= MAX_WAVES;
-  pauseBtn.textContent = game.paused ? 'Resume' : 'Pause';
-  pauseBtn.classList.toggle('paused', game.paused);
+  goldEl.textContent = String(view.state.gold);
+  livesEl.textContent = String(view.state.lives);
+  waveEl.textContent = String(view.state.wave);
+  tickEl.textContent = String(view.state.tick);
+  updateTowerButtons();
+  updatePanel();
 }
 
-function loop() {
-  if (!game.paused && !game.over && game.state.enemies.length > 0) {
-    tick();
+function updateTowerButtons(): void {
+  for (const btn of towerButtons) {
+    const kind = btn.dataset.kind as TowerType | undefined;
+    if (!kind) continue;
+    const spec = view.state.tower_specs[kind];
+    const afford = spec ? view.state.gold >= spec.cost : false;
+    btn.disabled = !afford;
+    btn.classList.toggle('dimmed', !afford);
+    btn.classList.toggle('selected', kind === view.selectedKind);
   }
-  render();
 }
 
-let timer: number | undefined;
-
-function startGame() {
-  game = freshGame();
-  hideOverlay();
-  render();
-  window.clearInterval(timer);
-  timer = window.setInterval(loop, TICK_MS);
+function updatePanel(): void {
+  const tower = selectedTower();
+  panel.classList.toggle('panel-hidden', tower == null);
+  if (!tower) {
+    panelTitle.textContent = 'No tower selected';
+    panelDetail.textContent = 'Click a placed tower to inspect it';
+    upgradeBtn.disabled = true;
+    sellBtn.disabled = true;
+    return;
+  }
+  const spec = view.state.tower_specs[tower.kind];
+  const cost = upgradeCost(tower);
+  panelTitle.textContent = `${tower.kind} · tier ${tower.tier}`;
+  const invested = tower.invested;
+  const refund = Math.floor(invested / 2);
+  panelDetail.textContent = tower.tier >= 3
+    ? `Invested ${invested} gold · max tier · refund ${refund}`
+    : `Invested ${invested} gold · upgrade to ${cost} · refund ${refund}`;
+  upgradeBtn.disabled = cost == null || view.state.gold < cost;
+  upgradeBtn.textContent = cost == null ? 'Max tier' : `Upgrade · ${cost}g`;
+  sellBtn.disabled = false;
+  sellBtn.textContent = `Sell · ${refund}g`;
 }
 
-function newGame() {
-  startGame();
-  showMessage('New game');
+/* ------------------------------------------------------------------ *
+ *  Events and the render loop
+ * ------------------------------------------------------------------ */
+function canvasCellAt(event: MouseEvent): Cell | null {
+  const rect = canvas.getBoundingClientRect();
+  const size = rect.width / COLS;
+  const col = Math.floor((event.clientX - rect.left) / size);
+  const row = Math.floor((event.clientY - rect.top) / size);
+  if (col < 0 || row < 0 || col >= view.state.cols || row >= view.state.rows) return null;
+  return { col, row };
 }
+
+canvas.addEventListener('click', (event) => {
+  const cell = canvasCellAt(event);
+  if (!cell) return;
+  const tower = isTowerAt(cell);
+  if (tower) {
+    view.selectedTowerId = tower.tower_id;
+    view.selectedKind = tower.kind;
+    showMessage(`${tower.kind} tower, tier ${tower.tier}`);
+    renderAndHUD();
+    return;
+  }
+  view.selectedTowerId = null;
+  if (isBuildable(cell)) {
+    placeSelectedAt(cell);
+    renderAndHUD();
+    return;
+  }
+  renderAndHUD();
+});
+
+canvas.addEventListener('mousemove', (event) => {
+  view.hoverCell = canvasCellAt(event);
+  renderAndHUD();
+});
+
+canvas.addEventListener('mouseleave', () => {
+  view.hoverCell = null;
+  renderAndHUD();
+});
 
 towerButtons.forEach((btn) =>
   btn.addEventListener('click', () => {
-    selectTowerKind(btn.dataset.kind as TowerKind);
-    render();
+    const kind = btn.dataset.kind as TowerType | undefined;
+    if (!kind) return;
+    const spec = view.state.tower_specs[kind];
+    if (!spec || view.state.gold < spec.cost) return;
+    view.selectedKind = kind;
+    renderAndHUD();
   }),
 );
 
-canvas.addEventListener('click', onCanvasClick);
-
-sellBtn.addEventListener('click', sellSelected);
-
-waveBtn.addEventListener('click', () => {
-  if (game.over) return;
-  startWave();
-  render();
-});
-
+upgradeBtn.addEventListener('click', () => { upgradeSelected(); });
+sellBtn.addEventListener('click', () => { sellSelected(); });
 pauseBtn.addEventListener('click', () => {
-  game.paused = !game.paused;
-  render();
+  if (view.over) return;
+  view.paused = !view.paused;
+  view.tickStartedAt = performance.now();
+  updatePauseButton();
+  renderAndHUD();
 });
 
-newBtn.addEventListener('click', newGame);
-againBtn.addEventListener('click', newGame);
+function updatePauseButton(): void {
+  pauseBtn.textContent = view.paused ? 'Resume' : 'Pause';
+  pauseBtn.classList.toggle('paused', view.paused);
+}
 
-startGame();
+newBtn.addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+againBtn.addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+
+function rafLoop(): void {
+  renderAndHUD();
+  requestAnimationFrame(rafLoop);
+}
+
+let tickTimer: number | undefined;
+
+function startTimer(): void {
+  window.clearInterval(tickTimer);
+  tickTimer = window.setInterval(() => {
+    if (view.paused || view.over) return;
+    advance();
+  }, TICK_MS);
+}
+
+startMatch();
+startTimer();
+updatePauseButton();
+renderAndHUD();
+requestAnimationFrame(rafLoop);

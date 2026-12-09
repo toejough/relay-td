@@ -3,40 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>urn-forge Tower Defense</title>
+  <title>Tower Defense — urn-forge</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><div class="sun"></div></div>
   <main class="app">
     <header>
       <h1>Tower Defense</h1>
       <p class="subtitle">built with urn-forge — the rules are verified</p>
     </header>
 
-    <section class="panel">
+    <section class="hud panel" aria-label="Match status">
       <div class="stat gold"><span class="label">Gold</span><span id="gold">0</span></div>
       <div class="stat lives"><span class="label">Lives</span><span id="lives">0</span></div>
       <div class="stat wave"><span class="label">Wave</span><span id="wave">0</span></div>
       <div class="stat tick"><span class="label">Tick</span><span id="tick">0</span></div>
+      <button id="pause-btn" type="button" class="pause-btn">Resume</button>
+      <button id="new-btn" type="button" class="new-btn">New game</button>
     </section>
 
-    <div class="buttons" role="group" aria-label="Build towers">
-      <button data-kind="basic" class="tower-btn selected"><strong>Basic</strong><small>50 gold · tier 1</small></button>
-      <button data-kind="sniper" class="tower-btn"><strong>Sniper</strong><small>100 gold</small></button>
-      <button data-kind="splash" class="tower-btn"><strong>Splash</strong><small>85 gold</small></button>
-    </div>
+    <nav class="tower-bar panel" aria-label="Choose a tower">
+      <button data-kind="basic" class="tower-btn" type="button"><strong>Basic</strong><small>50 gold</small></button>
+      <button data-kind="sniper" class="tower-btn" type="button"><strong>Sniper</strong><small>100 gold</small></button>
+      <button data-kind="splash" class="tower-btn" type="button"><strong>Splash</strong><small>85 gold</small></button>
+    </nav>
 
     <div class="board-wrap">
-      <canvas id="board" width="880" height="360" aria-label="Tower defense board"></canvas>
+      <canvas id="board" width="880" height="528" aria-label="Tower defense board"></canvas>
       <div id="overlay" class="overlay hidden"><p id="overlay-text"></p><button id="again-btn" type="button">Play again</button></div>
     </div>
 
-    <div class="controls">
-      <button id="sell-btn" type="button">Sell tower</button>
-      <button id="wave-btn" type="button">Start wave</button>
-      <button id="pause-btn" type="button">Pause</button>
-      <button id="new-btn" type="button">New game</button>
-    </div>
+    <section id="panel" class="panel panel-hidden" aria-live="polite" aria-label="Selected tower">
+      <div class="panel-info">
+        <strong id="panel-title">No tower selected</strong>
+        <span id="panel-detail">Click a placed tower to inspect it</span>
+      </div>
+      <button id="upgrade-btn" type="button" disabled>Upgrade</button>
+      <button id="sell-btn" type="button" disabled>Sell</button>
+    </section>
+
     <p id="message" class="message" aria-live="polite"></p>
   </main>
   <script type="module" src="dist/main.js"></script>

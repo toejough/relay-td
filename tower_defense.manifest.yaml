@@ -3,11 +3,11 @@
 manifest:
   namespace: towerdef
   domain: tower_defense
-  description: "The rules of the tower defense game: starting a game, placing and selling towers, starting a wave and advancing the battle by one tick"
-  version: 0.1.0
+  description: "The rules of the tower defense match: a match starts, towers are placed, upgraded and sold, and the battle advances one tick at a time"
+  version: 0.2.0
 
 definitions:
-  tower_kind:
+  tower_type:
     description: The kind of a tower
     type: string
     rules:
@@ -40,8 +40,15 @@ definitions:
     rules:
       - required: [col, row]
 
+  path:
+    description: The cells of the path, in order
+    type: array
+    items: cell
+    rules:
+      - minItems: 1
+
   tower_tier:
-    description: The tier of a tower
+    description: The tier of a tower, 1 to 3
     type: integer
     rules:
       - minimum: 1
@@ -53,19 +60,69 @@ definitions:
     rules:
       - minimum: 0
 
-  tower:
+  tower_cooldown:
+    description: The ticks until a tower may fire again
+    type: integer
+    rules:
+      - minimum: 0
+
+  tower_id:
+    description: The unique id of a tower
+    type: integer
+    rules:
+      - minimum: 0
+
+  tower_record:
     description: A tower on a cell
     type: object
     properties:
-      - cell: cell
-      - kind: tower_kind
+      - tower_id: tower_id
+      - kind: tower_type
       - tier: tower_tier
+      - cell: cell
       - invested: tower_invested
+      - cooldown: tower_cooldown
     rules:
-      - required: [cell, kind, tier, invested]
+      - required: [tower_id, kind, tier, cell, invested, cooldown]
+
+  enemy_id:
+    description: The unique id of an enemy
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_hp:
+    description: The life points of an enemy
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_max_hp:
+    description: The health the enemy was born with
+    type: integer
+    rules:
+      - minimum: 1
+
+  enemy_position:
+    description: The cell of the path the enemy currently occupies
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_record:
+    description: An enemy on the field
+    type: object
+    properties:
+      - enemy_id: enemy_id
+      - kind: enemy_kind
+      - hp: enemy_hp
+      - max_hp: enemy_max_hp
+      - position: enemy_position
+    rules:
+      - required: [enemy_id, kind, hp, max_hp, position]
 
   cost:
-    description: The cost of a tower kind, in gold
+    description: The cost of a tower or an upgrade, in gold
     type: integer
     rules:
       - minimum: 0
@@ -74,7 +131,7 @@ definitions:
     description: The damage a tower kind deals per shot
     type: integer
     rules:
-      - minimum: 0
+      - minimum: 1
 
   range:
     description: The range of a tower kind, in cells
@@ -89,15 +146,23 @@ definitions:
       - minimum: 1
 
   tower_spec:
-    description: The stats of a tower kind
+    description: The stats of a tower kind, with the tier-2 and tier-3 costs
     type: object
     properties:
       - cost: cost
+      - tier_cost_2: cost
+      - tier_cost_3: cost
       - damage: damage
       - range: range
       - rate: rate
     rules:
-      - required: [cost, damage, range, rate]
+      - required: [cost, tier_cost_2, tier_cost_3, damage, range, rate]
+
+  tower_specs:
+    description: The stats of each tower kind
+    type: map
+    values: tower_spec
+    keys: tower_type
 
   spec_hp:
     description: The life points of an enemy kind
@@ -127,70 +192,24 @@ definitions:
     rules:
       - required: [hp, speed, reward]
 
-  enemy_id:
-    description: The unique id of an enemy
-    type: integer
-    rules:
-      - minimum: 0
-
-  enemy_hp:
-    description: The life points of an enemy
-    type: integer
-    rules:
-      - minimum: 0
-
-  enemy_position:
-    description: The cell of the path the enemy currently occupies
-    type: integer
-    rules:
-      - minimum: 0
-
-  enemy:
-    description: An enemy on the field
-    type: object
-    properties:
-      - id: enemy_id
-      - kind: enemy_kind
-      - hp: enemy_hp
-      - position: enemy_position
-    rules:
-      - required: [id, kind, hp, position]
-
-  path_length:
-    description: The number of cells of the path, which is always at least one
-    type: integer
-    rules:
-      - minimum: 1
-
-  path:
-    description: The cells of the path, in order
-    type: array
-    items: cell
-    rules:
-      - minItems: 1
-
-  towers:
-    description: The towers placed
-    type: array
-    items: tower
-
-  enemies:
-    description: The enemies on the field
-    type: array
-    items: enemy
-
-  tower_specs:
-    description: The stats of each tower kind
-    type: map
-    values: tower_spec
-
   enemy_specs:
     description: The stats of each enemy kind
     type: map
     values: enemy_spec
+    keys: enemy_kind
 
-  wave_number:
-    description: The number of waves started
+  towers:
+    description: The towers placed
+    type: array
+    items: tower_record
+
+  enemies:
+    description: The enemies on the field
+    type: array
+    items: enemy_record
+
+  gold:
+    description: The gold the player has
     type: integer
     rules:
       - minimum: 0
@@ -201,206 +220,362 @@ definitions:
     rules:
       - minimum: 0
 
-  gold:
-    description: The gold the player has
+  wave_number:
+    description: The wave the match is on, 1-based
     type: integer
     rules:
-      - minimum: 0
+      - minimum: 1
 
   tick_count:
-    description: The number of ticks since the start of the game
+    description: The number of ticks since the start of the match
     type: integer
     rules:
       - minimum: 0
 
-  game_state:
-    description: The state of the game
+  cols:
+    description: The columns of the board
+    type: integer
+    rules:
+      - minimum: 1
+
+  rows:
+    description: The rows of the board
+    type: integer
+    rules:
+      - minimum: 1
+
+  match_status:
+    description: The state of the match
+    type: string
+    rules:
+      - enum: [ongoing, win, loss]
+
+  match_state:
+    description: The state of the match
     type: object
     properties:
-      - wave_number: wave_number
-      - lives: lives
+      - status: match_status
       - gold: gold
-      - tick_count: tick_count
+      - lives: lives
+      - wave: wave_number
+      - tick: tick_count
+      - next_tower_id: tower_id
+      - next_enemy_id: enemy_id
+      - cols: cols
+      - rows: rows
       - path: path
       - towers: towers
       - enemies: enemies
       - tower_specs: tower_specs
       - enemy_specs: enemy_specs
     rules:
-      - required: [wave_number, lives, gold, tick_count, path, towers, enemies, tower_specs, enemy_specs]
+      - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, towers, enemies, tower_specs, enemy_specs]
 
-  new_game_request:
-    description: The starting numbers of a new game
+  tower_result:
+    description: The result of placing, upgrading or selling a tower
+    type: object
+    properties:
+      - state: match_state
+      - tower_id: tower_id
+    rules:
+      - required: [state, tower_id]
+
+  place_refusal_reason:
+    description: The reason a tower could not be placed
+    type: string
+    rules:
+      - enum: [out of board, cell on path, occupied, not enough gold]
+
+  place_refusal:
+    description: The refusal of a placement request
+    type: object
+    properties:
+      - state: match_state
+      - reason: place_refusal_reason
+    rules:
+      - required: [state, reason]
+
+  upgrade_refusal_reason:
+    description: The reason a tower could not be upgraded
+    type: string
+    rules:
+      - enum: [no such tower, already at max tier, not enough gold]
+
+  upgrade_refusal:
+    description: The refusal of an upgrade request
+    type: object
+    properties:
+      - state: match_state
+      - reason: upgrade_refusal_reason
+    rules:
+      - required: [state, reason]
+
+  sell_refusal_reason:
+    description: The reason a tower could not be sold
+    type: string
+    rules:
+      - enum: [no such tower]
+
+  sell_refusal:
+    description: The refusal of a sale request
+    type: object
+    properties:
+      - state: match_state
+      - reason: sell_refusal_reason
+    rules:
+      - required: [state, reason]
+
+  start_match_request:
+    description: The request to start a new match
     type: object
     properties:
       - starting_lives: lives
-      - starting_gold: gold
-      - path_length: path_length
-    rules:
-      - required: [starting_lives, starting_gold, path_length]
 
   place_tower_request:
     description: The request to place a tower
     type: object
     properties:
-      - state: game_state
+      - state: match_state
+      - tower_type: tower_type
       - cell: cell
-      - kind: tower_kind
     rules:
-      - required: [state, cell, kind]
+      - required: [state, tower_type, cell]
+
+  upgrade_tower_request:
+    description: The request to upgrade a tower
+    type: object
+    properties:
+      - state: match_state
+      - tower_id: tower_id
+    rules:
+      - required: [state, tower_id]
 
   sell_tower_request:
     description: The request to sell a tower
     type: object
     properties:
-      - state: game_state
-      - cell: cell
+      - state: match_state
+      - tower_id: tower_id
     rules:
-      - required: [state, cell]
+      - required: [state, tower_id]
 
-  start_wave_request:
-    description: The request to start a wave
-    type: object
-    properties:
-      - state: game_state
-      - new_enemies: enemies
-    rules:
-      - required: [state, new_enemies]
-
-  tick_request:
+  advance_match_request:
     description: The request to advance the battle by one tick
     type: object
     properties:
-      - state: game_state
+      - state: match_state
     rules:
       - required: [state]
 
 rules:
-  fresh_start:
-    description: A fresh game keeps its starting lives, gold and path, and starts empty at the start of the battle
+  start_fresh:
+    description: A fresh match starts ongoing at wave 1 with the starting numbers and the wave-1 enemies
     rule: |-
-      output.lives == input.starting_lives && output.gold == input.starting_gold &&
-      output.tick_count == 0 && output.wave_number == 0 &&
-      size(output.path) == input.path_length &&
-      size(output.towers) == 0 && size(output.enemies) == 0
-    failure_message: A fresh game is not fresh
+      output.status == 'ongoing' &&
+      output.gold == 100 && output.lives == (has(input.starting_lives) ? input.starting_lives : 20) && output.wave == 1 &&
+      output.tick == 0 && output.next_tower_id == 1 &&
+      output.next_enemy_id == 1 + size(output.enemies) &&
+      size(output.towers) == 0 && size(output.path) > 0 && size(output.enemies) > 0
+    failure_message: A fresh match does not start ongoing at wave 1
 
-  fresh_specs:
-    description: "A fresh game carries its standard game: three tower kinds and three enemy kinds"
-    rule: size(output.tower_specs) == 3 && size(output.enemy_specs) == 3
-    failure_message: A fresh game does not carry its standard game
-
-  placed_reduces_the_gold:
+  placed_reduces_gold:
     description: Placing a tower reduces the gold by the cost of the tower
-    rule: output.gold == input.state.gold - input.state.tower_specs[input.kind].cost
+    rule: output.state.gold == input.state.gold - input.state.tower_specs[input.tower_type].cost
     failure_message: Placing a tower does not reduce the gold by its cost
 
-  placed_adds_the_tower:
-    description: Placing a tower adds a tier-1 tower at the cell, invested at the cost of the tower
-    rule: 'output.towers.exists(t, t.cell == input.cell && t.kind == input.kind && t.tier == 1 && t.invested == input.state.tower_specs[input.kind].cost)'
+  placed_adds_tower:
+    description: Placing a tower adds a tier-1 tower at the cell
+    rule: output.state.towers.exists(t, t.tower_id == input.state.next_tower_id && t.kind == input.tower_type && t.tier == 1 && t.cell == input.cell && t.invested == input.state.tower_specs[input.tower_type].cost)
     failure_message: The placed tower is not a tier-1 tower at the cell
 
-  placed_keeps_the_rest:
-    description: Placing a tower keeps the lives, the waves, the clock, the enemies and the other towers
+  placed_keeps_rest:
+    description: Placing a tower keeps the lives, the waves, the clock, the enemies, the other towers and the ids
     rule: |-
-      output.lives == input.state.lives && output.wave_number == input.state.wave_number &&
-      output.tick_count == input.state.tick_count &&
-      size(output.enemies) == size(input.state.enemies) &&
-      output.towers.filter(t, t.cell != input.cell) == input.state.towers
-    failure_message: Placing a tower changes more than the tower list and the gold
+      output.state.status == input.state.status && output.state.lives == input.state.lives &&
+      output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
+      output.state.enemies == input.state.enemies &&
+      output.state.towers.filter(t, t.tower_id != input.state.next_tower_id) == input.state.towers &&
+      output.state.path == input.state.path && output.state.cols == input.state.cols &&
+      output.state.rows == input.state.rows && output.state.next_enemy_id == input.state.next_enemy_id &&
+      output.state.next_tower_id == input.state.next_tower_id + 1
+    failure_message: Placing a tower changed more than the towers and the gold
 
-  refused_keeps_the_game:
-    description: A refusal keeps the lives, the gold, the clock, the waves, the enemies and the towers
+  placed_names_the_tower:
+    description: The result names the tower that was placed
+    rule: output.tower_id == input.state.next_tower_id
+    failure_message: The result names another tower
+
+  refused_keeps_the_match:
+    description: A refusal keeps the lives, the gold, the waves, the clock, the enemies, the towers and the ids
     rule: |-
-      output.lives == input.state.lives && output.gold == input.state.gold &&
-      output.wave_number == input.state.wave_number && output.tick_count == input.state.tick_count &&
-      output.enemies == input.state.enemies && output.towers == input.state.towers
-    failure_message: A refusal changed the game
+      output.state.status == input.state.status && output.state.gold == input.state.gold &&
+      output.state.lives == input.state.lives && output.state.wave == input.state.wave &&
+      output.state.tick == input.state.tick && output.state.enemies == input.state.enemies &&
+      output.state.towers == input.state.towers && output.state.next_tower_id == input.state.next_tower_id &&
+      output.state.next_enemy_id == input.state.next_enemy_id && output.state.path == input.state.path &&
+      output.state.cols == input.state.cols && output.state.rows == input.state.rows
+    failure_message: The refusal changed the match
+
+  place_reason_consistent:
+    description: The reason of a placement refusal matches the blocker
+    rule: |-
+      (input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && output.reason == 'out of board' ||
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && input.cell in input.state.path && output.reason == 'cell on path') ||
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !(input.cell in input.state.path) && input.state.towers.exists(t, t.cell == input.cell) && output.reason == 'occupied') ||
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !(input.cell in input.state.path) && !input.state.towers.exists(t, t.cell == input.cell) && input.state.gold < input.state.tower_specs[input.tower_type].cost && output.reason == 'not enough gold')
+    failure_message: The refusal reason does not name the blocker
+
+  upgraded_keeps_cell_and_kind:
+    description: Upgrading a tower keeps its cell and its kind
+    rule: |-
+      output.state.towers.exists(t, t.tower_id == input.tower_id && t.kind == input.state.towers.filter(x, x.tower_id == input.tower_id)[0].kind && t.cell == input.state.towers.filter(x, x.tower_id == input.tower_id)[0].cell)
+    failure_message: An upgraded tower lost its cell or its kind
+
+  upgraded_increments_tier:
+    description: Upgrading a tower raises its tier by one
+    rule: output.state.towers.exists(t, t.tower_id == input.tower_id && t.tier == input.state.towers.filter(x, x.tower_id == input.tower_id)[0].tier + 1)
+    failure_message: An upgraded tower did not raise its tier by one
+
+  upgraded_adds_invested:
+    description: Upgrading a tower adds the cost of the upgrade to the invested gold
+    rule: |-
+      output.state.towers.exists(t, t.tower_id == input.tower_id && t.invested == input.state.towers.filter(x, x.tower_id == input.tower_id)[0].invested + (input.state.towers.filter(x, x.tower_id == input.tower_id)[0].tier == 1 ? input.state.tower_specs[input.state.towers.filter(x, x.tower_id == input.tower_id)[0].kind].tier_cost_2 : input.state.tower_specs[input.state.towers.filter(x, x.tower_id == input.tower_id)[0].kind].tier_cost_3))
+    failure_message: An upgraded tower did not add its upgrade cost to the invested gold
+
+  upgraded_reduces_gold:
+    description: Upgrading a tower reduces the gold by the cost of the upgrade
+    rule: |-
+      output.state.gold == input.state.gold - (input.state.towers.filter(x, x.tower_id == input.tower_id)[0].tier == 1 ? input.state.tower_specs[input.state.towers.filter(x, x.tower_id == input.tower_id)[0].kind].tier_cost_2 : input.state.tower_specs[input.state.towers.filter(x, x.tower_id == input.tower_id)[0].kind].tier_cost_3)
+    failure_message: Upgrading a tower does not reduce the gold by its cost
+
+  upgraded_keeps_rest:
+    description: Upgrading a tower keeps the lives, the waves, the clock, the enemies and the other towers
+    rule: |-
+      output.state.status == input.state.status && output.state.lives == input.state.lives &&
+      output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
+      output.state.enemies == input.state.enemies &&
+      output.state.towers.filter(t, t.tower_id != input.tower_id) == input.state.towers.filter(x, x.tower_id != input.tower_id) &&
+      output.state.path == input.state.path && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
+      output.state.next_tower_id == input.state.next_tower_id && output.state.next_enemy_id == input.state.next_enemy_id
+    failure_message: Upgrading a tower changed more than the tier, the invested gold, the list and the gold
+
+  upgraded_names_the_tower:
+    description: The result names the tower that was upgraded
+    rule: output.tower_id == input.tower_id
+    failure_message: The result names another tower
+
+  upgrade_reason_consistent:
+    description: The reason of an upgrade refusal matches the blocker
+    rule: |-
+      (!input.state.towers.exists(t, t.tower_id == input.tower_id) && output.reason == 'no such tower') ||
+      (input.state.towers.exists(t, t.tower_id == input.tower_id) && input.state.towers.filter(t, t.tower_id == input.tower_id)[0].tier == 3 && output.reason == 'already at max tier') ||
+      (input.state.towers.exists(t, t.tower_id == input.tower_id) && input.state.towers.filter(t, t.tower_id == input.tower_id)[0].tier < 3 && output.state.gold == input.state.gold && output.reason == 'not enough gold')
+    failure_message: The refusal reason does not name the blocker
 
   sold_adds_the_refund:
     description: Selling a tower refunds half of the invested gold
-    rule: 'output.gold == input.state.gold + input.state.towers.filter(t, t.cell == input.cell)[0].invested / 2'
+    rule: output.state.gold == input.state.gold + input.state.towers.filter(t, t.tower_id == input.tower_id)[0].invested / 2
     failure_message: Selling a tower does not refund half of the invested gold
 
   sold_removes_the_tower:
-    description: Selling a tower removes the tower at the cell
-    rule: 'output.towers.filter(t, t.cell == input.cell) == [] && size(output.towers) == size(input.state.towers) - 1'
-    failure_message: The tower at the cell is still there
+    description: Selling a tower removes the tower
+    rule: |-
+      size(output.state.towers) == size(input.state.towers) - 1 &&
+      !output.state.towers.exists(t, t.tower_id == input.tower_id)
+    failure_message: The tower is still there
 
-  wave_started_increments_the_wave:
-    description: Starting a wave starts the next wave
-    rule: output.wave_number == input.state.wave_number + 1
-    failure_message: Starting a wave does not start the next wave
+  sold_keeps_rest:
+    description: Selling a tower keeps the lives, the waves, the clock, the enemies and the other towers
+    rule: |-
+      output.state.status == input.state.status && output.state.lives == input.state.lives &&
+      output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
+      output.state.enemies == input.state.enemies &&
+      output.state.towers.filter(t, t.tower_id != input.tower_id) == input.state.towers.filter(x, x.tower_id != input.tower_id) &&
+      output.state.path == input.state.path && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
+      output.state.next_tower_id == input.state.next_tower_id && output.state.next_enemy_id == input.state.next_enemy_id
+    failure_message: Selling a tower changed more than the tower and the gold
 
-  wave_started_appends_the_enemies:
-    description: Starting a wave appends the requested enemies
-    rule: output.enemies == input.state.enemies + input.new_enemies
-    failure_message: Starting a wave does not append the enemies
+  sold_names_the_tower:
+    description: The result names the tower that was sold
+    rule: output.tower_id == input.tower_id
+    failure_message: The result names another tower
 
-  wave_started_keeps_the_rest:
-    description: Starting a wave keeps the lives, the gold, the clock and the towers
-    rule: output.lives == input.state.lives && output.gold == input.state.gold && output.tick_count == input.state.tick_count && output.towers == input.state.towers
-    failure_message: Starting a wave changed too much
+  sell_reason_consistent:
+    description: The reason of a sale refusal matches the blocker
+    rule: |-
+      !input.state.towers.exists(t, t.tower_id == input.tower_id) && output.reason == 'no such tower'
+    failure_message: The refusal reason does not name the blocker
 
-  tick_advances_the_clock:
-    description: A tick advances the clock by one
-    rule: output.tick_count == input.state.tick_count + 1
-    failure_message: A tick does not advance the clock
+  advance_increments_tick:
+    description: An advance increments the tick by one
+    rule: output.tick == input.state.tick + 1
+    failure_message: An advance does not increment the tick
 
-  tick_keeps_the_board:
-    description: A tick keeps the path, the towers and the specs
-    rule: output.towers == input.state.towers && size(output.path) == size(input.state.path)
-    failure_message: A tick changed the board
+  advance_keeps_the_board:
+    description: An advance keeps the path, the board and the specs
+    rule: output.path == input.state.path && output.cols == input.state.cols && output.rows == input.state.rows && output.tower_specs == input.state.tower_specs && output.enemy_specs == input.state.enemy_specs
+    failure_message: An advance changed the board
 
-  tick_lives_do_not_rise:
-    description: A tick never raises the lives
+  advance_keeps_towers:
+    description: The towers keep their cell, kind and tier through the advance
+    rule: |-
+      output.towers.all(t, input.state.towers.exists(u, u.tower_id == t.tower_id && u.cell == t.cell && u.kind == t.kind && u.tier == t.tier)) &&
+      size(output.towers) == size(input.state.towers)
+    failure_message: An advance changed the towers
+
+  advance_lives_do_not_rise:
+    description: An advance never raises the lives
     rule: output.lives <= input.state.lives
-    failure_message: A tick raised the lives
+    failure_message: An advance raised the lives
 
-  tick_lives_stay_at_zero:
-    description: A tick never drops the lives below zero
-    rule: output.lives >= 0
-    failure_message: A tick dropped the lives below zero
-
-  tick_gold_does_not_fall:
-    description: A tick never spends the gold
+  advance_gold_does_not_fall:
+    description: An advance never spends the gold
     rule: output.gold >= input.state.gold
-    failure_message: A tick spent the gold
+    failure_message: An advance spent the gold
 
-  tick_enemies_do_not_grow:
-    description: A tick never produces enemies
-    rule: size(output.enemies) <= size(input.state.enemies)
-    failure_message: A tick produced enemies
+  advance_wave_is_valid:
+    description: An advance starts at most one new wave
+    rule: output.wave == input.state.wave || output.wave == input.state.wave + 1
+    failure_message: An advance skipped a wave
+
+  advance_status_is_valid:
+    description: An advance only ends the match when it is won or lost
+    rule: |-
+      output.status == input.state.status ||
+      (output.status == 'loss' && output.lives == 0) ||
+      (output.status == 'win' && output.wave == 10 && output.lives > 0 && size(output.enemies) == 0)
+    failure_message: An advance changed the status illegally
 
 operations:
-  new_game:
-    description: Start a new game
-    input: new_game_request
+  start_match:
+    description: Start a new match
+    input: start_match_request
     output:
-      - started: { value: game_state, rules: [fresh_start, fresh_specs] }
+      - started: { value: match_state, rules: [start_fresh] }
 
   place_tower:
     description: Place a tower on a cell of the board
     input: place_tower_request
     output:
-      - placed: { value: game_state, rules: [placed_reduces_the_gold, placed_adds_the_tower, placed_keeps_the_rest] }
-      - refused: { value: game_state, rules: [refused_keeps_the_game] }
+      - placed: { value: tower_result, rules: [placed_reduces_gold, placed_adds_tower, placed_keeps_rest, placed_names_the_tower] }
+      - refused: { value: place_refusal, rules: [refused_keeps_the_match, place_reason_consistent] }
+
+  upgrade_tower:
+    description: Upgrade a tower by one tier
+    input: upgrade_tower_request
+    output:
+      - upgraded: { value: tower_result, rules: [upgraded_keeps_cell_and_kind, upgraded_increments_tier, upgraded_adds_invested, upgraded_reduces_gold, upgraded_keeps_rest, upgraded_names_the_tower] }
+      - refused: { value: upgrade_refusal, rules: [refused_keeps_the_match, upgrade_reason_consistent] }
 
   sell_tower:
     description: Sell a placed tower for a refund
     input: sell_tower_request
     output:
-      - sold: { value: game_state, rules: [sold_adds_the_refund, sold_removes_the_tower] }
-      - refused: { value: game_state, rules: [refused_keeps_the_game] }
+      - sold: { value: tower_result, rules: [sold_adds_the_refund, sold_removes_the_tower, sold_keeps_rest, sold_names_the_tower] }
+      - refused: { value: sell_refusal, rules: [refused_keeps_the_match, sell_reason_consistent] }
 
-  start_wave:
-    description: Start a wave of enemies
-    input: start_wave_request
-    output:
-      - wave_started: { value: game_state, rules: [wave_started_increments_the_wave, wave_started_appends_the_enemies, wave_started_keeps_the_rest] }
-
-  tick:
+  advance_match:
     description: Advance the battle by one tick
-    input: tick_request
+    input: advance_match_request
     output:
-      - ticked: { value: game_state, rules: [tick_advances_the_clock, tick_keeps_the_board, tick_lives_do_not_rise, tick_lives_stay_at_zero, tick_gold_does_not_fall, tick_enemies_do_not_grow] }
+      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid] }
