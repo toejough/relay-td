@@ -1,0 +1,406 @@
+# The contract of the tower defense game.
+# After a change, run `npx urn-forge compile`, then `npx urn-forge verify`.
+manifest:
+  namespace: towerdef
+  domain: tower_defense
+  description: "The rules of the tower defense game: starting a game, placing and selling towers, starting a wave and advancing the battle by one tick"
+  version: 0.1.0
+
+definitions:
+  tower_kind:
+    description: The kind of a tower
+    type: string
+    rules:
+      - enum: [basic, sniper, splash]
+
+  enemy_kind:
+    description: The kind of an enemy
+    type: string
+    rules:
+      - enum: [runner, soldier, tank]
+
+  cell_col:
+    description: The column of a cell
+    type: integer
+    rules:
+      - minimum: 0
+
+  cell_row:
+    description: The row of a cell
+    type: integer
+    rules:
+      - minimum: 0
+
+  cell:
+    description: A cell of the board
+    type: object
+    properties:
+      - col: cell_col
+      - row: cell_row
+    rules:
+      - required: [col, row]
+
+  tower_tier:
+    description: The tier of a tower
+    type: integer
+    rules:
+      - minimum: 1
+      - maximum: 3
+
+  tower_invested:
+    description: The gold the player invested in a tower
+    type: integer
+    rules:
+      - minimum: 0
+
+  tower:
+    description: A tower on a cell
+    type: object
+    properties:
+      - cell: cell
+      - kind: tower_kind
+      - tier: tower_tier
+      - invested: tower_invested
+    rules:
+      - required: [cell, kind, tier, invested]
+
+  cost:
+    description: The cost of a tower kind, in gold
+    type: integer
+    rules:
+      - minimum: 0
+
+  damage:
+    description: The damage a tower kind deals per shot
+    type: integer
+    rules:
+      - minimum: 0
+
+  range:
+    description: The range of a tower kind, in cells
+    type: integer
+    rules:
+      - minimum: 1
+
+  rate:
+    description: The number of ticks between shots of a tower kind
+    type: integer
+    rules:
+      - minimum: 1
+
+  tower_spec:
+    description: The stats of a tower kind
+    type: object
+    properties:
+      - cost: cost
+      - damage: damage
+      - range: range
+      - rate: rate
+    rules:
+      - required: [cost, damage, range, rate]
+
+  spec_hp:
+    description: The life points of an enemy kind
+    type: integer
+    rules:
+      - minimum: 1
+
+  spec_speed:
+    description: The cells an enemy kind travels per tick
+    type: integer
+    rules:
+      - minimum: 1
+
+  spec_reward:
+    description: The gold an enemy kind gives when killed
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_spec:
+    description: The stats of an enemy kind
+    type: object
+    properties:
+      - hp: spec_hp
+      - speed: spec_speed
+      - reward: spec_reward
+    rules:
+      - required: [hp, speed, reward]
+
+  enemy_id:
+    description: The unique id of an enemy
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_hp:
+    description: The life points of an enemy
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy_position:
+    description: The cell of the path the enemy currently occupies
+    type: integer
+    rules:
+      - minimum: 0
+
+  enemy:
+    description: An enemy on the field
+    type: object
+    properties:
+      - id: enemy_id
+      - kind: enemy_kind
+      - hp: enemy_hp
+      - position: enemy_position
+    rules:
+      - required: [id, kind, hp, position]
+
+  path_length:
+    description: The number of cells of the path, which is always at least one
+    type: integer
+    rules:
+      - minimum: 1
+
+  path:
+    description: The cells of the path, in order
+    type: array
+    items: cell
+    rules:
+      - minItems: 1
+
+  towers:
+    description: The towers placed
+    type: array
+    items: tower
+
+  enemies:
+    description: The enemies on the field
+    type: array
+    items: enemy
+
+  tower_specs:
+    description: The stats of each tower kind
+    type: map
+    values: tower_spec
+
+  enemy_specs:
+    description: The stats of each enemy kind
+    type: map
+    values: enemy_spec
+
+  wave_number:
+    description: The number of waves started
+    type: integer
+    rules:
+      - minimum: 0
+
+  lives:
+    description: The number of lives the player has left
+    type: integer
+    rules:
+      - minimum: 0
+
+  gold:
+    description: The gold the player has
+    type: integer
+    rules:
+      - minimum: 0
+
+  tick_count:
+    description: The number of ticks since the start of the game
+    type: integer
+    rules:
+      - minimum: 0
+
+  game_state:
+    description: The state of the game
+    type: object
+    properties:
+      - wave_number: wave_number
+      - lives: lives
+      - gold: gold
+      - tick_count: tick_count
+      - path: path
+      - towers: towers
+      - enemies: enemies
+      - tower_specs: tower_specs
+      - enemy_specs: enemy_specs
+    rules:
+      - required: [wave_number, lives, gold, tick_count, path, towers, enemies, tower_specs, enemy_specs]
+
+  new_game_request:
+    description: The starting numbers of a new game
+    type: object
+    properties:
+      - starting_lives: lives
+      - starting_gold: gold
+      - path_length: path_length
+    rules:
+      - required: [starting_lives, starting_gold, path_length]
+
+  place_tower_request:
+    description: The request to place a tower
+    type: object
+    properties:
+      - state: game_state
+      - cell: cell
+      - kind: tower_kind
+    rules:
+      - required: [state, cell, kind]
+
+  sell_tower_request:
+    description: The request to sell a tower
+    type: object
+    properties:
+      - state: game_state
+      - cell: cell
+    rules:
+      - required: [state, cell]
+
+  start_wave_request:
+    description: The request to start a wave
+    type: object
+    properties:
+      - state: game_state
+      - new_enemies: enemies
+    rules:
+      - required: [state, new_enemies]
+
+  tick_request:
+    description: The request to advance the battle by one tick
+    type: object
+    properties:
+      - state: game_state
+    rules:
+      - required: [state]
+
+rules:
+  fresh_start:
+    description: A fresh game keeps its starting lives, gold and path, and starts empty at the start of the battle
+    rule: |-
+      output.lives == input.starting_lives && output.gold == input.starting_gold &&
+      output.tick_count == 0 && output.wave_number == 0 &&
+      size(output.path) == input.path_length &&
+      size(output.towers) == 0 && size(output.enemies) == 0
+    failure_message: A fresh game is not fresh
+
+  fresh_specs:
+    description: "A fresh game carries its standard game: three tower kinds and three enemy kinds"
+    rule: size(output.tower_specs) == 3 && size(output.enemy_specs) == 3
+    failure_message: A fresh game does not carry its standard game
+
+  placed_reduces_the_gold:
+    description: Placing a tower reduces the gold by the cost of the tower
+    rule: output.gold == input.state.gold - input.state.tower_specs[input.kind].cost
+    failure_message: Placing a tower does not reduce the gold by its cost
+
+  placed_adds_the_tower:
+    description: Placing a tower adds a tier-1 tower at the cell, invested at the cost of the tower
+    rule: 'output.towers.exists(t, t.cell == input.cell && t.kind == input.kind && t.tier == 1 && t.invested == input.state.tower_specs[input.kind].cost)'
+    failure_message: The placed tower is not a tier-1 tower at the cell
+
+  placed_keeps_the_rest:
+    description: Placing a tower keeps the lives, the waves, the clock, the enemies and the other towers
+    rule: |-
+      output.lives == input.state.lives && output.wave_number == input.state.wave_number &&
+      output.tick_count == input.state.tick_count &&
+      size(output.enemies) == size(input.state.enemies) &&
+      output.towers.filter(t, t.cell != input.cell) == input.state.towers
+    failure_message: Placing a tower changes more than the tower list and the gold
+
+  refused_keeps_the_game:
+    description: A refusal keeps the lives, the gold, the clock, the waves, the enemies and the towers
+    rule: |-
+      output.lives == input.state.lives && output.gold == input.state.gold &&
+      output.wave_number == input.state.wave_number && output.tick_count == input.state.tick_count &&
+      output.enemies == input.state.enemies && output.towers == input.state.towers
+    failure_message: A refusal changed the game
+
+  sold_adds_the_refund:
+    description: Selling a tower refunds half of the invested gold
+    rule: 'output.gold == input.state.gold + input.state.towers.filter(t, t.cell == input.cell)[0].invested / 2'
+    failure_message: Selling a tower does not refund half of the invested gold
+
+  sold_removes_the_tower:
+    description: Selling a tower removes the tower at the cell
+    rule: 'output.towers.filter(t, t.cell == input.cell) == [] && size(output.towers) == size(input.state.towers) - 1'
+    failure_message: The tower at the cell is still there
+
+  wave_started_increments_the_wave:
+    description: Starting a wave starts the next wave
+    rule: output.wave_number == input.state.wave_number + 1
+    failure_message: Starting a wave does not start the next wave
+
+  wave_started_appends_the_enemies:
+    description: Starting a wave appends the requested enemies
+    rule: output.enemies == input.state.enemies + input.new_enemies
+    failure_message: Starting a wave does not append the enemies
+
+  wave_started_keeps_the_rest:
+    description: Starting a wave keeps the lives, the gold, the clock and the towers
+    rule: output.lives == input.state.lives && output.gold == input.state.gold && output.tick_count == input.state.tick_count && output.towers == input.state.towers
+    failure_message: Starting a wave changed too much
+
+  tick_advances_the_clock:
+    description: A tick advances the clock by one
+    rule: output.tick_count == input.state.tick_count + 1
+    failure_message: A tick does not advance the clock
+
+  tick_keeps_the_board:
+    description: A tick keeps the path, the towers and the specs
+    rule: output.towers == input.state.towers && size(output.path) == size(input.state.path)
+    failure_message: A tick changed the board
+
+  tick_lives_do_not_rise:
+    description: A tick never raises the lives
+    rule: output.lives <= input.state.lives
+    failure_message: A tick raised the lives
+
+  tick_lives_stay_at_zero:
+    description: A tick never drops the lives below zero
+    rule: output.lives >= 0
+    failure_message: A tick dropped the lives below zero
+
+  tick_gold_does_not_fall:
+    description: A tick never spends the gold
+    rule: output.gold >= input.state.gold
+    failure_message: A tick spent the gold
+
+  tick_enemies_do_not_grow:
+    description: A tick never produces enemies
+    rule: size(output.enemies) <= size(input.state.enemies)
+    failure_message: A tick produced enemies
+
+operations:
+  new_game:
+    description: Start a new game
+    input: new_game_request
+    output:
+      - started: { value: game_state, rules: [fresh_start, fresh_specs] }
+
+  place_tower:
+    description: Place a tower on a cell of the board
+    input: place_tower_request
+    output:
+      - placed: { value: game_state, rules: [placed_reduces_the_gold, placed_adds_the_tower, placed_keeps_the_rest] }
+      - refused: { value: game_state, rules: [refused_keeps_the_game] }
+
+  sell_tower:
+    description: Sell a placed tower for a refund
+    input: sell_tower_request
+    output:
+      - sold: { value: game_state, rules: [sold_adds_the_refund, sold_removes_the_tower] }
+      - refused: { value: game_state, rules: [refused_keeps_the_game] }
+
+  start_wave:
+    description: Start a wave of enemies
+    input: start_wave_request
+    output:
+      - wave_started: { value: game_state, rules: [wave_started_increments_the_wave, wave_started_appends_the_enemies, wave_started_keeps_the_rest] }
+
+  tick:
+    description: Advance the battle by one tick
+    input: tick_request
+    output:
+      - ticked: { value: game_state, rules: [tick_advances_the_clock, tick_keeps_the_board, tick_lives_do_not_rise, tick_lives_stay_at_zero, tick_gold_does_not_fall, tick_enemies_do_not_grow] }
