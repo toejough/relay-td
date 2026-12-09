@@ -142,9 +142,12 @@ header h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1;
-  min-width: 11rem;
-  justify-content: center;
+  flex: 1 1 12rem;
+  min-width: 10rem;
+  max-width: 18rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 .speed-label {
   font-size: 0.62rem;

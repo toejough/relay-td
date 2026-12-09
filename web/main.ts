@@ -12,7 +12,8 @@ import {
 /* ------------------------------------------------------------------ *
  *  Configuration
  * ------------------------------------------------------------------ */
-const TICK_MS = 100;
+/** The new 1x baseline: a tick every 400 ms (half of the original 200 ms at 0.5x). */
+const TICK_MS = 400;
 
 /** Real interval between ticks, in ms, at the current speed multiplier. */
 function tickInterval(view: View): number {
@@ -102,7 +103,7 @@ function startMatch(): void {
     state: result.value,
     prev: null,
     tickStartedAt: performance.now(),
-    speedMult: 0.5,
+    speedMult: 1.0,
     paused: true,
     over: false,
     selectedKind: 'basic',
