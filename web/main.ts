@@ -13,6 +13,11 @@ import {
  *  Configuration
  * ------------------------------------------------------------------ */
 const TICK_MS = 100;
+
+/** Real interval between ticks, in ms, at the current speed multiplier. */
+function tickInterval(view: View): number {
+  return TICK_MS / view.speedMult;
+}
 const COLS = 20;
 const ROWS = 12;
 const CELL = 44;
@@ -45,6 +50,7 @@ interface View {
   state: MatchState;
   prev: MatchState | null;
   tickStartedAt: number;
+  speedMult: number;
   paused: boolean;
   over: boolean;
   selectedKind: TowerType;
@@ -74,6 +80,8 @@ const overlay = $('overlay');
 const overlayText = $('overlay-text');
 const againBtn = $<HTMLButtonElement>('again-btn');
 const newBtn = $<HTMLButtonElement>('new-btn');
+const speedRange = $<HTMLInputElement>('speed-range');
+const speedValue = $('speed-value');
 const pauseBtn = $<HTMLButtonElement>('pause-btn');
 const panel = $('panel');
 const panelTitle = $('panel-title');
@@ -94,6 +102,7 @@ function startMatch(): void {
     state: result.value,
     prev: null,
     tickStartedAt: performance.now(),
+    speedMult: 0.5,
     paused: true,
     over: false,
     selectedKind: 'basic',
@@ -103,6 +112,8 @@ function startMatch(): void {
     hoverCell: null,
   };
   overlay.classList.add('hidden');
+  speedRange.value = String(view.speedMult);
+  updateSpeedLabel();
   messageEl.textContent = 'Match started — build your towers';
 }
 
@@ -281,7 +292,7 @@ function interpolatedEnemy(enemy: MatchState['enemies'][number], r: number) {
 function draw(): void {
   const size = cellSize();
   const now = performance.now();
-  const r = Math.min(1, Math.max(0, (now - view.tickStartedAt) / TICK_MS));
+  const r = Math.min(1, Math.max(0, (now - view.tickStartedAt) / tickInterval(view)));
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -481,6 +492,20 @@ function updatePanel(): void {
   sellBtn.textContent = `Sell · ${refund}g`;
 }
 
+function updateSpeedLabel(): void {
+  speedValue.textContent = `${view.speedMult.toFixed(2)}x`;
+}
+
+speedRange.addEventListener('input', () => {
+  const n = Number(speedRange.value);
+  if (!Number.isFinite(n) || n <= 0) return;
+  view.speedMult = n;
+  view.tickStartedAt = performance.now();
+  startTimer();
+  updateSpeedLabel();
+  renderAndHUD();
+});
+
 /* ------------------------------------------------------------------ *
  *  Events and the render loop
  * ------------------------------------------------------------------ */
@@ -564,7 +589,7 @@ function startTimer(): void {
   tickTimer = window.setInterval(() => {
     if (view.paused || view.over) return;
     advance();
-  }, TICK_MS);
+  }, tickInterval(view));
 }
 
 startMatch();

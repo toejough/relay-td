@@ -138,6 +138,34 @@ header h1 {
 .pause-btn:hover { background: rgba(61, 245, 255, 0.10); }
 .pause-btn.paused { background: rgba(61, 245, 255, 0.16); }
 
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 11rem;
+  justify-content: center;
+}
+.speed-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.speed-control input[type="range"] {
+  flex: 1;
+  max-width: 7rem;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.speed-value {
+  min-width: 3ch;
+  text-align: right;
+  font-size: 0.9rem;
+  color: var(--cyan);
+  text-shadow: 0 0 9px rgba(61, 245, 255, 0.5);
+}
+
 .new-btn {
   padding: 8px 12px;
   border-radius: 999px;
