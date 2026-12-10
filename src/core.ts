@@ -35,6 +35,33 @@ const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   tank: { hp: 60, speed: 1, reward: 25 },
 };
 
+// The variant modes layered on top of the classic game. Each one is a single
+// mechanic; the classic rules underneath are untouched.
+type GameMode = 'classic' | 'chain' | 'rewind' | 'lava' | 'well';
+
+/** The 2x2 corner blocks of the corridor, found from the track itself. */
+function cornerBlocks(state: MatchState): Cell[][] {
+  const onTrack = (cell: Cell) =>
+    state.path.some((p) => sameCell(p, cell)) || state.passing_lane.some((p) => sameCell(p, cell));
+  const blocks: Cell[][] = [];
+  for (let col = 0; col + 1 < state.cols; col++) {
+    for (let row = 0; row + 1 < state.rows; row++) {
+      const cells = [{ col, row }, { col: col + 1, row }, { col, row: row + 1 }, { col: col + 1, row: row + 1 }];
+      if (cells.every(onTrack)) blocks.push(cells);
+    }
+  }
+  return blocks;
+}
+
+const LAVA_PERIOD = 6;
+const LAVA_DAMAGE = 20;
+const SCORCH_TICKS = 3;
+const REWIND_PERIOD = 5;
+const REWIND_CELLS = 3;
+const CHAIN_RADIUS = 2;
+const WELL_CELL: Cell = { col: 13, row: 7 };
+const WELL_RADIUS = 2;
+
 const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
   1: ['runner', 'runner', 'runner'],
   2: ['runner', 'soldier', 'runner', 'soldier'],
@@ -132,7 +159,7 @@ function spawnWave(wave: number, nextId: number): SpawnResult {
   return { enemies, nextId: id };
 }
 
-function freshState(startingLives: number = STARTING_LIVES): MatchState {
+function freshState(startingLives: number = STARTING_LIVES, mode: GameMode = 'classic'): MatchState {
   const { enemies, nextId } = spawnWave(1, 1);
   const corridor = buildCorridor();
   return {
@@ -151,6 +178,10 @@ function freshState(startingLives: number = STARTING_LIVES): MatchState {
     enemies,
     tower_specs: freshTowerSpecs(),
     enemy_specs: freshEnemySpecs(),
+    mode,
+    chain_hits: [],
+    lava_cells: [],
+    ...(mode === 'well' ? { well_cell: WELL_CELL } : {}),
   };
 }
 
@@ -265,8 +296,11 @@ function advance(state: MatchState): MatchState {
   let enemies = state.enemies.map((e) => ({ ...e }));
   const towers = state.towers.map((t) => ({ ...t }));
   const pathLength = state.path.length;
+  const mode: GameMode = state.mode ?? 'classic';
+  const chainHits: Cell[] = [];
 
-  // Fire the towers.
+  // Fire the towers. In chain mode the shot arcs through every enemy standing
+  // within two cells of a target, so one shot can hit a whole cluster.
   for (const tower of towers) {
     const spec = state.tower_specs[tower.kind];
     if (!spec) continue;
@@ -278,13 +312,47 @@ function advance(state: MatchState): MatchState {
       if (!cell) return false;
       return distanceFrom(cell, tower.cell) <= spec.range;
     });
-    if (tower.kind === 'splash') {
+    if (mode === 'chain' && targets.length > 0) {
+      const arcIds = new Set<number>();
+      for (const target of targets) {
+        const cell = enemyCell(state, target.position, target.lane);
+        if (!cell) continue;
+        for (const enemy of enemies) {
+          const other = enemyCell(state, enemy.position, enemy.lane);
+          if (other && distanceFrom(other, cell) <= CHAIN_RADIUS) {
+            arcIds.add(enemy.enemy_id);
+            chainHits.push(other);
+          }
+        }
+      }
+      for (const enemy of enemies) {
+        if (arcIds.has(enemy.enemy_id)) enemy.hp = enemy.hp - damage;
+      }
+    } else if (tower.kind === 'splash') {
       for (const enemy of targets) enemy.hp = enemy.hp - damage;
     } else if (targets.length > 0) {
       const best = targets.reduce((a, b) => (b.position > a.position ? b : a));
       best.hp = best.hp - damage;
     }
     tower.cooldown = spec.rate;
+  }
+
+  // Lava: every sixth tick a 2x2 block of the corridor erupts. Anything
+  // standing in it burns, and a tower beside the eruption is scorched quiet
+  // for a few ticks — nothing can be built on the track, so a tower is never
+  // in the lava itself, only next to it.
+  let lavaCells: Cell[] = [];
+  if (mode === 'lava' && tick % LAVA_PERIOD === 0) {
+    const blocks = cornerBlocks(state);
+    if (blocks.length > 0) lavaCells = blocks[((tick / LAVA_PERIOD) - 1) % blocks.length];
+    for (const enemy of enemies) {
+      const cell = enemyCell(state, enemy.position, enemy.lane);
+      if (cell && lavaCells.some((lava) => sameCell(lava, cell))) enemy.hp = enemy.hp - LAVA_DAMAGE;
+    }
+    for (const tower of towers) {
+      const beside = lavaCells.some((lava) => Math.abs(lava.col - tower.cell.col) + Math.abs(lava.row - tower.cell.row) <= 1);
+      if (beside) tower.cooldown = tower.cooldown + SCORCH_TICKS;
+    }
   }
 
   // Dead enemies are removed and their reward is collected.
@@ -299,6 +367,10 @@ function advance(state: MatchState): MatchState {
   }
   enemies = survivors;
 
+  // Time warp: every fifth tick the corridor runs backwards. The enemies are
+  // dragged back three cells and lose that tick's step entirely.
+  const draggedBack = mode === 'rewind' && tick % REWIND_PERIOD === 0;
+
   // Enemies advance along the corridor. Within a lane they never share a
   // cell: each enemy is clamped one cell behind the enemy ahead of it in the
   // same lane. Whenever a lane clamps an enemy, the other lane is tried in
@@ -309,7 +381,9 @@ function advance(state: MatchState): MatchState {
   const remaining: EnemyRecord[] = [];
   let lost = 0;
   for (const enemy of queue) {
-    const natural = enemy.position + (state.enemy_specs[enemy.kind]?.speed ?? 1);
+    const natural = draggedBack
+      ? Math.max(0, enemy.position - REWIND_CELLS)
+      : enemy.position + (state.enemy_specs[enemy.kind]?.speed ?? 1);
     const reachIn = (lane: 'main' | 'passing'): number => {
       const ahead = remaining
         .filter((e) => e.lane === lane && e.position > enemy.position)
@@ -330,6 +404,16 @@ function advance(state: MatchState): MatchState {
   enemies = remaining;
   lives = Math.max(0, lives - lost);
 
+  // Singularity: a black hole at the middle of the board swallows anything
+  // within two cells of it. Enemies it eats cost no lives - and the passing
+  // lane is the lane that runs closest to it.
+  if (mode === 'well') {
+    enemies = enemies.filter((enemy) => {
+      const cell = enemyCell(state, enemy.position, enemy.lane);
+      return !cell || distanceFrom(cell, WELL_CELL) > WELL_RADIUS;
+    });
+  }
+
   // The match is lost when lives hit zero.
   let status: MatchState['status'] = state.status;
   if (lives <= 0) {
@@ -349,11 +433,24 @@ function advance(state: MatchState): MatchState {
     }
   }
 
-  return { ...state, status, gold, lives, wave, tick, next_enemy_id: nextEnemyId, enemies, towers };
+  return {
+    ...state,
+    status,
+    gold,
+    lives,
+    wave,
+    tick,
+    next_enemy_id: nextEnemyId,
+    enemies,
+    towers,
+    mode,
+    chain_hits: mode === 'chain' ? chainHits : [],
+    lava_cells: lavaCells,
+  };
 }
 
 export const core = {
-  start_match: (input) => answer('started', freshState(input.starting_lives ?? STARTING_LIVES)),
+  start_match: (input) => answer('started', freshState(input.starting_lives ?? STARTING_LIVES, input.mode ?? 'classic')),
   place_tower: (input) => placeOn(input.state, input),
   upgrade_tower: (input) => upgradeTower(input.state, input),
   sell_tower: (input) => sellTower(input.state, input),

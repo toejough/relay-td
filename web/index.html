@@ -14,11 +14,29 @@
       <p class="subtitle">built with urn-forge — the rules are verified</p>
     </header>
 
+    <section class="mode-tabs panel" aria-label="Game mode">
+      <ui-tabs id="mode-tabs" default-value="classic">
+        <ui-tabs-list aria-label="Game mode">
+          <ui-tabs-tab value="classic"><button type="button">Classic</button></ui-tabs-tab>
+          <ui-tabs-tab value="chain"><button type="button">Chain Lightning</button></ui-tabs-tab>
+          <ui-tabs-tab value="rewind"><button type="button">Time Warp</button></ui-tabs-tab>
+          <ui-tabs-tab value="lava"><button type="button">Volcano</button></ui-tabs-tab>
+          <ui-tabs-tab value="well"><button type="button">Singularity</button></ui-tabs-tab>
+        </ui-tabs-list>
+        <ui-tabs-panel value="classic" class="mode-blurb">The game as it has always been: three towers, two lanes, ten waves.</ui-tabs-panel>
+        <ui-tabs-panel value="chain" class="mode-blurb">One shot chains to every enemy within two cells of a target — the arc jumps past the tower's own range.</ui-tabs-panel>
+        <ui-tabs-panel value="rewind" class="mode-blurb">Every fifth tick the corridor runs backwards and drags every enemy three cells back.</ui-tabs-panel>
+        <ui-tabs-panel value="lava" class="mode-blurb">Every sixth tick a 2x2 block of the track erupts: anything standing in it burns for 20, and a tower beside it is scorched quiet for three ticks.</ui-tabs-panel>
+        <ui-tabs-panel value="well" class="mode-blurb">A black hole at the centre of the board swallows anything within two cells of it — no lives lost, no gold earned.</ui-tabs-panel>
+      </ui-tabs>
+    </section>
+
     <section class="hud panel" aria-label="Match status">
       <div class="stat gold"><span class="label">Gold</span><span id="gold">0</span></div>
       <div class="stat lives"><span class="label">Lives</span><span id="lives">0</span></div>
       <div class="stat wave"><span class="label">Wave</span><span id="wave">0</span></div>
       <div class="stat tick"><span class="label">Tick</span><span id="tick">0</span></div>
+      <div class="stat mode"><span class="label">Mode</span><span id="mode-name">Classic</span></div>
       <div class="speed-control">
         <span class="speed-label" id="speed-label">Speed</span>
         <ui-slider id="speed-slider" default-value="1" min="0.25" max="4" step="0.25" aria-label="Game speed">

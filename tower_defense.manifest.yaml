@@ -4,7 +4,7 @@ manifest:
   namespace: towerdef
   domain: tower_defense
   description: "The rules of the tower defense match: a match starts, towers are placed, upgraded and sold, and the battle advances one tick at a time"
-  version: 0.2.0
+  version: 0.3.0
 
 definitions:
   tower_type:
@@ -59,6 +59,17 @@ definitions:
     type: string
     rules:
       - enum: [main, passing]
+
+  game_mode:
+    description: "The style of the match: the classic game, or one of the variant games layered on top of it"
+    type: string
+    rules:
+      - enum: [classic, chain, rewind, lava, well]
+
+  cell_list:
+    description: A list of cells, possibly empty
+    type: array
+    items: cell
 
   tower_tier:
     description: The tier of a tower, 1 to 3
@@ -283,6 +294,10 @@ definitions:
       - enemies: enemies
       - tower_specs: tower_specs
       - enemy_specs: enemy_specs
+      - mode: game_mode
+      - chain_hits: cell_list
+      - lava_cells: cell_list
+      - well_cell: cell
     rules:
       - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, passing_lane, towers, enemies, tower_specs, enemy_specs]
 
@@ -345,6 +360,7 @@ definitions:
     type: object
     properties:
       - starting_lives: lives
+      - mode: game_mode
 
   place_tower_request:
     description: The request to place a tower
@@ -548,6 +564,54 @@ rules:
     rule: output.gold >= input.state.gold
     failure_message: An advance spent the gold
 
+  advance_keeps_the_mode:
+    description: An advance never changes the mode of the match
+    rule: |-
+      (has(output.mode) ? output.mode : 'classic') == (has(input.state.mode) ? input.state.mode : 'classic')
+    failure_message: An advance changed the mode of the match
+
+  tower_keeps_the_mode:
+    description: Placing, upgrading or selling a tower never changes the mode of the match
+    rule: |-
+      (has(output.state.mode) ? output.state.mode : 'classic') == (has(input.state.mode) ? input.state.mode : 'classic')
+    failure_message: A tower action changed the mode of the match
+
+  classic_has_no_effects:
+    description: In the classic match there is no lava and no singularity
+    rule: |-
+      (has(output.mode) && output.mode != 'classic') ||
+      ((!has(output.lava_cells) || size(output.lava_cells) == 0) && !has(output.well_cell))
+    failure_message: The classic match carries a mode effect it should not have
+
+  arcs_only_in_chain_mode:
+    description: Chain arcs are recorded only in chain lightning mode
+    rule: |-
+      !has(output.chain_hits) || size(output.chain_hits) == 0 || (has(output.mode) && output.mode == 'chain')
+    failure_message: A match recorded chain arcs without being in chain mode
+
+  lava_is_a_two_by_two_block:
+    description: When lava erupts it covers a 2x2 block of cells that are part of the track
+    rule: |-
+      !has(output.lava_cells) || !has(output.mode) || output.mode != 'lava' ||
+      size(output.lava_cells) == 0 ||
+      (output.lava_cells.all(c, c in input.state.path || c in input.state.passing_lane) && size(output.lava_cells) == 4)
+    failure_message: Lava does not cover a 2x2 block of track cells
+
+  rewind_drags_enemies_back:
+    description: In time warp mode every fifth tick drags each enemy back instead of forward
+    rule: |-
+      !has(output.mode) || output.mode != 'rewind' || output.tick % 5 != 0 ||
+      output.enemies.all(f, input.state.enemies.exists(e, e.enemy_id == f.enemy_id && f.position <= e.position))
+    failure_message: The rewind did not drag the enemies back
+
+  singularity_is_central:
+    description: The singularity sits in the middle of the board and never on the track
+    rule: |-
+      !has(output.mode) || output.mode != 'well' ||
+      (has(output.well_cell) && output.well_cell.col == 13 && output.well_cell.row == 7 &&
+       !(output.well_cell in output.path) && !(output.well_cell in output.passing_lane))
+    failure_message: The singularity is not at the centre of the board off the track
+
   advance_wave_is_valid:
     description: An advance starts at most one new wave
     rule: output.wave == input.state.wave || output.wave == input.state.wave + 1
@@ -566,31 +630,31 @@ operations:
     description: Start a new match
     input: start_match_request
     output:
-      - started: { value: match_state, rules: [start_fresh] }
+      - started: { value: match_state, rules: [start_fresh, classic_has_no_effects, arcs_only_in_chain_mode, singularity_is_central] }
 
   place_tower:
     description: Place a tower on a cell of the board
     input: place_tower_request
     output:
-      - placed: { value: tower_result, rules: [placed_reduces_gold, placed_adds_tower, placed_keeps_rest, placed_names_the_tower] }
-      - refused: { value: place_refusal, rules: [refused_keeps_the_match, place_reason_consistent] }
+      - placed: { value: tower_result, rules: [placed_reduces_gold, placed_adds_tower, placed_keeps_rest, placed_names_the_tower, tower_keeps_the_mode] }
+      - refused: { value: place_refusal, rules: [refused_keeps_the_match, place_reason_consistent, tower_keeps_the_mode] }
 
   upgrade_tower:
     description: Upgrade a tower by one tier
     input: upgrade_tower_request
     output:
-      - upgraded: { value: tower_result, rules: [upgraded_keeps_cell_and_kind, upgraded_increments_tier, upgraded_adds_invested, upgraded_reduces_gold, upgraded_keeps_rest, upgraded_names_the_tower] }
-      - refused: { value: upgrade_refusal, rules: [refused_keeps_the_match, upgrade_reason_consistent] }
+      - upgraded: { value: tower_result, rules: [upgraded_keeps_cell_and_kind, upgraded_increments_tier, upgraded_adds_invested, upgraded_reduces_gold, upgraded_keeps_rest, upgraded_names_the_tower, tower_keeps_the_mode] }
+      - refused: { value: upgrade_refusal, rules: [refused_keeps_the_match, upgrade_reason_consistent, tower_keeps_the_mode] }
 
   sell_tower:
     description: Sell a placed tower for a refund
     input: sell_tower_request
     output:
-      - sold: { value: tower_result, rules: [sold_adds_the_refund, sold_removes_the_tower, sold_keeps_rest, sold_names_the_tower] }
-      - refused: { value: sell_refusal, rules: [refused_keeps_the_match, sell_reason_consistent] }
+      - sold: { value: tower_result, rules: [sold_adds_the_refund, sold_removes_the_tower, sold_keeps_rest, sold_names_the_tower, tower_keeps_the_mode] }
+      - refused: { value: sell_refusal, rules: [refused_keeps_the_match, sell_reason_consistent, tower_keeps_the_mode] }
 
   advance_match:
     description: Advance the battle by one tick
     input: advance_match_request
     output:
-      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid] }
+      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central] }

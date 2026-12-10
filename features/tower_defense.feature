@@ -552,3 +552,120 @@ Feature: Tower defense match
       | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minItems" of "passing_lane"
+  Scenario: A game state is rejected when the mode is unknown
+
+    When I check a "match_state" with:
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs | mode |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
+
+    Then the value is rejected by "enum" of "game_mode"
+
+  Scenario: A match can start in chain lightning mode
+
+    When I run "start_match" with:
+      | starting_lives | mode |
+      | 20 | chain |
+
+    Then the output is "started":
+      | status | gold | lives | wave | tick | mode | chain_hits | lava_cells |
+      | ongoing | 100 | 20 | 1 | 0 | chain | [] | [] |
+
+  Scenario: A match can start in time warp mode
+
+    When I run "start_match" with:
+      | starting_lives | mode |
+      | 20 | rewind |
+
+    Then the output is "started":
+      | status | wave | mode | chain_hits | lava_cells |
+      | ongoing | 1 | rewind | [] | [] |
+
+  Scenario: A match can start in volcano mode
+
+    When I run "start_match" with:
+      | starting_lives | mode |
+      | 20 | lava |
+
+    Then the output is "started":
+      | status | wave | mode | lava_cells |
+      | ongoing | 1 | lava | [] |
+
+  Scenario: A match can start in singularity mode
+
+    When I run "start_match" with:
+      | starting_lives | mode |
+      | 20 | well |
+
+    Then the output is "started":
+      | status | wave | mode | well_cell |
+      | ongoing | 1 | well | {"col":13,"row":7} |
+
+  Scenario: Chain lightning arcs through every enemy beside the target
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0}] | [{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":1,"lane":"main"},{"enemy_id":3,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | chain |
+
+    Then the output is "advanced":
+      | tick | mode | chain_hits | enemies |
+      | 1 | chain | [{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0}] | [{"enemy_id":3,"kind":"soldier","hp":15,"max_hp":25,"position":3,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":15,"max_hp":25,"position":1,"lane":"main"}] |
+
+  Scenario: The classic match keeps one shot on the leading enemy
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0}] | [{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":1,"lane":"main"},{"enemy_id":3,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+
+    Then the output is "advanced":
+      | tick | mode | chain_hits | enemies |
+      | 1 | classic | [] | [{"enemy_id":3,"kind":"soldier","hp":25,"max_hp":25,"position":3,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":1,"lane":"main"}] |
+
+  Scenario: Time warp drags every enemy back on the fifth tick
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
+      | ongoing | 100 | 20 | 1 | 4 | 1 | 2 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0},{"col":6,"row":0},{"col":7,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1},{"col":5,"row":1},{"col":6,"row":1},{"col":7,"row":1}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":5,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | rewind |
+
+    Then the output is "advanced":
+      | tick | mode | enemies |
+      | 5 | rewind | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] |
+
+  Scenario: Volcano lava erupts over a 2x2 block of the track every sixth tick
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
+      | ongoing | 100 | 20 | 1 | 5 | 1 | 2 | 20 | 12 | [{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0}] | [{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | lava |
+
+    Then the output is "advanced":
+      | tick | mode | lava_cells | enemies |
+      | 6 | lava | [{"col":1,"row":0},{"col":2,"row":0},{"col":1,"row":1},{"col":2,"row":1}] | [{"enemy_id":1,"kind":"soldier","hp":5,"max_hp":25,"position":1,"lane":"main"}] |
+
+  Scenario: The singularity swallows enemies near the middle of the board
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":8},{"col":14,"row":8},{"col":15,"row":8},{"col":16,"row":8}] | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":7} |
+
+    Then the output is "advanced":
+      | tick | mode | lives | enemies |
+      | 1 | well | 20 | [{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":3,"lane":"main"}] |
+
+  Scenario: Placing a tower keeps the mode of the match
+
+    When I run "place_tower" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | tower_type | cell.col | cell.row |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | chain | basic | 2 | 2 |
+
+    Then the output is "placed":
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | tower_id |
+      | ongoing | 50 | 20 | 1 | 0 | 2 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":2,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | chain | 1 |
+
+  Scenario: Lava beside a tower scorches it quiet for three extra ticks
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
+      | ongoing | 100 | 20 | 1 | 5 | 2 | 2 | 20 | 12 | [{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0}] | [{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":0,"row":1},"invested":50,"cooldown":2}] | [{"enemy_id":1,"kind":"tank","hp":60,"max_hp":60,"position":0,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | lava |
+
+    Then the output is "advanced":
+      | tick | mode | lava_cells | towers | enemies |
+      | 6 | lava | [{"col":1,"row":0},{"col":2,"row":0},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":0,"row":1},"invested":50,"cooldown":4}] | [{"enemy_id":1,"kind":"tank","hp":40,"max_hp":60,"position":1,"lane":"main"}] |

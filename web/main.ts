@@ -2,12 +2,14 @@
 // runOperation, so every transition of the game is proven by the contract.
 import '@ui-sdk/web/button';
 import '@ui-sdk/web/slider';
+import '@ui-sdk/web/tabs';
 
 import { core } from '../src/core';
 
 import {
   runOperation,
   type Cell,
+  type GameMode,
   type MatchState,
   type TowerRecord,
   type TowerType,
@@ -34,6 +36,27 @@ const TOWER_COLOR: Record<TowerType, string> = {
   splash: '#ff3df0',
 };
 
+/** The classic game, plus the four variant modes layered on top of it. */
+const MODE_NAME: Record<GameMode, string> = {
+  classic: 'Classic',
+  chain: 'Chain Lightning',
+  rewind: 'Time Warp',
+  lava: 'Volcano',
+  well: 'Singularity',
+};
+const MODE_ACCENT: Record<GameMode, string> = {
+  classic: '#3df5ff',
+  chain: '#ffd36b',
+  rewind: '#7ec8ff',
+  lava: '#ff6b28',
+  well: '#ff3df0',
+};
+/** The same numbers the core uses for the variant modes. */
+const CHAIN_RADIUS = 2;
+const LAVA_PERIOD = 6;
+const REWIND_PERIOD = 5;
+const WELL_RADIUS = 2;
+
 /* ------------------------------------------------------------------ *
  *  View state
  * ------------------------------------------------------------------ */
@@ -43,6 +66,7 @@ interface Tracer {
   readonly toCol: number;
   readonly toRow: number;
   readonly born: number;
+  readonly color: string;
 }
 
 interface Burst {
@@ -58,6 +82,7 @@ interface View {
   speedMult: number;
   paused: boolean;
   over: boolean;
+  mode: GameMode;
   selectedKind: TowerType;
   selectedTowerId: number | null;
   tracers: Tracer[];
@@ -94,6 +119,11 @@ const panelDetail = $('panel-detail');
 const upgradeBtn = $<HTMLElement>('upgrade-btn');
 const sellBtn = $<HTMLElement>('sell-btn');
 const towerButtons = Array.from(document.querySelectorAll<HTMLElement>('ui-button.tower-btn'));
+const modeTabs = $<HTMLElement>('mode-tabs') as HTMLElement & {
+  value: string;
+  addEventListener: (type: string, handler: (event: Event) => void) => void;
+};
+const modeNameEl = $('mode-name');
 
 function innerButton(wrapper: HTMLElement): HTMLButtonElement {
   const btn = wrapper.querySelector('button');
@@ -106,8 +136,8 @@ let view: View;
 /* ------------------------------------------------------------------ *
  *  Game actions — every one goes through runOperation
  * ------------------------------------------------------------------ */
-function startMatch(): void {
-  const result = runOperation(core, 'start_match', {});
+function startMatch(mode: GameMode = 'classic'): void {
+  const result = runOperation(core, 'start_match', { mode });
   if (!result.ok) throw new Error(`start_match failed: ${result.failures.map((f) => f.failure_message).join('; ')}`);
   view = {
     state: result.value,
@@ -116,16 +146,27 @@ function startMatch(): void {
     speedMult: 1.0,
     paused: true,
     over: false,
+    mode,
     selectedKind: 'basic',
     selectedTowerId: null,
     tracers: [],
     bursts: [],
     hoverCell: null,
   };
+  document.body.style.setProperty('--mode-accent', MODE_ACCENT[mode]);
+  modeNameEl.textContent = MODE_NAME[mode];
   overlay.classList.add('hidden');
   speedSlider.value = view.speedMult;
   updateSpeedLabel();
-  messageEl.textContent = 'Match started — build your towers';
+  messageEl.textContent = mode === 'classic'
+    ? 'Match started — build your towers'
+    : `${MODE_NAME[mode]} — new match, same rules, one wild twist`;
+}
+
+function selectMode(mode: GameMode): void {
+  startMatch(mode);
+  updatePauseButton();
+  renderAndHUD();
 }
 
 function advance(): void {
@@ -242,12 +283,35 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
     });
     if (targets.length === 0) continue;
     // Splash hits every enemy in range, so every one gets a tracer line;
-    // basic and sniper hit only the furthest-advanced one.
-    const hit = tower.kind === 'splash' ? targets : [targets.reduce((a, b) => (b.position > a.position ? b : a))];
+    // basic and sniper hit only the furthest-advanced one. Chain lightning
+    // arcs from the target to every enemy within two cells of it, which can
+    // reach further than the tower itself.
+    const mode = next.mode ?? 'classic';
+    let hit: MatchState['enemies'];
+    let color = tower.kind === 'splash' ? '#ff3df0' : '#ff3df0';
+    if (mode === 'chain') {
+      const arc = new Set<number>();
+      for (const target of targets) {
+        const cell = enemyCellOf(prev, target.position, target.lane);
+        if (!cell) continue;
+        for (const enemy of prev.enemies) {
+          const other = enemyCellOf(prev, enemy.position, enemy.lane);
+          if (other && Math.abs(other.col - cell.col) + Math.abs(other.row - cell.row) <= CHAIN_RADIUS) {
+            arc.add(enemy.enemy_id);
+          }
+        }
+      }
+      hit = prev.enemies.filter((enemy) => arc.has(enemy.enemy_id));
+      color = '#3df5ff';
+    } else if (tower.kind === 'splash') {
+      hit = targets;
+    } else {
+      hit = [targets.reduce((a, b) => (b.position > a.position ? b : a))];
+    }
     for (const target of hit) {
       const cell = enemyCellOf(prev, target.position, target.lane);
       if (!cell) continue;
-      view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now });
+      view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now, color });
     }
   }
   for (const enemy of prev.enemies) {
@@ -346,6 +410,15 @@ function draw(): void {
     }
   }
 
+  // Mode effects — the one wild feature of each variant tab.
+  const mode = view.mode;
+  if (mode === 'lava') {
+    const cells = view.state.lava_cells ?? [];
+    drawLava(size, now, cells.length > 0 ? 1 : 0.55, cells.length > 0 ? cells : view.prev?.lava_cells ?? []);
+  }
+  if (mode === 'well') drawSingularity(size, now);
+  if (mode === 'rewind') drawWarp(size, now);
+
   // Hover highlight
   if (view.hoverCell) {
     const cell = view.hoverCell;
@@ -380,13 +453,20 @@ function draw(): void {
     const cx = (tower.cell.col + 0.5) * size;
     const cy = (tower.cell.row + 0.5) * size;
     const color = TOWER_COLOR[tower.kind];
+    const spec = view.state.tower_specs[tower.kind];
+    const scorched = mode === 'lava' && spec != null && tower.cooldown > spec.rate;
     ctx.fillStyle = '#0e0718';
     ctx.beginPath(); ctx.arc(cx, cy, size * 0.34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 12;
+    ctx.fillStyle = scorched ? '#8b5a2b' : color;
+    ctx.shadowColor = scorched ? '#ff6b28' : color;
+    ctx.shadowBlur = scorched ? 4 : 12;
     ctx.beginPath(); ctx.arc(cx, cy, size * 0.22, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
+    if (scorched) {
+      ctx.strokeStyle = '#ff6b28';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, size * 0.32, 0, Math.PI * 2); ctx.stroke();
+    }
     // tier pips
     ctx.fillStyle = '#0e0718';
     ctx.font = `bold ${Math.max(9, size * 0.22)}px ui-monospace, monospace`;
@@ -436,12 +516,14 @@ function draw(): void {
     const y1 = (tracer.fromRow + 0.5) * size;
     const x2 = (tracer.toCol + 0.5) * size;
     const y2 = (tracer.toRow + 0.5) * size;
-    ctx.strokeStyle = `rgba(255, 61, 240, ${alpha})`;
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = tracer.color;
     ctx.lineWidth = 2;
-    ctx.shadowColor = '#ff3df0';
+    ctx.shadowColor = tracer.color;
     ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
   }
   view.tracers = view.tracers.filter((t) => now - t.born < 350);
 
@@ -467,6 +549,77 @@ function enemyColor(kind: string): string {
   if (kind === 'tank') return '#ff5d7a';
   if (kind === 'soldier') return '#ffd36b';
   return '#7ec8ff';
+}
+
+/** Volcano: the erupted 2x2 block of the corridor, glowing and bubbling. */
+function drawLava(size: number, now: number, alpha: number, cells: Cell[]): void {
+  if (cells.length === 0) return;
+  const pulse = 0.5 + 0.5 * Math.sin(now / 220);
+  for (const cell of cells) {
+    const x = cell.col * size + 1;
+    const y = cell.row * size + 1;
+    const w = size - 2;
+    const h = size - 2;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#6a1a0c';
+    roundRect(x, y, w, h, 6);
+    ctx.fillStyle = `rgba(255, 107, 40, ${(0.3 + 0.5 * pulse).toFixed(3)})`;
+    roundRect(x + 3, y + 3, w - 6, h - 6, 5);
+    ctx.fillStyle = `rgba(255, 224, 150, ${(0.4 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h / 2, size * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+/** Singularity: the black hole at the centre of the board and its pull radius. */
+function drawSingularity(size: number, now: number): void {
+  const well = view.state.well_cell;
+  if (!well) return;
+  const cx = (well.col + 0.5) * size;
+  const cy = (well.row + 0.5) * size;
+  ctx.fillStyle = 'rgba(255, 61, 240, 0.10)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, WELL_RADIUS * size, 0, Math.PI * 2);
+  ctx.fill();
+  const spin = (now / 900) % (Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255, 61, 240, 0.6)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * (0.32 + i * 0.11), spin + i, spin + i + 2.1);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#05030c';
+  ctx.shadowColor = '#ff3df0';
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+/** Time warp: chevrons along the corridor pointing the way the enemies are dragged. */
+function drawWarp(size: number, now: number): void {
+  const justRewound = view.state.tick % REWIND_PERIOD === 0;
+  const pulse = justRewound ? 1 : Math.max(0.25, 1 - (now - view.tickStartedAt) / 900);
+  ctx.strokeStyle = `rgba(126, 200, 255, ${0.2 + 0.45 * pulse})`;
+  ctx.lineWidth = 2;
+  for (let i = 1; i < view.state.path.length; i++) {
+    const cell = view.state.path[i];
+    const back = view.state.path[i - 1];
+    const dx = back.col - cell.col;
+    const dy = back.row - cell.row;
+    const cx = (cell.col + 0.5) * size;
+    const cy = (cell.row + 0.5) * size;
+    const len = size * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * len, cy + dy * len);
+    ctx.lineTo(cx - dy * len * 0.6, cy + dx * len * 0.6);
+    ctx.lineTo(cx + dy * len * 0.6, cy - dx * len * 0.6);
+    ctx.stroke();
+  }
 }
 
 function roundRect(x: number, y: number, w: number, h: number, r: number): void {
@@ -541,6 +694,14 @@ speedSlider.addEventListener('valuechange', (event) => {
   renderAndHUD();
 });
 
+modeTabs.addEventListener('valuechange', (event) => {
+  const detail = (event as CustomEvent).detail as { value: string };
+  const value = String(detail?.value ?? 'classic');
+  const mode: GameMode = MODE_NAME[value] ? (value as GameMode) : 'classic';
+  if (mode === view.mode) return;
+  selectMode(mode);
+});
+
 /* ------------------------------------------------------------------ *
  *  Events and the render loop
  * ------------------------------------------------------------------ */
@@ -609,8 +770,8 @@ function updatePauseButton(): void {
   pauseBtn.classList.toggle('paused', view.paused);
 }
 
-innerButton(newBtn).addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
-innerButton(againBtn).addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+innerButton(newBtn).addEventListener('click', () => { startMatch(view.mode); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+innerButton(againBtn).addEventListener('click', () => { startMatch(view.mode); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
 
 function rafLoop(): void {
   renderAndHUD();
