@@ -5,6 +5,34 @@ This project keeps each domain in a contract, `<domain>.manifest.yaml`, with urn
 The reference of urn-forge is `node_modules/urn-forge/AGENTS.md`: the manifest, the rule language, the steps and each code with its fix.
 Read it before you change the contract.
 
+## Large requests and progress tracking
+
+When a request bundles several outcomes, break it into manageable parts before
+trying to solve the whole bundle. Keep the user's overall goal, constraints,
+priorities and approvals intact. A breakdown does not authorize more scope or
+require the user to approve routine steps again.
+
+Maintain a short, visible checklist using the session's task tracker when
+available, or a concise progress note otherwise. Record each requested outcome,
+its status (pending, in progress, blocked or done), the next concrete step, and
+any unresolved question that actually affects the work. Preserve that checkpoint
+across compaction and resumption. Mark an outcome done only when there is an
+observable result appropriate to it; distinguish partial progress from completion.
+
+Work on one manageable part at a time, or independent parts together when that
+helps. A part may be exploration, a question, research, analysis, a proposal,
+an implementation or verification. It need not involve changing files or running
+tests. Produce something useful and inspectable before elaborating the next part,
+and give a short update when the result, blocker or direction changes.
+
+If a part consumes its response allowance without producing a useful response
+or action, break that part down further. Use the existing checkpoint and findings
+rather than restarting the whole request or repeating the same plan. Choose a
+smaller next step, produce its result, and update the checklist. If a bounded
+recovery still cannot progress, explain the specific blocker and what input or
+change is needed; do not silently repeat the same attempt. Respect a request to
+stay in discussion, wait for an answer, or stop at a checkpoint.
+
 ## The loop
 
 1. Change the contract of the domain in its `<domain>.manifest.yaml`.
@@ -41,3 +69,13 @@ Do not continue on your own when:
 - a rule of the request cannot be written in the rule language of urn-forge.
 
 Say what you found, what you propose, and what the person must decide.
+
+## Check-in questions
+
+When the human asks a status or check-in question ("how's it going?", "what's pending?", "where are you?"), answer it directly and stop before starting new work. Confirm the state of each pending request and finish or report it before beginning the next phase.
+
+If a user request arrives after the current turn, address it or report it before doing unrelated work.
+
+## ui-sdk
+
+The web shell uses ui-sdk (`@ui-sdk/web`, `@ui-sdk/core`) for its interactive controls. Before using ui-sdk, read `node_modules/@ui-sdk/web/docs/llms.txt`; to build a new component, search `node_modules/@ui-sdk/web/docs/core.md` by heading and read `rendering.md` next to it.

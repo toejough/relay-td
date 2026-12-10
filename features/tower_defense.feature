@@ -598,7 +598,7 @@ Feature: Tower defense match
 
     Then the output is "started":
       | status | wave | mode | well_cell |
-      | ongoing | 1 | well | {"col":13,"row":7} |
+      | ongoing | 1 | well | {"col":13,"row":8} |
 
   Scenario: Chain lightning arcs through every enemy beside the target
 
@@ -644,7 +644,7 @@ Feature: Tower defense match
 
     When I run "advance_match" with:
       | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":8},{"col":14,"row":8},{"col":15,"row":8},{"col":16,"row":8}] | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":7} |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":8} |
 
     Then the output is "advanced":
       | tick | mode | lives | enemies |

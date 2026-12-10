@@ -59,7 +59,9 @@ const SCORCH_TICKS = 3;
 const REWIND_PERIOD = 5;
 const REWIND_CELLS = 3;
 const CHAIN_RADIUS = 2;
-const WELL_CELL: Cell = { col: 13, row: 7 };
+// The singularity sits in the pocket the corridor encloses, one cell off the
+// track, so its two-cell pull still reaches whole tiles of the lane below it.
+const WELL_CELL: Cell = { col: 13, row: 8 };
 const WELL_RADIUS = 2;
 
 const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
