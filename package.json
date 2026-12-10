@@ -16,6 +16,8 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/web": "^0.1.0-beta.23",
     "urn-forge": "file:vendor/urn-forge-0.6.0.tgz"
   },
   "devDependencies": {

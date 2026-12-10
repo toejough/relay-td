@@ -19,24 +19,32 @@
       <div class="stat lives"><span class="label">Lives</span><span id="lives">0</span></div>
       <div class="stat wave"><span class="label">Wave</span><span id="wave">0</span></div>
       <div class="stat tick"><span class="label">Tick</span><span id="tick">0</span></div>
-      <label class="speed-control" for="speed-range">
-        <span class="speed-label">Speed</span>
-        <input id="speed-range" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Game speed">
+      <div class="speed-control">
+        <span class="speed-label" id="speed-label">Speed</span>
+        <ui-slider id="speed-slider" default-value="1" min="0.25" max="4" step="0.25" aria-label="Game speed">
+          <ui-slider-value></ui-slider-value>
+          <ui-slider-control>
+            <ui-slider-track>
+              <ui-slider-indicator></ui-slider-indicator>
+              <ui-slider-thumb aria-label="Game speed"></ui-slider-thumb>
+            </ui-slider-track>
+          </ui-slider-control>
+        </ui-slider>
         <span id="speed-value" class="speed-value">1.00x</span>
-      </label>
-      <button id="pause-btn" type="button" class="pause-btn">Resume</button>
-      <button id="new-btn" type="button" class="new-btn">New game</button>
+      </div>
+      <ui-button id="pause-btn" class="pause-btn"><button type="button">Resume</button></ui-button>
+      <ui-button id="new-btn" class="new-btn"><button type="button">New game</button></ui-button>
     </section>
 
     <nav class="tower-bar panel" aria-label="Choose a tower">
-      <button data-kind="basic" class="tower-btn" type="button"><strong>Basic</strong><small>50 gold</small></button>
-      <button data-kind="sniper" class="tower-btn" type="button"><strong>Sniper</strong><small>100 gold</small></button>
-      <button data-kind="splash" class="tower-btn" type="button"><strong>Splash</strong><small>85 gold</small></button>
+      <ui-button data-kind="basic" class="tower-btn"><button type="button"><strong>Basic</strong><small>50 gold</small></button></ui-button>
+      <ui-button data-kind="sniper" class="tower-btn"><button type="button"><strong>Sniper</strong><small>100 gold</small></button></ui-button>
+      <ui-button data-kind="splash" class="tower-btn"><button type="button"><strong>Splash</strong><small>85 gold</small></button></ui-button>
     </nav>
 
     <div class="board-wrap">
       <canvas id="board" width="880" height="528" aria-label="Tower defense board"></canvas>
-      <div id="overlay" class="overlay hidden"><p id="overlay-text"></p><button id="again-btn" type="button">Play again</button></div>
+      <div id="overlay" class="overlay hidden"><p id="overlay-text"></p><ui-button id="again-btn" class="again-btn"><button type="button">Play again</button></ui-button></div>
     </div>
 
     <section id="panel" class="panel panel-hidden" aria-live="polite" aria-label="Selected tower">
@@ -44,8 +52,8 @@
         <strong id="panel-title">No tower selected</strong>
         <span id="panel-detail">Click a placed tower to inspect it</span>
       </div>
-      <button id="upgrade-btn" type="button" disabled>Upgrade</button>
-      <button id="sell-btn" type="button" disabled>Sell</button>
+      <ui-button id="upgrade-btn" disabled><button type="button">Upgrade</button></ui-button>
+      <ui-button id="sell-btn" disabled><button type="button">Sell</button></ui-button>
     </section>
 
     <p id="message" class="message" aria-live="polite"></p>

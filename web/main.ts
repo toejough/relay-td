@@ -1,5 +1,8 @@
 // The web layer of the tower defense game. It talks to the game only through
 // runOperation, so every transition of the game is proven by the contract.
+import '@ui-sdk/web/button';
+import '@ui-sdk/web/slider';
+
 import { core } from '../src/core';
 
 import {
@@ -80,17 +83,23 @@ const tickEl = $('tick');
 const messageEl = $('message');
 const overlay = $('overlay');
 const overlayText = $('overlay-text');
-const againBtn = $<HTMLButtonElement>('again-btn');
-const newBtn = $<HTMLButtonElement>('new-btn');
-const speedRange = $<HTMLInputElement>('speed-range');
+const againBtn = $<HTMLElement>('again-btn');
+const newBtn = $<HTMLElement>('new-btn');
+const speedSlider = $<HTMLElement>('speed-slider') as HTMLElement & { value: number; addEventListener: (t: string, h: (e: Event) => void) => void };
 const speedValue = $('speed-value');
-const pauseBtn = $<HTMLButtonElement>('pause-btn');
+const pauseBtn = $<HTMLElement>('pause-btn');
 const panel = $('panel');
 const panelTitle = $('panel-title');
 const panelDetail = $('panel-detail');
-const upgradeBtn = $<HTMLButtonElement>('upgrade-btn');
-const sellBtn = $<HTMLButtonElement>('sell-btn');
-const towerButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tower-btn'));
+const upgradeBtn = $<HTMLElement>('upgrade-btn');
+const sellBtn = $<HTMLElement>('sell-btn');
+const towerButtons = Array.from(document.querySelectorAll<HTMLElement>('ui-button.tower-btn'));
+
+function innerButton(wrapper: HTMLElement): HTMLButtonElement {
+  const btn = wrapper.querySelector('button');
+  if (!btn) throw new Error('missing inner button');
+  return btn;
+}
 
 let view: View;
 
@@ -114,7 +123,7 @@ function startMatch(): void {
     hoverCell: null,
   };
   overlay.classList.add('hidden');
-  speedRange.value = String(view.speedMult);
+  speedSlider.value = view.speedMult;
   updateSpeedLabel();
   messageEl.textContent = 'Match started — build your towers';
 }
@@ -498,17 +507,18 @@ function updatePanel(): void {
     ? `Invested ${invested} gold · max tier · refund ${refund}`
     : `Invested ${invested} gold · upgrade to ${cost} · refund ${refund}`;
   upgradeBtn.disabled = cost == null || view.state.gold < cost;
-  upgradeBtn.textContent = cost == null ? 'Max tier' : `Upgrade · ${cost}g`;
+  innerButton(upgradeBtn).textContent = cost == null ? 'Max tier' : `Upgrade · ${cost}g`;
   sellBtn.disabled = false;
-  sellBtn.textContent = `Sell · ${refund}g`;
+  innerButton(sellBtn).textContent = `Sell · ${refund}g`;
 }
 
 function updateSpeedLabel(): void {
   speedValue.textContent = `${view.speedMult.toFixed(2)}x`;
 }
 
-speedRange.addEventListener('input', () => {
-  const n = Number(speedRange.value);
+speedSlider.addEventListener('valuechange', (event) => {
+  const detail = (event as CustomEvent).detail as { value: number };
+  const n = Number(detail?.value);
   if (!Number.isFinite(n) || n <= 0) return;
   view.speedMult = n;
   view.tickStartedAt = performance.now();
@@ -560,7 +570,7 @@ canvas.addEventListener('mouseleave', () => {
 });
 
 towerButtons.forEach((btn) =>
-  btn.addEventListener('click', () => {
+  innerButton(btn).addEventListener('click', () => {
     const kind = btn.dataset.kind as TowerType | undefined;
     if (!kind) return;
     const spec = view.state.tower_specs[kind];
@@ -570,9 +580,9 @@ towerButtons.forEach((btn) =>
   }),
 );
 
-upgradeBtn.addEventListener('click', () => { upgradeSelected(); });
-sellBtn.addEventListener('click', () => { sellSelected(); });
-pauseBtn.addEventListener('click', () => {
+innerButton(upgradeBtn).addEventListener('click', () => { upgradeSelected(); });
+innerButton(sellBtn).addEventListener('click', () => { sellSelected(); });
+innerButton(pauseBtn).addEventListener('click', () => {
   if (view.over) return;
   view.paused = !view.paused;
   view.tickStartedAt = performance.now();
@@ -581,12 +591,12 @@ pauseBtn.addEventListener('click', () => {
 });
 
 function updatePauseButton(): void {
-  pauseBtn.textContent = view.paused ? 'Resume' : 'Pause';
+  innerButton(pauseBtn).textContent = view.paused ? 'Resume' : 'Pause';
   pauseBtn.classList.toggle('paused', view.paused);
 }
 
-newBtn.addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
-againBtn.addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+innerButton(newBtn).addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
+innerButton(againBtn).addEventListener('click', () => { startMatch(); showMessage('New game'); updatePauseButton(); renderAndHUD(); });
 
 function rafLoop(): void {
   renderAndHUD();
@@ -608,3 +618,4 @@ startTimer();
 updatePauseButton();
 renderAndHUD();
 requestAnimationFrame(rafLoop);
+

@@ -1,3 +1,6 @@
+/* ui-sdk wrappers */
+ui-button { display: contents; }
+
 :root {
   color-scheme: dark;
   --bg: #0d0618;
@@ -105,7 +108,8 @@ header h1 {
 .tower-bar {
   margin-bottom: 10px;
 }
-.tower-btn {
+ui-button.tower-btn > button {
+  width: 100%;
   flex: 1;
   padding: 10px 8px;
   border-radius: 10px;
@@ -118,12 +122,12 @@ header h1 {
   text-align: center;
   transition: transform 0.08s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
-.tower-btn small { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 3px; letter-spacing: 0.04em; }
-.tower-btn.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset, 0 0 14px rgba(61, 245, 255, 0.35); }
-.tower-btn:disabled, .tower-btn.dimmed { opacity: 0.38; cursor: not-allowed; }
-.tower-btn:not(:disabled):hover { transform: translateY(-1px); }
+ui-button.tower-btn > button small { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 3px; letter-spacing: 0.04em; }
+ui-button.tower-btn.selected > button { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset, 0 0 14px rgba(61, 245, 255, 0.35); }
+ui-button.tower-btn[disabled] > button, ui-button.tower-btn.dimmed > button { opacity: 0.38; cursor: not-allowed; }
+ui-button.tower-btn:not([disabled]) > button:hover { transform: translateY(-1px); }
 
-.pause-btn {
+ui-button.pause-btn > button, ui-button.new-btn > button, ui-button.again-btn > button {
   padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--cyan);
@@ -135,8 +139,8 @@ header h1 {
   cursor: pointer;
   text-shadow: 0 0 8px rgba(61, 245, 255, 0.5);
 }
-.pause-btn:hover { background: rgba(61, 245, 255, 0.10); }
-.pause-btn.paused { background: rgba(61, 245, 255, 0.16); }
+ui-button.pause-btn > button:hover { background: rgba(61, 245, 255, 0.10); }
+ui-button.pause-btn.paused > button { background: rgba(61, 245, 255, 0.16); }
 
 .speed-control {
   display: flex;
@@ -155,12 +159,54 @@ header h1 {
   letter-spacing: 0.12em;
   color: var(--muted);
 }
-.speed-control input[type="range"] {
-  flex: 1;
+ui-slider {
+  flex: 1 1 10rem;
+  min-width: 7rem;
   max-width: 7rem;
-  accent-color: var(--cyan);
+  display: flex;
+  align-items: center;
+}
+ui-slider-value { display: none; }
+ui-slider-control {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  display: flex;
+  align-items: center;
   cursor: pointer;
 }
+ui-slider-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(61, 245, 255, 0.22);
+}
+ui-slider-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: var(--cyan);
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(61, 245, 255, 0.6);
+}
+ui-slider-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px rgba(61, 245, 255, 0.8);
+}
+ui-slider-thumb input[type="range"] {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: grab;
+}
+ui-slider-thumb:has(:focus-visible) { box-shadow: 0 0 0 3px rgba(61, 245, 255, 0.4), 0 0 12px rgba(61, 245, 255, 0.8); }
 .speed-value {
   min-width: 3ch;
   text-align: right;
@@ -169,7 +215,7 @@ header h1 {
   text-shadow: 0 0 9px rgba(61, 245, 255, 0.5);
 }
 
-.new-btn {
+ui-button.new-btn > button {
   padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--magenta);
@@ -181,7 +227,7 @@ header h1 {
   cursor: pointer;
   text-shadow: 0 0 8px rgba(255, 61, 240, 0.5);
 }
-.new-btn:hover { background: rgba(255, 61, 240, 0.12); }
+ui-button.new-btn > button:hover { background: rgba(255, 61, 240, 0.12); }
 
 .board-wrap {
   position: relative;
@@ -207,7 +253,7 @@ header h1 {
 .panel-info strong { font-size: 1.02rem; color: var(--cyan); letter-spacing: 0.04em; text-shadow: 0 0 9px rgba(61, 245, 255, 0.5); }
 .panel-info span { font-size: 0.78rem; color: var(--muted); }
 
-#panel button {
+#panel ui-button > button {
   min-width: 7.5rem;
   padding: 8px 14px;
   border-radius: 10px;
@@ -217,10 +263,10 @@ header h1 {
   font: inherit;
   cursor: pointer;
 }
-#upgrade-btn { border-color: var(--cyan); color: var(--cyan); letter-spacing: 0.04em; }
-#sell-btn { border-color: var(--danger); color: var(--danger); letter-spacing: 0.04em; }
-#panel button:not(:disabled):hover { box-shadow: 0 0 14px rgba(61, 245, 255, 0.35); }
-#panel button:disabled { opacity: 0.32; cursor: not-allowed; }
+#upgrade-btn > button { border-color: var(--cyan); color: var(--cyan); letter-spacing: 0.04em; }
+#sell-btn > button { border-color: var(--danger); color: var(--danger); letter-spacing: 0.04em; }
+#panel ui-button:not([disabled]) > button:hover { box-shadow: 0 0 14px rgba(61, 245, 255, 0.35); }
+#panel ui-button[disabled] > button { opacity: 0.32; cursor: not-allowed; }
 
 .overlay {
   position: absolute;
@@ -237,7 +283,7 @@ header h1 {
   text-shadow: 0 0 16px rgba(255, 61, 240, 0.7);
 }
 .overlay.hidden { display: none; }
-#again-btn {
+ui-button.again-btn > button {
   padding: 10px 22px;
   border-radius: 999px;
   border: 1px solid var(--gold);
