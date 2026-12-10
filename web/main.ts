@@ -290,7 +290,7 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
     // hops at most. Splash hits every enemy in range; basic and sniper hit
     // only the furthest-advanced one.
     const mode = next.mode ?? 'classic';
-    const color = mode === 'chain' ? '#3df5ff' : '#ff3df0';
+    const color = mode === 'chain' ? '#e9f7ff' : '#ff3df0';
     const bolts: Array<{ from: Cell; to: Cell }> = [];
     if (mode === 'chain') {
       const first = targets.reduce((a, b) => (b.position > a.position ? b : a));
