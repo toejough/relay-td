@@ -1,6 +1,7 @@
 // The web layer of the tower defense game. It talks to the game only through
 // runOperation, so every transition of the game is proven by the contract.
 import { core } from '../src/core';
+
 import {
   runOperation,
   type Cell,
@@ -231,14 +232,23 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
       return Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row) <= spec.range;
     });
     if (targets.length === 0) continue;
-    const target = targets.reduce((a, b) => (b.position > a.position ? b : a));
-    const cell = enemyCellOf(prev, target.position);
-    if (!cell) continue;
-    view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now });
+    // Splash hits every enemy in range, so every one gets a tracer line;
+    // basic and sniper hit only the furthest-advanced one.
+    const hit = tower.kind === 'splash' ? targets : [targets.reduce((a, b) => (b.position > a.position ? b : a))];
+    for (const target of hit) {
+      const cell = enemyCellOf(prev, target.position);
+      if (!cell) continue;
+      view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now });
+    }
   }
   for (const enemy of prev.enemies) {
     const stillThere = next.enemies.some((e) => e.enemy_id === enemy.enemy_id);
     if (stillThere) continue;
+    // A death burst is for tower kills; an enemy that simply reached the end
+    // of the path (lives lost) is not a kill.
+    const spec = prev.enemy_specs[enemy.kind];
+    const speed = spec ? spec.speed : 1;
+    if (enemy.position + speed >= prev.path.length) continue;
     const cell = enemyCellOf(prev, enemy.position);
     if (!cell) continue;
     view.bursts.push({ col: cell.col, row: cell.row, born: now });
