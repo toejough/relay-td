@@ -640,7 +640,17 @@ Feature: Tower defense match
       | tick | mode | chain_hits | enemies |
       | 1 | chain | [{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0},{"col":6,"row":0},{"col":7,"row":0}] | [{"enemy_id":6,"kind":"soldier","hp":38,"max_hp":40,"position":8,"lane":"main"},{"enemy_id":5,"kind":"soldier","hp":37,"max_hp":40,"position":7,"lane":"main"},{"enemy_id":4,"kind":"soldier","hp":35,"max_hp":40,"position":6,"lane":"main"},{"enemy_id":3,"kind":"soldier","hp":33,"max_hp":40,"position":5,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":30,"max_hp":40,"position":4,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":40,"max_hp":40,"position":3,"lane":"main"}] |
 
-  Scenario: In chain mode a splash tower bolts rather than blasting
+  Scenario: A splash tower in chain mode blasts first, then the bolt arcs out of the blast
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
+      | ongoing | 100 | 20 | 1 | 0 | 2 | 5 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0},{"col":6,"row":0},{"col":7,"row":0},{"col":8,"row":0},{"col":9,"row":0},{"col":10,"row":0},{"col":11,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1},{"col":5,"row":1},{"col":6,"row":1},{"col":7,"row":1},{"col":8,"row":1},{"col":9,"row":1},{"col":10,"row":1},{"col":11,"row":1}] | [{"tower_id":1,"kind":"splash","tier":1,"cell":{"col":2,"row":2},"invested":85,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":40,"max_hp":40,"position":2,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":40,"max_hp":40,"position":3,"lane":"main"},{"enemy_id":3,"kind":"soldier","hp":40,"max_hp":40,"position":4,"lane":"main"},{"enemy_id":4,"kind":"soldier","hp":40,"max_hp":40,"position":5,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | chain |
+
+    Then the output is "advanced":
+      | tick | mode | chain_hits | enemies |
+      | 1 | chain | [{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0}] | [{"enemy_id":4,"kind":"soldier","hp":34,"max_hp":40,"position":6,"lane":"main"},{"enemy_id":3,"kind":"soldier","hp":31,"max_hp":40,"position":5,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":28,"max_hp":40,"position":4,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":28,"max_hp":40,"position":3,"lane":"main"}] |
+
+  Scenario: The bolt has nowhere to arc when the blast covers the whole pack
 
     When I run "advance_match" with:
       | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode |
@@ -648,7 +658,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | mode | chain_hits | enemies |
-      | 1 | chain | [{"col":1,"row":0},{"col":0,"row":0}] | [{"enemy_id":2,"kind":"soldier","hp":13,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":16,"max_hp":25,"position":1,"lane":"main"}] |
+      | 1 | chain | [{"col":0,"row":0},{"col":1,"row":0}] | [{"enemy_id":2,"kind":"soldier","hp":13,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":13,"max_hp":25,"position":1,"lane":"main"}] |
 
   Scenario: Two towers in chain mode each throw their own bolt
 

@@ -284,21 +284,33 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
       return Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row) <= spec.range;
     });
     if (targets.length === 0) continue;
-    // Chain lightning is a single bolt, not an area blast: it strikes the
-    // enemy furthest along, then hops to the nearest enemy within two cells of
-    // the one last struck, losing a quarter of its strength at every hop, four
-    // hops at most. Splash hits every enemy in range; basic and sniper hit
-    // only the furthest-advanced one.
+    // Chain lightning is a bolt, not an area blast: it strikes the enemy
+    // furthest along, then hops to the nearest enemy within two cells of the
+    // one last struck, losing a quarter of its strength at every hop, four
+    // hops at most. A splash tower still splashes: the blast hits every enemy
+    // in range, and the bolt then arcs out of the blast. Basic and sniper hit
+    // only the furthest-advanced enemy.
     const mode = next.mode ?? 'classic';
-    const color = mode === 'chain' ? '#e9f7ff' : '#ff3df0';
-    const bolts: Array<{ from: Cell; to: Cell }> = [];
+    const boltColor = '#e9f7ff';
+    const blastColor = '#ff3df0';
+    const shots: Array<{ from: Cell; to: Cell; color: string; jagged: boolean }> = [];
     if (mode === 'chain') {
-      const first = targets.reduce((a, b) => (b.position > a.position ? b : a));
-      const firstCell = enemyCellOf(prev, first.position, first.lane);
-      if (!firstCell) continue;
-      const struck = new Set<number>([first.enemy_id]);
-      let current = firstCell;
-      bolts.push({ from: tower.cell, to: firstCell });
+      const struck = new Set<number>();
+      if (tower.kind === 'splash') {
+        for (const target of targets) {
+          const cell = enemyCellOf(prev, target.position, target.lane);
+          if (!cell) continue;
+          struck.add(target.enemy_id);
+          shots.push({ from: tower.cell, to: cell, color: blastColor, jagged: false });
+        }
+      }
+      const origin = targets.reduce((a, b) => (b.position > a.position ? b : a));
+      let current = enemyCellOf(prev, origin.position, origin.lane);
+      if (!current) continue;
+      if (!struck.has(origin.enemy_id)) {
+        struck.add(origin.enemy_id);
+        shots.push({ from: tower.cell, to: current, color: boltColor, jagged: true });
+      }
       for (let hop = 0; hop < CHAIN_HOPS; hop++) {
         let nextEnemy: MatchState['enemies'][number] | null = null;
         let nextCell: Cell | null = null;
@@ -316,28 +328,28 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
         }
         if (!nextEnemy || !nextCell) break;
         struck.add(nextEnemy.enemy_id);
-        bolts.push({ from: current, to: nextCell });
+        shots.push({ from: current, to: nextCell, color: boltColor, jagged: true });
         current = nextCell;
       }
     } else if (tower.kind === 'splash') {
       for (const target of targets) {
         const cell = enemyCellOf(prev, target.position, target.lane);
-        if (cell) bolts.push({ from: tower.cell, to: cell });
+        if (cell) shots.push({ from: tower.cell, to: cell, color: blastColor, jagged: false });
       }
     } else {
       const target = targets.reduce((a, b) => (b.position > a.position ? b : a));
       const cell = enemyCellOf(prev, target.position, target.lane);
-      if (cell) bolts.push({ from: tower.cell, to: cell });
+      if (cell) shots.push({ from: tower.cell, to: cell, color: blastColor, jagged: false });
     }
-    for (const bolt of bolts) {
+    for (const shot of shots) {
       view.tracers.push({
-        fromCol: bolt.from.col,
-        fromRow: bolt.from.row,
-        toCol: bolt.to.col,
-        toRow: bolt.to.row,
+        fromCol: shot.from.col,
+        fromRow: shot.from.row,
+        toCol: shot.to.col,
+        toRow: shot.to.row,
         born: now,
-        color,
-        jagged: mode === 'chain',
+        color: shot.color,
+        jagged: shot.jagged,
       });
     }
   }

@@ -315,15 +315,31 @@ function advance(state: MatchState): MatchState {
       return distanceFrom(cell, tower.cell) <= spec.range;
     });
     if (mode === 'chain' && targets.length > 0) {
-      // One bolt, not an area blast. It strikes the enemy furthest along, then
+      // A bolt, not an area blast: it strikes the enemy furthest along, then
       // hops to the nearest enemy within two cells of the one last struck,
       // losing a quarter of its damage at every hop, for four hops at most.
-      const first = targets.reduce((a, b) => (b.position > a.position ? b : a));
-      const struck = new Set<number>([first.enemy_id]);
+      // A splash tower still splashes: its blast hits everything in range, and
+      // the bolt then leaves the blast and arcs out to enemies the splash
+      // cannot reach. No enemy is struck twice by one shot.
+      const struck = new Set<number>();
+      let origin: (typeof enemies)[number];
+      if (tower.kind === 'splash') {
+        for (const target of targets) {
+          target.hp = target.hp - damage;
+          struck.add(target.enemy_id);
+          const cell = enemyCell(state, target.position, target.lane);
+          if (cell) chainHits.push(cell);
+        }
+      }
+      origin = targets.reduce((a, b) => (b.position > a.position ? b : a));
+      if (!struck.has(origin.enemy_id)) {
+        struck.add(origin.enemy_id);
+        origin.hp = origin.hp - damage;
+        const cell = enemyCell(state, origin.position, origin.lane);
+        if (cell) chainHits.push(cell);
+      }
       let bolt = damage;
-      let currentCell = enemyCell(state, first.position, first.lane);
-      if (currentCell) chainHits.push(currentCell);
-      first.hp = first.hp - bolt;
+      let currentCell = enemyCell(state, origin.position, origin.lane);
       for (let hop = 0; hop < CHAIN_HOPS; hop++) {
         if (!currentCell) break;
         let next: (typeof enemies)[number] | null = null;

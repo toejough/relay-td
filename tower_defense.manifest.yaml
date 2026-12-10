@@ -589,11 +589,11 @@ rules:
       !has(output.chain_hits) || size(output.chain_hits) == 0 || (has(output.mode) && output.mode == 'chain')
     failure_message: A match recorded chain arcs without being in chain mode
 
-  chain_bolt_is_one_bolt:
-    description: A chain bolt is a single bolt that strikes at most five enemies, so one tick records no more than five strikes per tower
+  chain_bolt_is_one_shot:
+    description: One shot strikes an enemy at most once, so a tick records no more chain strikes than towers times enemies
     rule: |-
-      !has(output.chain_hits) || size(output.chain_hits) <= 5 * size(output.towers)
-    failure_message: A chain bolt recorded more than five strikes in one shot
+      !has(output.chain_hits) || size(output.chain_hits) <= size(input.state.towers) * size(input.state.enemies)
+    failure_message: A single shot recorded more chain strikes than there were towers and enemies in the match
 
   chain_bolt_hops_land_close_by:
     description: Each strike of a chain bolt either continues the bolt from the strike before it, within two cells, or is the first strike of a bolt from a tower that can reach it
@@ -683,4 +683,4 @@ operations:
     description: Advance the battle by one tick
     input: advance_match_request
     output:
-      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_bolt, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_reaches_the_track] }
+      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_shot, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_reaches_the_track] }
