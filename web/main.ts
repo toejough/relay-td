@@ -56,7 +56,6 @@ const CHAIN_RADIUS = 2;
 const CHAIN_HOPS = 4;
 const LAVA_PERIOD = 6;
 const REWIND_PERIOD = 5;
-const WELL_RADIUS = 2;
 
 /* ------------------------------------------------------------------ *
  *  View state
@@ -627,37 +626,31 @@ function drawLava(size: number, now: number, alpha: number, cells: Cell[]): void
   }
 }
 
-/** Singularity: the black hole in the pocket at the centre of the board. */
+/** Singularity: the black hole chasing the pack. */
 function drawSingularity(size: number, now: number): void {
   const well = view.state.well_cell;
   if (!well) return;
   const cx = (well.col + 0.5) * size;
   const cy = (well.row + 0.5) * size;
-  // The pull radius: everything within two cells is swallowed.
-  ctx.fillStyle = 'rgba(255, 61, 240, 0.12)';
-  ctx.beginPath();
-  ctx.arc(cx, cy, (WELL_RADIUS + 0.3) * size, 0, Math.PI * 2);
-  ctx.fill();
   const spin = (now / 900) % (Math.PI * 2);
   ctx.strokeStyle = 'rgba(255, 61, 240, 0.65)';
   ctx.lineWidth = 2.5;
   for (let i = 0; i < 3; i++) {
     ctx.beginPath();
-    ctx.arc(cx, cy, size * (1.86 + i * 0.16), spin + i, spin + i + 2.1);
+    ctx.arc(cx, cy, size * (0.78 + i * 0.14), spin + i, spin + i + 2.1);
     ctx.stroke();
   }
-  // The void: 1.7 cells radius swallows the tile it sits on and every whole
-  // tile beside it, one of which is a tile of the track.
+  // The void: one cell, swallowing whatever it sits on.
   ctx.fillStyle = '#0a0614';
   ctx.shadowColor = '#ff3df0';
-  ctx.shadowBlur = 26;
+  ctx.shadowBlur = 20;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 1.7, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.52, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#030108';
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 1.25, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2);
   ctx.fill();
 }
 

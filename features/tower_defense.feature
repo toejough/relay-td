@@ -700,15 +700,15 @@ Feature: Tower defense match
       | tick | mode | lava_cells | enemies |
       | 6 | lava | [{"col":1,"row":0},{"col":2,"row":0},{"col":1,"row":1},{"col":2,"row":1}] | [{"enemy_id":1,"kind":"soldier","hp":5,"max_hp":25,"position":1,"lane":"main"}] |
 
-  Scenario: The singularity swallows enemies near the middle of the board
+  Scenario: The singularity chases the pack and swallows whatever it touches
 
     When I run "advance_match" with:
       | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":8} |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":14,"row":8},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":8} |
 
     Then the output is "advanced":
-      | tick | mode | lives | enemies |
-      | 1 | well | 20 | [{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":3,"lane":"main"}] |
+      | tick | mode | lives | towers | enemies | well_cell |
+      | 1 | well | 20 | [] | [{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"passing"}] | {"col":14,"row":8} |
 
   Scenario: Placing a tower keeps the mode of the match
 

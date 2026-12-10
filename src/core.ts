@@ -60,10 +60,11 @@ const REWIND_PERIOD = 5;
 const REWIND_CELLS = 3;
 const CHAIN_RADIUS = 2;
 const CHAIN_HOPS = 4;
-// The singularity sits in the pocket the corridor encloses, one cell off the
-// track, so its two-cell pull still reaches whole tiles of the lane below it.
+// The singularity chases the pack: each tick it moves one cell towards the
+// center of mass of every tower and enemy on the board (all mass 1), and it
+// exerts a gravitational pull on the enemies - boosted towards it, slowed
+// away from it, stronger the closer they are. Anything it touches is sucked in.
 const WELL_CELL: Cell = { col: 13, row: 8 };
-const WELL_RADIUS = 2;
 
 const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
   1: ['runner', 'runner', 'runner'],
@@ -192,6 +193,46 @@ function sameCell(a: Cell, b: Cell): boolean {
   return a.col === b.col && a.row === b.row;
 }
 
+/** The center of mass of the towers and the enemies, all mass 1 each. */
+function centerOfMass(state: MatchState, enemies: MatchState['enemies']): { col: number; row: number } | null {
+  let cols = 0;
+  let rows = 0;
+  let n = 0;
+  for (const tower of state.towers) {
+    cols += tower.cell.col;
+    rows += tower.cell.row;
+    n++;
+  }
+  for (const enemy of enemies) {
+    const cell = enemyCell(state, enemy.position, enemy.lane);
+    if (!cell) continue;
+    cols += cell.col;
+    rows += cell.row;
+    n++;
+  }
+  return n === 0 ? null : { col: cols / n, row: rows / n };
+}
+
+/** The cell the hole sits on next: one step towards the center of mass. */
+function nextWellCell(state: MatchState, hole: Cell, enemies: MatchState['enemies']): Cell {
+  const center = centerOfMass(state, enemies);
+  if (!center) return hole;
+  const dist = (cell: { col: number; row: number }) =>
+    Math.abs(cell.col - center.col) + Math.abs(cell.row - center.row);
+  let best = hole;
+  let bestDist = dist(hole);
+  for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    const candidate = { col: hole.col + dc, row: hole.row + dr };
+    if (candidate.col < 0 || candidate.row < 0 || candidate.col >= state.cols || candidate.row >= state.rows) continue;
+    const d = dist(candidate);
+    if (d < bestDist) {
+      best = candidate;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
 function upgradeCost(kind: TowerType, tier: number): number {
   const spec = TOWER_SPECS[kind];
   return tier === 2 ? spec.tier_cost_2 : spec.tier_cost_3;
@@ -297,7 +338,7 @@ function advance(state: MatchState): MatchState {
   let wave = state.wave;
   let nextEnemyId = state.next_enemy_id;
   let enemies = state.enemies.map((e) => ({ ...e }));
-  const towers = state.towers.map((t) => ({ ...t }));
+  let towers = state.towers.map((t) => ({ ...t }));
   const pathLength = state.path.length;
   const mode: GameMode = state.mode ?? 'classic';
   const chainHits: Cell[] = [];
@@ -402,6 +443,14 @@ function advance(state: MatchState): MatchState {
   }
   enemies = survivors;
 
+  // The singularity chases the pack. It moves one cell towards the center
+  // of mass of every tower and enemy on the board (all mass 1), before the
+  // enemies move, so the gravitational pull uses the moved hole.
+  let wellCell = mode === 'well' ? (state.well_cell ?? WELL_CELL) : undefined;
+  if (mode === 'well' && wellCell) {
+    wellCell = nextWellCell(state, wellCell, enemies);
+  }
+
   // Time warp: every fifth tick the corridor runs backwards. The enemies are
   // dragged back three cells and lose that tick's step entirely.
   const draggedBack = mode === 'rewind' && tick % REWIND_PERIOD === 0;
@@ -416,9 +465,21 @@ function advance(state: MatchState): MatchState {
   const remaining: EnemyRecord[] = [];
   let lost = 0;
   for (const enemy of queue) {
+    let step = state.enemy_specs[enemy.kind]?.speed ?? 1;
+    if (mode === 'well' && wellCell && !draggedBack) {
+      const cell = enemyCell(state, enemy.position, enemy.lane);
+      const dest = enemyCell(state, enemy.position + step, enemy.lane);
+      if (cell && dest) {
+        const dNow = distanceFrom(cell, wellCell);
+        const dDest = distanceFrom(dest, wellCell);
+        const strength = dNow <= 1 ? 2 : dNow === 2 ? 1 : 0;
+        if (dDest < dNow) step += strength;
+        else if (dDest > dNow) step = Math.max(0, step - strength);
+      }
+    }
     const natural = draggedBack
       ? Math.max(0, enemy.position - REWIND_CELLS)
-      : enemy.position + (state.enemy_specs[enemy.kind]?.speed ?? 1);
+      : enemy.position + step;
     const reachIn = (lane: 'main' | 'passing'): number => {
       const ahead = remaining
         .filter((e) => e.lane === lane && e.position > enemy.position)
@@ -439,14 +500,14 @@ function advance(state: MatchState): MatchState {
   enemies = remaining;
   lives = Math.max(0, lives - lost);
 
-  // Singularity: a black hole at the middle of the board swallows anything
-  // within two cells of it. Enemies it eats cost no lives - and the passing
-  // lane is the lane that runs closest to it.
-  if (mode === 'well') {
+  // Anything the singularity touches is sucked in, towers included.
+  // Enemies it eats cost no lives.
+  if (mode === 'well' && wellCell) {
     enemies = enemies.filter((enemy) => {
       const cell = enemyCell(state, enemy.position, enemy.lane);
-      return !cell || distanceFrom(cell, WELL_CELL) > WELL_RADIUS;
+      return !cell || !sameCell(cell, wellCell);
     });
+    towers = towers.filter((tower) => !sameCell(tower.cell, wellCell));
   }
 
   // The match is lost when lives hit zero.
@@ -481,6 +542,7 @@ function advance(state: MatchState): MatchState {
     mode,
     chain_hits: mode === 'chain' ? chainHits : [],
     lava_cells: lavaCells,
+    ...(mode === 'well' && wellCell ? { well_cell: wellCell } : {}),
   };
 }
 
