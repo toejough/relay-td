@@ -75,11 +75,14 @@ interface SpawnResult {
 function spawnWave(wave: number, nextId: number): SpawnResult {
   const composition = WAVE_COMPOSITIONS[wave];
   if (!composition) return { enemies: [], nextId };
+  // Spawn each enemy on its own path cell, so enemies never start on the
+  // same cell. The first-spawned enemy leads the queue.
   const enemies: EnemyRecord[] = [];
   let id = nextId;
-  for (const kind of composition) {
+  for (let i = 0; i < composition.length; i++) {
+    const kind = composition[i];
     const spec = ENEMY_SPECS[kind];
-    enemies.push({ enemy_id: id, kind, hp: spec.hp, max_hp: spec.hp, position: 0 });
+    enemies.push({ enemy_id: id, kind, hp: spec.hp, max_hp: spec.hp, position: composition.length - 1 - i });
     id += 1;
   }
   return { enemies, nextId: id };
@@ -248,17 +251,24 @@ function advance(state: MatchState): MatchState {
   }
   enemies = survivors;
 
-  // Enemies advance along the path.
+  // Enemies advance along the path, but never share a path cell: the leader
+  // (furthest along) moves freely and each enemy behind is clamped so it
+  // stays at least one cell back. A lost leader frees the cell ahead for the
+  // enemy behind it.
+  const queue = [...enemies].sort((a, b) => b.position - a.position);
   const remaining: EnemyRecord[] = [];
   let lost = 0;
-  for (const enemy of enemies) {
+  let frontPos = Number.POSITIVE_INFINITY;
+  for (const enemy of queue) {
     const spec = state.enemy_specs[enemy.kind];
     const speed = spec ? spec.speed : 1;
-    const position = enemy.position + speed;
+    let position = enemy.position + speed;
+    if (Number.isFinite(frontPos)) position = Math.min(position, frontPos - 1);
     if (position >= pathLength) {
       lost += 1;
       continue;
     }
+    frontPos = position;
     remaining.push({ ...enemy, position });
   }
   enemies = remaining;

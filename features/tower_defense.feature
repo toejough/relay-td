@@ -8,7 +8,7 @@ Feature: Tower defense match
 
     Then the output is "started":
       | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | towers | enemies |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
 
   Scenario: A new match can start with fewer lives
 
@@ -18,7 +18,7 @@ Feature: Tower defense match
 
     Then the output is "started":
       | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | towers | enemies |
-      | ongoing | 100 | 10 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
+      | ongoing | 100 | 10 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
 
   Scenario: A tower is placed for its cost
 
@@ -130,6 +130,16 @@ Feature: Tower defense match
       | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
       | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | no such tower |
 
+  Scenario: Enemies never share a path cell
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":1}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+
+    Then the output is "advanced":
+      | tick | enemies |
+      | 1 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":4},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2}] |
+
   Scenario: An enemy advances along the path
 
     When I run "advance_match" with:
@@ -178,7 +188,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | wave | enemies |
-      | 2 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":0},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0},{"enemy_id":4,"kind":"soldier","hp":25,"max_hp":25,"position":0}] |
+      | 2 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":4,"kind":"soldier","hp":25,"max_hp":25,"position":0}] |
 
   Scenario: The match is won when wave 10 completes
 
