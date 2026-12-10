@@ -54,35 +54,44 @@ interface Corridor {
 
 function buildCorridor(): Corridor {
   // A two-wide track following the original shape: right, down, right, up,
-  // right. Each turn is a 2x2 corner block so the passing lane can overtake
-  // around the corner too.
+  // right. Every turn is a full 2x2 block and BOTH lanes walk through it,
+  // cell by cell, so the passing lane can overtake around a corner without
+  // ever jumping diagonally across an empty cell.
+  const run = (from: Cell, to: Cell): Cell[] => {
+    const cells: Cell[] = [];
+    const dc = Math.sign(to.col - from.col);
+    const dr = Math.sign(to.row - from.row);
+    let col = from.col;
+    let row = from.row;
+    while (col !== to.col || row !== to.row) {
+      cells.push({ col, row });
+      if (col !== to.col) col += dc;
+      else row += dr;
+    }
+    cells.push(to);
+    return cells;
+  };
   const main: Cell[] = [];
   const passing: Cell[] = [];
-  // Top leg: right, main row 5 / passing row 4, cols 0-10
-  for (let c = 0; c <= 10; c++) {
-    main.push({ col: c, row: 5 });
-    passing.push({ col: c, row: 4 });
-  }
-  // First turn: down, main col 10 / passing col 11, rows 6-10
-  for (let r = 6; r <= 10; r++) {
-    main.push({ col: 10, row: r });
-    passing.push({ col: 11, row: r });
-  }
-  // Bottom leg: right, main row 10 / passing row 11, cols 11-17
-  for (let c = 11; c <= 17; c++) {
-    main.push({ col: c, row: 10 });
-    passing.push({ col: c, row: 11 });
-  }
-  // Second turn: up, main col 16 / passing col 17, rows 9-7
-  for (let r = 9; r >= 7; r--) {
-    main.push({ col: 16, row: r });
-    passing.push({ col: 17, row: r });
-  }
-  // Top-right leg: right, main row 6 / passing row 5, cols 17-19
-  for (let c = 17; c <= 19; c++) {
-    main.push({ col: c, row: 6 });
-    passing.push({ col: c, row: 5 });
-  }
+  // Top leg: right, main row 5 / passing row 4.
+  main.push(...run({ col: 0, row: 5 }, { col: 10, row: 5 }));
+  passing.push(...run({ col: 0, row: 4 }, { col: 10, row: 4 }));
+  // Turn 1 (right -> down), block cols 10-11 rows 4-5: main cuts the inside
+  // corner, passing sweeps the outside L.
+  main.push(...run({ col: 10, row: 6 }, { col: 10, row: 10 }));
+  passing.push(...run({ col: 11, row: 4 }, { col: 11, row: 9 }));
+  // Turn 2 (down -> right), block cols 10-11 rows 9-10: main sweeps the
+  // outside L, passing cuts the inside corner.
+  main.push(...run({ col: 11, row: 10 }, { col: 16, row: 10 }));
+  passing.push(...run({ col: 12, row: 9 }, { col: 16, row: 9 }));
+  // Turn 3 (right -> up), block cols 16-17 rows 9-10: main sweeps the outside,
+  // passing cuts the inside corner.
+  main.push(...run({ col: 17, row: 10 }, { col: 17, row: 6 }));
+  passing.push(...run({ col: 16, row: 8 }, { col: 16, row: 5 }));
+  // Turn 4 (up -> right), block cols 16-17 rows 5-6: main cuts the inside,
+  // passing sweeps the outside.
+  main.push(...run({ col: 18, row: 6 }, { col: 19, row: 6 }));
+  passing.push(...run({ col: 17, row: 5 }, { col: 19, row: 5 }));
   return { main, passing };
 }
 
@@ -289,33 +298,26 @@ function advance(state: MatchState): MatchState {
 
   // Enemies advance along the corridor. Within a lane they never share a
   // cell: each enemy is clamped one cell behind the enemy ahead of it in the
-  // same lane. A faster enemy blocked in its lane switches to the passing
-  // lane, so different-speed enemies can overtake instead of queueing.
+  // same lane. Whenever a lane clamps an enemy, the other lane is tried in
+  // both directions, and the enemy takes whichever lane gets it further.
+  // So neither lane is a dead end: there is no point on the track where
+  // passing is impossible, including the corners.
   const queue = [...enemies].sort((a, b) => (b.position - a.position) || (b.enemy_id - a.enemy_id));
   const remaining: EnemyRecord[] = [];
   let lost = 0;
   for (const enemy of queue) {
-    const spec = state.enemy_specs[enemy.kind];
-    const speed = spec ? spec.speed : 1;
-    const natural = enemy.position + speed;
-    const sameLaneAhead = remaining.filter((e) => e.lane === enemy.lane && e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
-    let target = natural;
-    let lane = enemy.lane;
-    if (sameLaneAhead) target = Math.min(target, sameLaneAhead.position - 1);
-    // Try the passing lane when the main-lane clamp cost us movement.
-    if (sameLaneAhead && target < natural) {
-      const aheadSpec = state.enemy_specs[sameLaneAhead.kind];
-      const aheadSpeed = aheadSpec ? aheadSpec.speed : 1;
-      if (speed > aheadSpeed) {
-        const passingAhead = remaining.filter((e) => e.lane === 'passing' && e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
-        let passTarget = natural;
-        if (passingAhead) passTarget = Math.min(passTarget, passingAhead.position - 1);
-        if (passTarget > target) {
-          lane = 'passing';
-          target = passTarget;
-        }
-      }
-    }
+    const natural = enemy.position + (state.enemy_specs[enemy.kind]?.speed ?? 1);
+    const reachIn = (lane: 'main' | 'passing'): number => {
+      const ahead = remaining
+        .filter((e) => e.lane === lane && e.position > enemy.position)
+        .sort((a, b) => a.position - b.position)[0];
+      return ahead ? Math.min(natural, ahead.position - 1) : natural;
+    };
+    const other: 'main' | 'passing' = enemy.lane === 'main' ? 'passing' : 'main';
+    const stay = reachIn(enemy.lane);
+    const switchTo = reachIn(other);
+    const lane = switchTo > stay ? other : enemy.lane;
+    const target = lane === other ? switchTo : stay;
     if (target >= pathLength) {
       lost += 1;
       continue;
