@@ -236,7 +236,7 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
     const fired = before.cooldown <= 1;
     if (!fired) continue;
     const targets = prev.enemies.filter((enemy) => {
-      const cell = enemyCellOf(prev, enemy.position);
+      const cell = enemyCellOf(prev, enemy.position, enemy.lane);
       if (!cell) return false;
       return Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row) <= spec.range;
     });
@@ -245,7 +245,7 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
     // basic and sniper hit only the furthest-advanced one.
     const hit = tower.kind === 'splash' ? targets : [targets.reduce((a, b) => (b.position > a.position ? b : a))];
     for (const target of hit) {
-      const cell = enemyCellOf(prev, target.position);
+      const cell = enemyCellOf(prev, target.position, target.lane);
       if (!cell) continue;
       view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now });
     }
@@ -258,7 +258,7 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
     const spec = prev.enemy_specs[enemy.kind];
     const speed = spec ? spec.speed : 1;
     if (enemy.position + speed >= prev.path.length) continue;
-    const cell = enemyCellOf(prev, enemy.position);
+    const cell = enemyCellOf(prev, enemy.position, enemy.lane);
     if (!cell) continue;
     view.bursts.push({ col: cell.col, row: cell.row, born: now });
   }
@@ -266,8 +266,14 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
   view.bursts = view.bursts.filter((b) => now - b.born < 600);
 }
 
-function enemyCellOf(state: MatchState, position: number): Cell | null {
-  if (position < 0 || position >= state.path.length) return null;
+function enemyCellOf(state: MatchState, position: number, lane: 'main' | 'passing' = 'main'): Cell | null {
+  if (position < 0) return null;
+  if (lane === 'passing') {
+    if (position >= state.passing_lane.length) return null;
+    const cell = state.passing_lane[position];
+    return cell ? { col: cell.col, row: cell.row } : null;
+  }
+  if (position >= state.path.length) return null;
   const cell = state.path[position];
   return cell ? { col: cell.col, row: cell.row } : null;
 }
@@ -280,7 +286,8 @@ function cellSize(): number {
 }
 
 function isPath(cell: Cell): boolean {
-  return view.state.path.some((p) => p.col === cell.col && p.row === cell.row);
+  return view.state.path.some((p) => p.col === cell.col && p.row === cell.row) ||
+    view.state.passing_lane.some((p) => p.col === cell.col && p.row === cell.row);
 }
 
 function isTowerAt(cell: Cell): TowerRecord | undefined {
@@ -296,11 +303,11 @@ function isBuildable(cell: Cell): boolean {
 }
 
 function interpolatedEnemy(enemy: MatchState['enemies'][number], r: number) {
-  const cell = enemyCellOf(view.state, enemy.position);
+  const cell = enemyCellOf(view.state, enemy.position, enemy.lane);
   if (!cell) return null;
   const prev = view.prev?.enemies.find((e) => e.enemy_id === enemy.enemy_id);
   if (!prev) return { col: cell.col, row: cell.row, enemy };
-  const prevCell = enemyCellOf(view.prev ?? view.state, prev.position);
+  const prevCell = enemyCellOf(view.prev ?? view.state, prev.position, prev.lane);
   if (!prevCell) return { col: cell.col, row: cell.row, enemy };
   return {
     col: prevCell.col + (cell.col - prevCell.col) * r,
@@ -328,12 +335,15 @@ function draw(): void {
     ctx.beginPath(); ctx.moveTo(0, row * size); ctx.lineTo(canvas.width, row * size); ctx.stroke();
   }
 
-  // Path
-  for (const cell of view.state.path) {
-    ctx.fillStyle = '#35204a';
-    roundRect(cell.col * size + 1, cell.row * size + 1, size - 2, size - 2, 6);
-    ctx.fillStyle = 'rgba(255, 61, 240, 0.18)';
-    ctx.fillRect(cell.col * size + size / 2 - 2, cell.row * size + 4, 4, size - 8);
+  // Corridor: the main lane and the passing lane beside it
+  for (let i = 0; i < view.state.path.length; i++) {
+    for (const cell of [view.state.path[i], view.state.passing_lane[i]]) {
+      if (!cell) continue;
+      ctx.fillStyle = '#35204a';
+      roundRect(cell.col * size + 1, cell.row * size + 1, size - 2, size - 2, 6);
+      ctx.fillStyle = 'rgba(255, 61, 240, 0.18)';
+      ctx.fillRect(cell.col * size + size / 2 - 2, cell.row * size + 4, 4, size - 8);
+    }
   }
 
   // Hover highlight

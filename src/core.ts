@@ -45,14 +45,33 @@ const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
   10: ['tank', 'tank', 'tank', 'soldier', 'soldier', 'runner'],
 };
 
-function buildPath(): Cell[] {
-  const cells: Cell[] = [];
-  for (let c = 0; c <= 8; c++) cells.push({ col: c, row: 5 });
-  for (let r = 6; r <= 10; r++) cells.push({ col: 8, row: r });
-  for (let c = 9; c <= 15; c++) cells.push({ col: c, row: 10 });
-  for (let r = 9; r >= 6; r--) cells.push({ col: 15, row: r });
-  for (let c = 16; c <= 19; c++) cells.push({ col: c, row: 6 });
-  return cells;
+interface Corridor {
+  /** The main-lane cells of the corridor, in order, from entry to exit. */
+  readonly main: Cell[];
+  /** The passing-lane cell beside each main-lane cell, in the same order. */
+  readonly passing: Cell[];
+}
+
+function buildCorridor(): Corridor {
+  // A winding two-wide serpentine on the 20x12 board:
+  //   top straight  cols 0-7  rows 3-4 (main lane row 3, passing lane row 4)
+  //   right turn     cols 8-9  rows 3-10 (main lane col 8, passing lane col 9)
+  //   bottom straight cols 0-7 rows 9-10 (main lane row 9, passing lane row 10)
+  const main: Cell[] = [];
+  const passing: Cell[] = [];
+  for (let c = 0; c <= 7; c++) {
+    main.push({ col: c, row: 3 });
+    passing.push({ col: c, row: 4 });
+  }
+  for (let r = 4; r <= 10; r++) {
+    main.push({ col: 8, row: r });
+    passing.push({ col: 9, row: r });
+  }
+  for (let c = 7; c >= 0; c--) {
+    main.push({ col: c, row: 9 });
+    passing.push({ col: c, row: 10 });
+  }
+  return { main, passing };
 }
 
 function freshTowerSpecs(): TowerSpecs {
@@ -75,14 +94,15 @@ interface SpawnResult {
 function spawnWave(wave: number, nextId: number): SpawnResult {
   const composition = WAVE_COMPOSITIONS[wave];
   if (!composition) return { enemies: [], nextId };
-  // Spawn each enemy on its own path cell, so enemies never start on the
-  // same cell. The first-spawned enemy leads the queue.
+  // Spawn each enemy on its own spine cell, so enemies never start on the
+  // same cell. The first-spawned enemy leads the queue. All enemies start
+  // in the main lane.
   const enemies: EnemyRecord[] = [];
   let id = nextId;
   for (let i = 0; i < composition.length; i++) {
     const kind = composition[i];
     const spec = ENEMY_SPECS[kind];
-    enemies.push({ enemy_id: id, kind, hp: spec.hp, max_hp: spec.hp, position: composition.length - 1 - i });
+    enemies.push({ enemy_id: id, kind, hp: spec.hp, max_hp: spec.hp, position: composition.length - 1 - i, lane: 'main' });
     id += 1;
   }
   return { enemies, nextId: id };
@@ -90,6 +110,7 @@ function spawnWave(wave: number, nextId: number): SpawnResult {
 
 function freshState(startingLives: number = STARTING_LIVES): MatchState {
   const { enemies, nextId } = spawnWave(1, 1);
+  const corridor = buildCorridor();
   return {
     status: 'ongoing',
     gold: STARTING_GOLD,
@@ -100,7 +121,8 @@ function freshState(startingLives: number = STARTING_LIVES): MatchState {
     next_enemy_id: nextId,
     cols: COLS,
     rows: ROWS,
-    path: buildPath(),
+    path: corridor.main,
+    passing_lane: corridor.passing,
     towers: [],
     enemies,
     tower_specs: freshTowerSpecs(),
@@ -125,7 +147,7 @@ function placeOn(state: MatchState, input: { tower_type: TowerType; cell: Cell }
   if (!isCellOnBoard(state, cell)) {
     return answer('refused', { state, reason: 'out of board' as const });
   }
-  if (state.path.some((p) => sameCell(p, cell))) {
+  if (state.path.some((p) => sameCell(p, cell)) || state.passing_lane.some((p) => sameCell(p, cell))) {
     return answer('refused', { state, reason: 'cell on path' as const });
   }
   if (state.towers.some((t) => sameCell(t.cell, cell))) {
@@ -200,8 +222,10 @@ function sellTower(state: MatchState, input: { tower_id: number }) {
 
 /* ---------------- the battle ---------------- */
 
-function enemyCell(path: readonly Cell[], position: number): Cell | undefined {
-  return position >= 0 && position < path.length ? path[position] : undefined;
+function enemyCell(state: MatchState, position: number, lane: 'main' | 'passing'): Cell | undefined {
+  if (position < 0) return undefined;
+  if (lane === 'passing') return position < state.passing_lane.length ? state.passing_lane[position] : undefined;
+  return position < state.path.length ? state.path[position] : undefined;
 }
 
 function distanceFrom(cell: Cell, towerCell: Cell): number {
@@ -226,7 +250,7 @@ function advance(state: MatchState): MatchState {
     if (tower.cooldown > 0) continue;
     const damage = spec.damage * tower.tier;
     const targets = enemies.filter((enemy) => {
-      const cell = enemyCell(state.path, enemy.position);
+      const cell = enemyCell(state, enemy.position, enemy.lane);
       if (!cell) return false;
       return distanceFrom(cell, tower.cell) <= spec.range;
     });
@@ -251,25 +275,40 @@ function advance(state: MatchState): MatchState {
   }
   enemies = survivors;
 
-  // Enemies advance along the path, but never share a path cell: the leader
-  // (furthest along) moves freely and each enemy behind is clamped so it
-  // stays at least one cell back. A lost leader frees the cell ahead for the
-  // enemy behind it.
-  const queue = [...enemies].sort((a, b) => b.position - a.position);
+  // Enemies advance along the corridor. Within a lane they never share a
+  // cell: each enemy is clamped one cell behind the enemy ahead of it in the
+  // same lane. A faster enemy blocked in its lane switches to the passing
+  // lane, so different-speed enemies can overtake instead of queueing.
+  const queue = [...enemies].sort((a, b) => (b.position - a.position) || (b.enemy_id - a.enemy_id));
   const remaining: EnemyRecord[] = [];
   let lost = 0;
-  let frontPos = Number.POSITIVE_INFINITY;
   for (const enemy of queue) {
     const spec = state.enemy_specs[enemy.kind];
     const speed = spec ? spec.speed : 1;
-    let position = enemy.position + speed;
-    if (Number.isFinite(frontPos)) position = Math.min(position, frontPos - 1);
-    if (position >= pathLength) {
+    const natural = enemy.position + speed;
+    const sameLaneAhead = remaining.filter((e) => e.lane === enemy.lane && e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
+    let target = natural;
+    let lane = enemy.lane;
+    if (sameLaneAhead) target = Math.min(target, sameLaneAhead.position - 1);
+    // Try the passing lane when the main-lane clamp cost us movement.
+    if (sameLaneAhead && target < natural) {
+      const aheadSpec = state.enemy_specs[sameLaneAhead.kind];
+      const aheadSpeed = aheadSpec ? aheadSpec.speed : 1;
+      if (speed > aheadSpeed) {
+        const passingAhead = remaining.filter((e) => e.lane === 'passing' && e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
+        let passTarget = natural;
+        if (passingAhead) passTarget = Math.min(passTarget, passingAhead.position - 1);
+        if (passTarget > target) {
+          lane = 'passing';
+          target = passTarget;
+        }
+      }
+    }
+    if (target >= pathLength) {
       lost += 1;
       continue;
     }
-    frontPos = position;
-    remaining.push({ ...enemy, position });
+    remaining.push({ ...enemy, position: target, lane });
   }
   enemies = remaining;
   lives = Math.max(0, lives - lost);

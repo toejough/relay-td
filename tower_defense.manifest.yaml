@@ -47,6 +47,19 @@ definitions:
     rules:
       - minItems: 1
 
+  passing_lane:
+    description: The cell of the passing lane beside each cell of the path, in the same order
+    type: array
+    items: cell
+    rules:
+      - minItems: 1
+
+  lane:
+    description: The lane an enemy is in, either the main lane along the path or the passing lane beside it
+    type: string
+    rules:
+      - enum: [main, passing]
+
   tower_tier:
     description: The tier of a tower, 1 to 3
     type: integer
@@ -118,8 +131,9 @@ definitions:
       - hp: enemy_hp
       - max_hp: enemy_max_hp
       - position: enemy_position
+      - lane: lane
     rules:
-      - required: [enemy_id, kind, hp, max_hp, position]
+      - required: [enemy_id, kind, hp, max_hp, position, lane]
 
   cost:
     description: The cost of a tower or an upgrade, in gold
@@ -264,12 +278,13 @@ definitions:
       - cols: cols
       - rows: rows
       - path: path
+      - passing_lane: passing_lane
       - towers: towers
       - enemies: enemies
       - tower_specs: tower_specs
       - enemy_specs: enemy_specs
     rules:
-      - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, towers, enemies, tower_specs, enemy_specs]
+      - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, passing_lane, towers, enemies, tower_specs, enemy_specs]
 
   tower_result:
     description: The result of placing, upgrading or selling a tower
@@ -375,7 +390,7 @@ rules:
       output.gold == 100 && output.lives == (has(input.starting_lives) ? input.starting_lives : 20) && output.wave == 1 &&
       output.tick == 0 && output.next_tower_id == 1 &&
       output.next_enemy_id == 1 + size(output.enemies) &&
-      size(output.towers) == 0 && size(output.path) > 0 && size(output.enemies) > 0
+      size(output.towers) == 0 && size(output.path) > 0 && size(output.passing_lane) == size(output.path) && size(output.enemies) > 0
     failure_message: A fresh match does not start ongoing at wave 1
 
   placed_reduces_gold:
@@ -395,7 +410,7 @@ rules:
       output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
       output.state.enemies == input.state.enemies &&
       output.state.towers.filter(t, t.tower_id != input.state.next_tower_id) == input.state.towers &&
-      output.state.path == input.state.path && output.state.cols == input.state.cols &&
+      output.state.path == input.state.path && output.state.passing_lane == input.state.passing_lane && output.state.cols == input.state.cols &&
       output.state.rows == input.state.rows && output.state.next_enemy_id == input.state.next_enemy_id &&
       output.state.next_tower_id == input.state.next_tower_id + 1
     failure_message: Placing a tower changed more than the towers and the gold
@@ -412,7 +427,7 @@ rules:
       output.state.lives == input.state.lives && output.state.wave == input.state.wave &&
       output.state.tick == input.state.tick && output.state.enemies == input.state.enemies &&
       output.state.towers == input.state.towers && output.state.next_tower_id == input.state.next_tower_id &&
-      output.state.next_enemy_id == input.state.next_enemy_id && output.state.path == input.state.path &&
+      output.state.next_enemy_id == input.state.next_enemy_id && output.state.path == input.state.path && output.state.passing_lane == input.state.passing_lane &&
       output.state.cols == input.state.cols && output.state.rows == input.state.rows
     failure_message: The refusal changed the match
 
@@ -420,9 +435,9 @@ rules:
     description: The reason of a placement refusal matches the blocker
     rule: |-
       (input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && output.reason == 'out of board' ||
-      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && input.cell in input.state.path && output.reason == 'cell on path') ||
-      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !(input.cell in input.state.path) && input.state.towers.exists(t, t.cell == input.cell) && output.reason == 'occupied') ||
-      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !(input.cell in input.state.path) && !input.state.towers.exists(t, t.cell == input.cell) && input.state.gold < input.state.tower_specs[input.tower_type].cost && output.reason == 'not enough gold')
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && (input.cell in input.state.path || input.cell in input.state.passing_lane) && output.reason == 'cell on path') ||
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !((input.cell in input.state.path || input.cell in input.state.passing_lane)) && input.state.towers.exists(t, t.cell == input.cell) && output.reason == 'occupied') ||
+      (!(input.cell.col >= input.state.cols || input.cell.row >= input.state.rows) && !((input.cell in input.state.path || input.cell in input.state.passing_lane)) && !input.state.towers.exists(t, t.cell == input.cell) && input.state.gold < input.state.tower_specs[input.tower_type].cost && output.reason == 'not enough gold')
     failure_message: The refusal reason does not name the blocker
 
   upgraded_keeps_cell_and_kind:
@@ -455,7 +470,7 @@ rules:
       output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
       output.state.enemies == input.state.enemies &&
       output.state.towers.filter(t, t.tower_id != input.tower_id) == input.state.towers.filter(x, x.tower_id != input.tower_id) &&
-      output.state.path == input.state.path && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
+      output.state.path == input.state.path && output.state.passing_lane == input.state.passing_lane && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
       output.state.next_tower_id == input.state.next_tower_id && output.state.next_enemy_id == input.state.next_enemy_id
     failure_message: Upgrading a tower changed more than the tier, the invested gold, the list and the gold
 
@@ -491,7 +506,7 @@ rules:
       output.state.wave == input.state.wave && output.state.tick == input.state.tick &&
       output.state.enemies == input.state.enemies &&
       output.state.towers.filter(t, t.tower_id != input.tower_id) == input.state.towers.filter(x, x.tower_id != input.tower_id) &&
-      output.state.path == input.state.path && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
+      output.state.path == input.state.path && output.state.passing_lane == input.state.passing_lane && output.state.cols == input.state.cols && output.state.rows == input.state.rows &&
       output.state.next_tower_id == input.state.next_tower_id && output.state.next_enemy_id == input.state.next_enemy_id
     failure_message: Selling a tower changed more than the tower and the gold
 
@@ -513,7 +528,7 @@ rules:
 
   advance_keeps_the_board:
     description: An advance keeps the path, the board and the specs
-    rule: output.path == input.state.path && output.cols == input.state.cols && output.rows == input.state.rows && output.tower_specs == input.state.tower_specs && output.enemy_specs == input.state.enemy_specs
+    rule: output.path == input.state.path && output.passing_lane == input.state.passing_lane && output.cols == input.state.cols && output.rows == input.state.rows && output.tower_specs == input.state.tower_specs && output.enemy_specs == input.state.enemy_specs
     failure_message: An advance changed the board
 
   advance_keeps_towers:

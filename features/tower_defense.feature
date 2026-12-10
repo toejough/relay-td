@@ -8,7 +8,7 @@ Feature: Tower defense match
 
     Then the output is "started":
       | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | towers | enemies |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1,"lane":"main"},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0,"lane":"main"}] |
 
   Scenario: A new match can start with fewer lives
 
@@ -18,143 +18,143 @@ Feature: Tower defense match
 
     Then the output is "started":
       | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | towers | enemies |
-      | ongoing | 100 | 10 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0}] |
+      | ongoing | 100 | 10 | 1 | 0 | 1 | 4 | 20 | 12 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":1,"lane":"main"},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":0,"lane":"main"}] |
 
   Scenario: A tower is placed for its cost
 
     When I run "place_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 2 |
 
     Then the output is "placed":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 50 | 20 | 1 | 0 | 2 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 50 | 20 | 1 | 0 | 2 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
   Scenario: Placing outside the board is refused
 
     When I run "place_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 20 | 0 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 20 | 0 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | out of board |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | out of board |
 
   Scenario: Placing on the path is refused
 
     When I run "place_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 0 | 0 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 0 | 0 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | cell on path |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | cell on path |
 
   Scenario: Placing on an occupied cell is refused
 
     When I run "place_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 2 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | occupied |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | occupied |
 
   Scenario: Placing without enough gold is refused
 
     When I run "place_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
-      | ongoing | 30 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_type | cell.col | cell.row |
+      | ongoing | 30 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | basic | 1 | 2 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 30 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | not enough gold |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 30 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | not enough gold |
 
   Scenario: A tower is upgraded for the cost of the upgrade
 
     When I run "upgrade_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
     Then the output is "upgraded":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 40 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":2,"cell":{"col":1,"row":1},"invested":110,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 40 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":2,"cell":{"col":1,"row":2},"invested":110,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
   Scenario: Upgrading a missing tower is refused
 
     When I run "upgrade_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 99 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 99 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | no such tower |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | no such tower |
 
   Scenario: Upgrading a tower at max tier is refused
 
     When I run "upgrade_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":3,"cell":{"col":1,"row":1},"invested":190,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":3,"cell":{"col":1,"row":2},"invested":190,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":3,"cell":{"col":1,"row":1},"invested":190,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | already at max tier |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":3,"cell":{"col":1,"row":2},"invested":190,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | already at max tier |
 
   Scenario: Upgrading without enough gold is refused
 
     When I run "upgrade_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 10 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 10 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 10 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | not enough gold |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 10 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | not enough gold |
 
   Scenario: A tower is sold for half of the invested gold
 
     When I run "sell_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
     Then the output is "sold":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 125 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 125 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 1 |
 
   Scenario: Selling a missing tower is refused
 
     When I run "sell_tower" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 99 |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | 99 |
 
     Then the output is "refused":
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | no such tower |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | no such tower |
 
   Scenario: Enemies never share a path cell
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":1}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0},{"col":3,"row":0},{"col":4,"row":0},{"col":5,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1},{"col":5,"row":1}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":1,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | tick | enemies |
-      | 1 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":4},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2}] |
+      | 1 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":4,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] |
 
   Scenario: An enemy advances along the path
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | tick | enemies |
-      | 1 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2}] |
+      | 1 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] |
 
   Scenario: An enemy that reaches the end of the path costs a life
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | lives |
@@ -163,8 +163,8 @@ Feature: Tower defense match
   Scenario: A tower kills an enemy in range and collects the reward
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":1},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":1}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":1,"row":2},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":1,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | gold |
@@ -173,8 +173,8 @@ Feature: Tower defense match
   Scenario: A splash tower damages every enemy in range
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"tower_id":1,"kind":"splash","tier":1,"cell":{"col":1,"row":1},"invested":85,"cooldown":0}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [{"tower_id":1,"kind":"splash","tier":1,"cell":{"col":1,"row":1},"invested":85,"cooldown":0}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":1,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | gold |
@@ -183,18 +183,18 @@ Feature: Tower defense match
   Scenario: A new wave starts when the previous wave is cleared
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | wave | enemies |
-      | 2 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":1},{"enemy_id":4,"kind":"soldier","hp":25,"max_hp":25,"position":0}] |
+      | 2 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":1,"lane":"main"},{"enemy_id":4,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"}] |
 
   Scenario: The match is won when wave 10 completes
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 20 | 10 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 20 | 10 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | status | lives |
@@ -203,8 +203,8 @@ Feature: Tower defense match
   Scenario: The match is lost when lives hit zero
 
     When I run "advance_match" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
-      | ongoing | 100 | 1 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs |
+      | ongoing | 100 | 1 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the output is "advanced":
       | status | lives |
@@ -213,72 +213,72 @@ Feature: Tower defense match
   Scenario: A game state is rejected when the status is unknown
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | banana | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | banana | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "enum" of "match_status"
 
   Scenario: A game state is rejected when the gold is negative
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | -1 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | -1 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "gold"
 
   Scenario: A game state is rejected when the lives are negative
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | -1 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | -1 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "lives"
 
   Scenario: A game state is rejected when the wave is below one
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 0 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 0 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "wave_number"
 
   Scenario: A game state is rejected when the tick is negative
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 1 | -1 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | -1 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "tick_count"
 
   Scenario: A game state is rejected when the columns are below one
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 0 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 0 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "cols"
 
   Scenario: A game state is rejected when the rows are below one
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 0 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 0 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minimum" of "rows"
 
   Scenario: A game state is rejected when the path is empty
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [] | [] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "minItems" of "path"
 
   Scenario: A game state is rejected when the path is missing
 
     When I check a "match_state" with:
-      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | towers | enemies | tower_specs | enemy_specs |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 |  | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 |  | [] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
 
     Then the value is rejected by "required" of "match_state"
 
@@ -310,7 +310,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | 1 | banana | 1 | {"col":1,"row":1} | 50 | 0 |
+      | 1 | banana | 1 | {"col":1,"row":2} | 50 | 0 |
 
     Then the value is rejected by "enum" of "tower_type"
 
@@ -318,7 +318,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | 1 | basic | 0 | {"col":1,"row":1} | 50 | 0 |
+      | 1 | basic | 0 | {"col":1,"row":2} | 50 | 0 |
 
     Then the value is rejected by "minimum" of "tower_tier"
 
@@ -326,7 +326,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | 1 | basic | 4 | {"col":1,"row":1} | 50 | 0 |
+      | 1 | basic | 4 | {"col":1,"row":2} | 50 | 0 |
 
     Then the value is rejected by "maximum" of "tower_tier"
 
@@ -334,7 +334,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | 1 | basic | 1 | {"col":1,"row":1} | -1 | 0 |
+      | 1 | basic | 1 | {"col":1,"row":2} | -1 | 0 |
 
     Then the value is rejected by "minimum" of "tower_invested"
 
@@ -342,7 +342,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | 1 | basic | 1 | {"col":1,"row":1} | 50 | -1 |
+      | 1 | basic | 1 | {"col":1,"row":2} | 50 | -1 |
 
     Then the value is rejected by "minimum" of "tower_cooldown"
 
@@ -350,7 +350,7 @@ Feature: Tower defense match
 
     When I check a "tower_record" with:
       | tower_id | kind | tier | cell | invested | cooldown |
-      | -1 | basic | 1 | {"col":1,"row":1} | 50 | 0 |
+      | -1 | basic | 1 | {"col":1,"row":2} | 50 | 0 |
 
     Then the value is rejected by "minimum" of "tower_id"
 
@@ -365,48 +365,48 @@ Feature: Tower defense match
   Scenario: An enemy is rejected when the kind is unknown
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | 1 | banana | 10 | 0 | 10 |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | banana | 10 | 0 | 10 | main |
 
     Then the value is rejected by "enum" of "enemy_kind"
 
   Scenario: An enemy is rejected when the hp is negative
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | 1 | runner | -1 | 0 | 10 |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | runner | -1 | 0 | 10 | main |
 
     Then the value is rejected by "minimum" of "enemy_hp"
 
   Scenario: An enemy is rejected when the max hp is below one
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | 1 | runner | 10 | 0 | 10 |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | runner | 10 | 0 | 10 | main |
 
     Then the value is rejected by "minimum" of "enemy_max_hp"
 
   Scenario: An enemy is rejected when the position is negative
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | 1 | runner | 10 | 0 | -1 |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | runner | 10 | 0 | -1 | main |
 
     Then the value is rejected by "minimum" of "enemy_position"
 
   Scenario: An enemy is rejected when the id is negative
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | -1 | runner | 10 | 0 | 10 |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | -1 | runner | 10 | 0 | 10 | main |
 
     Then the value is rejected by "minimum" of "enemy_id"
 
   Scenario: An enemy is rejected when the position is missing
 
     When I check a "enemy_record" with:
-      | enemy_id | kind | hp | max_hp | position |
-      | 1 | runner | 10 | 10 |  |
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | runner | 10 | 10 |  | main |
 
     Then the value is rejected by "required" of "enemy_record"
 
@@ -485,56 +485,70 @@ Feature: Tower defense match
   Scenario: A tower result is rejected when the tower id is missing
 
     When I check a "tower_result" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | tower_id |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
 
     Then the value is rejected by "required" of "tower_result"
 
   Scenario: A refusal is rejected when the reason is unknown
 
     When I check a "place_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
 
     Then the value is rejected by "enum" of "place_refusal_reason"
 
   Scenario: An upgrade refusal is rejected when the reason is unknown
 
     When I check a "upgrade_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
 
     Then the value is rejected by "enum" of "upgrade_refusal_reason"
 
   Scenario: A sell refusal is rejected when the reason is unknown
 
     When I check a "sell_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | banana |
 
     Then the value is rejected by "enum" of "sell_refusal_reason"
 
   Scenario: A refusal is rejected when the reason is missing
 
     When I check a "place_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
 
     Then the value is rejected by "required" of "place_refusal"
 
   Scenario: A refusal is rejected when the reason is missing
 
     When I check a "upgrade_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
 
     Then the value is rejected by "required" of "upgrade_refusal"
 
   Scenario: A refusal is rejected when the reason is missing
 
     When I check a "sell_refusal" with:
-      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | reason |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1}] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |  |
 
     Then the value is rejected by "required" of "sell_refusal"
+  Scenario: An enemy is rejected when the lane is unknown
 
+    When I check a "enemy_record" with:
+      | enemy_id | kind | hp | max_hp | position | lane |
+      | 1 | runner | 10 | 10 | 0 | banana |
+
+    Then the value is rejected by "enum" of "lane"
+
+  Scenario: A passing_lane is rejected when it is empty
+
+    When I check a "match_state" with:
+      | status | gold | lives | wave | tick | next_tower_id | next_enemy_id | cols | rows | path | passing_lane | towers | enemies | tower_specs | enemy_specs |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 1 | 20 | 12 | [{"col":0,"row":0},{"col":1,"row":0},{"col":2,"row":0}] | [] | [] | [] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":2,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":4,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":2,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} |
+
+    Then the value is rejected by "minItems" of "passing_lane"
