@@ -53,6 +53,7 @@ const MODE_ACCENT: Record<GameMode, string> = {
 };
 /** The same numbers the core uses for the variant modes. */
 const CHAIN_RADIUS = 2;
+const CHAIN_HOPS = 4;
 const LAVA_PERIOD = 6;
 const REWIND_PERIOD = 5;
 const WELL_RADIUS = 2;
@@ -67,6 +68,7 @@ interface Tracer {
   readonly toRow: number;
   readonly born: number;
   readonly color: string;
+  readonly jagged?: boolean;
 }
 
 interface Burst {
@@ -282,36 +284,61 @@ function detectShotsAndBursts(prev: MatchState, next: MatchState): void {
       return Math.abs(cell.col - tower.cell.col) + Math.abs(cell.row - tower.cell.row) <= spec.range;
     });
     if (targets.length === 0) continue;
-    // Splash hits every enemy in range, so every one gets a tracer line;
-    // basic and sniper hit only the furthest-advanced one. Chain lightning
-    // arcs from the target to every enemy within two cells of it, which can
-    // reach further than the tower itself.
+    // Chain lightning is a single bolt, not an area blast: it strikes the
+    // enemy furthest along, then hops to the nearest enemy within two cells of
+    // the one last struck, losing a quarter of its strength at every hop, four
+    // hops at most. Splash hits every enemy in range; basic and sniper hit
+    // only the furthest-advanced one.
     const mode = next.mode ?? 'classic';
-    let hit: MatchState['enemies'];
-    let color = tower.kind === 'splash' ? '#ff3df0' : '#ff3df0';
+    const color = mode === 'chain' ? '#3df5ff' : '#ff3df0';
+    const bolts: Array<{ from: Cell; to: Cell }> = [];
     if (mode === 'chain') {
-      const arc = new Set<number>();
-      for (const target of targets) {
-        const cell = enemyCellOf(prev, target.position, target.lane);
-        if (!cell) continue;
+      const first = targets.reduce((a, b) => (b.position > a.position ? b : a));
+      const firstCell = enemyCellOf(prev, first.position, first.lane);
+      if (!firstCell) continue;
+      const struck = new Set<number>([first.enemy_id]);
+      let current = firstCell;
+      bolts.push({ from: tower.cell, to: firstCell });
+      for (let hop = 0; hop < CHAIN_HOPS; hop++) {
+        let nextEnemy: MatchState['enemies'][number] | null = null;
+        let nextCell: Cell | null = null;
+        let best = CHAIN_RADIUS + 1;
         for (const enemy of prev.enemies) {
+          if (struck.has(enemy.enemy_id)) continue;
           const other = enemyCellOf(prev, enemy.position, enemy.lane);
-          if (other && Math.abs(other.col - cell.col) + Math.abs(other.row - cell.row) <= CHAIN_RADIUS) {
-            arc.add(enemy.enemy_id);
+          if (!other) continue;
+          const d = Math.abs(other.col - current.col) + Math.abs(other.row - current.row);
+          if (d <= CHAIN_RADIUS && (d < best || (d === best && nextEnemy && enemy.position > nextEnemy.position))) {
+            best = d;
+            nextEnemy = enemy;
+            nextCell = other;
           }
         }
+        if (!nextEnemy || !nextCell) break;
+        struck.add(nextEnemy.enemy_id);
+        bolts.push({ from: current, to: nextCell });
+        current = nextCell;
       }
-      hit = prev.enemies.filter((enemy) => arc.has(enemy.enemy_id));
-      color = '#3df5ff';
     } else if (tower.kind === 'splash') {
-      hit = targets;
+      for (const target of targets) {
+        const cell = enemyCellOf(prev, target.position, target.lane);
+        if (cell) bolts.push({ from: tower.cell, to: cell });
+      }
     } else {
-      hit = [targets.reduce((a, b) => (b.position > a.position ? b : a))];
-    }
-    for (const target of hit) {
+      const target = targets.reduce((a, b) => (b.position > a.position ? b : a));
       const cell = enemyCellOf(prev, target.position, target.lane);
-      if (!cell) continue;
-      view.tracers.push({ fromCol: tower.cell.col, fromRow: tower.cell.row, toCol: cell.col, toRow: cell.row, born: now, color });
+      if (cell) bolts.push({ from: tower.cell, to: cell });
+    }
+    for (const bolt of bolts) {
+      view.tracers.push({
+        fromCol: bolt.from.col,
+        fromRow: bolt.from.row,
+        toCol: bolt.to.col,
+        toRow: bolt.to.row,
+        born: now,
+        color,
+        jagged: mode === 'chain',
+      });
     }
   }
   for (const enemy of prev.enemies) {
@@ -518,10 +545,25 @@ function draw(): void {
     const y2 = (tracer.toRow + 0.5) * size;
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = tracer.color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = tracer.jagged ? 2.5 : 2;
     ctx.shadowColor = tracer.color;
     ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    if (tracer.jagged) {
+      // A chain bolt is drawn as a zigzag, so the hop looks like lightning.
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const length = Math.hypot(dx, dy) || 1;
+      for (let i = 1; i <= 3; i++) {
+        const t = i / 3;
+        const swing = i === 3 ? 0 : ((tracer.fromCol + tracer.toRow + i) % 2 === 0 ? 1 : -1) * size * 0.18;
+        ctx.lineTo(x1 + dx * t + (dy / length) * swing, y1 + dy * t - (dx / length) * swing);
+      }
+    } else {
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
   }

@@ -59,6 +59,7 @@ const SCORCH_TICKS = 3;
 const REWIND_PERIOD = 5;
 const REWIND_CELLS = 3;
 const CHAIN_RADIUS = 2;
+const CHAIN_HOPS = 4;
 // The singularity sits in the pocket the corridor encloses, one cell off the
 // track, so its two-cell pull still reaches whole tiles of the lane below it.
 const WELL_CELL: Cell = { col: 13, row: 8 };
@@ -301,8 +302,7 @@ function advance(state: MatchState): MatchState {
   const mode: GameMode = state.mode ?? 'classic';
   const chainHits: Cell[] = [];
 
-  // Fire the towers. In chain mode the shot arcs through every enemy standing
-  // within two cells of a target, so one shot can hit a whole cluster.
+  // Fire the towers.
   for (const tower of towers) {
     const spec = state.tower_specs[tower.kind];
     if (!spec) continue;
@@ -315,20 +315,37 @@ function advance(state: MatchState): MatchState {
       return distanceFrom(cell, tower.cell) <= spec.range;
     });
     if (mode === 'chain' && targets.length > 0) {
-      const arcIds = new Set<number>();
-      for (const target of targets) {
-        const cell = enemyCell(state, target.position, target.lane);
-        if (!cell) continue;
+      // One bolt, not an area blast. It strikes the enemy furthest along, then
+      // hops to the nearest enemy within two cells of the one last struck,
+      // losing a quarter of its damage at every hop, for four hops at most.
+      const first = targets.reduce((a, b) => (b.position > a.position ? b : a));
+      const struck = new Set<number>([first.enemy_id]);
+      let bolt = damage;
+      let currentCell = enemyCell(state, first.position, first.lane);
+      if (currentCell) chainHits.push(currentCell);
+      first.hp = first.hp - bolt;
+      for (let hop = 0; hop < CHAIN_HOPS; hop++) {
+        if (!currentCell) break;
+        let next: (typeof enemies)[number] | null = null;
+        let nextCell: Cell | null = null;
+        let best = CHAIN_RADIUS + 1;
         for (const enemy of enemies) {
+          if (struck.has(enemy.enemy_id) || enemy.hp <= 0) continue;
           const other = enemyCell(state, enemy.position, enemy.lane);
-          if (other && distanceFrom(other, cell) <= CHAIN_RADIUS) {
-            arcIds.add(enemy.enemy_id);
-            chainHits.push(other);
+          if (!other) continue;
+          const d = distanceFrom(other, currentCell);
+          if (d <= CHAIN_RADIUS && (d < best || (d === best && next && enemy.position > next.position))) {
+            best = d;
+            next = enemy;
+            nextCell = other;
           }
         }
-      }
-      for (const enemy of enemies) {
-        if (arcIds.has(enemy.enemy_id)) enemy.hp = enemy.hp - damage;
+        if (!next || !nextCell) break;
+        struck.add(next.enemy_id);
+        bolt = Math.max(1, Math.floor((bolt * 3) / 4));
+        next.hp = next.hp - bolt;
+        chainHits.push(nextCell);
+        currentCell = nextCell;
       }
     } else if (tower.kind === 'splash') {
       for (const enemy of targets) enemy.hp = enemy.hp - damage;
