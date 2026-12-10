@@ -20,10 +20,13 @@ const MAX_WAVES = 10;
 const STARTING_GOLD = 100;
 const STARTING_LIVES = 20;
 
+// Ranges are one cell wider than the single-lane era: the track is two cells
+// wide, so an enemy in the far lane is a cell further from a tower than it
+// used to be, and at the corner blocks it is two cells further.
 const TOWER_SPECS: Record<TowerType, { cost: number; tier_cost_2: number; tier_cost_3: number; damage: number; range: number; rate: number }> = {
-  basic: { cost: 50, tier_cost_2: 60, tier_cost_3: 80, damage: 10, range: 2, rate: 2 },
-  sniper: { cost: 100, tier_cost_2: 120, tier_cost_3: 160, damage: 25, range: 4, rate: 3 },
-  splash: { cost: 85, tier_cost_2: 105, tier_cost_3: 140, damage: 12, range: 2, rate: 2 },
+  basic: { cost: 50, tier_cost_2: 60, tier_cost_3: 80, damage: 10, range: 3, rate: 2 },
+  sniper: { cost: 100, tier_cost_2: 120, tier_cost_3: 160, damage: 25, range: 5, rate: 3 },
+  splash: { cost: 85, tier_cost_2: 105, tier_cost_3: 140, damage: 12, range: 3, rate: 2 },
 };
 
 const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
