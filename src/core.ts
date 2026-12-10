@@ -53,23 +53,35 @@ interface Corridor {
 }
 
 function buildCorridor(): Corridor {
-  // A winding two-wide serpentine on the 20x12 board:
-  //   top straight  cols 0-7  rows 3-4 (main lane row 3, passing lane row 4)
-  //   right turn     cols 8-9  rows 3-10 (main lane col 8, passing lane col 9)
-  //   bottom straight cols 0-7 rows 9-10 (main lane row 9, passing lane row 10)
+  // A two-wide track following the original shape: right, down, right, up,
+  // right — the main lane runs along rows/cols 5,8,10,15,6 and the passing
+  // lane runs beside it.
   const main: Cell[] = [];
   const passing: Cell[] = [];
-  for (let c = 0; c <= 7; c++) {
-    main.push({ col: c, row: 3 });
+  // Top leg: right, main row 5 / passing row 4, cols 0-8
+  for (let c = 0; c <= 8; c++) {
+    main.push({ col: c, row: 5 });
     passing.push({ col: c, row: 4 });
   }
-  for (let r = 4; r <= 10; r++) {
+  // First turn: down, main col 8 / passing col 9, rows 6-10
+  for (let r = 6; r <= 10; r++) {
     main.push({ col: 8, row: r });
     passing.push({ col: 9, row: r });
   }
-  for (let c = 7; c >= 0; c--) {
-    main.push({ col: c, row: 9 });
-    passing.push({ col: c, row: 10 });
+  // Bottom leg: right, main row 10 / passing row 11, cols 9-15
+  for (let c = 9; c <= 15; c++) {
+    main.push({ col: c, row: 10 });
+    passing.push({ col: c, row: 11 });
+  }
+  // Second turn: up, main col 15 / passing col 16, rows 9-6
+  for (let r = 9; r >= 6; r--) {
+    main.push({ col: 15, row: r });
+    passing.push({ col: 16, row: r });
+  }
+  // Top-right leg: right, main row 6 / passing row 5, cols 16-19
+  for (let c = 16; c <= 19; c++) {
+    main.push({ col: c, row: 6 });
+    passing.push({ col: c, row: 5 });
   }
   return { main, passing };
 }
