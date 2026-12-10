@@ -4,7 +4,7 @@ manifest:
   namespace: towerdef
   domain: tower_defense
   description: "The rules of the tower defense match: a match starts, towers are placed, upgraded and sold, and the battle advances one tick at a time"
-  version: 0.3.0
+  version: 0.4.0
 
 definitions:
   tower_type:
@@ -31,12 +31,33 @@ definitions:
     rules:
       - minimum: 0
 
+  float_cell_col:
+    description: The column of a cell, with sub-cell precision
+    type: number
+    rules:
+      - minimum: 0
+
+  float_cell_row:
+    description: The row of a cell, with sub-cell precision
+    type: number
+    rules:
+      - minimum: 0
+
   cell:
     description: A cell of the board
     type: object
     properties:
       - col: cell_col
       - row: cell_row
+    rules:
+      - required: [col, row]
+
+  float_cell:
+    description: A position, with sub-cell precision, of the singularity
+    type: object
+    properties:
+      - col: float_cell_col
+      - row: float_cell_row
     rules:
       - required: [col, row]
 
@@ -297,7 +318,7 @@ definitions:
       - mode: game_mode
       - chain_hits: cell_list
       - lava_cells: cell_list
-      - well_cell: cell
+      - well_cell: float_cell
     rules:
       - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, passing_lane, towers, enemies, tower_specs, enemy_specs]
 
@@ -626,22 +647,22 @@ rules:
     description: The singularity stays on the board in singularity mode
     rule: |-
       !has(output.mode) || output.mode != 'well' ||
-      (has(output.well_cell) && output.well_cell.col >= 0 && output.well_cell.col < output.cols && output.well_cell.row >= 0 && output.well_cell.row < output.rows)
+      (has(output.well_cell) && output.well_cell.col >= 0 && output.well_cell.col < double(output.cols) && output.well_cell.row >= 0 && output.well_cell.row < double(output.rows))
     failure_message: The singularity is off the board
 
   singularity_moves_one_cell_per_tick:
     description: The singularity moves at most one cell per tick toward the pack
     rule: |-
       !has(output.mode) || output.mode != 'well' || !has(output.well_cell) ||
-      (has(input.state.well_cell) ? (math.abs(double(output.well_cell.col - input.state.well_cell.col)) + math.abs(double(output.well_cell.row - input.state.well_cell.row))) <= 1.0 : true)
+      (has(input.state.well_cell) ? math.sqrt(math.pow(double(output.well_cell.col - input.state.well_cell.col), 2.0) + math.pow(double(output.well_cell.row - input.state.well_cell.row), 2.0)) <= 1.0 : true)
     failure_message: The singularity moved more than one cell in a tick
 
   singularity_reaches_the_track:
     description: The pull of the singularity reaches at least one whole cell of the track
     rule: |-
       !has(output.mode) || output.mode != 'well' || !has(output.well_cell) ||
-      output.path.exists(c, (c.col > output.well_cell.col ? c.col - output.well_cell.col : output.well_cell.col - c.col) + (c.row > output.well_cell.row ? c.row - output.well_cell.row : output.well_cell.row - c.row) <= 2) ||
-      output.passing_lane.exists(c, (c.col > output.well_cell.col ? c.col - output.well_cell.col : output.well_cell.col - c.col) + (c.row > output.well_cell.row ? c.row - output.well_cell.row : output.well_cell.row - c.row) <= 2)
+      output.path.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 2.0) ||
+      output.passing_lane.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 2.0)
     failure_message: The singularity reaches no cell of the track
 
   advance_wave_is_valid:

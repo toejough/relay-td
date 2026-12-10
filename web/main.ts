@@ -454,7 +454,7 @@ function draw(): void {
     const cells = view.state.lava_cells ?? [];
     drawLava(size, now, cells.length > 0 ? 1 : 0.55, cells.length > 0 ? cells : view.prev?.lava_cells ?? []);
   }
-  if (mode === 'well') drawSingularity(size, now);
+  if (mode === 'well') drawSingularity(size, now, r);
   if (mode === 'rewind') drawWarp(size, now);
 
   // Hover highlight
@@ -627,11 +627,18 @@ function drawLava(size: number, now: number, alpha: number, cells: Cell[]): void
 }
 
 /** Singularity: the black hole chasing the pack. */
-function drawSingularity(size: number, now: number): void {
+function drawSingularity(size: number, now: number, r: number): void {
   const well = view.state.well_cell;
   if (!well) return;
-  const cx = (well.col + 0.5) * size;
-  const cy = (well.row + 0.5) * size;
+  const prevWell = view.prev?.well_cell;
+  let col = well.col;
+  let row = well.row;
+  if (prevWell) {
+    col = prevWell.col + (well.col - prevWell.col) * r;
+    row = prevWell.row + (well.row - prevWell.row) * r;
+  }
+  const cx = (col + 0.5) * size;
+  const cy = (row + 0.5) * size;
   const spin = (now / 900) % (Math.PI * 2);
   ctx.strokeStyle = 'rgba(255, 61, 240, 0.65)';
   ctx.lineWidth = 2.5;

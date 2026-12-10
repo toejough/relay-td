@@ -298,6 +298,22 @@ Feature: Tower defense match
 
     Then the value is rejected by "minimum" of "cell_row"
 
+  Scenario: A float cell is rejected when the column is negative
+
+    When I check a "float_cell" with:
+      | col | row |
+      | -0.5 | 1 |
+
+    Then the value is rejected by "minimum" of "float_cell_col"
+
+  Scenario: A float cell is rejected when the row is negative
+
+    When I check a "float_cell" with:
+      | col | row |
+      | 1 | -0.5 |
+
+    Then the value is rejected by "minimum" of "float_cell_row"
+
   Scenario: A cell is rejected when the column is missing
 
     When I check a "cell" with:
@@ -708,7 +724,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | mode | lives | towers | enemies | well_cell |
-      | 1 | well | 20 | [] | [{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"passing"}] | {"col":14,"row":8} |
+      | 1 | well | 20 | [] | [{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"main"},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":3,"lane":"passing"}] | {"col":13.832050294337844,"row":8.554700196225228} |
 
   Scenario: Placing a tower keeps the mode of the match
 

@@ -60,11 +60,12 @@ const REWIND_PERIOD = 5;
 const REWIND_CELLS = 3;
 const CHAIN_RADIUS = 2;
 const CHAIN_HOPS = 4;
-// The singularity chases the pack: each tick it moves one cell towards the
-// center of mass of every tower and enemy on the board (all mass 1), and it
-// exerts a gravitational pull on the enemies - boosted towards it, slowed
-// away from it, stronger the closer they are. Anything it touches is sucked in.
-const WELL_CELL: Cell = { col: 13, row: 8 };
+// The singularity chases the pack: each tick it glides smoothly towards the
+// center of mass of every tower and enemy on the board (all mass 1), at most
+// one cell per tick. It exerts a gravitational pull on the enemies - boosted
+// towards it, slowed away from it, stronger the closer they are. Anything it
+// touches is sucked in.
+const WELL_CELL = { col: 13, row: 8 };
 
 const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
   1: ['runner', 'runner', 'runner'],
@@ -213,24 +214,21 @@ function centerOfMass(state: MatchState, enemies: MatchState['enemies']): { col:
   return n === 0 ? null : { col: cols / n, row: rows / n };
 }
 
-/** The cell the hole sits on next: one step towards the center of mass. */
-function nextWellCell(state: MatchState, hole: Cell, enemies: MatchState['enemies']): Cell {
+/** The position of the hole next: gliding at most one cell towards the center of mass. */
+function nextWellCell(state: MatchState, hole: { col: number; row: number }, enemies: MatchState['enemies']): { col: number; row: number } {
   const center = centerOfMass(state, enemies);
   if (!center) return hole;
-  const dist = (cell: { col: number; row: number }) =>
-    Math.abs(cell.col - center.col) + Math.abs(cell.row - center.row);
-  let best = hole;
-  let bestDist = dist(hole);
-  for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-    const candidate = { col: hole.col + dc, row: hole.row + dr };
-    if (candidate.col < 0 || candidate.row < 0 || candidate.col >= state.cols || candidate.row >= state.rows) continue;
-    const d = dist(candidate);
-    if (d < bestDist) {
-      best = candidate;
-      bestDist = d;
-    }
-  }
-  return best;
+  const dx = center.col - hole.col;
+  const dy = center.row - hole.row;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist === 0) return hole;
+  const step = Math.min(1, dist);
+  const col = hole.col + (dx / dist) * step;
+  const row = hole.row + (dy / dist) * step;
+  return {
+    col: Math.max(0, Math.min(state.cols - 1, col)),
+    row: Math.max(0, Math.min(state.rows - 1, row)),
+  };
 }
 
 function upgradeCost(kind: TowerType, tier: number): number {
@@ -470,9 +468,9 @@ function advance(state: MatchState): MatchState {
       const cell = enemyCell(state, enemy.position, enemy.lane);
       const dest = enemyCell(state, enemy.position + step, enemy.lane);
       if (cell && dest) {
-        const dNow = distanceFrom(cell, wellCell);
-        const dDest = distanceFrom(dest, wellCell);
-        const strength = dNow <= 1 ? 2 : dNow === 2 ? 1 : 0;
+        const dNow = Math.sqrt((cell.col - wellCell.col) ** 2 + (cell.row - wellCell.row) ** 2);
+        const dDest = Math.sqrt((dest.col - wellCell.col) ** 2 + (dest.row - wellCell.row) ** 2);
+        const strength = dNow < 1 ? 2 : dNow < 2 ? 1 : 0;
         if (dDest < dNow) step += strength;
         else if (dDest > dNow) step = Math.max(0, step - strength);
       }
@@ -503,11 +501,12 @@ function advance(state: MatchState): MatchState {
   // Anything the singularity touches is sucked in, towers included.
   // Enemies it eats cost no lives.
   if (mode === 'well' && wellCell) {
+    const touches = (col: number, row: number) => Math.sqrt((col - wellCell.col) ** 2 + (row - wellCell.row) ** 2) <= 0.75;
     enemies = enemies.filter((enemy) => {
       const cell = enemyCell(state, enemy.position, enemy.lane);
-      return !cell || !sameCell(cell, wellCell);
+      return !cell || !touches(cell.col, cell.row);
     });
-    towers = towers.filter((tower) => !sameCell(tower.cell, wellCell));
+    towers = towers.filter((tower) => !touches(tower.cell.col, tower.cell.row));
   }
 
   // The match is lost when lives hit zero.
