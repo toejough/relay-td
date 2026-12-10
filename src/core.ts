@@ -54,32 +54,32 @@ interface Corridor {
 
 function buildCorridor(): Corridor {
   // A two-wide track following the original shape: right, down, right, up,
-  // right — the main lane runs along rows/cols 5,8,10,15,6 and the passing
-  // lane runs beside it.
+  // right. Each turn is a 2x2 corner block so the passing lane can overtake
+  // around the corner too.
   const main: Cell[] = [];
   const passing: Cell[] = [];
-  // Top leg: right, main row 5 / passing row 4, cols 0-8
-  for (let c = 0; c <= 8; c++) {
+  // Top leg: right, main row 5 / passing row 4, cols 0-10
+  for (let c = 0; c <= 10; c++) {
     main.push({ col: c, row: 5 });
     passing.push({ col: c, row: 4 });
   }
-  // First turn: down, main col 8 / passing col 9, rows 6-10
+  // First turn: down, main col 10 / passing col 11, rows 6-10
   for (let r = 6; r <= 10; r++) {
-    main.push({ col: 8, row: r });
-    passing.push({ col: 9, row: r });
+    main.push({ col: 10, row: r });
+    passing.push({ col: 11, row: r });
   }
-  // Bottom leg: right, main row 10 / passing row 11, cols 9-15
-  for (let c = 9; c <= 15; c++) {
+  // Bottom leg: right, main row 10 / passing row 11, cols 11-17
+  for (let c = 11; c <= 17; c++) {
     main.push({ col: c, row: 10 });
     passing.push({ col: c, row: 11 });
   }
-  // Second turn: up, main col 15 / passing col 16, rows 9-6
-  for (let r = 9; r >= 6; r--) {
-    main.push({ col: 15, row: r });
-    passing.push({ col: 16, row: r });
+  // Second turn: up, main col 16 / passing col 17, rows 9-7
+  for (let r = 9; r >= 7; r--) {
+    main.push({ col: 16, row: r });
+    passing.push({ col: 17, row: r });
   }
-  // Top-right leg: right, main row 6 / passing row 5, cols 16-19
-  for (let c = 16; c <= 19; c++) {
+  // Top-right leg: right, main row 6 / passing row 5, cols 17-19
+  for (let c = 17; c <= 19; c++) {
     main.push({ col: c, row: 6 });
     passing.push({ col: c, row: 5 });
   }
