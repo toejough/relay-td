@@ -401,16 +401,18 @@ function draw(): void {
     ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.arc(x, y, size * 0.24, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
-    // health bar
+    // health bar — thick enough to read clearly at a glance
     const ratio = Math.max(0, Math.min(1, enemy.hp / maxHp));
-    const barW = size * 0.62;
-    const barH = Math.max(2, size * 0.09);
+    const barW = size * 0.78;
+    const barH = Math.max(4, size * 0.16);
     const barX = x - barW / 2;
-    const barY = y - size * 0.38;
-    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    const barY = y - size * 0.44;
+    ctx.fillStyle = '#05030c';
+    ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.fillRect(barX, barY, barW, barH);
     ctx.fillStyle = ratio > 0.5 ? '#7ee787' : ratio > 0.25 ? '#ffd36b' : '#ff5d7a';
-    ctx.fillRect(barX, barY, barW * ratio, barH);
+    ctx.fillRect(barX, barY, Math.max(1.5, barW * ratio), barH);
   }
 
   // Tracer lines — fade out
