@@ -388,8 +388,10 @@ function draw(): void {
     }
   }
 
-  // Enemies — interpolated
-  for (const enemy of view.state.enemies) {
+  // Enemies — interpolated. Draw the most battle-worn enemy last so a
+  // damaged enemy is never visually hidden behind a full-hp twin.
+  const enemiesToDraw = [...view.state.enemies].sort((a, b) => a.hp - b.hp);
+  for (const enemy of enemiesToDraw) {
     const pos = interpolatedEnemy(enemy, r);
     if (!pos) continue;
     const spec = view.state.enemy_specs[enemy.kind];
