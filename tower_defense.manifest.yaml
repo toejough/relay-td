@@ -650,20 +650,39 @@ rules:
       (has(output.well_cell) && output.well_cell.col >= 0 && output.well_cell.col < double(output.cols) && output.well_cell.row >= 0 && output.well_cell.row < double(output.rows))
     failure_message: The singularity is off the board
 
-  singularity_moves_one_cell_per_tick:
-    description: The singularity moves at most one cell per tick toward the pack
+  singularity_falls_with_gravity:
+    description: The singularity falls towards the center of mass of the room at the rate its own gravity allows - F = G*M/r^2 with one unit of mass for every tower and enemy, softened at zero range and capped at three cells a tick
     rule: |-
-      !has(output.mode) || output.mode != 'well' || !has(output.well_cell) ||
-      (has(input.state.well_cell) ? math.sqrt(math.pow(double(output.well_cell.col - input.state.well_cell.col), 2.0) + math.pow(double(output.well_cell.row - input.state.well_cell.row), 2.0)) <= 1.0 : true)
-    failure_message: The singularity moved more than one cell in a tick
+      !has(output.mode) || output.mode != 'well' || !has(output.well_cell) || !has(input.state.well_cell) ||
+      size(input.state.towers) + size(input.state.enemies) == 0 ||
+      !input.state.enemies.all(e, e.position < size(input.state.path) && e.position < size(input.state.passing_lane)) ||
+      cel.bind(room_mass, double(size(input.state.towers) + size(input.state.enemies)),
+        cel.bind(pull_col, (input.state.towers.map(t, double(t.cell.col)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).col)).sum()) / room_mass - double(input.state.well_cell.col),
+          cel.bind(pull_row, (input.state.towers.map(t, double(t.cell.row)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).row)).sum()) / room_mass - double(input.state.well_cell.row),
+            cel.bind(range_sq, pull_col * pull_col + pull_row * pull_row,
+              cel.bind(fall, 10.0 * room_mass / (range_sq + 1.0) < 3.0 ? 10.0 * room_mass / (range_sq + 1.0) : 3.0,
+                math.abs(
+                  math.sqrt(math.pow(double(output.well_cell.col) - double(input.state.well_cell.col), 2.0) + math.pow(double(output.well_cell.row) - double(input.state.well_cell.row), 2.0))
+                  - (fall < math.sqrt(range_sq) ? fall : math.sqrt(range_sq))
+                ) <= 0.02)))))
+    failure_message: The singularity did not fall with the gravity of the room
+
+  singularity_pull_drags_enemies:
+    description: The hole's pull changes an enemy's step by at most two cells either way, so an enemy can be yanked forwards or dragged backwards but never off the track or through another enemy
+    rule: |-
+      !has(output.mode) || output.mode != 'well' ||
+      (output.enemies.all(f, input.state.enemies.exists(e, e.enemy_id == f.enemy_id && math.abs(double(f.position) - double(e.position)) <= double(input.state.enemy_specs[f.kind].speed) + 2.0)) &&
+       output.enemies.all(f, f.position < size(output.path)) &&
+       output.enemies.all(f, output.enemies.all(g, f.enemy_id == g.enemy_id || f.lane != g.lane || f.position != g.position)))
+    failure_message: The singularity's pull threw an enemy off the track or through another enemy
 
   singularity_reaches_the_track:
-    description: The pull of the singularity reaches at least one whole cell of the track
+    description: The singularity never drifts more than five cells from the track, so its pull always reaches the lane
     rule: |-
       !has(output.mode) || output.mode != 'well' || !has(output.well_cell) ||
-      output.path.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 2.0) ||
-      output.passing_lane.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 2.0)
-    failure_message: The singularity reaches no cell of the track
+      output.path.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 5.0) ||
+      output.passing_lane.exists(c, math.sqrt(math.pow(double(c.col) - double(output.well_cell.col), 2.0) + math.pow(double(c.row) - double(output.well_cell.row), 2.0)) <= 5.0)
+    failure_message: The singularity drifts out of reach of the track
 
   advance_wave_is_valid:
     description: An advance starts at most one new wave
@@ -710,4 +729,4 @@ operations:
     description: Advance the battle by one tick
     input: advance_match_request
     output:
-      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_shot, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_moves_one_cell_per_tick, singularity_reaches_the_track] }
+      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_shot, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_falls_with_gravity, singularity_pull_drags_enemies, singularity_reaches_the_track] }

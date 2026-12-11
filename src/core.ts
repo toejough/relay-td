@@ -60,11 +60,17 @@ const REWIND_PERIOD = 5;
 const REWIND_CELLS = 3;
 const CHAIN_RADIUS = 2;
 const CHAIN_HOPS = 4;
-// The singularity chases the pack: each tick it glides smoothly towards the
-// center of mass of every tower and enemy on the board (all mass 1), at most
-// one cell per tick. It exerts a gravitational pull on the enemies - boosted
-// towards it, slowed away from it, stronger the closer they are. Anything it
-// touches is sucked in.
+// The singularity is a gravitating body. Every tower and every enemy in the
+// room has mass 1, so the field the room produces at the hole is F = G*M/r^2
+// (softened by +1 so it stays finite at r = 0): a sparse board pulls weakly
+// and the hole creeps, a crowded board pulls hard and the hole dashes. The
+// hole pulls back on the enemies with the same inverse-square law - an enemy
+// ahead of it is yanked forwards, an enemy behind it is dragged backwards -
+// and anything the hole touches is eaten.
+const GRAVITY = 10;
+const WELL_MASS = 4;
+const WELL_MAX_SPEED = 3;
+const ENEMY_MAX_PULL = 2;
 const WELL_CELL = { col: 13, row: 8 };
 
 const WAVE_COMPOSITIONS: Record<number, readonly EnemyKind[]> = {
@@ -214,31 +220,64 @@ function centerOfMass(state: MatchState, enemies: MatchState['enemies']): { col:
   return n === 0 ? null : { col: cols / n, row: rows / n };
 }
 
-/** The position of the hole next: gliding at most one cell towards the center of mass. */
+/**
+ * The field a mass produces at a distance: F = G*m/r^2, softened by +1 so it
+ * stays finite at zero range. In board units the result is cells per tick.
+ */
+function gravityField(mass: number, distSq: number): number {
+  return (GRAVITY * mass) / (distSq + 1);
+}
+
+/** The position of the hole next: falling towards the room's center of mass
+ * at a rate set by the room's mass and the inverse square of the distance. */
 function nextWellCell(state: MatchState, hole: { col: number; row: number }, enemies: MatchState['enemies']): { col: number; row: number } {
   const center = centerOfMass(state, enemies);
   if (!center) return hole;
   const dx = center.col - hole.col;
   const dy = center.row - hole.row;
-  const dist = Math.sqrt(dx * dx + dy * dy);
-  if (dist === 0) return hole;
-  // Glide one cell towards the pack, never more. Normalize the displacement
-  // after the move so a hair of float rounding cannot push it over a cell.
-  const step = Math.min(1, dist);
+  const distSq = dx * dx + dy * dy;
+  if (distSq === 0) return hole;
+  const dist = Math.sqrt(distSq);
+  // The hole's own mass cancels out of a = F/m, so the room's mass drives it.
+  const mass = state.towers.length + enemies.length;
+  const speed = Math.min(WELL_MAX_SPEED, gravityField(mass, distSq));
+  const step = Math.min(speed, dist);
   let dxx = (dx / dist) * step;
   let dyy = (dy / dist) * step;
-  // Aim strictly under a cell of displacement so the rule's squared-distance
-  // check cannot fail on a hair of float rounding.
+  // Keep the displacement strictly inside the cap so a hair of float rounding
+  // cannot push the move past the contract's bound.
+  const capSq = WELL_MAX_SPEED * WELL_MAX_SPEED;
   const sq = dxx * dxx + dyy * dyy;
-  if (sq > 0.999) {
-    const f = Math.sqrt(0.999 / sq);
+  if (sq > capSq) {
+    const f = (WELL_MAX_SPEED * 0.9999) / Math.sqrt(sq);
     dxx *= f;
     dyy *= f;
   }
   const col = Math.max(0, Math.min(state.cols - 1, hole.col + dxx));
   const row = Math.max(0, Math.min(state.rows - 1, hole.row + dyy));
-  // Clamping against the board can only shorten the move, never lengthen it.
+  // Clamping against the board can only shorten the fall, never lengthen it.
   return { col, row };
+}
+
+/**
+ * How the hole's gravity moves an enemy standing in a lane: the inverse-square
+ * pull projected onto the direction of the lane. Positive drags the enemy
+ * forwards, negative drags it backwards.
+ */
+function pullAlongLane(wellCell: { col: number; row: number }, cell: Cell, aheadCell: Cell): number {
+  const dx = wellCell.col - cell.col;
+  const dy = wellCell.row - cell.row;
+  const distSq = dx * dx + dy * dy;
+  // At zero range the pull has no direction; the hole is on top of the enemy
+  // and will eat it at the end of this tick.
+  if (distSq === 0) return 0;
+  const ux = aheadCell.col - cell.col;
+  const uy = aheadCell.row - cell.row;
+  const uLen = Math.sqrt(ux * ux + uy * uy);
+  if (uLen === 0) return 0;
+  const field = Math.min(ENEMY_MAX_PULL, gravityField(WELL_MASS, distSq));
+  const cosine = (dx * ux + dy * uy) / (Math.sqrt(distSq) * uLen);
+  return Math.round(field * cosine);
 }
 
 function upgradeCost(kind: TowerType, tier: number): number {
@@ -451,12 +490,16 @@ function advance(state: MatchState): MatchState {
   }
   enemies = survivors;
 
-  // The singularity chases the pack. It moves one cell towards the center
-  // of mass of every tower and enemy on the board (all mass 1), before the
-  // enemies move, so the gravitational pull uses the moved hole.
+  // The singularity falls towards the pack. Its speed is the room's gravity:
+  // F = G*M/r^2 with every tower and enemy contributing mass 1, so a crowded
+  // board pulls the hole hard and a nearly empty one barely moves it. The move
+  // happens before the enemies, so the pull they feel comes from where the
+  // hole actually is this tick.
   let wellCell = mode === 'well' ? (state.well_cell ?? WELL_CELL) : undefined;
   if (mode === 'well' && wellCell) {
-    wellCell = nextWellCell(state, wellCell, enemies);
+    // The room's mass and center of mass are the ones at the start of the
+    // tick, so the fall is the gravity of the board as it was this tick.
+    wellCell = nextWellCell(state, wellCell, state.enemies);
   }
 
   // Time warp: every fifth tick the corridor runs backwards. The enemies are
@@ -472,27 +515,27 @@ function advance(state: MatchState): MatchState {
   const queue = [...enemies].sort((a, b) => (b.position - a.position) || (b.enemy_id - a.enemy_id));
   const remaining: EnemyRecord[] = [];
   let lost = 0;
+  const speedOf = (kind: EnemyKind): number => state.enemy_specs[kind]?.speed ?? 1;
   for (const enemy of queue) {
-    let step = state.enemy_specs[enemy.kind]?.speed ?? 1;
-    if (mode === 'well' && wellCell && !draggedBack) {
-      const cell = enemyCell(state, enemy.position, enemy.lane);
-      const dest = enemyCell(state, enemy.position + step, enemy.lane);
-      if (cell && dest) {
-        const dNow = Math.sqrt((cell.col - wellCell.col) ** 2 + (cell.row - wellCell.row) ** 2);
-        const dDest = Math.sqrt((dest.col - wellCell.col) ** 2 + (dest.row - wellCell.row) ** 2);
-        const strength = dNow < 1 ? 2 : dNow < 2 ? 1 : 0;
-        if (dDest < dNow) step += strength;
-        else if (dDest > dNow) step = Math.max(0, step - strength);
-      }
-    }
-    const natural = draggedBack
-      ? Math.max(0, enemy.position - REWIND_CELLS)
-      : enemy.position + step;
+    // Where this enemy ends up in a lane this tick: its own speed plus the
+    // hole's pull projected on the lane. The pull can be negative, so an
+    // enemy can be dragged backwards along the track.
+    const pulledTo = (lane: 'main' | 'passing'): number => {
+      if (draggedBack) return Math.max(0, enemy.position - REWIND_CELLS);
+      const cell = enemyCell(state, enemy.position, lane);
+      const ahead = enemyCell(state, enemy.position + 1, lane);
+      if (!cell || !ahead || !wellCell) return enemy.position + speedOf(enemy.kind);
+      return enemy.position + speedOf(enemy.kind) + pullAlongLane(wellCell, cell, ahead);
+    };
     const reachIn = (lane: 'main' | 'passing'): number => {
-      const ahead = remaining
-        .filter((e) => e.lane === lane && e.position > enemy.position)
-        .sort((a, b) => a.position - b.position)[0];
-      return ahead ? Math.min(natural, ahead.position - 1) : natural;
+      const inLane = remaining.filter((e) => e.lane === lane);
+      const ahead = inLane.filter((e) => e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
+      const behind = inLane.filter((e) => e.position < enemy.position).sort((a, b) => b.position - a.position)[0];
+      let target = pulledTo(lane);
+      // Never overtake the enemy ahead, never walk through the one behind.
+      if (ahead) target = Math.min(target, ahead.position - 1);
+      if (behind) target = Math.max(target, behind.position + 1);
+      return Math.max(0, target);
     };
     const other: 'main' | 'passing' = enemy.lane === 'main' ? 'passing' : 'main';
     const stay = reachIn(enemy.lane);

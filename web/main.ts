@@ -634,31 +634,37 @@ function drawLava(size: number, now: number, alpha: number, cells: Cell[]): void
   }
 }
 
-/** Singularity: the black hole chasing the pack. */
+/** Singularity: the black hole falling through the room. */
 function drawSingularity(size: number, now: number, r: number): void {
   const well = view.state.well_cell;
   if (!well) return;
   const prevWell = view.prev?.well_cell;
   let col = well.col;
   let row = well.row;
+  let fall = 0;
   if (prevWell) {
+    fall = Math.hypot(well.col - prevWell.col, well.row - prevWell.row);
     col = prevWell.col + (well.col - prevWell.col) * r;
     row = prevWell.row + (well.row - prevWell.row) * r;
   }
   const cx = (col + 0.5) * size;
   const cy = (row + 0.5) * size;
   const spin = (now / 900) % (Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255, 61, 240, 0.65)';
+  // The more mass in the room, the faster the hole falls - the ring and the
+  // glow stretch with that speed, so a crowded board visibly charges the well
+  // and an empty one leaves it barely twitching.
+  const charge = Math.min(1, fall / 3);
+  ctx.strokeStyle = `rgba(255, 61, 240, ${0.4 + 0.4 * charge})`;
   ctx.lineWidth = 2.5;
   for (let i = 0; i < 3; i++) {
     ctx.beginPath();
-    ctx.arc(cx, cy, size * (0.78 + i * 0.14), spin + i, spin + i + 2.1);
+    ctx.arc(cx, cy, size * (0.78 + i * 0.14 + charge * 0.22), spin + i, spin + i + 2.1);
     ctx.stroke();
   }
   // The void: one cell, swallowing whatever it sits on.
   ctx.fillStyle = '#0a0614';
   ctx.shadowColor = '#ff3df0';
-  ctx.shadowBlur = 20;
+  ctx.shadowBlur = 12 + 16 * charge;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.52, 0, Math.PI * 2);
   ctx.fill();
