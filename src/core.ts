@@ -222,13 +222,23 @@ function nextWellCell(state: MatchState, hole: { col: number; row: number }, ene
   const dy = center.row - hole.row;
   const dist = Math.sqrt(dx * dx + dy * dy);
   if (dist === 0) return hole;
+  // Glide one cell towards the pack, never more. Normalize the displacement
+  // after the move so a hair of float rounding cannot push it over a cell.
   const step = Math.min(1, dist);
-  const col = hole.col + (dx / dist) * step;
-  const row = hole.row + (dy / dist) * step;
-  return {
-    col: Math.max(0, Math.min(state.cols - 1, col)),
-    row: Math.max(0, Math.min(state.rows - 1, row)),
-  };
+  let dxx = (dx / dist) * step;
+  let dyy = (dy / dist) * step;
+  // Aim strictly under a cell of displacement so the rule's squared-distance
+  // check cannot fail on a hair of float rounding.
+  const sq = dxx * dxx + dyy * dyy;
+  if (sq > 0.999) {
+    const f = Math.sqrt(0.999 / sq);
+    dxx *= f;
+    dyy *= f;
+  }
+  const col = Math.max(0, Math.min(state.cols - 1, hole.col + dxx));
+  const row = Math.max(0, Math.min(state.rows - 1, hole.row + dyy));
+  // Clamping against the board can only shorten the move, never lengthen it.
+  return { col, row };
 }
 
 function upgradeCost(kind: TowerType, tier: number): number {

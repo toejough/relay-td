@@ -174,7 +174,15 @@ function advance(): void {
   if (view.over) return;
   const prev = view.state;
   const result = runOperation(core, 'advance_match', { state: prev });
-  if (!result.ok) throw new Error(`advance_match failed: ${result.failures.map((f) => f.failure_message).join('; ')}`);
+  if (!result.ok) {
+    // The contract broke: do not advance, and say so instead of freezing silently.
+    const message = `Rules broken — game paused: ${result.failures.map((f) => f.failure_message).join('; ')}`;
+    console.error(message);
+    showMessage(message);
+    view.paused = true;
+    updatePauseButton();
+    return;
+  }
   const next = result.value;
   view.prev = prev;
   view.state = next;
