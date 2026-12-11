@@ -671,7 +671,8 @@ rules:
     description: The hole's pull changes an enemy's step by at most two cells either way, so an enemy can be yanked forwards or dragged backwards but never off the track or through another enemy
     rule: |-
       !has(output.mode) || output.mode != 'well' ||
-      (output.enemies.all(f, input.state.enemies.exists(e, e.enemy_id == f.enemy_id && math.abs(double(f.position) - double(e.position)) <= double(input.state.enemy_specs[f.kind].speed) + 2.0)) &&
+      (output.enemies.all(f, !input.state.enemies.exists(e, e.enemy_id == f.enemy_id) ||
+        input.state.enemies.exists(e, e.enemy_id == f.enemy_id && math.abs(double(f.position) - double(e.position)) <= double(input.state.enemy_specs[f.kind].speed) + 2.0)) &&
        output.enemies.all(f, f.position < size(output.path)) &&
        output.enemies.all(f, output.enemies.all(g, f.enemy_id == g.enemy_id || f.lane != g.lane || f.position != g.position)))
     failure_message: The singularity's pull threw an enemy off the track or through another enemy

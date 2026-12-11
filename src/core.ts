@@ -514,12 +514,17 @@ function advance(state: MatchState): MatchState {
   // passing is impossible, including the corners.
   const queue = [...enemies].sort((a, b) => (b.position - a.position) || (b.enemy_id - a.enemy_id));
   const remaining: EnemyRecord[] = [];
+  // Cells claimed in each lane. A lane is a queue: an enemy can never land on
+  // a cell another enemy is holding, so a pull backwards compresses the pack
+  // rather than stacking two enemies on one cell.
+  const taken: Record<'main' | 'passing', Set<number>> = { main: new Set(), passing: new Set() };
+  for (const enemy of enemies) taken[enemy.lane].add(enemy.position);
   let lost = 0;
   const speedOf = (kind: EnemyKind): number => state.enemy_specs[kind]?.speed ?? 1;
   for (const enemy of queue) {
-    // Where this enemy ends up in a lane this tick: its own speed plus the
-    // hole's pull projected on the lane. The pull can be negative, so an
-    // enemy can be dragged backwards along the track.
+    // Where this enemy would end up in a lane this tick: its own speed plus the
+    // hole's pull projected on the lane. The pull can be negative, so an enemy
+    // can be dragged backwards along the track.
     const pulledTo = (lane: 'main' | 'passing'): number => {
       if (draggedBack) return Math.max(0, enemy.position - REWIND_CELLS);
       const cell = enemyCell(state, enemy.position, lane);
@@ -528,24 +533,22 @@ function advance(state: MatchState): MatchState {
       return enemy.position + speedOf(enemy.kind) + pullAlongLane(wellCell, cell, ahead);
     };
     const reachIn = (lane: 'main' | 'passing'): number => {
-      const inLane = remaining.filter((e) => e.lane === lane);
-      const ahead = inLane.filter((e) => e.position > enemy.position).sort((a, b) => a.position - b.position)[0];
-      const behind = inLane.filter((e) => e.position < enemy.position).sort((a, b) => b.position - a.position)[0];
-      let target = pulledTo(lane);
-      // Never overtake the enemy ahead, never walk through the one behind.
-      if (ahead) target = Math.min(target, ahead.position - 1);
-      if (behind) target = Math.max(target, behind.position + 1);
-      return Math.max(0, target);
+      const desired = pulledTo(lane);
+      if (desired >= pathLength) return desired; // walks off the end of the track
+      if (desired !== enemy.position && taken[lane].has(desired)) return enemy.position; // blocked, holds ground
+      return desired;
     };
     const other: 'main' | 'passing' = enemy.lane === 'main' ? 'passing' : 'main';
     const stay = reachIn(enemy.lane);
     const switchTo = reachIn(other);
     const lane = switchTo > stay ? other : enemy.lane;
     const target = lane === other ? switchTo : stay;
+    taken[enemy.lane].delete(enemy.position);
     if (target >= pathLength) {
       lost += 1;
       continue;
     }
+    taken[lane].add(target);
     remaining.push({ ...enemy, position: target, lane });
   }
   enemies = remaining;
