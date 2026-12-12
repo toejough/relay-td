@@ -415,13 +415,18 @@ function isBuildable(cell: Cell): boolean {
 function interpolatedEnemy(enemy: MatchState['enemies'][number], r: number) {
   const cell = enemyCellOf(view.state, enemy.position, enemy.lane);
   if (!cell) return null;
+  // In singularity mode the enemy does not stand dead centre: the hole's field
+  // leans it off centre inside its own tile. The lean is interpolated with the
+  // step so the drag reads as a continuous pull, not a jump.
+  const tug = enemy.tug ?? { col: 0, row: 0 };
   const prev = view.prev?.enemies.find((e) => e.enemy_id === enemy.enemy_id);
-  if (!prev) return { col: cell.col, row: cell.row, enemy };
+  if (!prev) return { col: cell.col + tug.col, row: cell.row + tug.row, enemy };
   const prevCell = enemyCellOf(view.prev ?? view.state, prev.position, prev.lane);
-  if (!prevCell) return { col: cell.col, row: cell.row, enemy };
+  if (!prevCell) return { col: cell.col + tug.col, row: cell.row + tug.row, enemy };
+  const prevTug = prev.tug ?? { col: 0, row: 0 };
   return {
-    col: prevCell.col + (cell.col - prevCell.col) * r,
-    row: prevCell.row + (cell.row - prevCell.row) * r,
+    col: prevCell.col + (cell.col - prevCell.col) * r + prevTug.col + (tug.col - prevTug.col) * r,
+    row: prevCell.row + (cell.row - prevCell.row) * r + prevTug.row + (tug.row - prevTug.row) * r,
     enemy,
   };
 }
@@ -539,6 +544,16 @@ function draw(): void {
     ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.arc(x, y, size * 0.24, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
+    // The lean: a short streak pointing at the hole, showing which way the
+    // enemy is being dragged inside its tile.
+    if (enemy.tug) {
+      ctx.strokeStyle = 'rgba(255, 61, 240, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + enemy.tug.col * size, y + enemy.tug.row * size);
+      ctx.stroke();
+    }
     // health bar — thick enough to read clearly at a glance
     const ratio = Math.max(0, Math.min(1, enemy.hp / maxHp));
     const barW = size * 0.78;
@@ -650,10 +665,12 @@ function drawSingularity(size: number, now: number, r: number): void {
   const cx = (col + 0.5) * size;
   const cy = (row + 0.5) * size;
   const spin = (now / 900) % (Math.PI * 2);
-  // The more mass in the room, the faster the hole falls - the ring and the
-  // glow stretch with that speed, so a crowded board visibly charges the well
-  // and an empty one leaves it barely twitching.
-  const charge = Math.min(1, fall / 3);
+  const velocity = view.state.well_velocity;
+  const speed = velocity ? Math.hypot(velocity.col, velocity.row) : fall;
+  // The hole's own speed charges it - the room's mass drives it to a faster
+  // glide, so a crowded board visibly charges the well and an empty one leaves
+  // it barely twitching. Speed is in cells per tick, capped at two.
+  const charge = Math.min(1, speed / 2);
   ctx.strokeStyle = `rgba(255, 61, 240, ${0.4 + 0.4 * charge})`;
   ctx.lineWidth = 2.5;
   for (let i = 0; i < 3; i++) {

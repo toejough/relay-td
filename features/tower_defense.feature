@@ -720,11 +720,11 @@ Feature: Tower defense match
 
     When I run "advance_match" with:
       | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell |
-      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":14,"row":8},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":8} |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 3 | 20 | 12 | [{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9}] | [{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":14,"row":8},"invested":50,"cooldown":0}] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":0,"lane":"main"},{"enemy_id":2,"kind":"soldier","hp":25,"max_hp":25,"position":2,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13.3,"row":8} |
 
     Then the output is "advanced":
       | tick | mode | lives | towers | enemies | well_cell |
-      | 1 | well | 20 | [] | [{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":2,"lane":"passing"},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":3,"lane":"main"}] | {"col":14,"row":8.666666666666666} |
+      | 1 | well | 20 | [] | [{"enemy_id":2,"kind":"soldier","hp":15,"max_hp":25,"position":3,"lane":"passing","drift":-0.8094162356335274,"tug":{"col":-0.20140739778771388,"row":-0.148104895652985}},{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":1,"lane":"main","drift":0.34765205826380685,"tug":{"col":-0.14002742002147472,"row":-0.20710461521204565}}] | {"col":13.367066233486984,"row":8.063872603320936} |
 
   Scenario: The singularity glides and the match advances on the first tick of a fresh match
 
@@ -734,7 +734,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | status | lives | towers | enemies | well_cell |
-      | 1 | ongoing | 20 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":4,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main"},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"col":12.81101120127039,"row":7.952752800317597} |
+      | 1 | ongoing | 20 | [] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":4,"lane":"main","drift":0.20194174296852477,"tug":{"col":0.23715929778830083,"row":0.07909151327772193}},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main","drift":0.17506088511737972,"tug":{"col":0.2347540978421537,"row":0.07044675855527122}},{"enemy_id":3,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main","drift":0.15289460832042395,"tug":{"col":0.20194174296852477,"row":0.05508231707438408}}] | {"col":12.982540573304036,"row":7.995635143326009} |
 
   Scenario: A lonely room barely pulls the singularity
 
@@ -744,7 +744,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | lives | enemies | well_cell |
-      | 1 | 20 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"col":12.883021076453472,"row":7.971925058348833} |
+      | 1 | 20 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main","drift":0.17488347512391952,"tug":{"col":0.23448389055359312,"row":0.0703604751279573}},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main","drift":0.15274897431701667,"tug":{"col":0.20172369214269759,"row":0.05502208196670895}}] | {"col":12.989131219238471,"row":7.997391492617233} |
 
   Scenario: A crowded room makes the singularity fall several times faster
 
@@ -754,7 +754,7 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | lives | enemies | well_cell |
-      | 1 | 20 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main"},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main"}] | {"col":12.299672856479404,"row":7.892257362535293} |
+      | 1 | 20 | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":3,"lane":"main","drift":0.1762593808688369,"tug":{"col":0.23655876096435327,"row":0.07119118450017312}},{"enemy_id":2,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main","drift":0.1538825482522624,"tug":{"col":0.20340732820161583,"row":0.055616784965795}}] | {"col":12.93575514770664,"row":7.990116176570252} |
 
   Scenario: The singularity drags an enemy backwards along the lane
 
@@ -764,7 +764,43 @@ Feature: Tower defense match
 
     Then the output is "advanced":
       | tick | lives | enemies | well_cell |
-      | 1 | 20 | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":15,"lane":"main"}] | {"col":9,"row":10} |
+      | 1 | 20 | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":16,"lane":"main","drift":-0.18614939952668186,"tug":{"col":-0.25,"row":0}}] | {"col":8.03928371006592,"row":10} |
+
+  Scenario: A pull carried from the previous tick drags a soldier backwards a whole cell
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell | state.well_velocity |
+      | ongoing | 100 | 20 | 1 | 0 | 1 | 2 | 20 | 12 | [{"col":0,"row":5},{"col":1,"row":5},{"col":2,"row":5},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":10,"row":6},{"col":10,"row":7},{"col":10,"row":8},{"col":10,"row":9},{"col":10,"row":10},{"col":11,"row":10},{"col":12,"row":10},{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10},{"col":17,"row":10},{"col":17,"row":9},{"col":17,"row":8},{"col":17,"row":7},{"col":17,"row":6},{"col":18,"row":6},{"col":19,"row":6}] | [{"col":0,"row":4},{"col":1,"row":4},{"col":2,"row":4},{"col":3,"row":4},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":11,"row":4},{"col":11,"row":5},{"col":11,"row":6},{"col":11,"row":7},{"col":11,"row":8},{"col":11,"row":9},{"col":12,"row":9},{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9},{"col":16,"row":8},{"col":16,"row":7},{"col":16,"row":6},{"col":16,"row":5},{"col":17,"row":5},{"col":18,"row":5},{"col":19,"row":5}] | [] | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":16,"lane":"main","drift":-1.1}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":7,"row":10} | {"col":0,"row":0} |
+
+    Then the output is "advanced":
+      | tick | lives | enemies | well_cell |
+      | 1 | 20 | [{"enemy_id":1,"kind":"soldier","hp":25,"max_hp":25,"position":15,"lane":"main","drift":0,"tug":{"col":-0.25,"row":0}}] | {"col":7.032,"row":10} |
+
+  Scenario: The hole carries its momentum past the centre of mass instead of snapping to it
+
+    When I run "advance_match" with:
+      | state.status | state.gold | state.lives | state.wave | state.tick | state.next_tower_id | state.next_enemy_id | state.cols | state.rows | state.path | state.passing_lane | state.towers | state.enemies | state.tower_specs | state.enemy_specs | state.mode | state.well_cell | state.well_velocity |
+      | ongoing | 100 | 20 | 1 | 0 | 2 | 2 | 20 | 12 | [{"col":0,"row":5},{"col":1,"row":5},{"col":2,"row":5},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":10,"row":6},{"col":10,"row":7},{"col":10,"row":8},{"col":10,"row":9},{"col":10,"row":10},{"col":11,"row":10},{"col":12,"row":10},{"col":13,"row":10},{"col":14,"row":10},{"col":15,"row":10},{"col":16,"row":10},{"col":17,"row":10},{"col":17,"row":9},{"col":17,"row":8},{"col":17,"row":7},{"col":17,"row":6},{"col":18,"row":6},{"col":19,"row":6}] | [{"col":0,"row":4},{"col":1,"row":4},{"col":2,"row":4},{"col":3,"row":4},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":11,"row":4},{"col":11,"row":5},{"col":11,"row":6},{"col":11,"row":7},{"col":11,"row":8},{"col":11,"row":9},{"col":12,"row":9},{"col":13,"row":9},{"col":14,"row":9},{"col":15,"row":9},{"col":16,"row":9},{"col":16,"row":8},{"col":16,"row":7},{"col":16,"row":6},{"col":16,"row":5},{"col":17,"row":5},{"col":18,"row":5},{"col":19,"row":5}] | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":16,"row":8},"invested":50,"cooldown":2}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":0,"lane":"main"}] | {"basic":{"cost":50,"tier_cost_2":60,"tier_cost_3":80,"damage":10,"range":3,"rate":2},"sniper":{"cost":100,"tier_cost_2":120,"tier_cost_3":160,"damage":25,"range":5,"rate":3},"splash":{"cost":85,"tier_cost_2":105,"tier_cost_3":140,"damage":12,"range":3,"rate":2}} | {"runner":{"hp":10,"speed":2,"reward":8},"soldier":{"hp":25,"speed":1,"reward":12},"tank":{"hp":60,"speed":1,"reward":25}} | well | {"col":13,"row":8} | {"col":1.2,"row":0} |
+
+    Then the output is "advanced":
+      | tick | lives | towers | enemies | well_cell | well_velocity |
+      | 1 | 20 | [{"tower_id":1,"kind":"basic","tier":1,"cell":{"col":16,"row":8},"invested":50,"cooldown":1}] | [{"enemy_id":1,"kind":"runner","hp":10,"max_hp":10,"position":2,"lane":"main","drift":0.13671615474229737,"tug":{"col":0.17831927567262296,"row":0.044921425667948996}}] | {"col":13.854181804218626,"row":7.986254541265588} | {"col":0.8541818042186262,"row":-0.013745458734412132} |
+
+  Scenario: An enemy record is rejected when the carried pull is below the floor
+
+    When I check a "enemy_record" with:
+      | enemy_id | kind | hp | max_hp | position | lane | drift |
+      | 1 | runner | 10 | 10 | 0 | main | -4.5 |
+
+    Then the value is rejected by "minimum" of "pull_amount"
+
+  Scenario: An enemy record is rejected when the carried pull is above the ceiling
+
+    When I check a "enemy_record" with:
+      | enemy_id | kind | hp | max_hp | position | lane | drift |
+      | 1 | runner | 10 | 10 | 0 | main | 4.5 |
+
+    Then the value is rejected by "maximum" of "pull_amount"
 
   Scenario: A new wave spawns without breaking the singularity pull
 

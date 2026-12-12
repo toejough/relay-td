@@ -61,6 +61,30 @@ definitions:
     rules:
       - required: [col, row]
 
+  delta_col:
+    description: A sub-cell change in column, positive or negative
+    type: number
+
+  delta_row:
+    description: A sub-cell change in row, positive or negative
+    type: number
+
+  delta_cell:
+    description: A sub-cell offset or velocity, positive or negative
+    type: object
+    properties:
+      - col: delta_col
+      - row: delta_row
+    rules:
+      - required: [col, row]
+
+  pull_amount:
+    description: A fractional pull carried from tick to tick
+    type: number
+    rules:
+      - minimum: -4.0
+      - maximum: 4.0
+
   path:
     description: The cells of the path, in order
     type: array
@@ -164,6 +188,8 @@ definitions:
       - max_hp: enemy_max_hp
       - position: enemy_position
       - lane: lane
+      - tug: delta_cell
+      - drift: pull_amount
     rules:
       - required: [enemy_id, kind, hp, max_hp, position, lane]
 
@@ -319,6 +345,7 @@ definitions:
       - chain_hits: cell_list
       - lava_cells: cell_list
       - well_cell: float_cell
+      - well_velocity: delta_cell
     rules:
       - required: [status, gold, lives, wave, tick, next_tower_id, next_enemy_id, cols, rows, path, passing_lane, towers, enemies, tower_specs, enemy_specs]
 
@@ -651,28 +678,59 @@ rules:
     failure_message: The singularity is off the board
 
   singularity_falls_with_gravity:
-    description: The singularity falls towards the center of mass of the room at the rate its own gravity allows - F = G*M/r^2 with one unit of mass for every tower and enemy, softened at zero range and capped at three cells a tick
+    description: The singularity falls with inertia - the room's mass accelerates it towards the centre of mass by G*M*r/(r^2 + 9)^1.5, drag of a quarter of its velocity bleeds speed off every tick, and the two together give a terminal speed of at most two cells a tick, so it ramps instead of snapping
     rule: |-
       !has(output.mode) || output.mode != 'well' || !has(output.well_cell) || !has(input.state.well_cell) ||
       size(input.state.towers) + size(input.state.enemies) == 0 ||
       !input.state.enemies.all(e, e.position < size(input.state.path) && e.position < size(input.state.passing_lane)) ||
       cel.bind(room_mass, double(size(input.state.towers) + size(input.state.enemies)),
-        cel.bind(pull_col, (input.state.towers.map(t, double(t.cell.col)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).col)).sum()) / room_mass - double(input.state.well_cell.col),
-          cel.bind(pull_row, (input.state.towers.map(t, double(t.cell.row)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).row)).sum()) / room_mass - double(input.state.well_cell.row),
-            cel.bind(range_sq, pull_col * pull_col + pull_row * pull_row,
-              cel.bind(fall, 10.0 * room_mass / (range_sq + 1.0) < 3.0 ? 10.0 * room_mass / (range_sq + 1.0) : 3.0,
-                math.abs(
-                  math.sqrt(math.pow(double(output.well_cell.col) - double(input.state.well_cell.col), 2.0) + math.pow(double(output.well_cell.row) - double(input.state.well_cell.row), 2.0))
-                  - (fall < math.sqrt(range_sq) ? fall : math.sqrt(range_sq))
-                ) <= 0.02)))))
+        cel.bind(com_col, (input.state.towers.map(t, double(t.cell.col)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).col)).sum()) / room_mass,
+          cel.bind(com_row, (input.state.towers.map(t, double(t.cell.row)).sum() + input.state.enemies.map(e, double((e.lane == 'main' ? input.state.path[e.position] : input.state.passing_lane[e.position]).row)).sum()) / room_mass,
+            cel.bind(dx, com_col - double(input.state.well_cell.col),
+              cel.bind(dy, com_row - double(input.state.well_cell.row),
+                cel.bind(range_sq, dx * dx + dy * dy,
+                  cel.bind(range, math.sqrt(range_sq),
+                    cel.bind(accel, room_mass * range / ((range_sq + 9.0) * math.sqrt(range_sq + 9.0)),
+                      cel.bind(old_vx, has(input.state.well_velocity) ? double(input.state.well_velocity.col) : 0.0,
+                        cel.bind(old_vy, has(input.state.well_velocity) ? double(input.state.well_velocity.row) : 0.0,
+                              cel.bind(new_vx, old_vx + (range == 0.0 ? 0.0 : dx / range * accel) - 0.25 * old_vx,
+                              cel.bind(new_vy, old_vy + (range == 0.0 ? 0.0 : dy / range * accel) - 0.25 * old_vy,
+                                cel.bind(new_speed, math.sqrt(new_vx * new_vx + new_vy * new_vy),
+                                  cel.bind(limited, new_speed <= 2.0 ? 1.0 : 2.0 / new_speed,
+                                    cel.bind(step_col, double(input.state.well_cell.col) + new_vx * limited,
+                                      cel.bind(step_row, double(input.state.well_cell.row) + new_vy * limited,
+                                        (math.abs(double(output.well_cell.col) - step_col) <= 0.03 || (step_col < 0.0 && double(output.well_cell.col) == 0.0) || (step_col > double(output.cols) - 1.0 && double(output.well_cell.col) == double(output.cols) - 1.0)) &&
+                                        (math.abs(double(output.well_cell.row) - step_row) <= 0.03 || (step_row < 0.0 && double(output.well_cell.row) == 0.0) || (step_row > double(output.rows) - 1.0 && double(output.well_cell.row) == double(output.rows) - 1.0))))))))))))))))))
     failure_message: The singularity did not fall with the gravity of the room
 
+  singularity_glide_is_smooth:
+    description: The hole's velocity changes by at most 1.2 cells a tick, so it never snaps from a crawl to a sprint in one step
+    rule: |-
+      !has(output.mode) || output.mode != 'well' || !has(input.state.well_velocity) || !has(output.well_velocity) ||
+      math.sqrt(math.pow(double(output.well_velocity.col) - double(input.state.well_velocity.col), 2.0) + math.pow(double(output.well_velocity.row) - double(input.state.well_velocity.row), 2.0)) <= 1.2
+    failure_message: The singularity's speed jumped discontinuously
+
+  singularity_tugs_enemies_towards_it:
+    description: Every enemy in singularity mode leans towards the hole by a sub-cell amount set by the same inverse-square field, never more than half a cell, so it stays inside its tile
+    rule: |-
+      !has(output.mode) || output.mode != 'well' || !has(output.well_cell) ||
+      output.enemies.all(f, !has(f.tug) || f.position >= size(output.path) || f.position >= size(output.passing_lane) ||
+        cel.bind(c, f.lane == 'main' ? output.path[f.position] : output.passing_lane[f.position],
+          cel.bind(dx, double(output.well_cell.col) - double(c.col),
+            cel.bind(dy, double(output.well_cell.row) - double(c.row),
+              cel.bind(range_sq, dx * dx + dy * dy,
+                cel.bind(tug_size, math.sqrt(math.pow(double(f.tug.col), 2.0) + math.pow(double(f.tug.row), 2.0)),
+                  tug_size <= 0.5 &&
+                  tug_size <= 30.0 * math.sqrt(range_sq) / ((range_sq + 9.0) * math.sqrt(range_sq + 9.0)) + 0.001 &&
+                  (tug_size == 0.0 || double(f.tug.col) * dx + double(f.tug.row) * dy > 0.0)))))))
+    failure_message: An enemy was tugged away from the singularity or out of its tile
+
   singularity_pull_drags_enemies:
-    description: The hole's pull changes an enemy's step by at most two cells either way, so an enemy can be yanked forwards or dragged backwards but never off the track or through another enemy
+    description: The hole's pull changes an enemy's step by at most three cells either way, so an enemy can be yanked forwards or dragged backwards but never off the track or through another enemy
     rule: |-
       !has(output.mode) || output.mode != 'well' ||
       (output.enemies.all(f, !input.state.enemies.exists(e, e.enemy_id == f.enemy_id) ||
-        input.state.enemies.exists(e, e.enemy_id == f.enemy_id && math.abs(double(f.position) - double(e.position)) <= double(input.state.enemy_specs[f.kind].speed) + 2.0)) &&
+        input.state.enemies.exists(e, e.enemy_id == f.enemy_id && math.abs(double(f.position) - double(e.position)) <= double(input.state.enemy_specs[f.kind].speed) + 3.0)) &&
        output.enemies.all(f, f.position < size(output.path)) &&
        output.enemies.all(f, output.enemies.all(g, f.enemy_id == g.enemy_id || f.lane != g.lane || f.position != g.position)))
     failure_message: The singularity's pull threw an enemy off the track or through another enemy
@@ -730,4 +788,4 @@ operations:
     description: Advance the battle by one tick
     input: advance_match_request
     output:
-      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_shot, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_falls_with_gravity, singularity_pull_drags_enemies, singularity_reaches_the_track] }
+      - advanced: { value: match_state, rules: [advance_increments_tick, advance_keeps_the_board, advance_keeps_towers, advance_lives_do_not_rise, advance_gold_does_not_fall, advance_wave_is_valid, advance_status_is_valid, advance_keeps_the_mode, classic_has_no_effects, arcs_only_in_chain_mode, chain_bolt_is_one_shot, chain_bolt_hops_land_close_by, chain_bolt_hits_are_on_the_track, lava_is_a_two_by_two_block, rewind_drags_enemies_back, singularity_is_central, singularity_falls_with_gravity, singularity_glide_is_smooth, singularity_tugs_enemies_towards_it, singularity_pull_drags_enemies, singularity_reaches_the_track] }
