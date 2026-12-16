@@ -11,7 +11,10 @@ function recharge(i){
  const elapsed=s.clock-firedAt[i]+(s.warn?0:phase)
  return Math.min(1,elapsed/towers[s['kind'+i]-1].rate)
 }
-const predict=createCell(model,v=>{if(token==='step')beams=shots.filter(([,,j])=>v[j])})
+const predict=createCell(model,v=>{
+ signal=model.display.activity.map(i=>v[i])
+ if(token==='step')beams=shots.filter(([,,j])=>v[j])
+})
 const archive=createReplay(model,predict)
 let decide=createDefender(model)
 const memoryKey='relay:profiles:v1'
@@ -107,12 +110,142 @@ for(const id of ['gentle','practiceWave'])$(id).onchange=()=>send(id)
 $('sitePolicy').onchange=()=>send($('sitePolicy').value)
 const levels=modes.map(m=>action('levels',m,'',()=>send(m)))
 $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.defender.rows.length.toLocaleString()+' defender neurons'
-function send(t,byPilot=false){
+// Read-only views of the actual simulations. Keep only occupied cells for
+// the three no-purchase trials. Scores and the choice stay in the model.
+const address=key=>model.tokens.length+model.keys.indexOf(key)
+const slotHP=slots.map((_,i)=>address('h'+i))
+const readout=Object.fromEntries(['cash','life','route','lost','clock','warn'].map(k=>[k,address(k)]))
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let planning=null,signal=[],movies=[],previewStart=null,previewTime=0,lastPaint=0
+const decisions=[0,0,0]
+function captureTrial(branch,initial){
+ const k=model.display.holds.indexOf(branch)
+ if(k<0)return
+ const frames=[],arrivals=[]
+ movies[k]={frames,arrivals}
+ let stopped=false
+ function capture(x,first=false){
+   if(stopped)return
+   const state={}
+   for(const key in readout)state[key]=x[readout[key]]
+   slotHP.forEach((id,i)=>{if(x[id])state['h'+i]=x[id]})
+   if(!first&&x[model.display.launch]&&state.clock>frames.at(-1).state.clock)
+     arrivals.push({tick:state.clock-2,lane:x[model.display.runner]})
+   frames.push({tick:frames.length,action:first?'launch':'step',state,spent:0})
+   stopped=!!state.lost||!state.clock
+ }
+ capture(initial,true)
+ return capture
+}
+function portrait(values,thinking=false){
+ const traffic=new Set()
+ if(!thinking)slots.forEach(({pos},i)=>{
+   if(s['h'+i])traffic.add(Math.floor(pos*values.length/routes[s.route].length))
+ })
+ const polar=(i,r)=>{
+   const theta=2*Math.PI*i/values.length-Math.PI/2
+   return [40+Math.cos(theta)*r,40+Math.sin(theta)*r]
+ }
+ const color=thinking?'#cfadff':mint
+ let svg='<circle cx="40" cy="40" r="35" fill="#081a29" stroke="#416375"/>'
+ values.forEach((value,i)=>{
+   const [x,y]=polar(i,30),[u,v]=polar(i,13)
+   const lit=traffic.has(i)
+   const alpha=lit?1:value?Math.min(1,.32+value/36):.14
+   svg+='<g opacity="'+alpha+'"><path d="M'+u+' '+v+' L'+x+' '+y+'" stroke="'+color+'" stroke-width="1.5"/>'+
+     '<circle cx="'+u+'" cy="'+v+'" r="'+(value?2.6:1)+'" fill="'+color+'"/>'+
+     '<circle cx="'+x+'" cy="'+y+'" r="'+(lit?4:thinking&&value?3:1.8)+'" fill="'+(lit?gold:color)+'"/></g>'
+ })
+ const size=5+Math.min(5,frozen.slice(0,3).reduce((a,b)=>a+b,0)/3)
+ $('iris').innerHTML=svg+'<circle cx="40" cy="40" r="13" stroke="'+color+'" fill="#183548"/><circle cx="40" cy="40" r="'+size+'" fill="'+color+'"/>'
+}
+function setRoadPreview(on){
+ previewStart=on?performance.now():null
+ previewTime=0
+ $('previewRoad').setAttribute('aria-pressed',String(on))
+ $('previewRoad').textContent=on?'Hide preview':'Preview'
+}
+$('previewRoad').onclick=()=>{setRoadPreview(previewStart===null);draw()}
+function drawArrival(){
+ if(previewStart===null||s.clock||!s.formation||drag)return
+ const arrivals=movies[s.formation-1]?.arrivals
+ if(!arrivals?.length)return
+ const time=reducedMotion.matches?10:previewTime
+ c.save()
+ for(const {tick,lane} of arrivals){
+   // Illustrate the entry stream only. No predicted hits or outcomes.
+   const pos=(time-tick)*(lane?2:1)
+   if(pos<0||pos>=12)continue
+   const j=Math.floor(pos), [a,b]=trackPoint(j,lane),[u,v]=trackPoint(j+1,lane)
+   const x=a+(u-a)*(pos-j),y=b+(v-b)*(pos-j)
+   c.globalAlpha=Math.min(1,(12-pos)/2)
+   const color=lane?coral:gold
+   dot(x,y,14,color+'33')
+   c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.stroke()
+   label(x,y,lane?'»':'›',color,19)
+ }
+ c.restore()
+}
+function showThinking(){
+ const done=predict.trials
+ $('director').hidden=false
+ $('director').dataset.phase='thinking'
+ $('directorName').textContent='Iris · Wave '+number()+' complete'
+ $('verdict').textContent='Testing wave '+(number()+1)
+ $('rationale').textContent=done.length+' private trials complete'
+ $('previewRoad').hidden=true
+ const ids=new Set(done.map(t=>t.branch))
+ const groups=model.display.groups
+ const directed=done.some(t=>groups.some(([id])=>id===t.branch))
+ portrait((directed?groups:model.searches[0].branches.map(id=>[id])).map(([id])=>ids.has(id)?20:0),true)
+}
+function showDirector(completed,count){
+ if(completed&&s.formation)decisions[s.formation-1]++
+ $('director').hidden=!archive.records.length||!!s.lost
+ if($('director').hidden)return
+ const k=s.formation-1
+ $('director').dataset.phase=s.clock?'live':'ready'
+ $('directorName').textContent='Iris · '+(s.clock?'Observing':'Wave '+(number()+1)+' selected')
+ $('previewRoad').hidden=!!s.clock||k<0
+ if(s.clock){
+   $('verdict').textContent=k<0?'Watching the defense':model.formations[k]+' formation'
+   $('rationale').textContent='Wave '+number()+' · '+(k<0?'Regular spacing':'Trials available after the wave')
+ }else if(k>=0){
+   $('verdict').textContent=model.formations[k]+' · One every '+model.spacing[k]+' ticks'
+   const delta=s.maxHP-s.hp1
+   $('rationale').textContent=count+' trials · '+(delta?(delta>0?'+':'')+delta+' HP vs regular':'Standard HP')
+ }else{
+   $('verdict').textContent='Regular · One every 3 ticks'
+   $('rationale').textContent=count?count+' private trials complete':'Standard wave · No formation trials.'
+ }
+ portrait(signal)
+ $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
+ $('traitBars').innerHTML=active?['Armor','Menders','Phase'].map((name,i)=>
+   '<span>'+name+'</span><meter min="0" max="6" value="'+frozen[i]+'"></meter><span>'+frozen[i]+'/6</span>').join(''):''
+ $('memoryLink').textContent=active?'Profile '+active+' · Starting discovery biases. Your new purchases affect the next run.':'Local memory is off. Iris starts fresh each run.'
+}
+
+let trialCount=0
+function send(t,byPilot=false,paint=false){
+ if(planning)return
  if(!byPilot&&t!=='step'&&auto)setAuto(false)
  token=t
  const before=s
  s=predict(t)
- if(s.pending)s=predict('deal')
+ if(s.pending){
+   movies=[]
+   if(paint){
+     cancelDrag()
+     planning={before,it:predict.stages('deal',captureTrial)}
+     document.querySelector('main').inert=true
+     showThinking()
+     return
+   }
+   s=predict('deal',captureTrial)
+ }
+ finishInput(t,before,byPilot)
+}
+function finishInput(t,before,byPilot){
  if(active&&!byPilot&&before&&s.cash<before.cash&&/^(Basic|Sniper|Splash|A|B)\d+$/.test(t)){
    const slot=profiles[active]
    slot.weights=learnProfile(model,slot.weights,t)
@@ -120,14 +253,21 @@ function send(t,byPilot=false){
    saveProfiles()
    renderMemory()
  }
- const completed=archive.record(t,before,s,auto?$('pilotType').value:'human')
+ const completed=archive.record(t,before,s,auto?$('pilotType').value:'human',s.formation?movies:null)
+ if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
+ if(completed)trialCount=predict.trials.length
+ if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!!s.formation&&!s.lost&&!reducedMotion.matches)
+ showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
    nextOrder=performance.now()+2200
-   $('pilotStatus').textContent='Wave complete · Planning the next wave'
+   $('pilotStatus').textContent='Wave complete · Shopping soon'
  }
  const available=archive.records.length&&(!s.clock||s.lost)
+ const review=$('reviewTrials')
+ review.hidden=!available||!archive.records[0]?.futures?.length
+ if(!review.hidden)review.textContent='▷  Watch Iris’s three trials for wave '+number()
  $('observe').disabled=!available
  $('observe').textContent=available?'Observatory · Replay & compare':'Observatory · Finish a wave to replay'
  if(t==='reset'||t==='launch')placed=-1
@@ -176,6 +316,7 @@ function refresh(){
  const cadence=s.slower&&s.mode!==3?'A discovery every '+(4-s.mode)+' waves':pace[s.mode]
  $('status').textContent=modes[s.mode]+' · '+cadence
  $('wave').textContent=number()||1
+ $('waveLabel').textContent=number()&&!s.clock&&!s.lost?'CLEARED':'WAVE'
  $('life').textContent=s.life
  $('cash').textContent=s.cash
  $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+(number()+1)
@@ -185,7 +326,6 @@ function refresh(){
  const discovery=s.warn?s.intent:s.notice
  const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
  $('conditions').textContent=[
-   s.formation?model.formations[s.formation-1]+' · one enemy every '+model.spacing[s.formation-1]+' ticks':'',
    s.event&&s.event!==discovery?title(s.event)+' active':'',
    incoming?'During this wave · '+title(s.intent)+' — '+discoveries[s.intent-1][1]:'',
    s.route?'Route · '+model.maps[s.route]:''
@@ -320,6 +460,7 @@ function draw(){
     const dx=path[i+1][0]-path[i][0]
     if(dx)label(...at(path[i]),dx<0?'‹':'›','#8096ad',24)
   }
+  drawArrival()
   const inspected=drag?preview():focus>=0?focus:hover>=0?hover:placed
   if(inspected>=0&&(s['kind'+inspected]||s['buy'+inspected]))drawRange(inspected)
   pads.forEach((p,i)=>{
@@ -489,6 +630,24 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').textContent=speed+'×'}
 restart()
 // One order per animation boundary. No queued action survives a takeover.
 function frame(now){
+ if(planning){
+   const result=planning.it.next()
+   if(result.done){
+     const {before}=planning
+     planning=null
+     s=result.value
+     document.querySelector('main').inert=false
+     finishInput('step',before,false)
+   }else showThinking()
+   requestAnimationFrame(frame)
+   return
+ }
+ if(previewStart!==null&&!reducedMotion.matches&&!document.hidden&&now-lastPaint>32){
+   lastPaint=now
+   previewTime=(now-previewStart)/160
+   if(previewTime>23)setRoadPreview(false)
+   if(!drag)draw()
+ }
  if(auto&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
    const action=decide(s)
    if(action){
@@ -503,7 +662,7 @@ function frame(now){
  if(!paused&&s.clock&&!s.lost&&!document.hidden){
    phase+=Math.min(80,Math.max(0,now-last))/(s.warn?250:240/speed)
    last=now
-   if(phase>=1){phase-=1;send('step')}
+   if(phase>=1){phase-=1;send('step',false,true)}
    else if(!s.warn)draw()
  }
  requestAnimationFrame(frame)
@@ -568,12 +727,19 @@ function setupObservatory(){
    const frame=human[i]||other[i]
    $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
  }
- const labels={apprentice:'Apprentice',shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
+ const labels={...Object.fromEntries(model.formations.map((name,k)=>['trial'+k,name])),apprentice:'Apprentice',shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
  function compareReplay(){
    stop()
    const shadow=!!labels[policy.value]
    const edit=shadow?policy.value:{index:Number(policy.value),action:replacement.value}
-   other=archive.replay(tape,edit)
+   const trial=policy.value.startsWith('trial')?Number(policy.value.slice(5)):-1
+   if(trial>=0){
+     const start=recorded[0].state
+     other=[recorded[0],...tape.futures[trial].frames.map(frame=>({
+       ...frame,state:{...start,...frame.state}
+     }))]
+   }else other=archive.replay(tape,edit)
+   Array.from($('futures').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===trial)))
    human=recorded.slice()
    // Pad shorter planning sequences before launch. During combat, align
    // player orders with idle frames so both clocks advance together.
@@ -589,8 +755,11 @@ function setupObservatory(){
      else if(human[i].action==='step'&&other[i].action!=='step')wait(human,i)
    }
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
+   if(trial>=0&&trial+1!==recorded[0].state.formation)difference=1
    $('diverge').disabled=difference<0
-   $('assumption').textContent=policy.value==='apprentice'?
+   $('assumption').textContent=trial>=0?
+     'Your recorded wave vs '+model.formations[trial]+' with your starting towers and no new purchases.':
+     policy.value==='apprentice'?
      'Uses this run’s starting preferences for sites, towers and upgrades. Compare with Steady for the same policy without memory.':
      policy.value==='responsive'?
      'Autoplay policy · Adjusts priorities using visible wave conditions and available upgrades.':
@@ -615,6 +784,37 @@ function setupObservatory(){
      for(const action of options(v))if(action!==tape.inputs[i])replacement.add(new Option(describeOrder(action,v),action))
    }
    compareReplay()
+ }
+ function showFutures(v){
+   const cards=$('futures')
+   cards.replaceChildren()
+   $('futurePanel').hidden=!tape.futures?.length
+   if($('futurePanel').hidden)return
+   const road=routes[v.route].map(p=>at(p).join(',')).join(' ')
+   tape.futures.forEach(({frames},k)=>{
+     const name=model.formations[k],chosen=k+1===v.formation
+     const button=document.createElement('button')
+     const densest=frames.reduce((a,b)=>Object.keys(a.state).length>=Object.keys(b.state).length?a:b)
+     let svg='<polyline points="'+road+'" fill="none" stroke="#3b526c" stroke-width="55"/>'
+     pads.forEach((p,i)=>{
+       if(v['kind'+i])svg+='<circle cx="'+at(p)[0]+'" cy="'+at(p)[1]+'" r="22" fill="'+inks[v['kind'+i]-1]+'"/>'
+     })
+     slots.forEach(({pos,lane},i)=>{
+       if(!densest.state['h'+i])return
+       const [x,y]=at(routes[v.route][pos])
+       svg+='<circle cx="'+x+'" cy="'+(y+(lane?-12:12))+'" r="23" fill="'+(lane?coral:gold)+'"/>'
+     })
+     button.innerHTML='<b>'+name+'</b><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
+       '<small>'+v['hp'+k]+' HP · '+frames.at(-1).state.life+' lives</small><em>'+(chosen?'◆ Selected':'▷ Watch')+'</em>'
+     button.onclick=()=>{
+       policy.value='trial'+k
+       selectOrder()
+       $('watch').click()
+     }
+     policy.add(new Option(name+' · Hold board','trial'+k))
+     cards.append(button)
+   })
+   policy.value='trial'+(v.formation-1)
  }
  function inspectDirector(v){
    $('trials').hidden=!v.formation
@@ -654,6 +854,7 @@ function setupObservatory(){
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
    if(active)policy.add(new Option('Neural · Apprentice','apprentice'))
+   showFutures(first)
    $('choices').replaceChildren()
    if(active){
      const trained=createDefender(model,'apprentice',tape.start.memory)
@@ -706,6 +907,7 @@ function setupObservatory(){
    lab.showModal()
    loadWave()
  }
+ $('reviewTrials').onclick=()=>$('observe').click()
  $('historyWave').onchange=loadWave
  policy.onchange=selectOrder
  replacement.onchange=compareReplay

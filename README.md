@@ -8,7 +8,7 @@ Try **Autoplay** to let a second neural network build defenses and launch waves.
 
 Optional [Local memory](DISCOVERY.md#local-memory) lets an opponent and an apprentice remember your choices across runs on this browser. Start a profile, play a wave, then restart the same seed and let Apprentice try your opening.
 
-After wave five, the [adaptive director](DISCOVERY.md#adaptive-director) tries different enemy formations and purchases at discovery boundaries. It locks the next challenge before you shop. After playing that wave, inspect the alternatives in the Observatory.
+Meet [Iris, the director](DISCOVERY.md#adaptive-director), after the opening wave. At discovery boundaries after wave five, Iris tests three formations and locks one in before you shop. Preview the approaching enemies on the road. After the wave, tap **Watch Iris’s three trials** to see the alternatives.
 
 ## How can weights run a game?
 

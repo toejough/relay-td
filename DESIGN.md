@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** The [adaptive director](DISCOVERY.md#adaptive-director) pairs three possible formations with a bounded search over purchases. Test with people whether they can anticipate danger and find multiple responses. The next build is a [playable lab](#playable-evolutionary-lab) where a person can take over an alternative timeline and keep both outcomes.
+**Current experiment.** [Iris](DISCOVERY.md#adaptive-director) makes the director’s trials observable through live activity, an arrival preview and recorded alternatives. Test with people whether they can anticipate danger and find multiple responses. The next build is a [playable lab](#playable-evolutionary-lab) where a person can take over an alternative timeline and keep both outcomes.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -213,12 +213,12 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | --- | --- | --- |
 | A · Neural infrastructure | Can the same portable model reproduce a decision across devices and backends within a fixed computation budget? | 1.5a–d, 2a, 6 |
 | B · Player intelligence | What opportunities did the human see, what did they choose and how well can a defender model their response? | 2a–c, 2d |
-| C · Experience design | Can the director pair threats with opportunities so adaptation pays without prescribing a solution? | 2a, 2d, 3a, 5a–c |
+| C · Experience design | Can the director pair threats with opportunities so adaptation pays without prescribing a solution? | 2a, 2d–e, 3a, 5a–c |
 | D · Evolution | Which populations produce diverse, robust strategies worth inheriting? | 2c, 3b, 6, 7 |
 | E · Entity intelligence | When do memory, growth, communication and topology justify their cost? | 4a–c, 5a |
 | F · World generation | How do ecology, geography, placement, resources and objectives change viable strategies? | 2d, 4b–c, 5a–c |
-| G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d, 3a–b, 4a–c, 7 |
-| H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d and every playable milestone |
+| G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d–e, 3a–b, 4a–c, 7 |
+| H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d–e and every playable milestone |
 
 ### Player model and adaptive director
 
@@ -310,6 +310,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2b · Implemented | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
 | 2c · Next experiment | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
+| 2e · Playtest | Show Iris evaluating alternatives. Preview the committed stream and replay the three no-purchase trials | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
 | 3a · Next experiment | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
@@ -330,6 +331,8 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 **Why replay first?** Once an opponent remembers previous matches, a seed alone cannot explain a loss. Record the model and policy versions, starting weights, seed, difficulty, computation budget, tick-indexed inputs and control transfers. Checkpoint the recurrent state and random streams for branching. A scripted defender is enough to test isolation before building the first neural defender. Do not wait for a population of evolved agents to try a playable fork.
 
 Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have different capabilities. A stronger shopping script beating Basic alone does not isolate adaptation. Compare equally capable fixed and responsive strategies on matched starts, keep tuning seeds separate, and report survival curves, lives, offer diversity and failure cases. Verify comprehension and enjoyment with people.
+
+**2e rationale.** The director was hard to notice and the score table was hard to interpret. Put the threat on the road before launch and reserve detailed alternatives for after play. Never animate invented deliberation, recommend a purchase or present a preferred move as inevitable. The mobile takeover test caught the board shifting when Iris appeared on first launch. Introduce the panel after the opening wave. Human comprehension is still an open question.
 
 ## Keeping context across sessions
 

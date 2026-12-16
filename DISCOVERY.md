@@ -44,6 +44,12 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
+Iris appears after the opening wave. During combat the outer lights show occupied road sections. The inner lights reflect discovery candidate activations, pressure and familiarity. During planning the display switches to one spoke per trial. The game waits for the same bounded set of trials on every device and paints progress between them. Open **Meet Iris** for this run’s formation counts and the active profile’s three frozen biases.
+
+The first formation preview appears before wave 6 on default Hard or Extreme and before wave 7 on Easy or Normal. Hollow markers show the opening arrival pattern on the road using recorded spawn times and lanes. The preview illustrates spacing without showing predicted hits or casualties. Replay it with **Preview**. With reduced motion enabled it starts hidden and the button displays a still.
+
+After a directed wave, **Watch Iris’s three trials** opens the Observatory. Each card shows a busy moment and the ending lives from a real simulation with the towers you had before shopping. Tap any card to play it alongside the recorded match. If you bought a tower and selected a different formation, both changes can affect the outcome. Compare the three no-purchase cards with one another to isolate formation differences. The purchase trials remain available as scores in the table.
+
 Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentler formations favor Spaced and surviving without another purchase. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
 Early planning compares an unchanged defense with a Basic placement. From the end of wave five, discovery boundaries trigger a larger experiment. On Hard and Extreme the first directed wave is wave six under default settings. The model tests up to 15 copies of the same board.

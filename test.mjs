@@ -290,6 +290,30 @@ for(const mode of [0,1,2,3]){
  const restored=createCell(model)
  restored.restore(saved)
  assert.deepEqual(restored('deal'),s)
+ // The browser yields between branches. The observer must see exactly the
+ // three no-purchase trajectories, without affecting inference or writes.
+ const staged=createCell(model)
+ staged.restore(saved)
+ const finals=[],counts=[]
+ const it=staged.stages('deal',(branch,x)=>{
+   const k=model.display.holds.indexOf(branch)
+   if(k<0)return
+   counts[k]=0
+   return values=>{
+     counts[k]++
+     finals[k]=values[model.tokens.length+model.keys.indexOf('life')]
+   }
+ })
+ let step=it.next(),branches=0
+ while(!step.done){branches++;step=it.next()}
+ assert.equal(branches,f.trials.length)
+ assert.deepEqual(step.value,s)
+ assert.deepEqual(staged.weights(),f.weights())
+ assert.equal(counts.length,3)
+ for(let k=0;k<3;k++){
+   assert.ok(counts[k]>0)
+   assert.equal(finals[k],Math.max(0,Math.floor((s['trialScore'+5*k]-1)/1000)))
+ }
  const start=f.snapshot()
  for(let j=0;j<5;j++){
    const code=s['response'+(j-1)]

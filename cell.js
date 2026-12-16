@@ -63,7 +63,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
     for(let j=0;j<outputs.length;j++)x[tokens.length+j]=x[outputs[j]]
     sync(x)
   }
-  function infer(token){
+  function* stages(token,trace){
     const t=tokens.indexOf(token)
     if(t<0||searches.some(q=>q.branches.includes(t)||q.resolve===t))throw Error('Invalid input')
     infer.trials=[]
@@ -85,9 +85,15 @@ globalThis.createCell = (model,observe=()=>{})=>{
         sync(copy)
         forward(copy,branch)
         forward(copy,search.begin)
-        for(let n=0;n<search.limit&&copy[search.running];n++)forward(copy,search.advance)
+        const observeTrial=trace?.(branch,copy)
+        for(let n=0;n<search.limit&&copy[search.running];n++){
+          forward(copy,search.advance)
+          observeTrial?.(copy)
+        }
         v[search.results[j]]=copy[search.value]
         infer.trials.push({branch,score:copy[search.value]})
+        sync(v)
+        yield branch
       }
       sync(v)
       if(search.resolve!==undefined)forward(v,search.resolve)
@@ -96,6 +102,15 @@ globalThis.createCell = (model,observe=()=>{})=>{
     observe(v)
     return infer.state()
   }
+  // Headless callers drain synchronously. The interactive view may paint
+  // after each trial, without changing its order or consuming a game tick.
+  function infer(token,trace){
+    const it=stages(token,trace)
+    let step=it.next()
+    while(!step.done)step=it.next()
+    return step.value
+  }
+  infer.stages=stages
   let memory=blankProfile(model)
   infer.loadProfile=values=>{
     checkProfile(model,values)
@@ -132,7 +147,7 @@ globalThis.createReplay=(model,live)=>{
   function transfer(controller){
     if(current)current.transfers.push({at:current.inputs.length,controller})
   }
-  function record(token,before,after,controller='human'){
+  function record(token,before,after,controller='human',futures){
     if(token==='reset'){
       records.length=0
       current=previous=seed=null
@@ -150,7 +165,7 @@ globalThis.createReplay=(model,live)=>{
       const end=live.snapshot()
       records.unshift({...current,end})
       if(records.length>8)records.pop()
-      current={start:end,inputs:[],previous,seed,transfers:[{at:0,controller}]}
+      current={start:end,inputs:[],previous,seed,futures,transfers:[{at:0,controller}]}
       return true
     }
   }

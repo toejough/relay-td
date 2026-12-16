@@ -541,7 +541,14 @@ function compileLearning(){
  return graph
 }
 const learning=compileLearning()
-const model={schema:1,formations,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+// Read-only taps for the canvas. These addresses never feed back into play.
+const display={
+  holds:formations.map((_,k)=>ids[experiments[5*k]]),
+  groups:experiments.map((token,j)=>[ids[token],Math.floor(j/5)]),
+  activity:[...candidates,pressure,out.familiar],
+  launch:spawn,runner:swift
+}
+const model={schema:1,display,formations,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')
