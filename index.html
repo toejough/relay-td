@@ -34,7 +34,7 @@ button span{display:block;color:#b2c8dd;font:12px system-ui;margin-top:3px}
 #feedback{color:#ffcd77;margin:6px 0;font-size:14px}
 #levels span{display:none}
 details{font-size:14px;color:#c3d5e7;margin-top:14px;line-height:1.5}summary{cursor:pointer;color:#7de3d0}li{margin-bottom:7px}
-aside{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}a{color:#95b6d5}
+aside{margin-top:16px}
 @media(max-width:600px){
 main{padding:12px 0}h1{font-size:17px}header nav{gap:5px}small{font-size:10px}b{font-size:14px}#levels{justify-content:space-between}#levels button{padding:8px 6px;font-size:13px;flex:1}
 #tools button{padding:9px 5px;font-size:12px}#tools span{font-size:10px}#notice,#panel{padding:10px;font-size:13px;margin:10px 0}
@@ -69,7 +69,7 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
-<aside><span id="stats"></span><a href="evolution/">Earlier modes ↗</a></aside>
+<aside id="stats"></aside>
 </main>
 <script src="weights.js?v=14"></script><script src="cell.js?v=12"></script><script src="view.js?v=18"></script>
 </html>

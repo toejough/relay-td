@@ -43,4 +43,4 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
-The export includes Discovery at the root and two earlier playable versions at [evolution/](evolution/README.md) and [original/](original/index.html). Only the four runtime files for each game are published.
+The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.

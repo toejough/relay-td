@@ -1,4 +1,4 @@
-// Shared board geometry, tower stats and enemy movement lanes.
+// Board geometry, tower stats and enemy movement lanes.
 const path=[], pads=[]
 for(let y of [2,5,8]){
   for(let x=1;x<=15;x++) path.push([y===5?16-x:x,y])
@@ -16,18 +16,12 @@ const towers=[
   {name:'Sniper',cost:[100,120,160],damage:25,range:5,rate:3,all:false},
   {name:'Splash',cost:[85,105,140],damage:12,range:3,rate:2,all:true}
 ]
-const enemies=[
-  {name:'Runner',hp:10,speed:2,reward:8},
-  {name:'Soldier',hp:25,speed:1,reward:12},
-  {name:'Tank',hp:60,speed:1,reward:25}
-]
-// Independent shift registers let fast enemies pass without merging HP.
-// Soldiers and tanks never catch each other. A bit travels with tank HP.
+// Separate normal and runner lanes let fast enemies pass without merging HP.
 const slots=[]
-for(const [lane,speed] of [enemies[1].speed,enemies[0].speed].entries()){
+for(const [lane,speed] of [1,2].entries()){
   for(let pos=0;pos<path.length;pos+=speed){
     slots.push({lane,pos,prev:pos?slots.length-1:null,next:pos+speed<path.length?slots.length+1:null})
   }
 }
 
-export {path, pads, routes, maps, towers, enemies, slots}
+export {pads, routes, maps, towers, slots}
