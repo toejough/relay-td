@@ -1,8 +1,6 @@
-# Relay
+# Relay · Evolution
 
-[Progression plan](EVOLUTION.md#progression-plan--next-release) covers the simple opening, difficulty cadence, tower discoveries and implementation milestones. The rules below describe the current build.
-
-The tailnet now opens [Discovery](progression/README.md). This directory contains the preserved **Evolution** release. See [the design and playable rules](EVOLUTION.md) for the draft, combat modules, opponent search and tests. Choose Classic or Endless before purchasing to play the earlier rules.
+This is an earlier release. See [Discovery](../README.md) for the current game and [the historical design notes](EVOLUTION.md) for the transition between releases.
 
 Open index.html directly. Choose a tower and tap a plus to build. Tap a built tower to upgrade it regardless of the selected type. Each tier adds another multiple of base damage. Prices are in gold.
 
@@ -12,7 +10,7 @@ Open index.html directly. Choose a tower and tap a plus to build. Tap a built to
 | Sniper | 100 / 120 / 160 | 25 | 5 | 3 | Furthest along |
 | Splash | 85 / 105 / 140 | 12 | 3 | 2 | All in range |
 
-These are Urn classic tower rules, including cycling on empty shots. Classic keeps the original route and six waves. You start with 100 gold and six lives. Each completed wave pays 20 gold. Relay uses the classic Urn enemy stats with its own wave order.
+These are classic tower rules, including cycling on empty shots. Classic keeps the original route and six waves. You start with 100 gold and six lives. Each completed wave pays 20 gold. Relay uses the classic enemy stats with its own wave order.
 
 | Enemy | HP | Cells per tick | Gold per kill |
 | --- | --- | --- | --- |
@@ -20,7 +18,7 @@ These are Urn classic tower rules, including cycling on empty shots. Classic kee
 | Soldier | 25 | 1 | 12 |
 | Tank | 60 | 1 | 25 |
 
-Runners use a dedicated passing track instead of Urn's dynamic lane changes. Both tracks share the range grid. If enemies are tied for the lead, single-target shots prefer the slow track. Splash hits both. Each escape costs one life.
+Runners use a dedicated passing track. Both tracks share the range grid. If enemies are tied for the lead, single-target shots prefer the slow track. Splash hits both. Each escape costs one life.
 
 ## Endless mode
 
@@ -58,7 +56,7 @@ Run `node balance.mjs` for 216 tuning matches or `node balance.mjs --holdout` fo
 
 ## Where the game lives
 
-Inspired by [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/). This standalone experiment shares no runtime with the Urn game. No training or language generation.
+Inspired by [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/). No training or language generation.
 
 - compile.mjs constructs a sparse recurrent ReLU network offline. Each row contains a bias followed by source index and coefficient pairs. For integer x, ReLU(x+1) − ReLU(x) is an exact threshold at zero. Binary gates use a bound of 4096, above every reachable state value.
 - weights.js holds the compiled network and display metadata. Range is baked into connectivity. A descending priority encoder picks the leading target. Splash uses independent gates for each reachable cell.

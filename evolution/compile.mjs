@@ -1,28 +1,6 @@
 import {writeFileSync} from 'node:fs'
 // Compile a sparse recurrent ReLU cell. Each row is bias, then (source, weight) pairs.
-const path=[], pads=[]
-for(let y of [2,5,8]){
-  for(let x=1;x<=15;x++) path.push([y===5?16-x:x,y])
-  if(y<8) path.push([y===2?15:1,y+1],[y===2?15:1,y+2])
-}
-// Turn earlier on the first leg. Each route ends on the same core.
-const routes=[15,13,10].map(turn=>[
-  ...path.slice(0,turn),[turn,3],[turn,4],...path.slice(17+15-turn)
-])
-const maps=['Switchback','Cutoff','Narrows']
-for(let y of [1,3,4,6,7,9])
-  for(let x of [2,5,8,11,14]) pads.push([x,y])
-// Classic tower values from tower-defense-urn/src/core.ts.
-const towers=[
-  {name:'Basic',cost:[50,60,80],damage:10,range:3,rate:2,all:false},
-  {name:'Sniper',cost:[100,120,160],damage:25,range:5,rate:3,all:false},
-  {name:'Splash',cost:[85,105,140],damage:12,range:3,rate:2,all:true}
-]
-const enemies=[
-  {name:'Runner',hp:10,speed:2,reward:8},
-  {name:'Soldier',hp:25,speed:1,reward:12},
-  {name:'Tank',hp:60,speed:1,reward:25}
-]
+import {path,pads,routes,maps,towers,enemies,slots} from '../board.mjs'
 // Compile feasible rosters. Speed budget = sum of each spawn's cells/tick.
 // Keep every class represented so each wave samples all three matchups.
 const waves=[[150,11],[225,15],[300,19],[360,23],[425,27],[500,31]].map(([health,speed],w)=>{
@@ -44,14 +22,6 @@ const waves=[[150,11],[225,15],[300,19],[360,23],[425,27],[500,31]].map(([health
   if(!w)plans.fill(plans[0])
   return {health,speed,plans}
 })
-// Independent shift registers let fast enemies pass without merging HP.
-// Soldiers and tanks never catch each other. A bit travels with tank HP.
-const slots=[]
-for(const [lane,speed] of [enemies[1].speed,enemies[0].speed].entries()){
-  for(let pos=0;pos<path.length;pos+=speed){
-    slots.push({lane,pos,prev:pos?slots.length-1:null,next:pos+speed<path.length?slots.length+1:null})
-  }
-}
 const priority=slots.map((_,j)=>j).sort((a,b)=>slots[b].pos-slots[a].pos)
 const modes=['Standard','Relaxed','Expert']
 const seeds=Array.from({length:64},(_,i)=>'seed'+i)
@@ -468,5 +438,5 @@ for(const [i,row] of rows.entries()){
   if(!row.every(Number.isFinite))throw Error('Invalid coefficient in row '+i)
   for(let j=1;j<row.length;j+=2)if(row[j]<0||row[j]>=tokens.length+keys.length+i)throw Error('Bad source in row '+i)
 }
-writeFileSync('weights.js','globalThis.model='+JSON.stringify(model)+';\n')
+writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((a,r)=>a+(r.length+1)/2,0),'parameters')

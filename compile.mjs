@@ -1,7 +1,5 @@
-// Only geometry and chassis data are shared with Evolution. No legacy rules run.
-import '../weights.js'
 import {writeFileSync} from 'node:fs'
-const {routes,pads,slots,towers,maps}=globalThis.model
+import {routes,pads,slots,towers,maps} from './board.mjs'
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
  ['Research','Select a tower to choose an upgrade. Its combat history shapes the choices.'],
@@ -372,5 +370,5 @@ const searches=[{action:ids.deal,branches:tests.map(t=>ids[t]),enable:tests.map(
 const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 const model={coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
-writeFileSync('weights.js','globalThis.model='+JSON.stringify(model)+';\n')
+writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

@@ -1,10 +1,10 @@
 # Relay · Discovery
 
-Open index.html. Choose a pace, then tap any plus to place a Basic tower. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed. The deployment keeps the previous game at /evolution/.
+Open index.html. Choose a pace, then drag the Basic card to a plus to preview range and release to build. A red preview cancels the drop. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed. The deployment keeps the previous game at /evolution/.
 
 ## How it runs
 
-Run `node compile.mjs` here to regenerate weights.js. The compiler reads geometry and tower data from the earlier model at ../weights.js. It emits a separate graph for this release. Only index.html, view.js, cell.js and weights.js are required at runtime.
+Run `node compile.mjs` here to regenerate weights.js. The compiler reads board geometry, tower stats and movement lanes from [board.mjs](board.mjs). Only index.html, view.js, cell.js and weights.js are required at runtime.
 
 The sparse recurrent model validates purchases, upgrades, sales, repairs and site availability. It handles combat, unlock eligibility, per-tower experience, discovery scheduling, site trials, opponent pressure, warnings, income, a rolling log and the lifetime of active modifiers. The engine writes upgrade and armor coefficients into private rows. The browser supplies a seed, action tokens, and clock pulses, dispatches model-requested planning inference, interpolates positions, and renders the readouts. The timing layer uses 12 quarter-second warning pulses at both 1× and 3×. Pausing stops those pulses.
 
