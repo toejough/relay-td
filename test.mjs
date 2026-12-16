@@ -231,3 +231,47 @@ console.log('Passed cooldown and strength readouts')
  }
  console.log('Defender decisions, shadow parity, takeover and replay isolation passed')
 }
+
+// Cross-run biases are separate from mutable combat synapses. Reproduce
+// one changed discovery and one imitated site on the same starting state.
+{
+ const fresh=blankProfile(model)
+ let learned=fresh
+ for(let i=0;i<3;i++)learned=learnProfile(model,learned,'Basic12')
+ assert.deepEqual(learned.slice(0,3),[6,0,0])
+ assert.deepEqual(fresh,blankProfile(model))
+ assert.deepEqual(learnProfile(model,learned,'step'),learned)
+ assert.throws(()=>createCell(model).loadProfile(learned.map(()=>7)),/Invalid/)
+ const start=createCell(model)('reset')
+ assert.equal(createDefender(model,'apprentice',learned)(start),'Basic12')
+ assert.equal(createDefender(model,'apprentice',fresh)(start),createDefender(model,'steady')(start))
+ assert.equal(createDefender(model,'responsive',learned)(start),createDefender(model)(start))
+ function trace(values){
+   const f=createCell(model),archive=createReplay(model,f)
+   f.loadProfile(values)
+   let s
+   function act(t){
+     const old=s
+     s=f(t)
+     if(s.pending)s=f('deal')
+     archive.record(t,old,s)
+   }
+   for(const t of ['reset','Hard','seed0','Basic9','Basic14'])act(t)
+   const notices=[]
+   for(let i=0;i<3;i++){
+     act('launch')
+     while(s.clock&&!s.lost)act('step')
+     notices.push(s.notice)
+   }
+   const record=JSON.parse(JSON.stringify(archive.records[0]))
+   f.loadProfile(fresh)
+   assert.deepEqual(archive.replay(record).at(-1).state,s)
+   assert.deepEqual(record.start.memory,values)
+   assert.deepEqual(f.snapshot().memory,fresh)
+   return notices
+ }
+ assert.deepEqual(trace(fresh),[1,2,4])
+ assert.deepEqual(trace(learned),[1,2,9])
+ assert.deepEqual(trace(blankProfile(model)),[1,2,4])
+ console.log('Fresh and learned discoveries, apprentice imitation and snapshot isolation passed')
+}

@@ -7,15 +7,41 @@ function evaluateRows(bank,x,offset){
     }
 }
 
-globalThis.createDefender=(model,policy='responsive')=>{
+// Profile data can only populate the compiler's designated bias rows.
+globalThis.blankProfile=model=>model.learning.outputs.map(()=>0)
+function checkProfile(model,values){
+  if(!Array.isArray(values)||values.length!==model.learning.outputs.length||
+      !values.every(x=>Number.isInteger(x)&&x>=0&&x<=model.learning.limit))
+    throw Error('Invalid memory profile')
+}
+function writeBias(bank,rows,values,offset=0){
+  rows.forEach((i,j)=>{bank[i]=[values[offset+j]]})
+}
+globalThis.learnProfile=(model,values,action)=>{
+  checkProfile(model,values)
+  const {tokens,keys,learning}=model
+  const bank=learning.rows.slice(),base=tokens.length+keys.length
+  const x=new Float32Array(base+bank.length)
+  const index=tokens.indexOf(action)
+  if(index<0)throw Error('Unknown observation')
+  x[index]=1
+  writeBias(bank,learning.bias,values)
+  evaluateRows(bank,x,base)
+  return learning.outputs.map(i=>x[i])
+}
+
+globalThis.createDefender=(model,policy='responsive',values=blankProfile(model))=>{
+  checkProfile(model,values)
   const {tokens,keys,defender}=model
+  const bank=defender.rows.slice()
+  writeBias(bank,defender.bias,values,model.learning.opponent.length)
   const index=defender.decisions[policy]
   if(!Number.isInteger(index))throw Error('Unknown policy')
   const base=tokens.length+keys.length
   const x=new Float32Array(base+defender.rows.length)
   return state=>{
     for(let i=0;i<keys.length;i++)x[tokens.length+i]=state[keys[i]]
-    evaluateRows(defender.rows,x,base)
+    evaluateRows(bank,x,base)
     return x[index]?tokens[x[index]]:null
   }
 }
@@ -61,17 +87,24 @@ globalThis.createCell = (model,observe=()=>{})=>{
     observe(v)
     return infer.state()
   }
+  let memory=blankProfile(model)
+  infer.loadProfile=values=>{
+    checkProfile(model,values)
+    memory=values.slice()
+    writeBias(bank,model.learning.opponent,memory)
+  }
   infer.weights=()=>writes.map(({row,column})=>bank[row][column])
   // Only recurrent state crosses an inference boundary. Writable coefficients
   // are exact projections of state keys, including after a planning search.
   infer.state=()=>Object.fromEntries(keys.map((key,j)=>[key,v[tokens.length+j]]))
-  infer.snapshot=()=>({schema:1,hash:model.hash,state:Array.from(v.subarray(tokens.length,base))})
+  infer.snapshot=()=>({schema:2,hash:model.hash,memory:memory.slice(),state:Array.from(v.subarray(tokens.length,base))})
   infer.restore=snapshot=>{
-    if(model.schema!==1||!model.hash||snapshot.schema!==1||snapshot.hash!==model.hash)
+    if(model.schema!==1||!model.hash||snapshot.schema!==2||snapshot.hash!==model.hash)
       throw Error('Incompatible replay model')
     if(!Array.isArray(snapshot.state)||snapshot.state.length!==keys.length||
        !snapshot.state.every(x=>Number.isFinite(x)&&Math.fround(x)===x))
       throw Error('Invalid replay state')
+    infer.loadProfile(snapshot.memory)
     v.fill(0)
     v.set(snapshot.state,tokens.length)
     sync(v)
@@ -148,7 +181,7 @@ globalThis.createReplay=(model,live)=>{
       frames.push({state,tick,spent,action:action||'Wait'})
     }
     if(Object.hasOwn(model.defender.decisions,edit)){
-      const decide=createDefender(model,edit)
+      const decide=createDefender(model,edit,tape.start.memory)
       while(!state.clock){
         const action=decide(state)
         if(!action||frames.length>128)throw Error('Invalid defender plan')

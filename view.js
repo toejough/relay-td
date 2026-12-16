@@ -13,11 +13,81 @@ function recharge(i){
 }
 const predict=createCell(model,v=>{if(token==='step')beams=shots.filter(([,,j])=>v[j])})
 const archive=createReplay(model,predict)
-const decide=createDefender(model)
+let decide=createDefender(model)
+const memoryKey='relay:profiles:v1'
+const emptySlot=()=>({weights:blankProfile(model),orders:0})
+let profiles={A:emptySlot(),B:emptySlot()},active='',runSeed,frozen
+function notifyMemory(message){$('memoryNotice').textContent=message}
+function saveProfiles(){
+ try{
+   localStorage.setItem(memoryKey,JSON.stringify({active,profiles}))
+ }catch{notifyMemory('Storage unavailable. Changes last until reload.')}
+}
+try{
+ const stored=JSON.parse(localStorage.getItem(memoryKey))
+ if(stored){
+   for(const key of ['A','B']){
+     const saved=stored.profiles[key]
+     checkProfile(model,saved.weights)
+     if(!Number.isSafeInteger(saved.orders)||saved.orders<0)throw Error()
+   }
+   profiles={A:stored.profiles.A,B:stored.profiles.B}
+   if(['A','B'].includes(stored.active))active=stored.active
+ }
+}catch{notifyMemory('Local memory unavailable or invalid. Starting fresh.')}
+function renderMemory(){
+ const key=$('slot').value,slot=profiles[key]
+ $('memoryTitle').textContent='Local memory · '+(active?'Profile '+active:'Off')
+ $('profileStats').textContent=slot?
+   slot.orders+' human orders · Opponent weights '+slot.weights.slice(0,3).join(' / ')+
+   ' (Armor, Menders, Phase) · '+slot.weights.slice(3).filter(Boolean).length+' active apprentice weights':
+   'Fresh runs use the original model and save no new observations.'
+ $('forkMemory').hidden=$('eraseMemory').hidden=!slot
+ $('forkMemory').textContent='Fork '+key+' to '+(key==='A'?'B':'A')
+ $('eraseMemory').textContent='Forget '+key
+ $('pilotType').disabled= !active||auto
+}
+$('slot').value=active
+$('slot').onchange=()=>{
+ renderMemory()
+ notifyMemory('Restart same seed to use this selection. Current run unchanged.')
+}
+$('rematch').onclick=()=>{
+ if((s.wave||s.cash!==100)&&!confirm('Restart on the same seed? Current play and replays will be cleared.'))return
+ active=$('slot').value
+ notifyMemory('')
+ saveProfiles()
+ restart(runSeed)
+}
+$('forkMemory').onclick=()=>{
+ const key=$('slot').value,target=key==='A'?'B':'A'
+ if(target===active){notifyMemory('Switch away from the destination profile before replacing it.');return}
+ if(profiles[target].orders&&!confirm('Replace profile '+target+' with a copy of '+key+'?'))return
+ profiles[target]={orders:profiles[key].orders,weights:profiles[key].weights.slice()}
+ notifyMemory('Copied to '+target+'. Select it and restart to play the fork.')
+ saveProfiles()
+}
+$('eraseMemory').onclick=()=>{
+ const key=$('slot').value
+ if(!confirm('Forget profile '+key+'?'+(key===active?' This also restarts the current game.':'')))return
+ profiles[key]=emptySlot()
+ notifyMemory('')
+ if(key===active){
+   active=''
+   restart(runSeed)
+ }
+ saveProfiles()
+ renderMemory()
+}
+function selectPilot(){
+ decide=createDefender(model,$('pilotType').value,frozen)
+}
+$('pilotType').onchange=selectPilot
 let auto=false,nextOrder=0
 function setAuto(value){
- if(auto!==value)archive.transfer(value?'responsive':'human')
+ if(auto!==value)archive.transfer(value?$('pilotType').value:'human')
  auto=value
+ renderMemory()
  nextOrder=performance.now()+750
  $('auto').textContent=auto?'Take over':'Autoplay'
  $('auto').setAttribute('aria-pressed',String(auto))
@@ -41,7 +111,14 @@ function send(t,byPilot=false){
  const before=s
  s=predict(t)
  if(s.pending)s=predict('deal')
- const completed=archive.record(t,before,s,auto?'responsive':'human')
+ if(active&&!byPilot&&before&&s.cash<before.cash&&/^(Basic|Sniper|Splash|A|B)\d+$/.test(t)){
+   const slot=profiles[active]
+   slot.weights=learnProfile(model,slot.weights,t)
+   slot.orders++
+   saveProfiles()
+   renderMemory()
+ }
+ const completed=archive.record(t,before,s,auto?$('pilotType').value:'human')
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
@@ -375,12 +452,18 @@ canvas.onpointerup=e=>{
  else return send(towers[selected].name+i)
  refresh()
 }
-function restart(){
+function restart(seed){
+ runSeed=typeof seed==='string'?seed:model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]
+ frozen=active?profiles[active].weights.slice():blankProfile(model)
+ predict.loadProfile(frozen)
+ if(!active)$('pilotType').value='responsive'
+ selectPilot()
+ $('slot').value=active
  setAuto(false)
  cancelDrag()
  const mode=s?.mode??1
  paused=false;selected=0;focus=hover=-1
- send('reset');send(modes[mode]);send(model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length])
+ send('reset');send(modes[mode]);send(runSeed)
 }
 $('repair').onclick=()=>send('repair')
 $('reset').onclick=restart
@@ -473,7 +556,7 @@ function setupObservatory(){
    const frame=human[i]||other[i]
    $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
  }
- const labels={shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
+ const labels={apprentice:'Apprentice',shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
  function compareReplay(){
    stop()
    const shadow=!!labels[policy.value]
@@ -495,9 +578,11 @@ function setupObservatory(){
    }
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
    $('diverge').disabled=difference<0
-   $('assumption').textContent=policy.value==='responsive'?
+   $('assumption').textContent=policy.value==='apprentice'?
+     'Uses this run’s starting preferences for sites, towers and upgrades. Compare with Steady for the same policy without memory.':
+     policy.value==='responsive'?
      'Autoplay policy · Adjusts priorities using visible wave conditions and available upgrades.':
-     policy.value==='steady'?'Same moves, fixed priorities. Both neural defenders shop before launch only.':shadow?
+     policy.value==='steady'?'Same moves, fixed priorities. Neural defenders shop before launch only.':shadow?
      'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or gold it holds the board.':
      'Only this order changes. Later orders are retried at the same tick and may become invalid.'
    timeline.max=Math.max(human.length,other.length)-1
@@ -528,13 +613,30 @@ function setupObservatory(){
    $('labInfo').textContent=modes[first.mode]+' · '+first.count+' enemies × '+first.maxHP+' HP · Start '+first.life+' lives / '+first.cash+'g'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
+   if(active)policy.add(new Option('Neural · Apprentice','apprentice'))
    $('choices').replaceChildren()
+   if(active){
+     const trained=createDefender(model,'apprentice',tape.start.memory)
+     const fresh=createDefender(model,'steady')
+     let count=0,hits=0,control=0,owner
+     tape.inputs.forEach((token,i)=>{
+       for(const transfer of tape.transfers)if(transfer.at===i)owner=transfer.controller
+       const v=recorded[i].state
+       if(owner!=='human'||v.clock||!options(v).includes(token))return
+       count++
+       if(trained(v)===token)hits++
+       if(fresh(v)===token)control++
+     })
+     const summary=document.createElement('p')
+     summary.textContent=count?'Exact planning purchases predicted · Apprentice '+hits+'/'+count+' · Fresh '+control+'/'+count:'No human planning purchases to score.'
+     $('choices').append(summary)
+   }
    const note=document.createElement('p')
    note.textContent=tape.previous?'Previous build · '+describeOrder(tape.previous,first):'No earlier build in this run.'
    $('choices').append(note)
    for(const {at,controller} of tape.transfers){
      const handoff=document.createElement('p')
-     handoff.textContent='Tick '+recorded[at].tick+' · Before input '+(at+1)+' · '+(controller==='human'?'Human':'Neural defender')
+     handoff.textContent='Tick '+recorded[at].tick+' · Before input '+(at+1)+' · '+(controller==='human'?'Human':labels[controller])
      $('choices').append(handoff)
    }
    tape.inputs.forEach((action,i)=>{

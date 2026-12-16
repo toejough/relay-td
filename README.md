@@ -4,7 +4,9 @@ Relay is an endless tower defense game whose rules run inside a small recurrent 
 
 Drag the Basic tower card onto a **+** to preview its range. Release to build, or release on red to cancel. Start a wave and watch what gets through. Towers earn upgrade options from their combat history. Difficulty controls how quickly new mechanics appear.
 
-Try **Autoplay** to let a second neural network build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare two neural strategies, a scripted shadow or a change to one purchase. Replays leave the live board untouched.
+Try **Autoplay** to let a second neural network build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Replays leave the live board untouched.
+
+Optional [Local memory](DISCOVERY.md#local-memory) lets an opponent and an apprentice remember your choices across runs on this browser. Start a profile, play a wave, then restart the same seed and let Apprentice try your opening.
 
 ## How can weights run a game?
 

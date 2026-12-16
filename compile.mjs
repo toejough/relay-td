@@ -314,12 +314,14 @@ const goals=[
  [depth,2,towersUsed[0]],[depth,2,towersUsed[1]],[mature,2,towersUsed[2]],
  [and(mature,seen(5)),2,clean],[mature,2,dense],[depth,2,needsPractice]
 ]
+// Bias only eligible discoveries. Personalization never edits combat stats.
+const counterBias=towers.map(()=>r(0))
 let noise=random
 const candidates=goals.map(([valid,base,...reasons],i)=>{
  noise=roll(noise)
  const eligible=and(valid,i<8?no(seen(i)):no(event(i)))
  const freshRule=no(seen(i))
- return gate(r(base,[freshRule,14],...reasons.map(x=>[x,3]),
+ return gate(r(base,[freshRule,14],counterBias[i-8]??zero,...reasons.map(x=>[x,3]),
    ...[128,256,384,512,640,768,896].map(t=>ge(noise,t))),eligible)
 })
 const proposed=gate(code(argmax(candidates)),any(...candidates))
@@ -379,8 +381,12 @@ function compileDefender(){
  rows=[]
  const routesNow=routes.map((_,i)=>eq('route',i))
  const candidates=[]
+ const preference=Array.from({length:5+pads.length},()=>r(0))
  function offer(token,legal,score,...bonuses){
-   candidates.push({action:r(ids[token]),steady:gate(score,legal),
+   const match=/^(Basic|Sniper|Splash|A|B)(\d+)$/.exec(token)
+   const type=match&&[...towers.map(t=>t.name),'A','B'].indexOf(match[1])
+   const imitate=match? r(0,score,[preference[type],9],[preference[5+Number(match[2])],16]):score
+   candidates.push({action:r(ids[token]),steady:gate(score,legal),apprentice:gate(imitate,legal),
      responsive:gate(r(0,score,...bonuses),legal)})
  }
  const armored=eq('event',9),pack=eq('event',13),rush=ge('count',8)
@@ -405,7 +411,7 @@ function compileDefender(){
  })
  // A linear-size tournament. Ties favor the first legal token.
  const decisions={}
- for(const name of ['steady','responsive']){
+ for(const name of ['steady','responsive','apprentice']){
    let best=r(0),choice=r(0)
    for(const option of candidates){
      const better=ge(r(0,option[name],n(best)),1)
@@ -414,12 +420,38 @@ function compileDefender(){
    }
    decisions[name]=choice
  }
- const graph={rows,decisions}
+ const graph={rows,decisions,bias:preference.map(x=>x-base)}
  rows=gameRows
  return graph
 }
 const defender=compileDefender()
-const model={schema:1,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+// A bounded online update circuit. Each accepted human purchase reinforces
+// its class and location. Other preferences decay as new evidence arrives.
+function compileLearning(){
+ const gameRows=rows
+ rows=[]
+ const names=[...towers.map(t=>t.name),'A','B']
+ const types=names.map(name=>any(...pads.map((_,i)=>name+i)))
+ const sites=pads.map((_,i)=>any(...names.map(name=>name+i)))
+ const build=any(...types.slice(0,3))
+ const update=any(...types)
+ const bias=[]
+ function learn(signal,enabled,gain){
+   const prior=r(0)
+   bias.push(prior-base)
+   return cap(r(0,prior,[signal,gain+1],n(enabled)),6)
+ }
+ const outputs=[
+   ...types.slice(0,3).map(signal=>learn(signal,build,2)),
+   ...types.map(signal=>learn(signal,update,2)),
+   ...sites.map(signal=>learn(signal,update,4))
+ ]
+ const graph={rows,bias,outputs,limit:6,opponent:counterBias.map(x=>x-base)}
+ rows=gameRows
+ return graph
+}
+const learning=compileLearning()
+const model={schema:1,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

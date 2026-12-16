@@ -6,7 +6,19 @@ Open index.html. Choose a pace, then drag the Basic card to a plus to preview ra
 
 Press **Autoplay** to give control to Responsive. It shops between waves and launches them. Tap **Take over**, interact with the board or start a purchase yourself to regain control. A wave in progress keeps running. Pause still stops the clock. Re-enable autoplay whenever you like. Opening the Observatory between waves returns control to you.
 
-The defender is a separate hand-programmed ReLU graph with two outputs. Both policies choose among building, upgrading, repairing and launching. Steady prioritizes coverage and upgrade opportunities. Responsive adds bonuses for visible conditions including armor, enemy counts and low lives. Both use the same resources and legal actions as the human. They do not sell, shop during combat, imitate you or learn between matches.
+The defender is a separate hand-programmed ReLU graph. Responsive and Steady choose among building, upgrading, repairing and launching. Steady prioritizes coverage and upgrade opportunities. Responsive adds bonuses for visible conditions including armor, enemy counts and low lives. Both use the same resources and legal actions as the human. They do not sell or shop during combat. Neither uses profile data. The optional Apprentice output uses the preferences described below.
+
+## Local memory
+
+Memory starts off. Open **Local memory**, select **A** and press **Restart same seed** to opt in. Selection takes effect at restart. Reset starts another seed with the active profile. Both restart actions clear the live board and replay history.
+
+1. Make a few manual purchases. The panel shows the profile being prepared for your next run. The current match uses frozen starting weights.
+2. Restart the same seed. Choose **Apprentice** as the autoplay policy or compare it privately in the Observatory. Its control is Steady, which uses the same scoring without imitation weights. Under Decisions and opportunities, compare how often each predicted your exact tower or upgrade and site before launch.
+3. **Fork A to B** makes an independent copy of both sets of weights. Switch to B and restart to train it separately. Select **Off · Fresh** and restart to compare with no memory. **Forget** clears the selected profile and restarts if it is active.
+
+The compiler emits a small learning circuit. Accepted human builds and upgrades reinforce the chosen action class and site and decay alternatives. Builds also reinforce three separate opponent biases. Basic favors Armor, Sniper favors Menders and Splash favors Phase when eligible. Each coefficient is capped at six. The director still enforces discovery slots and prerequisites. No attack damage, health, money or tower stats carry over. These are experimental associations. Even a forced Basic purchase counts, so treat them as recent behavior, not a reliable estimate of intent.
+
+Only the selected slot, two order counts and 38 bounded coefficients per profile are saved in browser storage. No input log is uploaded or saved across reloads. Public and tailnet sites use separate storage. Autoplay, invalid orders, repairs, sales and replays never train profiles. If storage is unavailable, changes last only for this page session.
 
 ## Observatory
 
@@ -18,7 +30,7 @@ The continuation shadow is a scripted comparison. It tries one purchase near the
 
 Select a purchase instead to skip or replace it. The fork retries later orders at the same input positions, so a later purchase may be blocked. Both sides begin with identical resources. Check final spending before interpreting the difference in lives. A single wave tests a decision and cannot establish player skill.
 
-History stays in memory for the last eight completed waves. Reset or reload clears it. A recording contains the starting and ending recurrent state (including random state and the sources of all writable coefficients), model hash, schema, seed, previous build and ordered inputs. Clock pulses preserve timing within the simulation. The replay engine reconstructs automatic planning calls and checks the original final state before comparison. Replays run on demand in private cells. No result feeds into live difficulty.
+History stays in memory for the last eight completed waves. Reset or reload clears it. A recording contains the starting and ending recurrent state (including random state and the sources of all writable coefficients), model hash, schema, frozen profile, seed, previous build and ordered inputs. Clock pulses preserve timing within the simulation. The replay engine reconstructs automatic planning calls and checks the original final state before comparison. Replays run on demand in private cells. No result feeds into live difficulty.
 
 ## How it runs
 
