@@ -35,7 +35,7 @@ const keys=['previousFormation','lastType','formation','fallback','projection','
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
  ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k]),
- 'mode','wave','units','thousands','millions','clock','rng','life','cash','lost','warn','interval','event','pending','notice','known','logWave','route','pressure','wounds','practice','familiar','pace','maxHP','count','sealed','score','moves','limit','ready','intent','signal','forecast',
+ 'mode','wave','units','thousands','millions','clock','rng','life','cash','lost','warn','interval','event','pending','notice','known','logWave','route','pressure','wounds','practice','familiar','pace','maxHP','count','bonusHP','runners','speedCost','gapCost','sealed','score','moves','limit','ready','intent','signal','forecast',
  ...tests.map((_,j)=>'result'+j),
  ...discoveries.map((_,j)=>'seen'+j),
  ...Array.from({length:16},(_,j)=>['log'+j,'when'+j]).flat(),
@@ -156,6 +156,9 @@ const profiles=formations.map((_,k)=>{
    [and(ge(best,1),no(ge(hold,1))),2])
  const mild=any('gentleMode',easy,eq('life',1))
  const survives=ge(hold,1)
+ // Wide gaps can buy enough HP to overwhelm a weak defense.
+ // On gentle settings prefer the least costly hold before tie-breaks.
+ const heldLives=r(0,...Array.from({length:6},(_,j)=>ge(hold,1001+j*1000)))
  const preferred=k===0?mild:k===1?and(no(mild),normal):and(no(mild),any(hard,extreme))
  // Favor a change when outcomes are similar. A demonstrated opportunity
  // to improve by switching sites outweighs the variety bonus.
@@ -164,7 +167,7 @@ const profiles=formations.map((_,k)=>{
  // Reward a breach of one or two lives against this exact layout.
  const deficit=r(0,['life',1000],n(hold))
  const pressureFit=and(no(mild),survives,ge(r(1,['life',1000],n(hold)),1),no(ge(deficit,2000)))
- const value=gate(r(1,margin,[pressureFit,6],[preferred,4],[novelty,5],[and(mild,survives),20],
+ const value=gate(r(1,margin,[pressureFit,6],[preferred,4],[novelty,5],[gate(heldLives,mild),24],
    k===1?hard:zero),safe)
  return {preferB,safe,value,paths}
 })
@@ -310,8 +313,13 @@ const timing=spacing.map((_,k)=>k===1?any(eq('formation',0),eq('formation',2)):e
 const spawnAt=Array.from({length:16},(_,j)=>and(ge('count',j+1),
  any(...spacing.map((gap,k)=>and(timing[k],eq('clock',1+j*gap))))))
 const spawn=r(0,...spawnAt)
-const swift=and(seen(1),r(0,...spawnAt.filter((_,j)=>j%3===2)))
-const fresh=gate('maxHP',spawn)
+// The first two entrants always walk. Even at the tightest spacing
+// the third enters after Extreme's tick-four discovery has resolved.
+const runnerSlot=(k,j)=>j>=2&&k>0&&(j-2)%(k===1?3:2)===0
+const swift=and(seen(1),any(...timing.map((active,k)=>and(active,
+ any(...spawnAt.filter((_,j)=>runnerSlot(k,j)))))))
+const extra=any(...spawnAt.map((arrives,j)=>and(arrives,ge('bonusHP',j+1))))
+const fresh=gate(r(0,'maxHP',extra),spawn)
 slots.forEach(({prev,lane},i)=>{
  const arriving=prev===null?gate(fresh,lane?swift:no(swift)):survivors[prev]
  out['h'+i]=hold('h'+i,arriving)
@@ -347,7 +355,26 @@ const slope=r(0,['wave',3],[gate('wave',no(easy)),2],[gate('wave',hard),2],gate(
 const late=r(-12,'wave')
 const ramp=r(0,[late,5],[gate(late,no(easy)),4],[gate(late,hard),3])
 const budget=cap(r(8,slope,[pressure,2],ramp),3600)
-const health=[r(0,'maxHP',n(cap(r(-10,'maxHP'),12))),'maxHP',cap(r(4,'maxHP'),3600)]
+// Before deal, count and maxHP hold the common budget factors. Never
+// gate the product (up to 50,400) through the 8,192-unit state mux.
+const points=r(0,...Array.from({length:16},(_,j)=>gate('maxHP',ge('count',j+1))))
+const runnerReady=any(seen(1),and(extreme,eq('intent',2)))
+const plans=spacing.map((gap,k)=>{
+ const size=cap(r([-2,0,2][k],'count'),16)
+ const runners=gate(r(0,...spawnAt.flatMap((_,j)=>runnerSlot(k,j)?[ge(size,j+1)]:[])),runnerReady)
+ const speedCost=r(0,[runners,3])
+ const gapCost=gap===2?size:zero
+ // Binary long division by the candidate headcount. Spend the remainder
+ // as one extra HP on each of the first entrants, never discard points.
+ let remaining=r(0,points,n(speedCost),n(gapCost))
+ const bits=[]
+ for(let bit=4096;bit;bit>>=1){
+   const fits=ge(r(1,remaining,[size,-bit]),1)
+   bits.push([fits,bit])
+   remaining=r(0,remaining,[gate(size,fits),-bit])
+ }
+ return {count:size,maxHP:r(0,...bits),bonusHP:remaining,runners,speedCost,gapCost}
+})
 const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
 memo('formation',choice)
 out.previousFormation=pick('previousFormation',choice,commit)
@@ -356,16 +383,18 @@ memo('fallback',noSafe)
 profiles.forEach((p,k)=>{
  memo('rating'+k,p.value)
  memo('paths'+k,p.paths)
- memo('hp'+k,health[k])
+ memo('hp'+k,plans[k].maxHP)
 })
 experiments.forEach((_,j)=>memo('trialScore'+j,'result'+(14+j)))
 sites.forEach((site,j)=>memo('response'+j,gate(r(0,site,[types[j],100]),enabled[j])))
-const chosenHP=r(0,...health.map((hp,k)=>gate(hp,winning[k])))
-const trialHP=r(0,...health.map((hp,k)=>gate(hp,variant[k])))
-out.maxHP=pick(pick(pick('maxHP',budget,clear),chosenHP,commit),trialHP,experiment)
+const headcount=cap(r(3,tier,clampWave('wave'),ge(pressure,6)),14)
+for(const key of Object.keys(plans[0])){
+ const select=mask=>r(0,...plans.map((plan,k)=>gate(plan[key],mask[k])))
+ const next=key==='count'?headcount:key==='maxHP'?budget:zero
+ out[key]=pick(pick(pick(key,next,clear),select(winning),commit),select(variant),experiment)
+}
 // A surviving life dominates all transit penalties. Zero means defeat.
 out.projection=gate(r(1,[out.life,1000],r(999,n(distance))),and(finish,no(out.lost)))
-out.count=pick('count',cap(r(3,tier,clampWave('wave'),ge(pressure,6)),16),clear)
 function clampWave(x){return cap(x,9)}
 out.score=pick('score',r(1600,[out.life,900],n(distance)),any(finish,and(live,out.lost)))
 out.moves=gate(any('moves',...trades),no(finish))

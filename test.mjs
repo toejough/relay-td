@@ -161,7 +161,7 @@ console.log('Passed cooldown and strength readouts')
 
 // Same seed, opening spend, health budget and perfect defense.
 // Changing only the site changes which formation can break through.
-for(const [site,choice] of [[12,2],[14,3]]){
+for(const [site,choice] of [[12,2],[14,1]]){
  const game=createCell(model)
  for(const t of ['reset','Normal','seed3','Basic'+site])game(t)
  let v=game('launch')
@@ -174,7 +174,7 @@ for(const [site,choice] of [[12,2],[14,3]]){
      assert.equal(v.life,6)
      assert.equal(v.hp1,15)
      assert.equal(v.formation,choice)
-     assert.equal(Math.floor((v.trialScore10-1)/1000),site===12?6:4)
+     assert.equal(Math.floor((v.trialScore0-1)/1000),site===12?6:5)
    }
    if(wave<3){
      const decide=createDefender(model)
@@ -300,6 +300,43 @@ for(const [site,choice] of [[12,2],[14,3]]){
  console.log('Fresh and learned discoveries, apprentice imitation and snapshot isolation passed')
 }
 
+// Measure the actual entrants, including uneven HP splits, runner unlocks
+// during Extreme's warning, and the largest reachable budget.
+for(const [count,maxHP,mode,seen1,intent] of [[4,10,0,0,1],[7,23,1,1,1],[9,41,3,0,2],[14,3600,2,1,1]]){
+ const f=fixture({count,maxHP,mode,seen1,intent})
+ const read=(x,key)=>x[model.tokens.length+model.keys.indexOf(key)]
+ const starts=model.slots.map((slot,i)=>slot.prev===null?i:-1).filter(i=>i>=0)
+ const sizes=[],speeds=[]
+ f.examine(model.display.holds,(branch,x)=>{
+   const k=model.display.holds.indexOf(branch),size=read(x,'count')
+   sizes.push(size)
+   speeds.push(read(x,'runners'))
+   assert.equal(read(x,'gapCost'),k===2?size:0)
+   assert.equal(read(x,'speedCost'),speeds[k]*3)
+   assert.ok(read(x,'bonusHP')<size&&read(x,'maxHP')>=1)
+   let total=0,fast=0,arrived=0,last=1
+   return v=>{
+     const clock=read(v,'clock')
+     if(clock>last&&v[model.display.launch]){
+       const lane=v[model.display.runner]
+       total+=read(v,'h'+starts[lane])
+       fast+=lane
+       arrived++
+     }
+     last=clock
+     if(!clock||read(v,'lost')){
+       assert.equal(arrived,size)
+       assert.equal(fast,speeds[k])
+       assert.equal(total+3*fast+(k===2?size:0),count*maxHP)
+     }
+   }
+ })
+ assert.deepEqual(sizes,[count-2,count,count+2])
+ if(seen1||intent===2)assert.ok(speeds[0]===0&&speeds[1]>0&&speeds[2]>speeds[1])
+ else assert.deepEqual(speeds,[0,0,0])
+}
+console.log('Equal budgets verified against spawned HP, runners and timing')
+
 // Early-wave Observatory probes must neither commit an order nor change
 // plastic weights. Regular must reproduce the real no-purchase wave.
 {
@@ -310,7 +347,7 @@ for(const [site,choice] of [[12,2],[14,3]]){
    hp.push(read(x,'maxHP'))
    return v=>{life[model.display.holds.indexOf(branch)]=read(v,'life')}
  })
- assert.deepEqual(hp,[18,30,34])
+ assert.deepEqual(hp,[45,30,21])
  assert.deepEqual(f.snapshot(),before)
  assert.deepEqual(f.weights(),writes)
  assert.throws(()=>f.examine([0]),/Invalid probe/)
@@ -329,6 +366,7 @@ for(const mode of [0,1,2,3]){
  assert.ok(s.formation>=1&&s.formation<=3)
  assert.equal(s.cash,130)
  assert.equal(s.maxHP,s['hp'+(s.formation-1)])
+ assert.equal(s.count*s.maxHP+s.bonusHP+s.speedCost+s.gapCost,8*38)
  assert.equal(f.trials.length,s.response2?15:12)
  assert.equal(!!s.response2,mode<2)
  const restored=createCell(model)
@@ -368,7 +406,7 @@ for(const mode of [0,1,2,3]){
      const tower=model.towers[Math.floor(code/100)-1]
      const purchased=branch(tower.name+(code%100-1))
      assert.equal(purchased.cash,s.cash-tower.cost[0])
-     assert.equal(purchased.maxHP,s.maxHP)
+     for(const key of ['count','maxHP','bonusHP','runners','speedCost','gapCost'])assert.equal(purchased[key],s[key])
      assert.equal(purchased.formation,s.formation)
    }
    let v=branch('launch')

@@ -8,7 +8,7 @@ Try **Autoplay** to let a second neural network build defenses and launch waves.
 
 Optional [Local memory](DISCOVERY.md#local-memory) lets an opponent and an apprentice remember your choices across runs on this browser. Start a profile, play a wave, then restart the same seed and let Apprentice try your opening.
 
-Meet [Iris, the director](DISCOVERY.md#adaptive-director), after the opening wave. After every clear, Iris tests three formations against your layout and locks one in before you shop. Compare the new spacing and HP with the last wave and see how many enemies got through in the test. The road preview loops until you hide it. After any wave, tap **Observatory · Compare formations** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
+Meet [Iris, the director](DISCOVERY.md#adaptive-director), after the opening wave. After every clear, Iris tests three formations against your layout and locks one in before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. Expand the comparison to see the trade-offs and how many enemies got through. The road preview loops until you hide it. After any wave, tap **Observatory · Compare formations** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
 
 ## How can weights run a game?
 

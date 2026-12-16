@@ -114,7 +114,7 @@ $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.de
 const address=key=>model.tokens.length+model.keys.indexOf(key)
 const slotHP=slots.map((_,i)=>address('h'+i))
 const shields=slots.map((_,i)=>address('shield'+i))
-const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','maxHP'].map(k=>[k,address(k)]))
+const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let planning=null,movies=[],previewStart=null,previewTime=0,lastPaint=0
 const decisions=[0,0,0]
@@ -203,6 +203,12 @@ function drawArrival(){
  }
  c.restore()
 }
+const hpRange=v=>String(v.maxHP)+(v.bonusHP?'–'+(v.maxHP+1):'')
+const totalHP=v=>v.maxHP*v.count+v.bonusHP
+const pointsFor=v=>totalHP(v)+v.speedCost+v.gapCost
+function formationStats(v,k){
+ return v.count+' × '+hpRange(v)+' HP<br>'+model.spacing[k]+' ticks apart<br>'+(v.runners?v.runners+' at 2× speed':'All at 1× speed')
+}
 function showDirector(completed,count){
  if(completed&&s.formation)decisions[s.formation-1]++
  $('director').hidden=!archive.records.length||!!s.lost
@@ -210,23 +216,27 @@ function showDirector(completed,count){
  // Freeze the comparison at the planning boundary, before any orders.
  const previous=archive.records[0].start.state
  const read=key=>previous[model.keys.indexOf(key)]
+ const lastWave=Object.fromEntries(Object.keys(readout).map(key=>[key,read(key)]))
  const k=s.formation-1,prior=(read('formation')||2)-1
  const gap=model.spacing[k],oldGap=model.spacing[prior]
  const direction=gap===oldGap?'Same spacing':gap<oldGap?'Closer together':'Farther apart'
  const change=(a,b)=>a===b?String(b):a+' → '+b
  $('directorName').textContent='Iris · Wave '+(number()+(s.clock?0:1))+' · '+model.formations[k]
+ $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
  $('previewRoad').hidden=!!s.clock
  $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
- $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(read('maxHP'),s.maxHP)+' HP each'
+ $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.runners||lastWave.runners?' · '+change(lastWave.runners,s.runners)+' at 2× speed':'')
  const start=movies[k].frames[0].state.life
  const losses=movies.map(m=>start-m.frames.at(-1).state.life)
  $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Widest gap.':
    losses.every(x=>!x)?'All 3 formations stopped':losses[k]===start?'Core falls without changes':
    losses[k]?losses[k]+' of '+s.count+' get through':'All '+s.count+' stopped')
- $('evidence').innerHTML=model.formations.map((name,i)=>
-   '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+model.spacing[i]+
-   ' ticks apart<br>'+s['hp'+i]+' HP each<br>'+losses[i]+' lives lost</div>').join('')
- $('trialNote').textContent='Without purchases · '+count+' total trials including builds.'
+ $('evidence').innerHTML=model.formations.map((name,i)=>{
+   const v=movies[i].frames[0].state
+   return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v,i)+
+     '<hr>'+totalHP(v)+' HP total<br>'+v.speedCost+' speed pts<br>'+v.gapCost+' gap pts<hr><b>'+pointsFor(v)+' pts</b><br>'+losses[i]+(losses[i]===1?' life':' lives')+' lost</div>'
+ }).join('')
+ $('trialNote').textContent='Lives lost with no purchases · '+count+' trials including builds.'
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
  $('traitBars').innerHTML=active?['Armor','Menders','Phase'].map((name,i)=>
    '<span>'+name+'</span><meter min="0" max="6" value="'+frozen[i]+'"></meter><span>'+frozen[i]+'/6</span>').join(''):''
@@ -351,7 +361,7 @@ function refresh(){
    const item=discoveries[s['log'+i]-1]
    return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+'</strong> — '+item[1]+'</li>':''
  }).join('')
- $('forecast').textContent=(s.clock?'Active':'Next')+' · '+s.count+' enemies · '+s.maxHP+' HP each'
+ $('forecast').textContent=(s.clock?'Active':'Next')+' · '+s.count+' enemies · '+hpRange(s)+' HP each'
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
    ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:s.seen1?'Runners move twice as fast':'Build on any +'
  $('banner').hidden=!s.lost
@@ -822,7 +832,7 @@ function setupObservatory(){
        svg+=replayEnemy(densest.state,i,x,y+(lane?-12:12),lane,23)
      })
      button.innerHTML='<b>'+name+'</b><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
-       '<small>Every '+model.spacing[k]+' ticks<br>'+frames[0].state.maxHP+' HP each<br>'+frames.at(-1).state.life+' lives left</small><em>'+(chosen?'◆ Iris chose':!v.formation&&k===1?'◆ Scheduled':'▷ Watch')+'</em>'
+       '<small>'+formationStats(frames[0].state,k)+'<br>'+pointsFor(frames[0].state)+' pts · '+frames.at(-1).state.life+' lives left</small><em>'+(chosen?'◆ Iris chose':!v.formation&&k===1?'◆ Scheduled':'▷ Watch')+'</em>'
      button.onclick=()=>{
        policy.value='trial'+k
        selectOrder()
@@ -843,7 +853,7 @@ function setupObservatory(){
      '</tr></thead><tbody>'+rows.map(([chosen,label,...cells])=>
        '<tr class="'+(chosen?'chosen':'')+'"><th>'+label+'</th>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
    const matrix=model.formations.map((name,k)=>[
-     k+1===v.formation,name,v['hp'+k],lives(v['trialScore'+5*k]),v['paths'+k],v['rating'+k]
+     k+1===v.formation,name,hpRange(films[k].frames[0].state),lives(v['trialScore'+5*k]),v['paths'+k],v['rating'+k]
    ])
    const rows=[]
    for(let j=0;j<4;j++){
@@ -866,12 +876,12 @@ function setupObservatory(){
    tape=archive.records[Number($('historyWave').value)]
    recorded=archive.replay(tape)
    const first=recorded[0].state
-   inspectDirector(first)
-   $('labInfo').textContent=modes[first.mode]+' · '+first.count+' enemies × '+first.maxHP+' HP · Start '+first.life+' lives / '+first.cash+'g'
+   $('labInfo').textContent=modes[first.mode]+' · '+pointsFor(first)+' pts · '+first.count+' enemies · '+hpRange(first)+' HP · Start '+first.life+' lives / '+first.cash+'g'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
    if(active)policy.add(new Option('Neural · Apprentice','apprentice'))
    showFutures(first)
+   inspectDirector(first)
    $('choices').replaceChildren()
    if(active){
      const trained=createDefender(model,'apprentice',tape.start.memory)

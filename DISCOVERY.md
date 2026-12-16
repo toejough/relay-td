@@ -55,15 +55,19 @@ After **any** completed wave, tap **Observatory · Compare formations**. The thr
 - **Iris’s recorded trials** come from the decision before shopping. Look for **Iris trials** in the wave selector. The purchase trials are available as scores in the table.
 - **What if?** cards run the same three no-purchase branches on an isolated copy of the saved starting board when you open wave one. Regular matches the schedule. These comparisons never influence Iris or the live game.
 
-Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentler formations favor Spaced and surviving without another purchase. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
+Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentle pressure prioritizes keeping more lives without another purchase, with a preference for Spaced in close decisions. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
-The model tests up to 15 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression and pressure set a shared enemy count and base HP. Iris chooses a spacing and HP pair. Spacing changes how often enemies enter. Runners still control individual movement speed.
+The model tests up to 15 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression, difficulty and recent performance set one point budget before Iris runs any trials. The panel shows how it changed since the last wave. Open **Compare Iris’s 3 formations** to see how the alternatives spend exactly that amount.
 
-| Formation | Spawn interval | HP relative to the normal budget |
-| --- | --- | --- |
-| Spaced | 4 ticks | Up to 12 less, with a floor of 10 |
-| Regular | 3 ticks | Unchanged |
-| Rush | 2 ticks | 4 more, capped at 3600 |
+| Formation | Gap | Count vs Regular | Double-speed slots after Runners unlock |
+| --- | --- | --- | --- |
+| Spaced | 4 ticks | Two fewer | None |
+| Regular | 3 ticks | Baseline | Third, sixth, ninth and so on |
+| Rush | 2 ticks | Two more | Third, fifth, seventh and so on |
+
+Each HP costs one point. Each runner costs three additional points. Rush spends one extra point per enemy on its short gap. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. For example, at 90 points before Runners, Spaced buys four enemies with 23, 23, 22 and 22 HP. Regular buys six with 15 HP each. Rush buys eight with 82 total HP and spends eight on timing.
+
+The baseline count caps at 14, allowing up to 16 attackers. The baseline HP factor caps at 3,600 for a maximum of 50,400 points. The budget covers the entry roster. Rules like Armor and rewards per kill apply separately. A trial that destroys the core can end before all scheduled enemies enter.
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
 
