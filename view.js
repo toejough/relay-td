@@ -207,18 +207,26 @@ function showDirector(completed,count){
  if(completed&&s.formation)decisions[s.formation-1]++
  $('director').hidden=!archive.records.length||!!s.lost
  if($('director').hidden)return
- const k=(s.formation||2)-1,delta=s.maxHP-s.hp1
- $('directorName').textContent='Wave '+(number()+(s.clock?0:1))+' · '+(s.formation?'Iris chose':'Standard schedule')
+ // Freeze the comparison at the planning boundary, before any orders.
+ const previous=archive.records[0].start.state
+ const read=key=>previous[model.keys.indexOf(key)]
+ const k=s.formation-1,prior=(read('formation')||2)-1
+ const gap=model.spacing[k],oldGap=model.spacing[prior]
+ const direction=gap===oldGap?'Same spacing':gap<oldGap?'Closer together':'Farther apart'
+ const change=(a,b)=>a===b?String(b):a+' → '+b
+ $('directorName').textContent='Iris · Wave '+(number()+(s.clock?0:1))+' · '+model.formations[k]
  $('previewRoad').hidden=!!s.clock
- $('verdict').textContent=model.formations[k]+' · One enemy every '+model.spacing[k]+' ticks'
- const change=delta?(delta>0?'+':'')+delta+' HP each vs Regular':'Same HP as Regular'
- $('rationale').textContent=s.formation?
-   (s.fallback?'No safe option found. Using the widest spacing.':
-    'Iris compared 3 formations. '+(k===1?'Standard spacing and HP.':'Regular has a '+model.spacing[1]+'-tick gap. '+change+'.')):
-   'Regular spacing. Iris compares formations on discovery waves after wave 5.'
- $('evidence').textContent=s.formation?
-   count+' trials for this wave. '+model.formations.map((name,i)=>name+' '+s['paths'+i]).join(' · ')+
-   ' surviving purchase options. The Observatory shows the full results after the wave.':''
+ $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
+ $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(read('maxHP'),s.maxHP)+' HP each'
+ const start=movies[k].frames[0].state.life
+ const losses=movies.map(m=>start-m.frames.at(-1).state.life)
+ $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Widest gap.':
+   losses.every(x=>!x)?'All 3 formations stopped':losses[k]===start?'Core falls without changes':
+   losses[k]?losses[k]+' of '+s.count+' get through':'All '+s.count+' stopped')
+ $('evidence').innerHTML=model.formations.map((name,i)=>
+   '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+model.spacing[i]+
+   ' ticks apart<br>'+s['hp'+i]+' HP each<br>'+losses[i]+' lives lost</div>').join('')
+ $('trialNote').textContent='Without purchases · '+count+' total trials including builds.'
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
  $('traitBars').innerHTML=active?['Armor','Menders','Phase'].map((name,i)=>
    '<span>'+name+'</span><meter min="0" max="6" value="'+frozen[i]+'"></meter><span>'+frozen[i]+'/6</span>').join(''):''
@@ -255,9 +263,8 @@ function finishInput(t,before,byPilot){
  const completed=archive.record(t,before,s,auto?$('pilotType').value:'human',s.formation?movies:null)
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
  if(completed)trialCount=predict.trials.length
- if(completed&&!s.lost&&!s.formation)movies=probeFilms(predict.snapshot(),[model.display.holds[1]])
  if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!s.lost&&previewEnabled)
- showDirector(completed,trialCount)
+ if(completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){

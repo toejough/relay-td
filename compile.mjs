@@ -120,7 +120,7 @@ const dealt=and(idle,'deal','pending')
 // The next three positions repeat the last chassis on different sites.
 // In rotating pools the two center sites compete for a single grant.
 // The final response tries a different affordable chassis when possible.
-const planning=and('forecast',ge('wave',5))
+const planning=and('forecast','pending')
 const commit=and(dealt,planning)
 const experiments=tests.slice(14)
 const variant=formations.map((_,i)=>any(...experiments.slice(i*5,i*5+5)))
@@ -160,7 +160,11 @@ const profiles=formations.map((_,k)=>{
  // Favor a change when outcomes are similar. A demonstrated opportunity
  // to improve by switching sites outweighs the variety bonus.
  const novelty=and(no(mild),no(eq('previousFormation',k+1)))
- const value=gate(r(1,margin,[preferred,4],[novelty,5],[and(mild,survives),20],
+ // Hold encodes 1000 per remaining life plus 1..1000 for travel.
+ // Reward a breach of one or two lives against this exact layout.
+ const deficit=r(0,['life',1000],n(hold))
+ const pressureFit=and(no(mild),survives,ge(r(1,['life',1000],n(hold)),1),no(ge(deficit,2000)))
+ const value=gate(r(1,margin,[pressureFit,6],[preferred,4],[novelty,5],[and(mild,survives),20],
    k===1?hard:zero),safe)
  return {preferB,safe,value,paths}
 })
@@ -339,14 +343,10 @@ out.pressure=pick('pressure',pressure,clear)
 const tier=r(0,one,no(easy),hard,extreme)
 const slope=r(0,['wave',3],[gate('wave',no(easy)),2],[gate('wave',hard),2],gate('wave',extreme))
 // Ramp continuously after the twelfth wave. Settle the next forecast
-// before the player can spend. The second copy tries a Basic purchase.
+// before the player can spend.
 const late=r(-12,'wave')
 const ramp=r(0,[late,5],[gate(late,no(easy)),4],[gate(late,hard),3])
 const budget=cap(r(8,slope,[pressure,2],ramp),3600)
-const defended=ge('result13',1)
-const needsRelief=and(dealt,'forecast',no(defended))
-const unchallenged=and(dealt,'forecast',defended,ge('result12',6550),hard)
-const revised=r(0,'maxHP',n(gate(cap(r(-10,'maxHP'),80),needsRelief)),[unchallenged,4])
 const health=[r(0,'maxHP',n(cap(r(-10,'maxHP'),12))),'maxHP',cap(r(4,'maxHP'),3600)]
 const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
 memo('formation',choice)
@@ -362,7 +362,7 @@ experiments.forEach((_,j)=>memo('trialScore'+j,'result'+(14+j)))
 sites.forEach((site,j)=>memo('response'+j,gate(r(0,site,[types[j],100]),enabled[j])))
 const chosenHP=r(0,...health.map((hp,k)=>gate(hp,winning[k])))
 const trialHP=r(0,...health.map((hp,k)=>gate(hp,variant[k])))
-out.maxHP=pick(pick(pick(revised,budget,clear),chosenHP,commit),trialHP,experiment)
+out.maxHP=pick(pick(pick('maxHP',budget,clear),chosenHP,commit),trialHP,experiment)
 // A surviving life dominates all transit penalties. Zero means defeat.
 out.projection=gate(r(1,[out.life,1000],r(999,n(distance))),and(finish,no(out.lost)))
 out.count=pick('count',cap(r(3,tier,clampWave('wave'),ge(pressure,6)),16),clear)
@@ -431,7 +431,7 @@ out.route=pick('route',r(0,eq(out.event,12)),clear)
 // Extreme's first site discovery does not revoke mid-wave construction.
 out.sealed=and(ge(out.clock,1),extreme,any('sealed',and(start,seen(6))))
 const renewal=and(clear,out[seen(6)],no(easy))
-const forecast=and(clear,any(due,extreme))
+const forecast=clear
 out.forecast=and(no(any(sims,dealt)),any('forecast',forecast))
 const renew=any(renewal,forecast)
 out.pending=and(no(sims),no(dealt),any('pending',renew))
@@ -456,8 +456,7 @@ pads.forEach(([a,b],i)=>{
 // On a director turn the paired site experiments replace that search.
 const directing=planning
 const trialEnable=and('pending',guided,'limit',no(directing))
-const legacyForecast=and('forecast',no(directing))
-const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enable:tests.slice(0,14).map((_,j)=>j<12?trialEnable:legacyForecast),
+const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enable:tests.slice(0,14).map((_,j)=>j<12?trialEnable:zero),
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.slice(0,14).map((_,j)=>ids['result'+j])},
  {action:ids.deal,branches:experiments.map(t=>ids[t]),enable:sampleEnable,
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])}]

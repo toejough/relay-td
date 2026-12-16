@@ -44,7 +44,7 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
-After the opening wave, the panel distinguishes the standard schedule from a formation Iris chose. It shows arrival spacing and the health difference from Regular. Open **How Iris picks a formation** for trial counts, surviving purchase options, formation history and profile biases.
+Wave one opens with four enemies at 10 HP, three ticks apart. After every clear, Iris tests the next wave against the towers you finished with. The panel compares spacing, count and HP with the previous wave. The result is frozen before shopping. Open **Compare Iris’s 3 formations** for the lives lost without buying anything in each test.
 
 The road preview loops between waves until you choose **Hide preview**. The browser remembers that preference when local storage is available. Reduced motion shows a still. Dragging and live combat temporarily hide it. Hollow markers illustrate entry times and lanes from a no-purchase simulation. They show the rule at arrival, without forecasting hits or casualties. Extreme can change rules during combat.
 
@@ -53,11 +53,11 @@ A new discovery can leave an earlier temporary rule active. The rule stays visib
 After **any** completed wave, tap **Observatory · Compare formations**. The three cards show arrival gaps, starting HP and lives left with the towers in place before shopping. Tap one to replay it alongside your recorded match. Changes in purchases and formation can both affect the result. Compare the three cards with each other to isolate formation effects.
 
 - **Iris’s recorded trials** come from the decision before shopping. Look for **Iris trials** in the wave selector. The purchase trials are available as scores in the table.
-- **What if?** cards run the same three no-purchase branches on an isolated copy of the saved starting board when you open a standard wave. Regular matches the schedule. These comparisons never influence Iris or the live game.
+- **What if?** cards run the same three no-purchase branches on an isolated copy of the saved starting board when you open wave one. Regular matches the schedule. These comparisons never influence Iris or the live game.
 
 Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentler formations favor Spaced and surviving without another purchase. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
-Early planning compares an unchanged defense with a Basic placement. From the end of wave five, discovery boundaries trigger a larger experiment. On Hard and Extreme the first directed wave is wave six under default settings. The model tests up to 15 copies of the same board.
+The model tests up to 15 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression and pressure set a shared enemy count and base HP. Iris chooses a spacing and HP pair. Spacing changes how often enemies enter. Runners still control individual movement speed.
 
 | Formation | Spawn interval | HP relative to the normal budget |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Early planning compares an unchanged defense with a Basic placement. From the en
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
 
-A candidate passes if the unchanged board survives or at least two sampled purchases survive. Ratings favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Trials do not search combinations, upgrades or mid-wave purchases.
+A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, a formation earns six extra rating points if it takes one or two lives from the unchanged layout while leaving the core intact. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Trials do not search combinations, upgrades or mid-wave purchases.
 
 The forecast shows the committed formation and timing before shopping. Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
 

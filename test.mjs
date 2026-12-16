@@ -159,6 +159,30 @@ console.log('Passed cooldown and strength readouts')
  console.log('Replay snapshots, writable rows, shadow isolation and purchase forks passed')
 }
 
+// Same seed, opening spend, health budget and perfect defense.
+// Changing only the site changes which formation can break through.
+for(const [site,choice] of [[12,2],[14,3]]){
+ const game=createCell(model)
+ for(const t of ['reset','Normal','seed3','Basic'+site])game(t)
+ let v=game('launch')
+ for(let wave=1;wave<=3;wave++){
+   while(v.clock&&!v.lost)v=game('step')
+   assert.equal(v.pending,1)
+   v=game('deal')
+   assert.ok(v.formation&&game.trials.length>=3)
+   if(wave===1){
+     assert.equal(v.life,6)
+     assert.equal(v.hp1,15)
+     assert.equal(v.formation,choice)
+     assert.equal(Math.floor((v.trialScore10-1)/1000),site===12?6:4)
+   }
+   if(wave<3){
+     const decide=createDefender(model)
+     while(!v.clock)v=game(decide(v))
+   }
+ }
+}
+
 // Matched-spending case study. Change only the fifth wave's placement.
 {
  const f=createCell(model),lab=createReplay(model,f)

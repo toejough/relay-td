@@ -94,6 +94,10 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #rationale{font-size:12px;color:#c3d7e6;line-height:1.4}
 #previewRoad{font:600 12px system-ui;padding:8px;background:#0c2132;border-color:#477684;color:#82f6de}
 #previewRoad[aria-pressed=true]{background:#174844}
+#layoutTest{padding:0 10px 8px;color:#ffda78;font-size:12px}
+#evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;line-height:1.5}
+#evidence div{background:#091724;padding:6px;border-radius:7px}
+#evidence .picked{color:#79ead1;box-shadow:inset 0 0 0 1px}
 #portrait{margin:0;border-top:1px solid #355368;padding:6px 12px;font-size:12px}
 #portrait summary{color:#a6c4d5}
 #portrait p{margin:7px 0}
@@ -129,9 +133,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
   <div id="directorCopy"><span id="directorName"></span><strong id="verdict" role="status"></strong><div id="rationale"></div></div>
   <button id="previewRoad" aria-pressed="false" hidden>Preview</button>
  </div>
- <details id="portrait"><summary>How Iris picks a formation</summary>
-  <p>Iris tests waves on private copies of your board. She tries different arrival gaps and health totals, first with your current towers, then with available purchases. She looks for waves you can survive and rewards having several ways to respond. Difficulty and recent formations also affect the choice. Temporary rules like Armor are separate discoveries.</p>
-  <p id="evidence"></p><p id="trackRecord"></p>
+ <div id="layoutTest"></div>
+ <details id="portrait"><summary>Compare Iris’s 3 formations</summary>
+  <div id="evidence"></div><p id="trialNote"></p>
+  <p>Iris picks the gap and HP. Wave progression sets the count.</p>
+  <p id="trackRecord"></p>
   <div id="traitBars"></div>
   <p id="memoryLink"></p>
  </details>
@@ -183,5 +189,5 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
 </dialog>
 <aside id="stats"></aside>
 </main>
-<script src="weights.js?v=20"></script><script src="cell.js?v=18"></script><script src="view.js?v=24"></script>
+<script src="weights.js?v=21"></script><script src="cell.js?v=18"></script><script src="view.js?v=25"></script>
 </html>
