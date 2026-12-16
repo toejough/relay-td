@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Iris](DISCOVERY.md#adaptive-director) makes the director’s trials observable through a persistent formation summary, a looping arrival preview and recorded alternatives. Test with people whether they can anticipate danger and find multiple responses. The next build is a [playable lab](#playable-evolutionary-lab) where a person can take over an alternative timeline and keep both outcomes.
+**Current experiment.** [Iris](DISCOVERY.md#adaptive-director) makes the director’s trials observable through a compact formation row, a looping arrival preview and recorded alternatives. Test with people whether they can anticipate danger and find multiple responses. The next build is a [playable lab](#playable-evolutionary-lab) where a person can take over an alternative timeline and keep both outcomes.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -343,6 +343,8 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 **2e wave budget.** A player noticed Rush could simply add HP and close the gap at the same time. Keep the adaptive allowance separate from the choice of attack. Every trial must spend exactly the same points. [The current prices](DISCOVERY.md#adaptive-director) and three mixes are experimental. Count affects kill income, armor applies per enemy and tick, and fixed movement fees buy a larger relative advantage at high HP. Measure those effects before assuming equal points imply equal difficulty. Test independently generated mixes in the lab against the same saved layouts. Preserve the discovery gate for runners and keep the breakdown optional.
 
 **2e runner playtest.** The player read the wave 3 unlock as a promise of runners and saw them on wave 4. Normal seed 0 reproduces this with Responsive. Spaced spends zero on runners on wave 3, then Regular sends two on wave 4. Keep the unlock date in history, label the upcoming wave consistently and show the actual roster independently of discovery timing.
+
+**2e readability playtest.** The player found constant reading got in the way of play. Keep the road, roster, build cards and launch control together on a phone. Use the road preview and a sample of arrivals beside Iris to show formation changes. Keep short labels for active rules, unlocks and warnings. Put explanations, budgets and trial results behind a tap. Show the drag cue only before the first build. When adding a mechanic, first ask what the player can see happen on the board. Test whether players can follow a wave without opening details and still find an explanation when they want one.
 
 ## Keeping context across sessions
 

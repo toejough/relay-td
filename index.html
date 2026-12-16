@@ -60,7 +60,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #memory p{margin:9px 0}
 #memory button{padding:9px;font-size:13px}
 #profileStats{color:#82f1d8}
-#observe{width:100%;margin-top:14px;color:#88e9da}
+#observe{margin-left:auto;color:#88e9da}#observe:disabled{opacity:.5}
 #lab{background:#0c1929;color:#ebf5fc;border:1px solid #34526c;border-radius:18px;width:min(96vw,740px);padding:16px;max-height:94dvh;font-size:14px}
 #lab::backdrop{background:#030a15d9}
 #lab h2{font-size:19px;margin:0}
@@ -78,30 +78,41 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #lab small{line-height:1.5}
 #lab .row{gap:6px}
 @media(max-width:480px){#lab{padding:11px}#pair{gap:5px}#pair section{padding:6px;font-size:12px}}
-#tuning{margin:0 0 10px}
 #tuning label{display:block;margin:8px 0}
 #tuning input{accent-color:#7de3d0}
 #trials table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 #trials th:first-child{text-align:left}
 #trials td,#trials th{padding:6px 3px;border-bottom:1px solid #30485d}
 #trials .chosen{color:#7de3d0;background:#17353b}
-#reviewTrials{margin:0 0 9px;padding:6px 10px;font-size:12px;background:#122d39;color:#80ead7;border:1px solid #30545b;border-radius:20px}
-#director{margin:9px 0 6px;border:1px solid #33546a;border-radius:14px;background:linear-gradient(110deg,#12333e,#101f35 80%);overflow:hidden}
-#directorTop{display:flex;gap:10px;align-items:center;padding:10px}
-#directorCopy{flex:1;min-width:0}
-#directorName{display:block;font:700 10px ui-monospace,monospace;letter-spacing:.13em;color:#79ead1;text-transform:uppercase}
+#director{position:relative;margin:12px 0 6px;background:linear-gradient(110deg,#12333e,#101f35);border:1px solid #33546a;border-radius:12px}
+#directorName{font:600 14px system-ui;color:#79ead1}
+#portrait{margin:0;padding:0 10px;font-size:13px}
+#portrait summary{line-height:44px;margin-right:85px;white-space:nowrap}
+#portrait[open]{padding-bottom:8px}
+#stream{display:inline-flex;align-items:center;vertical-align:middle;gap:var(--gap);margin-left:10px}
+#stream i{width:6px;height:6px;border-radius:50%;background:#ffda78}
+#stream i.fast{background:#ff736a;transform:rotate(45deg);border-radius:1px}
+#previewRoad{position:absolute;top:5px;right:6px}
+#rules{margin:5px 0 9px}
+#ruleLabels{font-size:13px;color:#ffd378;line-height:2.2}
+#ruleLabels span{display:inline-block;padding:0 8px;background:#132838;border-radius:7px;margin-right:5px}
+#rules.alert summary{color:#ffd378;background:#392c19;border-radius:8px;padding-left:7px}
+#boardhead{margin:10px 0 7px}
+#tuning{margin:8px 0;font-size:13px}
+#tools button{min-width:0;flex:1;text-align:center}
+#tools button span{font-variant-numeric:tabular-nums;text-wrap:balance;line-height:1.4}
+#pilotStatus:empty,#feedback:empty{display:none}
+@media(max-width:360px){#stream{display:none}}
 #verdict{font-size:16px;display:block;margin:4px 0;line-height:1.15}
 #rationale{text-wrap:balance;font-size:12px;color:#c3d7e6;line-height:1.4}
 #previewRoad{font:600 12px system-ui;padding:8px;background:#0c2132;border-color:#477684;color:#82f6de}
 #previewRoad[aria-pressed=true]{background:#174844}
 #waveBudget{font-size:12px;color:#91ead9;margin-top:5px}
 #evidence hr{border:0;border-top:1px solid #355368;margin:4px 0}
-#layoutTest{padding:0 10px 8px;color:#ffda78;font-size:12px}
+#layoutTest{padding:5px 0;color:#ffda78;font-size:12px}
 #evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;line-height:1.5}
 #evidence div{background:#091724;padding:6px;border-radius:7px}
 #evidence .picked{color:#79ead1;box-shadow:inset 0 0 0 1px}
-#portrait{margin:0;border-top:1px solid #355368;padding:6px 12px;font-size:12px}
-#portrait summary{color:#a6c4d5}
 #portrait p{margin:7px 0}
 #traitBars{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px 10px}
 #traitBars meter{width:100%;height:14px}
@@ -117,55 +128,57 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #replayRules{color:#ffda78;font-size:12px;line-height:1.4}
 #formationSource{margin:4px 0;font-size:12px;line-height:1.4}
 #futureHint{margin:6px 0}
-@media(max-width:480px){#directorTop{padding:8px;gap:8px}#verdict{font-size:14px}#rationale{font-size:11px}#futures small{font:11px/1.45 system-ui}}
+@media(max-width:480px){#verdict{font-size:14px}#rationale{font-size:11px}#futures small{font:11px/1.45 system-ui}}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
 <nav id="levels" aria-label="Discovery pace"></nav>
-<div id="status"></div>
-<details id="tuning"><summary>Director settings</summary>
+
+<details id="tuning"><summary>Settings</summary><div id="status"></div>
 <label><input id="gentle" type="checkbox"> Favor gentler formations</label>
 <label id="moreTime"><input id="practiceWave" type="checkbox"> One extra practice wave between discoveries</label>
 <label>Rotating sites <select id="sitePolicy"><option value="standardSites">Difficulty default</option><option value="guidedSites">Favor useful sites</option><option value="randomSites">Seeded draw</option></select></label>
-<small>Locked after your first build. Formation trials begin at discovery boundaries after wave 5.</small></details>
-<section id="notice" aria-live="polite" hidden></section>
-<div id="conditions" hidden></div>
+<small>Locked after your first build.</small></details>
 <section id="director" hidden>
- <div id="directorTop">
-  <div id="directorCopy"><span id="directorName"></span><strong id="verdict" role="status"></strong><div id="rationale"></div><div id="waveBudget"></div></div>
-  <button id="previewRoad" aria-pressed="false" hidden>Preview</button>
- </div>
- <div id="layoutTest"></div>
- <details id="portrait"><summary>Compare Iris’s 3 formations</summary>
+ <details id="portrait">
+  <summary aria-label="Iris · Compare formations"><span id="directorName"></span><span id="stream" aria-hidden="true"></span></summary>
+  <strong id="verdict"></strong><div id="rationale"></div><div id="waveBudget"></div>
+  <div id="layoutTest"></div>
   <div id="evidence"></div><p id="trialNote"></p>
   <p>Each HP costs 1 point. Double speed costs 3 extra per runner. A 2-tick gap costs 1 extra per enemy.</p>
   <p id="trackRecord"></p>
   <div id="traitBars"></div>
   <p id="memoryLink"></p>
  </details>
+ <button id="previewRoad" aria-pressed="false" hidden>Preview</button>
 </section>
+<details id="rules" hidden>
+ <summary id="ruleLabels" aria-live="polite"></summary>
+ <section id="notice" hidden></section><div id="conditions" hidden></div>
+</details>
 <div class="row" id="boardhead"><strong id="forecast"></strong><span id="expiry"></span></div>
-<button hidden id="reviewTrials"></button>
+
 <div id="scene"><canvas width="1700" height="1100" aria-label="Tower defense board. Drag between plus signs to preview range. Release on a plus to build."></canvas><div id="banner" hidden></div></div>
-<details hidden id="compare"><summary id="matches">Compare towers</summary>
-<div class="row"><label>Min. range<select id="range"></select></label><label>Min. damage<select id="damage"></select></label>
-<button id="clear">Clear</button></div>
-The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters dim towers below either minimum. Damage is per target before enemy defenses and runner bonuses.</details>
 <div id="feedback" role="status"></div>
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
-<div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small></div>
+<div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
+<details hidden id="compare"><summary id="matches">Tower filters</summary>
+<div class="row"><label>Min. range<select id="range"></select></label><label>Min. damage<select id="damage"></select></label>
+<button id="clear">Clear</button></div>
+The ring refills between shots. Filters dim towers below either minimum. Basic and Sniper target the leader. Splash hits everyone in range.</details>
+
 <details id="memory">
 <summary id="memoryTitle">Local memory · Off</summary>
 <p>Learn from your builds and upgrades on this browser. Next run, the opponent can favor different discoveries and the apprentice can imitate your choices. Autoplay and replays never teach them.</p>
 <div class="row"><select id="slot" aria-label="Memory profile"><option value="">Off · Fresh</option><option>A</option><option>B</option></select><button id="rematch">Restart same seed</button></div>
-<p id="profileStats"></p>
+<aside id="stats"></aside><p id="profileStats"></p>
 <div class="row"><button id="forkMemory">Fork</button><button id="eraseMemory">Forget</button></div>
 <p id="memoryNotice" role="status"></p>
 <label>Autoplay <select id="pilotType"><option value="responsive">Responsive</option><option value="apprentice">Apprentice</option></select></label>
 </details>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
-<button id="observe" disabled>Observatory · Finish a wave to replay</button>
+
 <dialog id="lab" aria-labelledby="labTitle">
   <div class="row"><h2 id="labTitle">Observatory</h2><select id="historyWave" aria-label="Recorded wave"></select><button id="closeLab">Close</button></div>
   <p id="labInfo"></p>
@@ -189,7 +202,7 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
     <small>Private replay · Last eight waves · Reset or reload clears history</small>
   </div>
 </dialog>
-<aside id="stats"></aside>
+
 </main>
-<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=27"></script>
+<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=28"></script>
 </html>

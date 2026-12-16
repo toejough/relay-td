@@ -93,7 +93,7 @@ function setAuto(value){
  nextOrder=performance.now()+750
  $('auto').textContent=auto?'Take over':'Autoplay'
  $('auto').setAttribute('aria-pressed',String(auto))
- $('pilotStatus').textContent=auto?'Neural defender · Tap the board to take over.':'Let the neural defender build and launch waves.'
+ $('pilotStatus').textContent=auto?'Tap board to take over':''
 }
 $('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
@@ -152,7 +152,7 @@ function setRoadPreview(on){
  previewStart=on?performance.now():null
  previewTime=0
  $('previewRoad').setAttribute('aria-pressed',String(on))
- $('previewRoad').textContent=on?'Hide preview':'Show preview'
+ $('previewRoad').textContent='Preview '+(on?'on':'off')
 }
 $('previewRoad').onclick=()=>{
  previewEnabled=!previewEnabled
@@ -161,6 +161,9 @@ $('previewRoad').onclick=()=>{
  draw()
 }
 const symbols={9:'⬡',10:'+',11:'◯',13:'∞'}
+function shortRule(id){
+ return ({1:'Tap towers to upgrade',2:'Runners unlocked',5:'Resonance +6',6:'Sell towers',9:'⬡ Armor −3/tick',10:'Menders +2/tick',11:'◯ Phase · 1 block',13:'∞ Pack +4 max'})[id]||title(id)
+}
 function ruleText(id){
  const icon=symbols[id]
  return (icon?icon+' ':'')+title(id)+' · '+discoveries[id-1][1]
@@ -223,7 +226,11 @@ function showDirector(completed,count){
  const gap=model.spacing[k],oldGap=model.spacing[prior]
  const direction=gap===oldGap?'Same spacing':gap<oldGap?'Closer together':'Farther apart'
  const change=(a,b)=>a===b?String(b):a+' → '+b
- $('directorName').textContent='Iris · Wave '+displayedWave()+' · '+model.formations[k]
+ $('directorName').textContent='Iris · '+model.formations[k]
+ const stream=$('stream')
+ stream.style.setProperty('--gap',(gap*3-4)+'px')
+ stream.innerHTML=movies[k].arrivals.slice(0,6).map(a=>a.lane?'<i class="fast"></i>':'<i></i>').join('')
+ $('portrait').open=false
  $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
  $('previewRoad').hidden=!!s.clock
  $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
@@ -276,6 +283,7 @@ function finishInput(t,before,byPilot){
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
  if(completed)trialCount=predict.trials.length
  if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!s.lost&&previewEnabled)
+ if(completed||t==='reset')$('rules').open=false
  if(completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
@@ -284,11 +292,9 @@ function finishInput(t,before,byPilot){
    $('pilotStatus').textContent='Wave complete · Shopping soon'
  }
  const available=archive.records.length&&(!s.clock||s.lost)
- const review=$('reviewTrials')
- review.hidden=!available
- if(!review.hidden)review.textContent='▷  Observatory · Compare formations from wave '+number()
  $('observe').disabled=!available
- $('observe').textContent=available?'Observatory · Replay & compare':'Observatory · Finish a wave to replay'
+ $('observe').textContent=available?'▷ Observatory':'Observatory'
+ $('observe').title=available?'Replay and compare wave '+number():'Finish a wave to replay'
  if(t==='reset'||t==='launch')placed=-1
  else if(before&&t!=='step'){
    const built=pads.findIndex((_,i)=>!before['t'+i]&&s['t'+i])
@@ -320,8 +326,9 @@ function compare(){
      el.value=values.includes(old)?old:0
    }
  }
- $('matches').textContent='Compare towers · '+built.filter(matches).length+' of '+built.length
+ $('matches').textContent='Tower filters'+($('compare').open||$('range').value!=='0'||$('damage').value!=='0'?' · '+built.filter(matches).length+' of '+built.length:'')
 }
+$('compare').ontoggle=compare
 $('range').onchange=$('damage').onchange=()=>{compare();draw()}
 $('clear').onclick=()=>{$('range').value=$('damage').value=0;compare();draw()}
 function refresh(){
@@ -344,8 +351,7 @@ function refresh(){
  $('repair').textContent='+1 life · 120g'
  // A discovery date belongs in the log. A runner unlock can precede
  // the first formation that actually spends points on runners.
- const staleRunner=s.notice===2&&s.logWave%1000!==displayedWave()%1000
- const discovery=s.warn?s.intent:staleRunner?0:s.notice
+ const discovery=s.warn?s.intent:s.logWave%1000===displayedWave()%1000?s.notice:0
  const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
  const origin=Array.from({length:16},(_,i)=>i).find(i=>s['log'+i]===s.event)
  const source=origin===undefined?'Active rule':'Wave '+s['when'+origin]+' rule'
@@ -355,6 +361,15 @@ function refresh(){
    s.route?'Route · '+model.maps[s.route]:''
  ].filter(Boolean).join(' · ')
  $('conditions').hidden=!$('conditions').textContent
+ const labels=[]
+ if(discovery)labels.push((s.warn?(s.warn/4).toFixed(2)+'s · ':'New · ')+shortRule(discovery))
+ if(s.event&&s.event!==discovery)labels.push(shortRule(s.event))
+ if(incoming)labels.push('Soon · '+title(s.intent))
+ if(s.route&&s.event!==12)labels.push(model.maps[s.route])
+ $('rules').hidden=!labels.length
+ $('rules').classList.toggle('alert',!!s.warn)
+ const chips=labels.map(x=>'<span>'+x+'</span>').join('')
+ if($('ruleLabels').innerHTML!==chips)$('ruleLabels').innerHTML=chips
  $('notice').hidden=!discovery
  $('notice').classList.toggle('alert',!!s.warn)
  if(discovery){
@@ -370,9 +385,9 @@ function refresh(){
    const item=discoveries[s['log'+i]-1]
    return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+(s['log'+i]===2?' unlocked':'')+'</strong> — '+item[1]+'</li>':''
  }).join('')
- $('forecast').textContent=(s.clock?'Active':'Next')+' · '+s.count+' enemies · '+hpRange(s)+' HP each'
+ $('forecast').textContent=s.count+' enemies · '+hpRange(s)+' HP'+(s.seen1||s.runners?' · '+runnerCount():'')
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
-   ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:s.runners?'Runners move twice as fast':'Build on any +'
+   ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:''
  $('banner').hidden=!s.lost
  if(s.lost)$('banner').innerHTML='<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
  $('feedback').textContent=showMessage
@@ -392,15 +407,13 @@ function panel(){
  if(focus<0){
    towers.forEach((t,k)=>{
      if(k&&!s['seen'+(k+1)])return
-     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+'g',t.damage+' damage · Range '+t.range+' · '+t.rate+' ticks',()=>{
+     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+'g',t.damage+' dmg · '+t.range+' range · '+t.rate+' ticks',()=>{
        selected=k;placed=-1;showMessage='';refresh()
      },s.sealed)
      b.onpointerdown=e=>beginDrag(e,k)
      b.setAttribute('aria-pressed',String(selected===k))
    })
-   const t=towers[selected]
-   detail.innerHTML='<p>'+(s.sealed?'Construction reopens after the wave.':'Drag a tower onto + to build. Red cancels. '+
-     (t.all?'Hits all enemies':'Hits the leader')+' every '+t.rate+' ticks.'+(s.seen0?' Tap a tower to upgrade.':''))+'</p>'
+   detail.innerHTML=s.sealed?'':!s.wave&&!pads.some((_,i)=>s['t'+i])?'<p>Drag a tower onto +</p>':''
    return
  }
  const i=focus,k=s['kind'+i]-1,t=towers[k],price=s['price'+i],branch=s['branch'+i]
@@ -408,12 +421,12 @@ function panel(){
    [j===0?'Impact · +'+6*s[key+i]+' damage':branches[j].join(' · ')]:[])
  if(s['linked'+i])effects.push('Resonance +6')
  detail.innerHTML='<div class="row"><strong>'+marks[k]+' '+t.name+' · Tier '+s['t'+i]+'</strong><button id="back">Done</button></div>'+
-   '<p>'+s['power'+i]+' damage'+(s['flak'+i]?' ('+s['fastPower'+i]+' vs runners)':'')+' · Range '+t.range+' · Fires every '+t.rate+' ticks</p><p>Highlighted road shows firing coverage.</p><div id="readout"></div>'+
+   '<p>'+s['power'+i]+' damage'+(s['flak'+i]?' ('+s['fastPower'+i]+' vs runners)':'')+' · Range '+t.range+' · Fires every '+t.rate+' ticks</p><div id="readout"></div>'+
    (effects.length?'<p>'+effects.join(' · ')+'</p>':'')
  $('back').onclick=()=>{focus=-1;refresh()}
  if(s.seen0&&price){
    const reason=['','','Groups in range · '+s['crowd'+i],'Overkill hits · '+s['over'+i],'Runner hits · '+s['fast'+i],'Combat experience'][branch]
-   if(reason)detail.insertAdjacentHTML('beforeend','<p>'+reason+'</p>')
+   if(reason)detail.insertAdjacentHTML('beforeend','<details><summary>Why this upgrade?</summary>'+reason+'</details>')
    for(const j of [1,branch].filter(Boolean)){
      const [name,text]=branches[j-1]
      action('actions',name+' · '+price+'g',text,()=>send((j===1?'A':'B')+i),!s.ready||s.cash<price)
@@ -944,7 +957,6 @@ function setupObservatory(){
    loadWave()
    lab.scrollTop=0
  }
- $('reviewTrials').onclick=()=>$('observe').click()
  $('historyWave').onchange=loadWave
  policy.onchange=selectOrder
  replacement.onchange=compareReplay
