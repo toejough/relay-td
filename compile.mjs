@@ -26,10 +26,16 @@ const branches=[
  ['Harvest','Earn 1 gold per volley that hits.']
 ]
 const seeds=Array.from({length:64},(_,i)=>'seed'+i)
-const tests=Array.from({length:14},(_,i)=>'trial'+i)
-const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,
+const formations=['Spaced','Regular','Rush']
+const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
+const tests=Array.from({length:29},(_,i)=>'trial'+i)
+const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
   ...pads.flatMap((_,i)=>[...towers.map(t=>t.name+i),'sell'+i,'A'+i,'B'+i])]
-const keys=['mode','wave','units','thousands','millions','clock','rng','life','cash','lost','warn','interval','event','pending','notice','known','logWave','route','pressure','wounds','practice','familiar','pace','maxHP','count','sealed','score','moves','limit','ready','intent','signal','forecast',
+const keys=['previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
+ ...Array.from({length:15},(_,j)=>'trialScore'+j),
+ ...Array.from({length:4},(_,j)=>'response'+j),
+ ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k]),
+ 'mode','wave','units','thousands','millions','clock','rng','life','cash','lost','warn','interval','event','pending','notice','known','logWave','route','pressure','wounds','practice','familiar','pace','maxHP','count','sealed','score','moves','limit','ready','intent','signal','forecast',
  ...tests.map((_,j)=>'result'+j),
  ...discoveries.map((_,j)=>'seen'+j),
  ...Array.from({length:16},(_,j)=>['log'+j,'when'+j]).flat(),
@@ -70,6 +76,9 @@ const synapse=(key,x)=>{
 const [easy,normal,hard,extreme]=modes.map((_,k)=>eq('mode',k))
 const live=no('lost'),run=ge('clock',1),idle=and(live,no(run))
 const setup=and(idle,eq('wave',0),eq(r(0,...pads.map((_,i)=>'t'+i)),0))
+for(const [key,token] of [['gentleMode','gentle'],['slower','practiceWave']])
+ out[key]=pick(key,no(key),and(setup,token))
+out.assistance=pick('assistance',r(0,'guidedSites',['randomSites',2]),and(setup,any('guidedSites','randomSites','standardSites')))
 out.mode=pick('mode',r(0,...modes.map((m,j)=>[m,j])),and(setup,any(...modes)))
 const start=and(idle,'launch',no('pending'))
 const waiting=ge('warn',1),pulse=and(run,live,'step'),tick=and(pulse,no(waiting))
@@ -107,8 +116,60 @@ for(const sites of pool){
   }
 }
 const dealt=and(idle,'deal','pending')
+// Compare matched wave starts. Index zero of each row holds the board.
+// The next three positions repeat the last chassis on different sites.
+// In rotating pools the two center sites compete for a single grant.
+// The final response tries a different affordable chassis when possible.
+const planning=and('forecast',ge('wave',5))
+const commit=and(dealt,planning)
+const experiments=tests.slice(14)
+const variant=formations.map((_,i)=>any(...experiments.slice(i*5,i*5+5)))
+const experiment=any(...variant)
+const response=Array.from({length:5},(_,j)=>any(...variant.map((_,i)=>experiments[i*5+j])))
+const afford=towers.map((t,k)=>and(money(t.cost[0]),k?seen(k+1):one))
+const repeat=pick(one,'lastType',any(...afford.map((ok,k)=>and(ok,eq('lastType',k+1)))))
+const different=pick(pick(one,r(2),and(afford[1],no(eq(repeat,2)))),
+  r(3),and(afford[2],no(eq(repeat,3))))
+const guided=any(eq('assistance',1),and(eq('assistance',0),any(easy,normal)))
+const sites=[offers[0],offers[2],offers[3],offers[4]]
+const types=[repeat,repeat,repeat,different]
+const enabled=sites.map((site,j)=>and(afford[0],ge(site,1),
+  ...(j===2?[guided,any(ge(r(0,site,n(sites[1])),1),ge(r(0,sites[1],n(site)),1))]:[])))
+const responses=sites.map((site,j)=>and(response[j+1],enabled[j]))
+const places=sites.map((site,j)=>gate(site,responses[j]))
+const destination=r(0,...places)
+const chassis=r(0,...types.map((kind,j)=>gate(kind,responses[j])))
+const placedTypes=[]
+const sampleEnable=experiments.map((_,j)=>and(planning,j%5?enabled[j%5-1]:one))
+const profiles=formations.map((_,k)=>{
+ const [hold,prior,a,b,other]=experiments.slice(k*5,k*5+5).map((_,j)=>'result'+(14+k*5+j))
+ const preferB=ge(r(0,b,n(a)),1)
+ const middle=pick(a,b,preferB)
+ // Never count a discarded site as a viable alternative.
+ const options=[prior,middle,other]
+ const paths=r(0,...options.map(x=>ge(x,1)))
+ const best=options.reduce((x,y)=>r(0,x,r(0,y,n(x))))
+ const safe=any(ge(hold,1),ge(paths,2))
+ const gain=and(enabled[0],enabled[1],ge(r(0,middle,n(prior)),100))
+ const rescue=and(enabled[0],no(ge(prior,1)),ge(middle,1))
+ const margin=r(0,[ge(paths,2),5],[gain,6],[rescue,3],
+   [and(ge(best,1),no(ge(hold,1))),2])
+ const mild=any('gentleMode',easy,eq('life',1))
+ const survives=ge(hold,1)
+ const preferred=k===0?mild:k===1?and(no(mild),normal):and(no(mild),any(hard,extreme))
+ // Favor a change when outcomes are similar. A demonstrated opportunity
+ // to improve by switching sites outweighs the variety bonus.
+ const novelty=and(no(mild),no(eq('previousFormation',k+1)))
+ const value=gate(r(1,margin,[preferred,4],[novelty,5],[and(mild,survives),20],
+   k===1?hard:zero),safe)
+ return {preferB,safe,value,paths}
+})
+const noSafe=no(any(...profiles.map(p=>p.safe)))
+const winning=argmax(profiles.map(p=>p.value))
+const choice=code(winning) // All zero ties fall back to the slowest formation.
+const second=any(...profiles.map((p,k)=>and(winning[k],p.preferB)))
 const selected=pool.map((_,k)=>pick(offers[2*k],offers[2*k+1],
- ge(r(0,'result'+(2*k+1),n('result'+(2*k))),1)))
+ pick(ge(r(0,'result'+(2*k+1),n('result'+(2*k))),1),k===1?second:zero,planning)))
 tests.forEach((_,j)=>out['result'+j]=zero)
 const trades=[]
 pads.forEach(([a,b],i)=>{
@@ -135,7 +196,8 @@ pads.forEach(([a,b],i)=>{
  earn.push(gate(paid,sell))
  towers.forEach((t,k)=>{
    const unlocked=k===0?one:seen(k+1)
-   const build=and(empty,unlocked,money(t.cost[0]),any(and(ready,free,t.name+i),k===0?trial:zero))
+   const build=and(empty,unlocked,money(t.cost[0]),any(and(ready,free,t.name+i),k===0?trial:zero,and(eq(destination,i+1),eq(chassis,k+1))))
+   placedTypes.push([build,k+1])
    built.push(build)
    costs.push([build,-t.cost[0]])
    for(let level=1;level<=2;level++){
@@ -234,8 +296,15 @@ slots.forEach(({lane,pos},i)=>{
 })
 // Checkpointed difficulty and spawn schedule. A sliding budget responds
 // to recent penetration and lives instead of scaling with tower damage.
+const purchasedType=r(0,...placedTypes)
+out.lastType=pick('lastType',purchasedType,ge(purchasedType,1))
+// Persist the committed decision through shopping and combat, clear it on
+// the next planning boundary. Private experiments use identical parameters.
 const hold=(key,x)=>pick(key,x,tick)
-const spawnAt=Array.from({length:16},(_,j)=>and(eq('clock',1+j*3),ge('count',j+1)))
+const spacing=[4,3,2]
+const timing=spacing.map((_,k)=>k===1?any(eq('formation',0),eq('formation',2)):eq('formation',k+1))
+const spawnAt=Array.from({length:16},(_,j)=>and(ge('count',j+1),
+ any(...spacing.map((gap,k)=>and(timing[k],eq('clock',1+j*gap))))))
 const spawn=r(0,...spawnAt)
 const swift=and(seen(1),r(0,...spawnAt.filter((_,j)=>j%3===2)))
 const fresh=gate('maxHP',spawn)
@@ -245,7 +314,7 @@ slots.forEach(({prev,lane},i)=>{
  out['shield'+i]=hold('shield'+i,prev===null?and(ge(arriving,1),event(10)):shields[prev])
  out['max'+i]=hold('max'+i,prev===null?arriving:gate('max'+prev,ge(arriving,1)))
 })
-const sent=ge(r(3,'clock',['count',-3]),1)
+const sent=any(...spacing.map((gap,k)=>and(timing[k],ge(r(gap,'clock',['count',-gap]),1))))
 const finish=and(tick,sent,no(any(...slots.map((_,i)=>out['h'+i]))))
 out.clock=r(0,'clock',tick,start,n(gate(r(1,'clock'),finish)))
 out.wave=cap(r(0,'wave',start),500)
@@ -278,7 +347,24 @@ const defended=ge('result13',1)
 const needsRelief=and(dealt,'forecast',no(defended))
 const unchallenged=and(dealt,'forecast',defended,ge('result12',6550),hard)
 const revised=r(0,'maxHP',n(gate(cap(r(-10,'maxHP'),80),needsRelief)),[unchallenged,4])
-out.maxHP=pick(revised,budget,clear)
+const health=[r(0,'maxHP',n(cap(r(-10,'maxHP'),12))),'maxHP',cap(r(4,'maxHP'),3600)]
+const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
+memo('formation',choice)
+out.previousFormation=pick('previousFormation',choice,commit)
+out.formation=pick(out.formation,code(variant),experiment)
+memo('fallback',noSafe)
+profiles.forEach((p,k)=>{
+ memo('rating'+k,p.value)
+ memo('paths'+k,p.paths)
+ memo('hp'+k,health[k])
+})
+experiments.forEach((_,j)=>memo('trialScore'+j,'result'+(14+j)))
+sites.forEach((site,j)=>memo('response'+j,gate(r(0,site,[types[j],100]),enabled[j])))
+const chosenHP=r(0,...health.map((hp,k)=>gate(hp,winning[k])))
+const trialHP=r(0,...health.map((hp,k)=>gate(hp,variant[k])))
+out.maxHP=pick(pick(pick(revised,budget,clear),chosenHP,commit),trialHP,experiment)
+// A surviving life dominates all transit penalties. Zero means defeat.
+out.projection=gate(r(1,[out.life,1000],r(999,n(distance))),and(finish,no(out.lost)))
 out.count=pick('count',cap(r(3,tier,clampWave('wave'),ge(pressure,6)),16),clear)
 function clampWave(x){return cap(x,9)}
 out.score=pick('score',r(1600,[out.life,900],n(distance)),any(finish,and(live,out.lost)))
@@ -291,7 +377,7 @@ const experience=any(...actions,repair)
 out.practice=gate(any('practice',experience),no(finish))
 const success=and(no(ge(wounds,1)),any('practice',experience,clean))
 out.familiar=pick('familiar',cap(r(0,'familiar',success,n(ge(wounds,1))),6),clear)
-const interval=r(1,normal,[easy,2])
+const interval=r(1,normal,[easy,2],'slower')
 const due=and(clear,no(extreme),ge(r(2,'interval',n(interval)),1))
 out.interval=pick('interval',gate(r(1,'interval'),no(any(due,extreme))),clear)
 const discover=any(due,warnEnd)
@@ -366,11 +452,15 @@ pads.forEach(([a,b],i)=>{
    [out[key('impact')],6],[out[key('linked')],6])
  out[key('fastPower')]=r(0,out[key('power')],[out[key('flak')],15])
 })
-// For Normal, run two legal site trials per pool. Other modes never need
-// this search. The cell runtime only replays generic model-defined tokens.
-const trialEnable=and(out.pending,normal,out.limit)
-const searches=[{action:ids.deal,branches:tests.map(t=>ids[t]),enable:tests.map((_,j)=>j<12?trialEnable:out.forecast),
-  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.map((_,j)=>ids['result'+j])}]
+// Outside formation trials, guided rotation compares two sites per pool.
+// On a director turn the paired site experiments replace that search.
+const directing=planning
+const trialEnable=and('pending',guided,'limit',no(directing))
+const legacyForecast=and('forecast',no(directing))
+const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enable:tests.slice(0,14).map((_,j)=>j<12?trialEnable:legacyForecast),
+  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.slice(0,14).map((_,j)=>ids['result'+j])},
+ {action:ids.deal,branches:experiments.map(t=>ids[t]),enable:sampleEnable,
+  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])}]
 const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 // Compile a second feed-forward graph using the same state addresses.
@@ -451,7 +541,7 @@ function compileLearning(){
  return graph
 }
 const learning=compileLearning()
-const model={schema:1,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,formations,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

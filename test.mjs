@@ -275,3 +275,53 @@ console.log('Passed cooldown and strength readouts')
  assert.deepEqual(trace(blankProfile(model)),[1,2,4])
  console.log('Fresh and learned discoveries, apprentice imitation and snapshot isolation passed')
 }
+
+// Every offered response in the winning column must reproduce its private
+// forecast when played for real. Shopping cannot revise a committed wave.
+for(const mode of [0,1,2,3]){
+ const f=fixture({mode,wave:6,limit:mode?1:0,seen6:mode?1:0,forecast:1,pending:1,
+   count:8,maxHP:38,cash:130,lastType:2,seen2:1,seen3:1,t12:1,kind12:1,t5:1,kind5:2})
+ const saved=f.snapshot(),s=f('deal')
+ assert.ok(s.formation>=1&&s.formation<=3)
+ assert.equal(s.cash,130)
+ assert.equal(s.maxHP,s['hp'+(s.formation-1)])
+ assert.equal(f.trials.length,s.response2?15:12)
+ assert.equal(!!s.response2,mode<2)
+ const restored=createCell(model)
+ restored.restore(saved)
+ assert.deepEqual(restored('deal'),s)
+ const start=f.snapshot()
+ for(let j=0;j<5;j++){
+   const code=s['response'+(j-1)]
+   if(j&&(!code||!s['buy'+(code%100-1)]))continue
+   const branch=createCell(model)
+   branch.restore(start)
+   if(j){
+     const tower=model.towers[Math.floor(code/100)-1]
+     const purchased=branch(tower.name+(code%100-1))
+     assert.equal(purchased.cash,s.cash-tower.cost[0])
+     assert.equal(purchased.maxHP,s.maxHP)
+     assert.equal(purchased.formation,s.formation)
+   }
+   let v=branch('launch')
+   while(v.clock&&!v.lost)v=branch('step')
+   assert.equal(v.projection,s['trialScore'+(5*(s.formation-1)+j)])
+ }
+ assert.deepEqual(f.snapshot(),start)
+}
+{
+ const f=fixture({mode:2,wave:7,forecast:1,pending:1,count:16,life:1,maxHP:200,cash:0})
+ const s=f('deal')
+ assert.equal(f.trials.length,3)
+ assert.equal(s.fallback,1)
+ assert.equal(s.formation,1)
+ assert.equal(s.response0,0)
+ const g=createCell(model)
+ g('reset');g('Hard');g('gentle');g('guidedSites');g('practiceWave');g('Basic9')
+ assert.equal(g('randomSites').assistance,1)
+ assert.equal(g('gentle').gentleMode,1)
+ let v=g('launch')
+ while(v.clock&&!v.lost)v=g('step')
+ assert.equal(v.known,0)
+}
+console.log('Director counterfactual parity, eligibility, fallback, controls and commitment passed')

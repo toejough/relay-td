@@ -8,6 +8,8 @@ Try **Autoplay** to let a second neural network build defenses and launch waves.
 
 Optional [Local memory](DISCOVERY.md#local-memory) lets an opponent and an apprentice remember your choices across runs on this browser. Start a profile, play a wave, then restart the same seed and let Apprentice try your opening.
 
+After wave five, the [adaptive director](DISCOVERY.md#adaptive-director) tries different enemy formations and purchases at discovery boundaries. It locks the next challenge before you shop. After playing that wave, inspect the alternatives in the Observatory.
+
 ## How can weights run a game?
 
 The compiler turns rules into weighted connections. For example, it connects a tower to the road cells it can reach. At runtime a purchase, a launch, or a clock tick becomes an input token. One pass through the network produces the next game state, which feeds back into the next pass.

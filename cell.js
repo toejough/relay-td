@@ -67,11 +67,20 @@ globalThis.createCell = (model,observe=()=>{})=>{
     const t=tokens.indexOf(token)
     if(t<0||searches.some(q=>q.branches.includes(t)||q.resolve===t))throw Error('Invalid input')
     infer.trials=[]
+    // Probe eligibility on the committed inputs, including after restore.
+    // Internal activations from the preceding pass describe an older board.
+    let probe
     for(const search of searches){
-      if(t!==search.action||!search.enable.some(i=>v[i]))continue
+      if(t!==search.action)continue
+      if(!probe){
+        probe=new Float32Array(v.length)
+        probe.set(v.subarray(tokens.length,base),tokens.length)
+        evaluateRows(bank,probe,base)
+      }
+      if(!search.enable.some(i=>probe[i]))continue
       const copy=new Float32Array(v.length)
       for(const [j,branch] of search.branches.entries()){
-        if(!v[search.enable[j]])continue
+        if(!probe[search.enable[j]])continue
         copy.set(v.subarray(0,base))
         sync(copy)
         forward(copy,branch)
@@ -131,7 +140,7 @@ globalThis.createReplay=(model,live)=>{
     }
     if(model.seeds.includes(token))seed=token
     if(!seed)return
-    if(model.seeds.includes(token)||model.modes.includes(token)){
+    if(model.seeds.includes(token)||model.modes.includes(token)||model.controls.includes(token)){
       current={start:live.snapshot(),inputs:[],previous,seed,transfers:[{at:0,controller}]}
       return
     }

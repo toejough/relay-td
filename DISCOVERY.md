@@ -42,12 +42,29 @@ The model estimates familiarity from player actions, containment and breaches. T
 
 Easy keeps all sites. Normal sites last three waves and use simulated comparisons. Hard sites last through the current wave. Extreme sites close at launch after the restriction unlocks. Easy and Normal allow unlimited sales while planning once salvage is known. Hard and Extreme permit one sale each planning interval. Refund rates are 100%, 75%, 50% and 25% of the build and tier costs, rounded down. Relocation uses selling and rebuilding, so any tower-specific research is lost.
 
-The planning search on discovery boundaries compares an unchanged board with a prospective Basic placement before publishing the next HP budget. It can soften likely losses or increase pressure on strong defenses. For rotating Normal sites, it also tests two positions per pool. These are short, single-action projections, not proofs of winnability. New rule selection uses scores rather than exhaustive counterfactual search over the catalog.
+## Adaptive director
+
+Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentler formations favor Spaced and surviving without another purchase. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
+
+Early planning compares an unchanged defense with a Basic placement. From the end of wave five, discovery boundaries trigger a larger experiment. On Hard and Extreme the first directed wave is wave six under default settings. The model tests up to 15 copies of the same board.
+
+| Formation | Spawn interval | HP relative to the normal budget |
+| --- | --- | --- |
+| Spaced | 4 ticks | Up to 12 less, with a floor of 10 |
+| Regular | 3 ticks | Unchanged |
+| Rush | 2 ticks | 4 more, capped at 3600 |
+
+For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
+
+A candidate passes if the unchanged board survives or at least two sampled purchases survive. Ratings favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Trials do not search combinations, upgrades or mid-wave purchases.
+
+The forecast shows the committed formation and timing before shopping. Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
 
 ## Verification
 
 - `node test.mjs` checks cadence, input legality, warning timing, combat history, branch effects, site rules, refunds and replay.
 - `node compare.mjs` runs two scripted and two neural policies on held-out seeds 19 and 43 for up to 32 waves per difficulty. The Basic-only policy skips upgrades. The other policy uses path coverage, additional towers and upgrades. These comparisons describe policy performance. Human playtesting remains separate.
+- `node compare.mjs --director` compares Hard defaults with each setting changed individually on seeds 19 and 43 over 12 waves. It tests Responsive and Steady on matching directed snapshots.
 - `node compare.mjs --matched` replays both neural policies on each of 32 identical wave starts from the Hard seed 19 Responsive run. It reports divergent sequences and differences in lives and spending.
 - For a longer run, use `node --input-type=module -e "import {play} from './play.mjs'; play('Normal',3,100)"`.
 

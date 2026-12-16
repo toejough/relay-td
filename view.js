@@ -103,6 +103,8 @@ function action(parent,name,text,handler,disabled=false){
  $(parent).append(button)
  return button
 }
+for(const id of ['gentle','practiceWave'])$(id).onchange=()=>send(id)
+$('sitePolicy').onchange=()=>send($('sitePolicy').value)
 const levels=modes.map(m=>action('levels',m,'',()=>send(m)))
 $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.defender.rows.length.toLocaleString()+' defender neurons'
 function send(t,byPilot=false){
@@ -166,7 +168,13 @@ $('clear').onclick=()=>{$('range').value=$('damage').value=0;compare();draw()}
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
  $('levels').hidden=!!(s.wave||pads.some((_,i)=>s['t'+i]))
- $('status').textContent=modes[s.mode]+' · '+pace[s.mode]
+ $('tuning').hidden=$('levels').hidden
+ $('moreTime').hidden=s.mode===3
+ $('gentle').checked=!!s.gentleMode
+ $('practiceWave').checked=!!s.slower
+ $('sitePolicy').selectedIndex=s.assistance
+ const cadence=s.slower&&s.mode!==3?'A discovery every '+(4-s.mode)+' waves':pace[s.mode]
+ $('status').textContent=modes[s.mode]+' · '+cadence
  $('wave').textContent=number()||1
  $('life').textContent=s.life
  $('cash').textContent=s.cash
@@ -177,6 +185,7 @@ function refresh(){
  const discovery=s.warn?s.intent:s.notice
  const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
  $('conditions').textContent=[
+   s.formation?model.formations[s.formation-1]+' · one enemy every '+model.spacing[s.formation-1]+' ticks':'',
    s.event&&s.event!==discovery?title(s.event)+' active':'',
    incoming?'During this wave · '+title(s.intent)+' — '+discoveries[s.intent-1][1]:'',
    s.route?'Route · '+model.maps[s.route]:''
@@ -461,9 +470,12 @@ function restart(seed){
  $('slot').value=active
  setAuto(false)
  cancelDrag()
- const mode=s?.mode??1
+ const mode=s?.mode??1, prior=s
  paused=false;selected=0;focus=hover=-1
  send('reset');send(modes[mode]);send(runSeed)
+ if(prior?.gentleMode)send('gentle')
+ if(prior?.slower)send('practiceWave')
+ if(prior?.assistance)send(prior.assistance===1?'guidedSites':'randomSites')
 }
 $('repair').onclick=()=>send('repair')
 $('reset').onclick=restart
@@ -604,12 +616,40 @@ function setupObservatory(){
    }
    compareReplay()
  }
+ function inspectDirector(v){
+   $('trials').hidden=!v.formation
+   if(!v.formation)return
+   // Scores encode survival first, then how far the attackers traveled.
+   const lives=score=>score?Math.floor((score-1)/1000):0
+   const head=['Formation','HP','Hold','Paths','Rating']
+   const table=(labels,rows)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+
+     '</tr></thead><tbody>'+rows.map(([chosen,label,...cells])=>
+       '<tr class="'+(chosen?'chosen':'')+'"><th>'+label+'</th>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+   const matrix=model.formations.map((name,k)=>[
+     k+1===v.formation,name,v['hp'+k],lives(v['trialScore'+5*k]),v['paths'+k],v['rating'+k]
+   ])
+   const rows=[]
+   for(let j=0;j<4;j++){
+     const code=v['response'+j]
+     if(!code)continue
+     const i=code%100-1,tower=towers[Math.floor(code/100)-1]
+     const outcomes=model.formations.map((_,k)=>lives(v['trialScore'+(k*5+j+1)]))
+     rows.push([false,tower.name+' '+cellName(i)+(v['buy'+i]?'':' *'),...outcomes])
+   }
+   const note=v.fallback?'No candidate passed the safety check. Spaced was the fallback.':
+     'Selected '+model.formations[v.formation-1]+' before shopping. Higher ratings favor viable responses and the chosen pressure.'
+   $('trialBody').innerHTML='<p>'+note+'</p>'+table(head,matrix)+
+     '<p>Hold shows lives left without spending. Paths counts surviving purchase options, counting competing sites once. Zero rating means rejected.</p>'+
+     (rows.length?table(['Purchase',...model.formations],rows)+'<p>Lives left after one purchase. * Alternative site withheld on the committed board. These samples do not guarantee survival.</p>':
+     '<p>No sampled purchase was affordable and available.</p>')
+ }
  let recorded
  function loadWave(){
    stop()
    tape=archive.records[Number($('historyWave').value)]
    recorded=archive.replay(tape)
    const first=recorded[0].state
+   inspectDirector(first)
    $('labInfo').textContent=modes[first.mode]+' · '+first.count+' enemies × '+first.maxHP+' HP · Start '+first.life+' lives / '+first.cash+'g'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))

@@ -78,11 +78,23 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #lab small{line-height:1.5}
 #lab .row{gap:6px}
 @media(max-width:480px){#lab{padding:11px}#pair{gap:5px}#pair section{padding:6px;font-size:12px}}
+#tuning{margin:0 0 10px}
+#tuning label{display:block;margin:8px 0}
+#tuning input{accent-color:#7de3d0}
+#trials table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#trials th:first-child{text-align:left}
+#trials td,#trials th{padding:6px 3px;border-bottom:1px solid #30485d}
+#trials .chosen{color:#7de3d0;background:#17353b}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small>WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
 <nav id="levels" aria-label="Discovery pace"></nav>
 <div id="status"></div>
+<details id="tuning"><summary>Director settings</summary>
+<label><input id="gentle" type="checkbox"> Favor gentler formations</label>
+<label id="moreTime"><input id="practiceWave" type="checkbox"> One extra practice wave between discoveries</label>
+<label>Rotating sites <select id="sitePolicy"><option value="standardSites">Difficulty default</option><option value="guidedSites">Favor useful sites</option><option value="randomSites">Seeded draw</option></select></label>
+<small>Locked after your first build. Formation trials begin at discovery boundaries after wave 5.</small></details>
 <section id="notice" aria-live="polite" hidden></section>
 <div id="conditions" hidden></div>
 <div class="row" id="boardhead"><strong id="forecast"></strong><span id="expiry"></span></div>
@@ -117,11 +129,12 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
     <input id="timeline" type="range" min="0" aria-label="Replay position">
     <div class="row"><button id="watch">Replay</button><button id="diverge">First difference</button><small id="position"></small></div>
     <p id="result"></p>
+    <details id="trials" hidden><summary>Director · Compare formations</summary><div id="trialBody"></div></details>
     <details><summary>Decisions and opportunities</summary><div id="choices"></div></details>
     <small>Private replay · Last eight waves · Reset or reload clears history</small>
   </div>
 </dialog>
 <aside id="stats"></aside>
 </main>
-<script src="weights.js?v=17"></script><script src="cell.js?v=15"></script><script src="view.js?v=21"></script>
+<script src="weights.js?v=18"></script><script src="cell.js?v=16"></script><script src="view.js?v=22"></script>
 </html>
