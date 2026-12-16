@@ -67,6 +67,8 @@ The model tests up to 15 copies of the board after each clear, even during extra
 
 Each HP costs one point. Each runner costs three additional points. Rush spends one extra point per enemy on its short gap. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. For example, at 90 points before Runners, Spaced buys four enemies with 23, 23, 22 and 22 HP. Regular buys six with 15 HP each. Rush buys eight with 82 total HP and spends eight on timing.
 
+**Runner unlocks.** The discovery log dates when Iris gained the option to send runners. The forecast counts the runners in the committed formation, including zero. A Spaced wave can unlock runners and send none. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
+
 The baseline count caps at 14, allowing up to 16 attackers. The baseline HP factor caps at 3,600 for a maximum of 50,400 points. The budget covers the entry roster. Rules like Armor and rewards per kill apply separately. A trial that destroys the core can end before all scheduled enemies enter.
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.

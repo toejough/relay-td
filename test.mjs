@@ -159,6 +159,34 @@ console.log('Passed cooldown and strength readouts')
  console.log('Replay snapshots, writable rows, shadow isolation and purchase forks passed')
 }
 
+// A discovery unlocks runners for Iris. Only the committed roster
+// predicts arrivals. Normal seed 0 unlocks on 3 and sends runners on 4.
+{
+ const game=createCell(model),decide=createDefender(model)
+ const entrance=model.slots.findIndex(slot=>slot.lane&&slot.prev===null)
+ game('reset');game('Normal')
+ let v=game('seed0')
+ for(let wave=1;wave<=4;wave++){
+   if(wave>=3){
+     assert.equal(v.logWave,3)
+     assert.equal(v.notice,2)
+     assert.equal(v.seen1,1)
+   }
+   const expected=v.runners
+   assert.equal(expected,wave===4?2:0)
+   while(!v.clock)v=game(decide(v))
+   assert.equal(v.units,wave)
+   let arrived=0
+   while(v.clock&&!v.lost){
+     v=game('step')
+     if(v['h'+entrance])arrived++
+   }
+   assert.equal(arrived,expected)
+   assert.ok(!v.lost)
+   v=game('deal')
+ }
+}
+
 // Same seed, opening spend, health budget and perfect defense.
 // Changing only the site changes which formation can break through.
 for(const [site,choice] of [[12,2],[14,1]]){

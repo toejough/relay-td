@@ -97,6 +97,8 @@ function setAuto(value){
 }
 $('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
+const displayedWave=()=>number()+(s.clock||s.lost?0:1)
+const runnerCount=()=>s.runners+(s.runners===1?' runner':' runners')
 const title=i=>discoveries[i-1]?.[0]
 function action(parent,name,text,handler,disabled=false){
  const button=document.createElement('button')
@@ -221,11 +223,11 @@ function showDirector(completed,count){
  const gap=model.spacing[k],oldGap=model.spacing[prior]
  const direction=gap===oldGap?'Same spacing':gap<oldGap?'Closer together':'Farther apart'
  const change=(a,b)=>a===b?String(b):a+' → '+b
- $('directorName').textContent='Iris · Wave '+(number()+(s.clock?0:1))+' · '+model.formations[k]
+ $('directorName').textContent='Iris · Wave '+displayedWave()+' · '+model.formations[k]
  $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
  $('previewRoad').hidden=!!s.clock
  $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
- $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.runners||lastWave.runners?' · '+change(lastWave.runners,s.runners)+' at 2× speed':'')
+ $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')
  const start=movies[k].frames[0].state.life
  const losses=movies.map(m=>start-m.frames.at(-1).state.life)
  $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Widest gap.':
@@ -332,21 +334,24 @@ function refresh(){
  $('sitePolicy').selectedIndex=s.assistance
  const cadence=s.slower&&s.mode!==3?'A discovery every '+(4-s.mode)+' waves':pace[s.mode]
  $('status').textContent=modes[s.mode]+' · '+cadence
- $('wave').textContent=number()||1
- $('waveLabel').textContent=number()&&!s.clock&&!s.lost?'CLEARED':'WAVE'
+ $('wave').textContent=displayedWave()
+ $('waveLabel').textContent=!s.clock&&!s.lost?'NEXT WAVE':'WAVE'
  $('life').textContent=s.life
  $('cash').textContent=s.cash
- $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+(number()+1)
+ $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+displayedWave()
  $('repair').hidden=!s.seen7||s.clock||s.lost||s.life===6
  $('repair').disabled=s.cash<120
  $('repair').textContent='+1 life · 120g'
- const discovery=s.warn?s.intent:s.notice
+ // A discovery date belongs in the log. A runner unlock can precede
+ // the first formation that actually spends points on runners.
+ const staleRunner=s.notice===2&&s.logWave%1000!==displayedWave()%1000
+ const discovery=s.warn?s.intent:staleRunner?0:s.notice
  const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
  const origin=Array.from({length:16},(_,i)=>i).find(i=>s['log'+i]===s.event)
  const source=origin===undefined?'Active rule':'Wave '+s['when'+origin]+' rule'
  $('conditions').textContent=[
    s.event&&s.event!==discovery?source+' · '+ruleText(s.event)+' Active until replaced.':'',
-   incoming?'During this wave · '+ruleText(s.intent):'',
+   incoming?'During this wave · '+(s.intent===2?'Runners unlock · '+runnerCount()+' scheduled':ruleText(s.intent)):'',
    s.route?'Route · '+model.maps[s.route]:''
  ].filter(Boolean).join(' · ')
  $('conditions').hidden=!$('conditions').textContent
@@ -354,16 +359,20 @@ function refresh(){
  $('notice').classList.toggle('alert',!!s.warn)
  if(discovery){
    const [name,body]=discoveries[discovery-1]
-   $('notice').innerHTML='<em>'+(s.warn?'In '+(s.warn/4).toFixed(2)+' s':'Wave '+s.logWave)+'</em> · <strong>'+(symbols[discovery]||'')+' '+name+'</strong>'+body+(discovery>=9&&!s.warn?' Active until replaced.':'')
+   if(discovery===2){
+     const label=s.warn?'Runners unlock in '+(s.warn/4).toFixed(2)+' s':'Runners unlocked'
+     const roster=s.runners?runnerCount()+' at double speed.':'No runners in this formation.'
+     $('notice').innerHTML='<em>Wave '+displayedWave()+'</em> · <strong>'+label+'</strong>'+roster
+   }else $('notice').innerHTML='<em>'+(s.warn?'In '+(s.warn/4).toFixed(2)+' s':'Wave '+s.logWave)+'</em> · <strong>'+(symbols[discovery]||'')+' '+name+'</strong>'+body+(discovery>=9&&!s.warn?' Active until replaced.':'')
  }
  $('journal').hidden=!s.known
  $('log').innerHTML=Array.from({length:16},(_,i)=>{
    const item=discoveries[s['log'+i]-1]
-   return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+'</strong> — '+item[1]+'</li>':''
+   return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+(s['log'+i]===2?' unlocked':'')+'</strong> — '+item[1]+'</li>':''
  }).join('')
  $('forecast').textContent=(s.clock?'Active':'Next')+' · '+s.count+' enemies · '+hpRange(s)+' HP each'
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
-   ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:s.seen1?'Runners move twice as fast':'Build on any +'
+   ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:s.runners?'Runners move twice as fast':'Build on any +'
  $('banner').hidden=!s.lost
  if(s.lost)$('banner').innerHTML='<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
  $('feedback').textContent=showMessage
