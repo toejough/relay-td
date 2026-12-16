@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Discovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
+main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{letter-spacing:.16em;font-size:23px;margin:0}h1 span,em{color:#66f4cd;font-style:normal}
+small,aside,#status{font:12px ui-monospace,monospace;color:#a8c1d6}
+b{font:700 17px ui-monospace,monospace}
+#life{color:#ff978a}#cash{color:#ffda78}
+button {color:#e3eef9;background:#192b3d;border:1px solid #30485d;border-radius:10px;padding:11px 14px;font:600 14px system-ui;cursor:pointer}
+button:hover{border-color:#85d2de}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{color:#72f2d2;background:#183b3e;border-color:#56dabe}
+#play{color:#092c26;background:#6ef2cf;border-color:#6ef2cf;min-width:130px}
+#levels{justify-content:start;gap:6px;margin-top:16px}#levels button{padding:7px 13px}
+#status{margin:10px 0 12px;line-height:1.5}
+canvas {display:block;width:100%;border-radius:16px;border:1px solid #38516a;touch-action:none}
+#panel,#notice {background:#112539;border:1px solid #2c485f;border-radius:13px;padding:12px;margin:12px 0}
+#notice{border-color:#297c72;background:#103034;line-height:1.5}
+#notice.alert{background:#392c19;border-color:#e5ac4e}#notice.alert em{color:#ffcf76}
+#notice strong{margin-right:10px}
+#tools,#actions{display:flex;gap:8px;flex-wrap:wrap}#tools button,#actions button{flex:auto;text-align:left}
+button span{display:block;color:#b2c8dd;font:12px system-ui;margin-top:3px}
+#actions button{flex:1 1 140px}
+#actions:not(:empty){margin-top:10px}
+#panel p{margin:5px 0 0;line-height:1.45;font-size:14px;color:#c3d5e7}
+#boardhead{margin-bottom:8px;font-size:13px;color:#b7cde1}
+#scene{position:relative}#banner{position:absolute;inset:0;pointer-events:none;display:grid;place-content:center;text-align:center;border-radius:16px;background:#091420d9}
+#banner b{font-size:26px;color:#ff978a}
+#banner[hidden],[hidden]{display:none!important}
+#feedback{color:#ffcd77;margin:6px 0;font-size:14px}
+#levels span{display:none}
+details{font-size:14px;color:#c3d5e7;margin-top:14px;line-height:1.5}summary{cursor:pointer;color:#7de3d0}li{margin-bottom:7px}
+aside{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}a{color:#95b6d5}
+@media(max-width:600px){
+main{padding:12px 0}h1{font-size:17px}header nav{gap:5px}small{font-size:10px}b{font-size:14px}#levels{justify-content:space-between}#levels button{padding:8px 6px;font-size:13px;flex:1}
+#tools button{padding:9px 5px;font-size:12px}#tools span{font-size:10px}#notice,#panel{padding:10px;font-size:13px;margin:10px 0}
+#panel p{font-size:13px}#boardhead{font-size:12px}#play{min-width:115px}
+button{padding:10px;font-size:13px}footer{gap:6px}#status{font-size:11px}
+}
+#conditions{font-size:13px;color:#ffd378;line-height:1.4;margin:8px 0}
+#compare{font-size:13px;margin:8px 0}
+#compare summary{color:#9cd5e1}
+#compare label{display:grid;gap:4px}
+#compare .row{margin:8px 0}
+select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6px;padding:7px}
+#readout{font:600 14px/1.7 ui-monospace,monospace;color:#7cf2d2}
+#tools button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:100;border:1.5px solid;border-radius:50%;background:radial-gradient(transparent 15%,color-mix(in srgb,currentColor 18%,transparent));display:grid;place-items:center}
+#ghost[hidden]{display:none}
+#ghost span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#152739;border:2px solid;font-size:18px}
+</style>
+<main>
+<header><h1><span>◈</span> RELAY</h1><nav><small>WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
+<nav id="levels" aria-label="Discovery pace"></nav>
+<div id="status"></div>
+<section id="notice" aria-live="polite" hidden></section>
+<div id="conditions" hidden></div>
+<div class="row" id="boardhead"><strong id="forecast"></strong><span id="expiry"></span></div>
+<div id="scene"><canvas width="1700" height="1100" aria-label="Tower defense board. Drag between plus signs to preview range. Release on a plus to build."></canvas><div id="banner" hidden></div></div>
+<details hidden id="compare"><summary id="matches">Compare towers</summary>
+<div class="row"><label>Min. range<select id="range"></select></label><label>Min. damage<select id="damage"></select></label>
+<button id="clear">Clear</button></div>
+The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters dim towers below either minimum. Damage is per target before enemy defenses and runner bonuses.</details>
+<div id="feedback" role="status"></div>
+<section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
+<footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
+<details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
+<aside><span id="stats"></span><a href="evolution/">Earlier modes ↗</a></aside>
+</main>
+<script src="weights.js?v=14"></script><script src="cell.js?v=12"></script><script src="view.js?v=18"></script>
+</html>

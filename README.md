@@ -1,3 +1,16 @@
+## Relay · Discovery
+
+Open [the current game](neural/progression/index.html) directly in a browser. See the [Discovery guide](neural/progression/README.md) for the rules and model details.
+
+To serve Discovery with its links to Evolution and Original, run these commands from the repository root. Choose a new output directory.
+
+```sh
+node neural/export-site.mjs ../relay-site
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
+```
+
+Open http://127.0.0.1:8080/ to play. Run `node neural/progression/test.mjs` and `node neural/test.mjs` to check the game logic.
+
 # Tower Defense (urn-forge)
 
 A web-based tower defense game whose game rules are written as a **contract** and proven by [urn-forge](https://github.com/heyshadowsmith/urn-forge).
