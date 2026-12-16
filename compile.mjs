@@ -36,7 +36,8 @@ const keys=['mode','wave','units','thousands','millions','clock','rng','life','c
  ...pads.flatMap((_,i)=>['kind','t','cd','fast','crowd','over','branch','impact','fork','pierce','flak','mint','refund','open','buy','price','linked','sellable','power','fastPower'].map(k=>k+i)),
  ...slots.flatMap((_,j)=>['h'+j,'shield'+j,'max'+j])]
 const coverage=routes.map(()=>pads.map(()=>towers.map(()=>[])))
-const rows=[],writes=[],shots=[],out={}
+let rows=[]
+const writes=[],shots=[],out={}
 const base=keys.length+tokens.length,ids=Object.fromEntries([...tokens,...keys].map((k,i)=>[k,i]))
 function r(b,...terms){
  const row=[b]
@@ -370,7 +371,55 @@ const searches=[{action:ids.deal,branches:tests.map(t=>ids[t]),enable:tests.map(
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.map((_,j)=>ids['result'+j])}]
 const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
-const model={schema:1,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+// Compile a second feed-forward graph using the same state addresses.
+// Only public board information enters the graph. No seed, future rules,
+// planning scores, other players' actions or private trial outcomes.
+function compileDefender(){
+ const gameRows=rows
+ rows=[]
+ const routesNow=routes.map((_,i)=>eq('route',i))
+ const candidates=[]
+ function offer(token,legal,score,...bonuses){
+   candidates.push({action:r(ids[token]),steady:gate(score,legal),
+     responsive:gate(r(0,score,...bonuses),legal)})
+ }
+ const armored=eq('event',9),pack=eq('event',13),rush=ge('count',8)
+ const planning=and('ready',eq('clock',0),no('lost'))
+ offer('launch',planning,r(1))
+ offer('repair',and(planning,'seen7',ge('cash',120),no(ge('life',6))),r(10),[no(ge('life',3)),180])
+ pads.forEach((_,i)=>{
+   const reach=towers.map((t,k)=>r(0,...routesNow.map((on,m)=>[on,coverage[m][i][k].length])))
+   towers.forEach((t,k)=>{
+     const legal=and(planning,'buy'+i,ge('cash',t.cost[0]),...(k?['seen'+(k+1)]:[]))
+     const score=r(2,[reach[k],[9,5,8][k]])
+     const bonuses=[[[eq('event',11),12]],[[armored,40],[ge('maxHP',35),18]],
+       [[pack,45],[rush,30]]]
+     offer(t.name+i,legal,score,...bonuses[k])
+   })
+   const price='price'+i, branch='branch'+i
+   const canUpgrade=and(planning,'seen0',ge(price,1),ge(r(1,'cash',n(price)),1))
+   const reachOwned=r(0,...reach.map((v,k)=>gate(v,eq('kind'+i,k+1))))
+   offer('A'+i,canUpgrade,r(18,[reachOwned,4]),[armored,20])
+   offer('B'+i,and(canUpgrade,ge(branch,2)),r(20,[reachOwned,4]),
+     [and(eq(branch,2),rush),35],[eq(branch,4),25],[and(eq(branch,3),pack),20])
+ })
+ // A linear-size tournament. Ties favor the first legal token.
+ const decisions={}
+ for(const name of ['steady','responsive']){
+   let best=r(0),choice=r(0)
+   for(const option of candidates){
+     const better=ge(r(0,option[name],n(best)),1)
+     choice=pick(choice,option.action,better)
+     best=r(0,best,r(0,option[name],n(best)))
+   }
+   decisions[name]=choice
+ }
+ const graph={rows,decisions}
+ rows=gameRows
+ return graph
+}
+const defender=compileDefender()
+const model={schema:1,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

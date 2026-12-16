@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [The Observatory](DISCOVERY.md#observatory) pairs snapshots and one-wave replay with a scripted continuation shadow. Next, compare a neural defender against the baseline and test human takeover ([2b](#roadmap)). The same defender that silently tests an alternative in a human match should be able to play that alternative in the [playable lab](#playable-evolutionary-lab).
+**Current experiment.** [Neural autoplay](DISCOVERY.md#neural-autoplay) and the Observatory share the same defender graph. The human can take over live play and compare private replays. The next research question is what a locally persistent opponent or apprentice defender should remember ([2c](#roadmap)). The [playable lab](#playable-evolutionary-lab) remains a longer-term goal.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -21,7 +21,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 ## What exists today
 
-Discovery runs one compiled, sparse recurrent ReLU network. [board.mjs](board.mjs) defines the three current tower types and movement lanes. [compile.mjs](compile.mjs) encodes gameplay, including a finite upgrade catalog, seeded discoveries, tower histories, performance pressure and planning requests. [cell.js](cell.js) runs inference, writes designated coefficients and evaluates model-requested trials on copies. [view.js](view.js) handles interaction and display.
+Discovery runs a compiled recurrent game network and a separate feed-forward ReLU defender with Steady and Responsive outputs. [board.mjs](board.mjs) defines the three current tower types and movement lanes. [compile.mjs](compile.mjs) encodes gameplay, including a finite upgrade catalog, seeded discoveries, tower histories, performance pressure and planning requests. [cell.js](cell.js) runs inference, writes designated coefficients and evaluates model-requested trials on copies. [view.js](view.js) handles interaction and display.
 
 The model estimates familiarity from actions and outcomes. A clean wave alone cannot tell us whether the player understood the threat. Current planning compares the board with a prospective Basic purchase and tests some Normal sites. In-run weight changes reset with the match. Seeded tests exist. Persistent opponents, portable match recordings, general component synthesis and autonomous evolution remain open work.
 
@@ -307,8 +307,8 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 1.5c | Move simulation into a worker and separate simulation, presentation and deliberation clocks | Vary frame rate and trial completion order. Confirm identical decisions, pause behavior and replay while measuring input latency |
 | 1.5d · Benchmark | Test packed weights, batched worlds, integer arithmetic and WebAssembly SIMD against the JavaScript reference | Compare artifact size, peak memory, mobile frame delays and trials per second on the first shadow workload. Require exact replay parity and verified numeric bounds before adopting integer kernels |
 | 2a · Scripted baseline | Record choices and opportunities, fork a continuation shadow and inspect the first divergence in the Observatory | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
-| 2b · Next experiment | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
-| 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
+| 2b · Implemented | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
+| 2c · Next experiment | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
 | 2d | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 3a | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
@@ -320,6 +320,8 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 5c | Try alternate objectives and victory conditions in the lab | Compare multiple cores, escorts and timed survival. Players can explain success and failure and change plans accordingly. Preserve endless Discovery |
 | 6 | Share attacker, defender and director lineages | Name, export, import and fork versioned weights. Replay a friend's matchup or challenge either side |
 | 7 · Research | Generate circuits autonomously, test [reuse across generations](#from-upgrades-to-a-growing-vocabulary) and eventually explore changes to learning rules | Replay a novel, useful behavior, explain its ancestry and establish that it survives independent playtests |
+
+**2b evidence.** In the initial [comparison](compare.mjs), both neural policies survived 32 waves on seeds 19 and 43 in all four modes. Responsive ended Hard seed 19 with four lives. Every other run ended with six. On the same 32 planning snapshots from that Responsive run the policies chose different order sequences 14 times. Only wave 4 differed in lives. Responsive spent 60 gold and kept four lives. Steady spent 100 and kept six. This diagnostic uses a selected failure case. It gives no evidence yet that responsiveness reliably improves survival. Keep a separate untouched seed set for future tuning.
 
 **Why replay first?** Once an opponent remembers previous matches, a seed alone cannot explain a loss. Record the model and policy versions, starting weights, seed, difficulty, computation budget, tick-indexed inputs and control transfers. Checkpoint the recurrent state and random streams for branching. A scripted defender is enough to test isolation before building the first neural defender. Do not wait for a population of evolved agents to try a playable fork.
 

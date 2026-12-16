@@ -182,3 +182,52 @@ console.log('Passed cooldown and strength readouts')
  assert.deepEqual(finals.map(f=>f.state.life),[5,6,4])
  console.log('Matched wave 5, 50 gold each: B2 5 lives, C4 6 lives, B1 4 lives')
 }
+
+// Both policy heads use visible inputs, issue ordinary tokens and share
+// neither scratch activations nor mutable game rows with replay instances.
+{
+ const game=createCell(model),lab=createReplay(model,game)
+ const choose=createDefender(model)
+ let state,owner='human'
+ function act(token){
+   const before=state
+   state=game(token)
+   if(state.pending)state=game('deal')
+   lab.record(token,before,state,owner)
+ }
+ act('reset');act('Normal');act('seed19')
+ assert.equal(choose(state),choose({...state,rng:999,intent:99,pressure:9,result0:234}))
+ assert.equal(choose({...state,clock:1}),null)
+ assert.equal(choose({...state,lost:1}),null)
+ assert.equal(choose({...state,cash:0}),'launch')
+ const cheap={...state,cash:120,seen2:1,seen3:1,count:12,event:13}
+ assert.notEqual(choose(cheap),createDefender(model,'steady')(cheap))
+ for(let wave=0;wave<6&&!state.lost;wave++){
+   lab.transfer(owner='responsive')
+   const first=choose(state)
+   act(first)
+   if(wave===0){
+     lab.transfer(owner='human')
+     act('Basic12')
+     lab.transfer(owner='responsive')
+   }
+   let count=0
+   while(!state.clock){
+     assert.ok(++count<128)
+     const prior=state.cash
+     act(choose(state))
+     assert.ok(state.clock||state.cash<prior)
+   }
+   while(state.clock&&!state.lost)act('step')
+   const tape=lab.records[0],before=game.snapshot()
+   const recorded=lab.replay(tape),responsive=lab.replay(tape,'responsive')
+   if(!wave){
+     assert.deepEqual(tape.transfers.map(x=>x.at),[0,0,1,2])
+     assert.deepEqual(tape.inputs.slice(0,3),[first,'Basic12','launch'])
+     assert.equal(recorded[2].spent,100)
+   }else assert.deepEqual(responsive,recorded)
+   assert.deepEqual(lab.replay(tape,'steady')[0],recorded[0])
+   assert.deepEqual(game.snapshot(),before)
+ }
+ console.log('Defender decisions, shadow parity, takeover and replay isolation passed')
+}

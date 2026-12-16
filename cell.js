@@ -1,3 +1,25 @@
+function evaluateRows(bank,x,offset){
+    let i=offset
+    for(const row of bank){
+      let z=row[0]
+      for(let j=1;j<row.length;j+=2)z+=x[row[j]]*row[j+1]
+      x[i++]=Math.max(0,z)
+    }
+}
+
+globalThis.createDefender=(model,policy='responsive')=>{
+  const {tokens,keys,defender}=model
+  const index=defender.decisions[policy]
+  if(!Number.isInteger(index))throw Error('Unknown policy')
+  const base=tokens.length+keys.length
+  const x=new Float32Array(base+defender.rows.length)
+  return state=>{
+    for(let i=0;i<keys.length;i++)x[tokens.length+i]=state[keys[i]]
+    evaluateRows(defender.rows,x,base)
+    return x[index]?tokens[x[index]]:null
+  }
+}
+
 // Sparse recurrent inference. Each instance owns its writable rows.
 // A rollout runs the same graph on a private copy and returns one scalar.
 globalThis.createCell = (model,observe=()=>{})=>{
@@ -11,12 +33,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
   function forward(x,t){
     x.fill(0,0,tokens.length)
     x[t]=1
-    let i=base
-    for(const row of bank){
-      let z=row[0]
-      for(let j=1;j<row.length;j+=2)z+=x[row[j]]*row[j+1]
-      x[i++]=Math.max(0,z)
-    }
+    evaluateRows(bank,x,base)
     for(let j=0;j<outputs.length;j++)x[tokens.length+j]=x[outputs[j]]
     sync(x)
   }
@@ -70,7 +87,10 @@ globalThis.createReplay=(model,live)=>{
   const records=[]
   let current,previous,seed
   const placement=token=>model.towers.find(t=>token.startsWith(t.name))
-  function record(token,before,after){
+  function transfer(controller){
+    if(current)current.transfers.push({at:current.inputs.length,controller})
+  }
+  function record(token,before,after,controller='human'){
     if(token==='reset'){
       records.length=0
       current=previous=seed=null
@@ -79,7 +99,7 @@ globalThis.createReplay=(model,live)=>{
     if(model.seeds.includes(token))seed=token
     if(!seed)return
     if(model.seeds.includes(token)||model.modes.includes(token)){
-      current={start:live.snapshot(),inputs:[],previous,seed}
+      current={start:live.snapshot(),inputs:[],previous,seed,transfers:[{at:0,controller}]}
       return
     }
     current.inputs.push(token)
@@ -88,7 +108,7 @@ globalThis.createReplay=(model,live)=>{
       const end=live.snapshot()
       records.unshift({...current,end})
       if(records.length>8)records.pop()
-      current={start:end,inputs:[],previous,seed}
+      current={start:end,inputs:[],previous,seed,transfers:[{at:0,controller}]}
       return true
     }
   }
@@ -127,15 +147,24 @@ globalThis.createReplay=(model,live)=>{
       else spent+=Math.max(0,before.cash-state.cash)
       frames.push({state,tick,spent,action:action||'Wait'})
     }
-    // Preserve alignment by input index. The shadow ignores human orders.
-    // Its own planning decision is made before launch even on an empty tape.
-    for(const [i,input] of tape.inputs.entries()){
-      if(state.lost||(tick&&!state.clock))break
-      if(input==='step'||input==='launch'){
-        if(proxy&&i===0&&proposed)apply(proposed)
-        apply(input)
-      }else if(proxy)apply(i===0?proposed:null)
-      else apply(edit?.index===i?edit.action:input)
+    if(Object.hasOwn(model.defender.decisions,edit)){
+      const decide=createDefender(model,edit)
+      while(!state.clock){
+        const action=decide(state)
+        if(!action||frames.length>128)throw Error('Invalid defender plan')
+        apply(action)
+      }
+    }else{
+      // Preserve alignment by input index. The shadow ignores human orders.
+      // Its own planning decision is made before launch even on an empty tape.
+      for(const [i,input] of tape.inputs.entries()){
+        if(state.lost||(tick&&!state.clock))break
+        if(input==='step'||input==='launch'){
+          if(proxy&&i===0&&proposed)apply(proposed)
+          apply(input)
+        }else if(proxy)apply(i===0?proposed:null)
+        else apply(edit?.index===i?edit.action:input)
+      }
     }
     // A changed defense may need additional pulses to finish the same wave.
     if(edit)while(state.clock&&!state.lost&&tick<256)apply('step')
@@ -144,5 +173,5 @@ globalThis.createReplay=(model,live)=>{
       throw Error('Replay failed to match recorded state')
     return frames
   }
-  return {record,records,replay}
+  return {record,records,replay,transfer}
 }

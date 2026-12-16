@@ -13,6 +13,17 @@ function recharge(i){
 }
 const predict=createCell(model,v=>{if(token==='step')beams=shots.filter(([,,j])=>v[j])})
 const archive=createReplay(model,predict)
+const decide=createDefender(model)
+let auto=false,nextOrder=0
+function setAuto(value){
+ if(auto!==value)archive.transfer(value?'responsive':'human')
+ auto=value
+ nextOrder=performance.now()+750
+ $('auto').textContent=auto?'Take over':'Autoplay'
+ $('auto').setAttribute('aria-pressed',String(auto))
+ $('pilotStatus').textContent=auto?'Neural defender · Tap the board to take over.':'Let the neural defender build and launch waves.'
+}
+$('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
 const title=i=>discoveries[i-1]?.[0]
 function action(parent,name,text,handler,disabled=false){
@@ -23,13 +34,20 @@ function action(parent,name,text,handler,disabled=false){
  return button
 }
 const levels=modes.map(m=>action('levels',m,'',()=>send(m)))
-$('stats').textContent=rows.length.toLocaleString()+' neurons · local simulation'
-function send(t){
+$('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.defender.rows.length.toLocaleString()+' defender neurons'
+function send(t,byPilot=false){
+ if(!byPilot&&t!=='step'&&auto)setAuto(false)
  token=t
  const before=s
  s=predict(t)
  if(s.pending)s=predict('deal')
- archive.record(t,before,s)
+ const completed=archive.record(t,before,s,auto?'responsive':'human')
+ $('auto').disabled=!!s.lost
+ if(s.lost&&auto)setAuto(false)
+ if(completed&&auto){
+   nextOrder=performance.now()+2200
+   $('pilotStatus').textContent='Wave complete · Planning the next wave'
+ }
  const available=archive.records.length&&(!s.clock||s.lost)
  $('observe').disabled=!available
  $('observe').textContent=available?'Observatory · Replay & compare':'Observatory · Finish a wave to replay'
@@ -310,6 +328,7 @@ function track(e){
 }
 function beginDrag(e,card){
  if(drag||!e.isPrimary||e.button!==0||s.lost)return
+ if(auto)setAuto(false)
  canvas.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,start:pick(e),type:card??selected,card,x0:e.clientX,y0:e.clientY}
  ghost.firstChild.textContent=marks[drag.type]
@@ -357,6 +376,7 @@ canvas.onpointerup=e=>{
  refresh()
 }
 function restart(){
+ setAuto(false)
  cancelDrag()
  const mode=s?.mode??1
  paused=false;selected=0;focus=hover=-1
@@ -372,7 +392,19 @@ $('play').onclick=()=>{
 }
 $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').textContent=speed+'×'}
 restart()
+// One order per animation boundary. No queued action survives a takeover.
 function frame(now){
+ if(auto&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
+   const action=decide(s)
+   if(action){
+     const caption=describeOrder(action,s)
+     last=now
+     send(action,true)
+     nextOrder=now+850
+     $('pilotStatus').textContent=action==='launch'?'Neural defender · Watching the wave':
+       'Neural defender · '+caption
+   }else setAuto(false)
+ }
  if(!paused&&s.clock&&!s.lost&&!document.hidden){
    phase+=Math.min(80,Math.max(0,now-last))/(s.warn?250:240/speed)
    last=now
@@ -385,17 +417,17 @@ requestAnimationFrame(frame)
 
 // Only completed waves enter the Observatory. All rendering uses replay
 // snapshots, never temporary assignments to the live canvas state.
-function setupObservatory(){
- const lab=$('lab'),timeline=$('timeline'),policy=$('policy'),replacement=$('replacement')
- let tape,human,other,interval,difference
- const cellName=i=>String.fromCharCode(65+i%5)+(1+Math.floor(i/5))
- function order(action,state){
+const cellName=i=>String.fromCharCode(65+i%5)+(1+Math.floor(i/5))
+function describeOrder(action,state){
    const m=/^(Basic|Sniper|Splash|A|B|sell)(\d+)$/.exec(action)
    if(!m)return ({step:'Tick',launch:'Launch',repair:'Repair'})[action]||action
    const i=Number(m[2])
    const name=m[1]==='A'?branches[0][0]:m[1]==='B'?branches[state['branch'+i]-1]?.[0]||'Branch':m[1]
    return name+' · '+cellName(i)
  }
+function setupObservatory(){
+ const lab=$('lab'),timeline=$('timeline'),policy=$('policy'),replacement=$('replacement')
+ let tape,human,other,interval,difference
  function options(state){
    const list=[]
    pads.forEach((_,i)=>{
@@ -430,47 +462,60 @@ function setupObservatory(){
    })
    const prior=frames[Math.max(0,j-1)].state
    const rejected=j>0&&!['step','Wait','launch'].includes(action)&&prior.cash===v.cash&&prior.life===v.life
-   const caption=index>=frames.length?'Finished':order(action,prior)+(rejected?' (blocked)':'')
+   const caption=index>=frames.length?'Finished':describeOrder(action,prior)+(rejected?' (blocked)':'')
    $(id).innerHTML='<strong>'+title+'</strong><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
      v.life+' lives · '+v.cash+'g<br>'+spent+'g spent<br>'+caption
  }
  function show(){
    const i=Number(timeline.value)
-   board('actual','You',human,i)
-   board('alternate',policy.value==='shadow'?'Shadow':'Your fork',other,i)
+   board('actual','Recorded',human,i)
+   board('alternate',labels[policy.value]||'Your fork',other,i)
    const frame=human[i]||other[i]
    $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
  }
+ const labels={shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
  function compareReplay(){
    stop()
-   const shadow=policy.value==='shadow'
-   const edit=shadow?'shadow':{index:Number(policy.value),action:replacement.value}
+   const shadow=!!labels[policy.value]
+   const edit=shadow?policy.value:{index:Number(policy.value),action:replacement.value}
    other=archive.replay(tape,edit)
-   // A no-order human wave can have one extra shadow purchase before launch.
-   human=recorded
-   if(shadow&&tape.inputs[0]==='launch'&&other[1].action!=='launch')
-     human=[recorded[0],{...recorded[0],action:'Wait'},...recorded.slice(1)]
+   human=recorded.slice()
+   // Pad shorter planning sequences before launch. During combat, align
+   // player orders with idle frames so both clocks advance together.
+   const launch=frames=>frames.findIndex(f=>f.action==='launch')
+   const wait=(frames,i)=>frames.splice(i,0,{...frames[i-1],action:'Wait'})
+   const offset=launch(human)-launch(other)
+   for(let j=0;j<Math.abs(offset);j++){
+     const shorter=offset>0?other:human
+     wait(shorter,launch(shorter))
+   }
+   for(let i=launch(human)+1;i<human.length&&i<other.length;i++){
+     if(human[i].action!=='step'&&other[i].action==='step')wait(other,i)
+     else if(human[i].action==='step'&&other[i].action!=='step')wait(human,i)
+   }
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
    $('diverge').disabled=difference<0
-   $('assumption').textContent=shadow?
+   $('assumption').textContent=policy.value==='responsive'?
+     'Autoplay policy · Adjusts priorities using visible wave conditions and available upgrades.':
+     policy.value==='steady'?'Same moves, fixed priorities. Both neural defenders shop before launch only.':shadow?
      'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or gold it holds the board.':
      'Only this order changes. Later orders are retried at the same tick and may become invalid.'
    timeline.max=Math.max(human.length,other.length)-1
    timeline.value=timeline.max
    const a=human.at(-1),b=other.at(-1),delta=a.state.life-b.state.life
    $('result').textContent='Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
-     'You finished with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
-     (a.spent===b.spent?'Both spent '+a.spent+'g.':'You spent '+a.spent+'g vs '+b.spent+'g.')+
+     'Recorded wave ended with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
+     (a.spent===b.spent?'Both spent '+a.spent+'g.':'Recorded spend '+a.spent+'g vs '+b.spent+'g.')+
      ' One wave cannot measure skill.'
    show()
  }
  function selectOrder(){
-   const shadow=policy.value==='shadow'
+   const shadow=!!labels[policy.value]
    $('forkLabel').hidden=shadow
    if(!shadow){
      const i=Number(policy.value),v=recorded[i].state
      replacement.replaceChildren(new Option('Skip purchase',''))
-     for(const action of options(v))if(action!==tape.inputs[i])replacement.add(new Option(order(action,v),action))
+     for(const action of options(v))if(action!==tape.inputs[i])replacement.add(new Option(describeOrder(action,v),action))
    }
    compareReplay()
  }
@@ -481,16 +526,22 @@ function setupObservatory(){
    recorded=archive.replay(tape)
    const first=recorded[0].state
    $('labInfo').textContent=modes[first.mode]+' · '+first.count+' enemies × '+first.maxHP+' HP · Start '+first.life+' lives / '+first.cash+'g'
-   policy.replaceChildren(new Option('Continuation shadow','shadow'))
+   policy.replaceChildren(new Option('Continuation shadow','shadow'),
+     new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
    $('choices').replaceChildren()
    const note=document.createElement('p')
-   note.textContent=tape.previous?'Previous build · '+order(tape.previous,first):'No earlier build in this run.'
+   note.textContent=tape.previous?'Previous build · '+describeOrder(tape.previous,first):'No earlier build in this run.'
    $('choices').append(note)
+   for(const {at,controller} of tape.transfers){
+     const handoff=document.createElement('p')
+     handoff.textContent='Tick '+recorded[at].tick+' · Before input '+(at+1)+' · '+(controller==='human'?'Human':'Neural defender')
+     $('choices').append(handoff)
+   }
    tape.inputs.forEach((action,i)=>{
      if(action==='step')return
      const {state:v,tick}=recorded[i],next=recorded[i+1].state
      const list=options(v)
-     const label='Tick '+tick+' · '+order(action,v)
+     const label='Tick '+tick+' · '+describeOrder(action,v)
      if(next.cash<v.cash)policy.add(new Option('Change '+label,i))
      const p=document.createElement('p')
      const affordable=towers.filter(t=>list.some(a=>a.startsWith(t.name))).map(t=>t.name)
@@ -502,6 +553,7 @@ function setupObservatory(){
    $('labBody').hidden=false
  }
  $('observe').onclick=()=>{
+   if(auto)setAuto(false)
    const history=$('historyWave')
    history.replaceChildren()
    archive.records.forEach((r,i)=>{

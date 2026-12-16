@@ -52,6 +52,9 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:100;border:1.5px solid;border-radius:50%;background:radial-gradient(transparent 15%,color-mix(in srgb,currentColor 18%,transparent));display:grid;place-items:center}
 #ghost[hidden]{display:none}
 #ghost span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#152739;border:2px solid;font-size:18px}
+#pilot{margin-top:10px;gap:10px;display:flex;align-items:center}
+#pilot button{white-space:nowrap}
+#pilot small{line-height:1.45}
 #observe{width:100%;margin-top:14px;color:#88e9da}
 #lab{background:#0c1929;color:#ebf5fc;border:1px solid #34526c;border-radius:18px;width:min(96vw,740px);padding:16px;max-height:94dvh;font-size:14px}
 #lab::backdrop{background:#030a15d9}
@@ -86,6 +89,7 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
 <div id="feedback" role="status"></div>
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
+<div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small></div>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 <button id="observe" disabled>Observatory · Finish a wave to replay</button>
 <dialog id="lab" aria-labelledby="labTitle">
@@ -105,5 +109,5 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
 </dialog>
 <aside id="stats"></aside>
 </main>
-<script src="weights.js?v=15"></script><script src="cell.js?v=13"></script><script src="view.js?v=19"></script>
+<script src="weights.js?v=16"></script><script src="cell.js?v=14"></script><script src="view.js?v=20"></script>
 </html>
