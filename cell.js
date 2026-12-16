@@ -63,6 +63,28 @@ globalThis.createCell = (model,observe=()=>{})=>{
     for(let j=0;j<outputs.length;j++)x[tokens.length+j]=x[outputs[j]]
     sync(x)
   }
+  function rollout(copy,search,branch,trace){
+    copy.set(v.subarray(0,base))
+    sync(copy)
+    forward(copy,branch)
+    forward(copy,search.begin)
+    const observeTrial=trace?.(branch,copy)
+    for(let n=0;n<search.limit&&copy[search.running];n++){
+      forward(copy,search.advance)
+      observeTrial?.(copy)
+    }
+  }
+  // Read-only probes for the Observatory. Never resolve or commit a search.
+  infer.examine=(branches,trace)=>{
+    const copy=new Float32Array(v.length)
+    try{
+      for(const branch of branches){
+        const search=searches.find(q=>q.branches.includes(branch))
+        if(!search||!model.display.holds.includes(branch))throw Error('Invalid probe')
+        rollout(copy,search,branch,trace)
+      }
+    }finally{sync(v)}
+  }
   function* stages(token,trace){
     const t=tokens.indexOf(token)
     if(t<0||searches.some(q=>q.branches.includes(t)||q.resolve===t))throw Error('Invalid input')
@@ -81,15 +103,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
       const copy=new Float32Array(v.length)
       for(const [j,branch] of search.branches.entries()){
         if(!probe[search.enable[j]])continue
-        copy.set(v.subarray(0,base))
-        sync(copy)
-        forward(copy,branch)
-        forward(copy,search.begin)
-        const observeTrial=trace?.(branch,copy)
-        for(let n=0;n<search.limit&&copy[search.running];n++){
-          forward(copy,search.advance)
-          observeTrial?.(copy)
-        }
+        rollout(copy,search,branch,trace)
         v[search.results[j]]=copy[search.value]
         infer.trials.push({branch,score:copy[search.value]})
         sync(v)

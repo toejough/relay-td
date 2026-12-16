@@ -12,7 +12,6 @@ function recharge(i){
  return Math.min(1,elapsed/towers[s['kind'+i]-1].rate)
 }
 const predict=createCell(model,v=>{
- signal=model.display.activity.map(i=>v[i])
  if(token==='step')beams=shots.filter(([,,j])=>v[j])
 })
 const archive=createReplay(model,predict)
@@ -114,111 +113,112 @@ $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.de
 // the three no-purchase trials. Scores and the choice stay in the model.
 const address=key=>model.tokens.length+model.keys.indexOf(key)
 const slotHP=slots.map((_,i)=>address('h'+i))
-const readout=Object.fromEntries(['cash','life','route','lost','clock','warn'].map(k=>[k,address(k)]))
+const shields=slots.map((_,i)=>address('shield'+i))
+const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','maxHP'].map(k=>[k,address(k)]))
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let planning=null,signal=[],movies=[],previewStart=null,previewTime=0,lastPaint=0
+let planning=null,movies=[],previewStart=null,previewTime=0,lastPaint=0
 const decisions=[0,0,0]
-function captureTrial(branch,initial){
+function captureTrial(branch,initial,target=movies){
  const k=model.display.holds.indexOf(branch)
  if(k<0)return
  const frames=[],arrivals=[]
- movies[k]={frames,arrivals}
+ target[k]={frames,arrivals}
  let stopped=false
  function capture(x,first=false){
    if(stopped)return
    const state={}
    for(const key in readout)state[key]=x[readout[key]]
-   slotHP.forEach((id,i)=>{if(x[id])state['h'+i]=x[id]})
+   slotHP.forEach((id,i)=>{if(x[id])state['h'+i]=x[id];if(x[shields[i]])state['shield'+i]=1})
    if(!first&&x[model.display.launch]&&state.clock>frames.at(-1).state.clock)
-     arrivals.push({tick:state.clock-2,lane:x[model.display.runner]})
+     arrivals.push({tick:state.clock-2,lane:x[model.display.runner],event:state.event,shield:slots.some(({prev},i)=>prev===null&&state['shield'+i])})
    frames.push({tick:frames.length,action:first?'launch':'step',state,spent:0})
    stopped=!!state.lost||!state.clock
  }
  capture(initial,true)
  return capture
 }
-function portrait(values,thinking=false){
- const traffic=new Set()
- if(!thinking)slots.forEach(({pos},i)=>{
-   if(s['h'+i])traffic.add(Math.floor(pos*values.length/routes[s.route].length))
- })
- const polar=(i,r)=>{
-   const theta=2*Math.PI*i/values.length-Math.PI/2
-   return [40+Math.cos(theta)*r,40+Math.sin(theta)*r]
- }
- const color=thinking?'#cfadff':mint
- let svg='<circle cx="40" cy="40" r="35" fill="#081a29" stroke="#416375"/>'
- values.forEach((value,i)=>{
-   const [x,y]=polar(i,30),[u,v]=polar(i,13)
-   const lit=traffic.has(i)
-   const alpha=lit?1:value?Math.min(1,.32+value/36):.14
-   svg+='<g opacity="'+alpha+'"><path d="M'+u+' '+v+' L'+x+' '+y+'" stroke="'+color+'" stroke-width="1.5"/>'+
-     '<circle cx="'+u+'" cy="'+v+'" r="'+(value?2.6:1)+'" fill="'+color+'"/>'+
-     '<circle cx="'+x+'" cy="'+y+'" r="'+(lit?4:thinking&&value?3:1.8)+'" fill="'+(lit?gold:color)+'"/></g>'
- })
- const size=5+Math.min(5,frozen.slice(0,3).reduce((a,b)=>a+b,0)/3)
- $('iris').innerHTML=svg+'<circle cx="40" cy="40" r="13" stroke="'+color+'" fill="#183548"/><circle cx="40" cy="40" r="'+size+'" fill="'+color+'"/>'
+function probeFilms(snapshot,holds=model.display.holds){
+ const probe=createCell(model),films=[]
+ probe.restore(snapshot)
+ probe.examine(holds,(branch,x)=>captureTrial(branch,x,films))
+ return films
 }
+const previewKey='relay:preview:v1'
+let previewEnabled=true
+try{previewEnabled=localStorage.getItem(previewKey)!=='off'}catch{}
 function setRoadPreview(on){
  previewStart=on?performance.now():null
  previewTime=0
  $('previewRoad').setAttribute('aria-pressed',String(on))
- $('previewRoad').textContent=on?'Hide preview':'Preview'
+ $('previewRoad').textContent=on?'Hide preview':'Show preview'
 }
-$('previewRoad').onclick=()=>{setRoadPreview(previewStart===null);draw()}
-function drawArrival(){
- if(previewStart===null||s.clock||!s.formation||drag)return
- const arrivals=movies[s.formation-1]?.arrivals
- if(!arrivals?.length)return
- const time=reducedMotion.matches?10:previewTime
+$('previewRoad').onclick=()=>{
+ previewEnabled=!previewEnabled
+ try{localStorage.setItem(previewKey,previewEnabled?'on':'off')}catch{}
+ setRoadPreview(previewEnabled)
+ draw()
+}
+const symbols={9:'⬡',10:'+',11:'◯',13:'∞'}
+function ruleText(id){
+ const icon=symbols[id]
+ return (icon?icon+' ':'')+title(id)+' · '+discoveries[id-1][1]
+}
+function enemyMark(x,y,event,shield){
  c.save()
- for(const {tick,lane} of arrivals){
-   // Illustrate the entry stream only. No predicted hits or outcomes.
-   const pos=(time-tick)*(lane?2:1)
-   if(pos<0||pos>=12)continue
+ c.lineWidth=3.5
+ if(event===9){
+   c.strokeStyle='#e0eaff'
+   c.beginPath()
+   for(let i=0;i<6;i++)c.lineTo(x+21*Math.cos(i*Math.PI/3),y+21*Math.sin(i*Math.PI/3))
+   c.closePath();c.stroke()
+ }
+ if(shield){
+   c.strokeStyle=inks[0];c.beginPath();c.arc(x,y,18,0,Math.PI*2);c.stroke()
+ }
+ if(event===10||event===13){
+   dot(x+13,y-12,10,'#092232')
+   label(x+13,y-12,symbols[event],mint,19)
+ }
+ c.restore()
+}
+function drawArrival(){
+ if(previewStart===null||s.clock||drag)return
+ const k=(s.formation||2)-1,arrivals=movies[k]?.arrivals
+ if(!arrivals?.length)return
+ const period=arrivals.at(-1).tick+model.spacing[k]
+ const time=(reducedMotion.matches?9:previewTime+6)%period
+ c.save()
+ for(const {tick,lane,event,shield} of arrivals){
+   // Loop the recorded entrance stream. No predicted shots or casualties.
+   const pos=((time-tick+period)%period)*(lane?2:1)
+   if(pos>=12)continue
    const j=Math.floor(pos), [a,b]=trackPoint(j,lane),[u,v]=trackPoint(j+1,lane)
    const x=a+(u-a)*(pos-j),y=b+(v-b)*(pos-j)
    c.globalAlpha=Math.min(1,(12-pos)/2)
    const color=lane?coral:gold
-   dot(x,y,14,color+'33')
+   dot(x,y,14,'#102339')
    c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.stroke()
    label(x,y,lane?'»':'›',color,19)
+   enemyMark(x,y,event,shield)
  }
  c.restore()
-}
-function showThinking(){
- const done=predict.trials
- $('director').hidden=false
- $('director').dataset.phase='thinking'
- $('directorName').textContent='Iris · Wave '+number()+' complete'
- $('verdict').textContent='Testing wave '+(number()+1)
- $('rationale').textContent=done.length+' private trials complete'
- $('previewRoad').hidden=true
- const ids=new Set(done.map(t=>t.branch))
- const groups=model.display.groups
- const directed=done.some(t=>groups.some(([id])=>id===t.branch))
- portrait((directed?groups:model.searches[0].branches.map(id=>[id])).map(([id])=>ids.has(id)?20:0),true)
 }
 function showDirector(completed,count){
  if(completed&&s.formation)decisions[s.formation-1]++
  $('director').hidden=!archive.records.length||!!s.lost
  if($('director').hidden)return
- const k=s.formation-1
- $('director').dataset.phase=s.clock?'live':'ready'
- $('directorName').textContent='Iris · '+(s.clock?'Observing':'Wave '+(number()+1)+' selected')
- $('previewRoad').hidden=!!s.clock||k<0
- if(s.clock){
-   $('verdict').textContent=k<0?'Watching the defense':model.formations[k]+' formation'
-   $('rationale').textContent='Wave '+number()+' · '+(k<0?'Regular spacing':'Trials available after the wave')
- }else if(k>=0){
-   $('verdict').textContent=model.formations[k]+' · One every '+model.spacing[k]+' ticks'
-   const delta=s.maxHP-s.hp1
-   $('rationale').textContent=count+' trials · '+(delta?(delta>0?'+':'')+delta+' HP vs regular':'Standard HP')
- }else{
-   $('verdict').textContent='Regular · One every 3 ticks'
-   $('rationale').textContent=count?count+' private trials complete':'Standard wave · No formation trials.'
- }
- portrait(signal)
+ const k=(s.formation||2)-1,delta=s.maxHP-s.hp1
+ $('directorName').textContent='Wave '+(number()+(s.clock?0:1))+' · '+(s.formation?'Iris chose':'Standard schedule')
+ $('previewRoad').hidden=!!s.clock
+ $('verdict').textContent=model.formations[k]+' · One enemy every '+model.spacing[k]+' ticks'
+ const change=delta?(delta>0?'+':'')+delta+' HP each vs Regular':'Same HP as Regular'
+ $('rationale').textContent=s.formation?
+   (s.fallback?'No safe option found. Using the widest spacing.':
+    'Iris compared 3 formations. '+(k===1?'Standard spacing and HP.':'Regular has a '+model.spacing[1]+'-tick gap. '+change+'.')):
+   'Regular spacing. Iris compares formations on discovery waves after wave 5.'
+ $('evidence').textContent=s.formation?
+   count+' trials for this wave. '+model.formations.map((name,i)=>name+' '+s['paths'+i]).join(' · ')+
+   ' surviving purchase options. The Observatory shows the full results after the wave.':''
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
  $('traitBars').innerHTML=active?['Armor','Menders','Phase'].map((name,i)=>
    '<span>'+name+'</span><meter min="0" max="6" value="'+frozen[i]+'"></meter><span>'+frozen[i]+'/6</span>').join(''):''
@@ -238,7 +238,6 @@ function send(t,byPilot=false,paint=false){
      cancelDrag()
      planning={before,it:predict.stages('deal',captureTrial)}
      document.querySelector('main').inert=true
-     showThinking()
      return
    }
    s=predict('deal',captureTrial)
@@ -256,7 +255,8 @@ function finishInput(t,before,byPilot){
  const completed=archive.record(t,before,s,auto?$('pilotType').value:'human',s.formation?movies:null)
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
  if(completed)trialCount=predict.trials.length
- if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!!s.formation&&!s.lost&&!reducedMotion.matches)
+ if(completed&&!s.lost&&!s.formation)movies=probeFilms(predict.snapshot(),[model.display.holds[1]])
+ if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!s.lost&&previewEnabled)
  showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
@@ -266,8 +266,8 @@ function finishInput(t,before,byPilot){
  }
  const available=archive.records.length&&(!s.clock||s.lost)
  const review=$('reviewTrials')
- review.hidden=!available||!archive.records[0]?.futures?.length
- if(!review.hidden)review.textContent='▷  Watch Iris’s three trials for wave '+number()
+ review.hidden=!available
+ if(!review.hidden)review.textContent='▷  Observatory · Compare formations from wave '+number()
  $('observe').disabled=!available
  $('observe').textContent=available?'Observatory · Replay & compare':'Observatory · Finish a wave to replay'
  if(t==='reset'||t==='launch')placed=-1
@@ -325,9 +325,11 @@ function refresh(){
  $('repair').textContent='+1 life · 120g'
  const discovery=s.warn?s.intent:s.notice
  const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
+ const origin=Array.from({length:16},(_,i)=>i).find(i=>s['log'+i]===s.event)
+ const source=origin===undefined?'Active rule':'Wave '+s['when'+origin]+' rule'
  $('conditions').textContent=[
-   s.event&&s.event!==discovery?title(s.event)+' active':'',
-   incoming?'During this wave · '+title(s.intent)+' — '+discoveries[s.intent-1][1]:'',
+   s.event&&s.event!==discovery?source+' · '+ruleText(s.event)+' Active until replaced.':'',
+   incoming?'During this wave · '+ruleText(s.intent):'',
    s.route?'Route · '+model.maps[s.route]:''
  ].filter(Boolean).join(' · ')
  $('conditions').hidden=!$('conditions').textContent
@@ -335,7 +337,7 @@ function refresh(){
  $('notice').classList.toggle('alert',!!s.warn)
  if(discovery){
    const [name,body]=discoveries[discovery-1]
-   $('notice').innerHTML='<em>'+(s.warn?'In '+(s.warn/4).toFixed(2)+' s':'Wave '+s.logWave)+'</em> · <strong>'+name+'</strong>'+body
+   $('notice').innerHTML='<em>'+(s.warn?'In '+(s.warn/4).toFixed(2)+' s':'Wave '+s.logWave)+'</em> · <strong>'+(symbols[discovery]||'')+' '+name+'</strong>'+body+(discovery>=9&&!s.warn?' Active until replaced.':'')
  }
  $('journal').hidden=!s.known
  $('log').innerHTML=Array.from({length:16},(_,i)=>{
@@ -460,7 +462,6 @@ function draw(){
     const dx=path[i+1][0]-path[i][0]
     if(dx)label(...at(path[i]),dx<0?'‹':'›','#8096ad',24)
   }
-  drawArrival()
   const inspected=drag?preview():focus>=0?focus:hover>=0?hover:placed
   if(inspected>=0&&(s['kind'+inspected]||s['buy'+inspected]))drawRange(inspected)
   pads.forEach((p,i)=>{
@@ -492,6 +493,7 @@ function draw(){
   })
   // Keep beams above every build site, with enemy health readable on top.
   // Shot neurons identify the struck cells before the movement step.
+  drawArrival()
   if(phase<0.65&&s.clock){
     c.globalAlpha=1-phase/0.65
     for(const [i,j] of beams){
@@ -511,10 +513,7 @@ function draw(){
    const ink=lane?coral:s.event===10?mint:gold
    dot(x,y,15,ink)
    if(lane)label(x,y-20,'»',coral,17)
-   if(s['shield'+i]||s.signal){
-     c.strokeStyle=s.signal?'#c2cbd4':inks[0];c.lineWidth=3
-     c.beginPath();c.arc(x,y,18,0,Math.PI*2);c.stroke()
-   }
+   enemyMark(x,y,s.event,s['shield'+i])
    label(x,y,hp,'#091320',hp>=1000?10:hp>=100?12:15)
  })
 }
@@ -638,14 +637,13 @@ function frame(now){
      s=result.value
      document.querySelector('main').inert=false
      finishInput('step',before,false)
-   }else showThinking()
+   }
    requestAnimationFrame(frame)
    return
  }
  if(previewStart!==null&&!reducedMotion.matches&&!document.hidden&&now-lastPaint>32){
    lastPaint=now
    previewTime=(now-previewStart)/160
-   if(previewTime>23)setRoadPreview(false)
    if(!drag)draw()
  }
  if(auto&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
@@ -681,7 +679,7 @@ function describeOrder(action,state){
  }
 function setupObservatory(){
  const lab=$('lab'),timeline=$('timeline'),policy=$('policy'),replacement=$('replacement')
- let tape,human,other,interval,difference
+ let tape,films,human,other,interval,difference
  function options(state){
    const list=[]
    pads.forEach((_,i)=>{
@@ -699,6 +697,11 @@ function setupObservatory(){
    clearInterval(interval);interval=null
    $('watch').textContent='Replay'
  }
+ function replayEnemy(v,i,x,y,lane,r){
+   const shape=v.signal?'<path d="M-33 0L-17 -29H17L33 0L17 29H-17Z" stroke="#e0eaff" stroke-width="7" fill="none"/>':
+     v['shield'+i]?'<circle r="30" stroke="'+inks[0]+'" stroke-width="7" fill="none"/>':''
+   return '<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="'+(lane?coral:gold)+'"/>'+shape+'</g>'
+ }
  function board(id,title,frames,index){
    const j=Math.min(index,frames.length-1),{state:v,spent,action}=frames[j]
    const path=routes[v.route]
@@ -711,7 +714,7 @@ function setupObservatory(){
    slots.forEach(({pos,lane},i)=>{
      if(v['h'+i]&&path[pos]){
        const [x,y]=at(path[pos])
-       svg+='<circle cx="'+x+'" cy="'+(y+(lane?-11:11))+'" r="16" fill="'+(lane?coral:gold)+'"/>'
+       svg+=replayEnemy(v,i,x,y+(lane?-11:11),lane,16)
      }
    })
    const prior=frames[Math.max(0,j-1)].state
@@ -735,7 +738,7 @@ function setupObservatory(){
    const trial=policy.value.startsWith('trial')?Number(policy.value.slice(5)):-1
    if(trial>=0){
      const start=recorded[0].state
-     other=[recorded[0],...tape.futures[trial].frames.map(frame=>({
+     other=[recorded[0],...films[trial].frames.map(frame=>({
        ...frame,state:{...start,...frame.state}
      }))]
    }else other=archive.replay(tape,edit)
@@ -755,7 +758,7 @@ function setupObservatory(){
      else if(human[i].action==='step'&&other[i].action!=='step')wait(human,i)
    }
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
-   if(trial>=0&&trial+1!==recorded[0].state.formation)difference=1
+   if(trial>=0&&trial+1!==(recorded[0].state.formation||2))difference=1
    $('diverge').disabled=difference<0
    $('assumption').textContent=trial>=0?
      'Your recorded wave vs '+model.formations[trial]+' with your starting towers and no new purchases.':
@@ -788,10 +791,17 @@ function setupObservatory(){
  function showFutures(v){
    const cards=$('futures')
    cards.replaceChildren()
-   $('futurePanel').hidden=!tape.futures?.length
-   if($('futurePanel').hidden)return
+   films=tape.futures||probeFilms(tape.start)
+   const rules=[...new Set(recorded.map(f=>f.state.event).filter(id=>symbols[id]))]
+   $('replayRules').textContent=rules.map(ruleText).join(' → ')
+   $('futurePanel').hidden=false
+   $('futuresTitle').textContent=tape.futures?'Formation cards · Iris’s recorded trials':'Formation cards · What if?'
+   $('formationSource').textContent=(tape.futures?
+     'Iris tested these before you shopped. ':
+     'This was a regular wave. These alternatives were simulated here, after play. ')+
+     'All three use your starting towers with no new purchases.'
    const road=routes[v.route].map(p=>at(p).join(',')).join(' ')
-   tape.futures.forEach(({frames},k)=>{
+   films.forEach(({frames},k)=>{
      const name=model.formations[k],chosen=k+1===v.formation
      const button=document.createElement('button')
      const densest=frames.reduce((a,b)=>Object.keys(a.state).length>=Object.keys(b.state).length?a:b)
@@ -802,10 +812,10 @@ function setupObservatory(){
      slots.forEach(({pos,lane},i)=>{
        if(!densest.state['h'+i])return
        const [x,y]=at(routes[v.route][pos])
-       svg+='<circle cx="'+x+'" cy="'+(y+(lane?-12:12))+'" r="23" fill="'+(lane?coral:gold)+'"/>'
+       svg+=replayEnemy(densest.state,i,x,y+(lane?-12:12),lane,23)
      })
      button.innerHTML='<b>'+name+'</b><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
-       '<small>'+v['hp'+k]+' HP · '+frames.at(-1).state.life+' lives</small><em>'+(chosen?'◆ Selected':'▷ Watch')+'</em>'
+       '<small>Every '+model.spacing[k]+' ticks<br>'+frames[0].state.maxHP+' HP each<br>'+frames.at(-1).state.life+' lives left</small><em>'+(chosen?'◆ Iris chose':!v.formation&&k===1?'◆ Scheduled':'▷ Watch')+'</em>'
      button.onclick=()=>{
        policy.value='trial'+k
        selectOrder()
@@ -814,7 +824,7 @@ function setupObservatory(){
      policy.add(new Option(name+' · Hold board','trial'+k))
      cards.append(button)
    })
-   policy.value='trial'+(v.formation-1)
+   if(v.formation)policy.value='trial'+(v.formation-1)
  }
  function inspectDirector(v){
    $('trials').hidden=!v.formation
@@ -902,10 +912,11 @@ function setupObservatory(){
    archive.records.forEach((r,i)=>{
      const v=r.start.state
      const read=k=>v[model.keys.indexOf(k)]
-     history.add(new Option('Wave '+(1+read('millions')*1e6+read('thousands')*1e3+read('units')),i))
+     history.add(new Option('Wave '+(1+read('millions')*1e6+read('thousands')*1e3+read('units'))+(r.futures?' · Iris trials':''),i))
    })
    lab.showModal()
    loadWave()
+   lab.scrollTop=0
  }
  $('reviewTrials').onclick=()=>$('observe').click()
  $('historyWave').onchange=loadWave

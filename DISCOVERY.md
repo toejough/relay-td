@@ -44,11 +44,16 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
-Iris appears after the opening wave. During combat the outer lights show occupied road sections. The inner lights reflect discovery candidate activations, pressure and familiarity. During planning the display switches to one spoke per trial. The game waits for the same bounded set of trials on every device and paints progress between them. Open **Meet Iris** for this run’s formation counts and the active profile’s three frozen biases.
+After the opening wave, the panel distinguishes the standard schedule from a formation Iris chose. It shows arrival spacing and the health difference from Regular. Open **How Iris picks a formation** for trial counts, surviving purchase options, formation history and profile biases.
 
-The first formation preview appears before wave 6 on default Hard or Extreme and before wave 7 on Easy or Normal. Hollow markers show the opening arrival pattern on the road using recorded spawn times and lanes. The preview illustrates spacing without showing predicted hits or casualties. Replay it with **Preview**. With reduced motion enabled it starts hidden and the button displays a still.
+The road preview loops between waves until you choose **Hide preview**. The browser remembers that preference when local storage is available. Reduced motion shows a still. Dragging and live combat temporarily hide it. Hollow markers illustrate entry times and lanes from a no-purchase simulation. They show the rule at arrival, without forecasting hits or casualties. Extreme can change rules during combat.
 
-After a directed wave, **Watch Iris’s three trials** opens the Observatory. Each card shows a busy moment and the ending lives from a real simulation with the towers you had before shopping. Tap any card to play it alongside the recorded match. If you bought a tower and selected a different formation, both changes can affect the outcome. Compare the three no-purchase cards with one another to isolate formation differences. The purchase trials remain available as scores in the table.
+A new discovery can leave an earlier temporary rule active. The rule stays visible with its source wave until replaced. The white hexagon means Armor. Each tick it subtracts three from the combined incoming damage per enemy, down to zero. Two hits of five on the same tick deal seven together. A Phase ring instead disappears when it absorbs the first damaging volley. Menders carry a plus and Pack enemies carry a linked loop.
+
+After **any** completed wave, tap **Observatory · Compare formations**. The three cards show arrival gaps, starting HP and lives left with the towers in place before shopping. Tap one to replay it alongside your recorded match. Changes in purchases and formation can both affect the result. Compare the three cards with each other to isolate formation effects.
+
+- **Iris’s recorded trials** come from the decision before shopping. Look for **Iris trials** in the wave selector. The purchase trials are available as scores in the table.
+- **What if?** cards run the same three no-purchase branches on an isolated copy of the saved starting board when you open a standard wave. Regular matches the schedule. These comparisons never influence Iris or the live game.
 
 Open **Director settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentler formations favor Spaced and surviving without another purchase. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 

@@ -11,11 +11,11 @@ const discoveries=[
  ['Salvage','Select a tower to sell it between waves. The panel shows its refund.'],
  ['Construction windows','New sites rotate between waves. Existing towers stay in place.'],
  ['Core repair','Between waves, spend 120 gold to restore one life, up to six.'],
- ['Armor','Incoming enemies block 3 damage from each volley.'],
+ ['Armor','Each enemy blocks 3 from the combined damage each tick. A total of 10 deals 7.'],
  ['Menders','Wounded enemies recover up to 2 HP each tick.'],
  ['Phase','New enemies absorb their first damaging volley.'],
  ['Cutoff','The route turns earlier, bypassing the top right corner.'],
- ['Pack','Enemies with a neighbor within two path cells recover up to 4 damage per hit.'],
+ ['Pack','Survivors within two cells of another enemy recover up to 4 HP lost that tick.'],
  ['Gold rush','Kills pay double gold.']
 ]
 const branches=[
@@ -544,8 +544,6 @@ const learning=compileLearning()
 // Read-only taps for the canvas. These addresses never feed back into play.
 const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
-  groups:experiments.map((token,j)=>[ids[token],Math.floor(j/5)]),
-  activity:[...candidates,pressure,out.familiar],
   launch:spawn,runner:swift
 }
 const model={schema:1,display,formations,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}

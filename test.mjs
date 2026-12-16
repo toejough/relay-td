@@ -276,6 +276,26 @@ console.log('Passed cooldown and strength readouts')
  console.log('Fresh and learned discoveries, apprentice imitation and snapshot isolation passed')
 }
 
+// Early-wave Observatory probes must neither commit an order nor change
+// plastic weights. Regular must reproduce the real no-purchase wave.
+{
+ const f=fixture({count:6,maxHP:30,event:9,signal:3,t12:1,kind12:1})
+ const before=f.snapshot(),writes=f.weights(),hp=[],life=[]
+ const read=(x,key)=>x[model.tokens.length+model.keys.indexOf(key)]
+ f.examine(model.display.holds,(branch,x)=>{
+   hp.push(read(x,'maxHP'))
+   return v=>{life[model.display.holds.indexOf(branch)]=read(v,'life')}
+ })
+ assert.deepEqual(hp,[18,30,34])
+ assert.deepEqual(f.snapshot(),before)
+ assert.deepEqual(f.weights(),writes)
+ assert.throws(()=>f.examine([0]),/Invalid probe/)
+ let v=f('launch')
+ while(v.clock&&!v.lost)v=f('step')
+ assert.equal(life[1],v.life)
+}
+
+
 // Every offered response in the winning column must reproduce its private
 // forecast when played for real. Shopping cannot revise a committed wave.
 for(const mode of [0,1,2,3]){
