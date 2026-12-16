@@ -8,7 +8,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **Priority for the next experiments.** Pair a deterministic runtime snapshot with a one-wave replay ([phases 1.5a and 2a](#roadmap)). Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
 
-**For a fresh session** read the commitments below, [what ships today](DISCOVERY.md) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
+**For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
 ## Commitments and the reasons behind them
 
@@ -205,9 +205,97 @@ The goal is to move from selecting named abilities to combining operations and e
 
 Other probes include consecutive hits building momentum, idle cycles charging bursts, neighboring towers synchronizing, and marks passing to nearby targets on death. Require a finite energy or activation budget, deterministic simultaneous resolution, bounded feedback and a readable preview. Preserve ancestry so a surprising behavior can be reproduced and explained.
 
+## Parallel research tracks
+
+The [roadmap](#roadmap) orders the work. These tracks preserve the questions that span multiple releases. A milestone can advance several tracks. The phase references below are planned checkpoints, not claims of completion.
+
+| Track | Question to keep asking | Checkpoints |
+| --- | --- | --- |
+| A · Neural infrastructure | Can the same portable model reproduce a decision across devices and backends within a fixed computation budget? | 1.5a–d, 2a, 6 |
+| B · Player intelligence | What opportunities did the human see, what did they choose and how well can a defender model their response? | 2a–c, 2d |
+| C · Experience design | Can the director pair threats with opportunities so adaptation pays without prescribing a solution? | 2a, 2d, 3a, 5a–c |
+| D · Evolution | Which populations produce diverse, robust strategies worth inheriting? | 2c, 3b, 6, 7 |
+| E · Entity intelligence | When do memory, growth, communication and topology justify their cost? | 4a–c, 5a |
+| F · World generation | How do ecology, geography, placement, resources and objectives change viable strategies? | 2d, 4b–c, 5a–c |
+| G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d, 3a–b, 4a–c, 7 |
+| H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d and every playable milestone |
+
+### Player model and adaptive director
+
+Start with an observation record before inferring preferences. For each decision, preserve the visible forecast, unlocked and affordable tools, valid sites, cash, time available, previous strategy, chosen action or wait, and outcome. Track exposure and response latency. A player who never had a realistic opportunity to relocate supplies little evidence about willingness to relocate. Validate predictions against later choices. Keep uncertainty visible and inferred preferences separate from demonstrated effectiveness.
+
+In 2d, connect these estimates to the [director experiment](#a-testable-director-experiment). Compare pairs of threats and opportunity sets against continuing and responsive policies. Inspect whether multiple affordable responses work. Commit before shopping. Retain a safe fallback and log why candidates were rejected. Begin with measurements in replay before allowing the director to change future offers.
+
+Vary one difficulty dimension at a time on matched encounters. Hold tower behavior fixed.
+
+| Dimension | Contrast to test |
+| --- | --- |
+| Physical pressure | Generous margins through tight health and speed budgets |
+| Opportunity quality | Highly relevant bundles through uniform legal sampling |
+| Discovery cadence | Practice intervals through warned mid-wave introductions |
+| Information | Detailed forecasts through sparse but truthful previews |
+| Construction flexibility | Persistent sites through scarce, expiring sites |
+| Strategic novelty | Familiar combinations through unfamiliar interactions |
+| Opponent adaptation | Slow responses through rapid changes between commitments |
+| Recovery | Frequent repair, salvage or reroll opportunities through scarce recovery |
+
+**Open experiment.** Two people may prefer similar survival odds but different kinds of challenge. Test optional, understandable difficulty profiles against the four presets. Ask about preferences directly. A loss alone gives no reason to infer which dimension someone enjoys.
+
+### Observatory
+
+Build a read-only inspector with replay. Let each new circuit expose its inputs, relevant activations, outputs and model version on demand. Keep these traces out of ordinary play and independent of game decisions.
+
+| Stage | What a person should be able to inspect |
+| --- | --- |
+| 2a–b | Scrub historical states, compare human and shadow actions and locate the first divergence |
+| 2d | Examine candidate threat and tool pairs, their scores, uncertainty, rejected futures and final commitment |
+| 3a–b | Follow population ancestry and mutations. Fork an encounter, intervene on one circuit and compare with an untouched control |
+| 4a–c | Inspect entity memory and capacity, follow signals between peers and test a claimed effect by cutting one connection |
+| 6–7 | Trace a shared behavior back through the components and generations that produced it |
+
+### Playable roles and evolutionary objectives
+
+In the lab, try three human roles on the same encounter. **Architect** places and connects defenses. **Swarm** allocates an attack budget across units, formations and collective abilities. **Director** sets the challenge, available technologies, terrain and evolutionary constraints before play. Preserve the same legality checks for people and policies. Save human-created strategies as challengers for future populations. These are proposed lab controls, with ordinary Discovery remaining the tower defense game.
+
+| Population | Selection question |
+| --- | --- |
+| Attackers | Can they expose weaknesses across unfamiliar defenses within budget? |
+| Defenders | Can they generalize across threats and constrained offers? |
+| Directors | Can they create understandable choices with several viable responses? |
+| Geographers | Do maps reward strategically distinct layouts while remaining traversable? |
+| Technology generators | Do unfamiliar combinations create useful, explainable behavior? |
+
+Record fitness, novelty, behavioral diversity, robustness, computational cost and interpretability separately. Compare selection by fitness alone with quality-diversity search. Archive competitors by observable behavior, such as concentration of spending and frequency of relocation. Preserve representative failures, old rivals and unusual strategies. Test against unfamiliar opponents and held-out seeds. An archive full of weight changes that all play alike is a failure of diversity.
+
+### From upgrades to a growing vocabulary
+
+1. Generate branching upgrades from history, constraints and local context. Show how two identical starters diverged.
+2. Recombine bounded primitives and test for useful interactions across towers and enemy groups.
+3. Let players wire discovered components themselves. Try the [energy harvesting experiment](#a-vocabulary-for-invention).
+4. Search for new circuits autonomously. Compare them with simpler existing mechanisms and test safe termination.
+5. **Research question.** Can a discovered circuit become a reusable primitive? Preserve its ancestry, inputs, outputs and full cost. Ask whether a later generation builds something new with it. Compare against a frozen vocabulary to detect mere renaming or runaway growth.
+
+### Recurring human playtests
+
+At each playable milestone, save the build, seed, relevant decision and what the player could see. Ask for a prediction before revealing the replay. Record the player's account separately from measured outcomes. Include confusing encounters and abandoned runs. Use these questions again after the next change.
+
+| Quality | Evidence to seek |
+| --- | --- |
+| Agency | Which decision did the player believe mattered? Does changing it in a fork affect the outcome? |
+| Comprehension | Can they explain what happened and predict a similar interaction without help? |
+| Discovery | What surprised them, and could they reproduce it deliberately? |
+| Adaptation | Did a change in strategy improve survival against a matched continuation? |
+| Fairness | Was the threat foreseeable and was an affordable response available in time? |
+| Diversity | Did successive runs reward meaningfully different plans? |
+| Replayability | Would they try again voluntarily? What would they change? |
+
+Keep simulation results and human findings side by side. A positive adaptation advantage can coexist with an unreadable encounter. Investigate that disagreement before increasing pressure.
+
 ## Roadmap
 
 **Start with 1.5a and 2a together.** Capture one planning boundary, replay the wave in the reference interpreter, then change one purchase on an isolated copy. Save that encounter as the first correctness and performance benchmark.
+
+**Include three small pieces in that first replay.** Record a [baseline player model](#player-model-and-adaptive-director) of opportunities and choices. Build a minimal [Observatory](#observatory) showing the state and first divergent action. Run one [agency and adaptation check](#recurring-human-playtests) comparing equal starting resources and the same committed wave. Report a single fork as a case study. Estimate adaptation advantage across matched policies and seeds in 2b.
 
 Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside the playable milestones. The first shadow can run in JavaScript before modular execution, workers or WebAssembly are ready. Use its measured cost to prioritize 1.5b–d. Keep interpretability and player agency visible throughout.
 
@@ -218,17 +306,20 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 1.5b | Introduce modular circuits and conditional execution | Compare staged and full evaluation on identical recordings. Demonstrate fewer evaluated rows on idle ticks and enforce bounds on repeated stages |
 | 1.5c | Move simulation into a worker and separate simulation, presentation and deliberation clocks | Vary frame rate and trial completion order. Confirm identical decisions, pause behavior and replay while measuring input latency |
 | 1.5d · Benchmark | Test packed weights, batched worlds, integer arithmetic and WebAssembly SIMD against the JavaScript reference | Compare artifact size, peak memory, mobile frame delays and trials per second on the first shadow workload. Require exact replay parity and verified numeric bounds before adopting integer kernels |
-| 2a · Next with 1.5a | Record a human wave and fork one continuation shadow | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
+| 2a · Next with 1.5a | Record choices and opportunities, fork a continuation shadow and inspect the first divergence in the Observatory | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
 | 2b | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
 | 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
-| 3a | Make a single laboratory match playable | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
-| 3b | Scale up to autonomous evolution and a gallery of discoveries | Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
-| 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
-| 4b · Lab | Let placement and formations wire collective brains | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
-| 4c · Playtest | Compose tower and enemy circuits, then introduce understandable discoveries | Players can discover an effective interaction absent from the named catalog. Verify conservation, termination and understandable effects |
-| 5 | Generate geography and environmental mechanics | Routes remain valid. Maps create meaningful trade-offs between coverage and connectivity with multiple viable layouts |
+| 2d | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
+| 3a | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
+| 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
+| 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
+| 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
+| 4c · Playtest | Generate upgrade trees, recombine circuits and test player-directed wiring | Players can discover an effective interaction absent from the named catalog. Verify conservation, termination and understandable effects |
+| 5a | Generate terrain, route changes and placement opportunities including relocation and expansion | Routes remain valid. Maps create meaningful trade-offs between coverage and connectivity with multiple viable layouts |
+| 5b | Generate economies, resource networks, environmental conditions and optional risks | Compare investment, storage and immediate spending. Check for unbounded resource loops and recovery after a setback |
+| 5c | Try alternate objectives and victory conditions in the lab | Compare multiple cores, escorts and timed survival. Players can explain success and failure and change plans accordingly. Preserve endless Discovery |
 | 6 | Share attacker, defender and director lineages | Name, export, import and fork versioned weights. Replay a friend's matchup or challenge either side |
-| 7 · Research | Discover new mechanics and eventually explore changes to learning rules | Replay a novel, useful behavior, explain its ancestry and establish that it survives independent playtests |
+| 7 · Research | Generate circuits autonomously, test [reuse across generations](#from-upgrades-to-a-growing-vocabulary) and eventually explore changes to learning rules | Replay a novel, useful behavior, explain its ancestry and establish that it survives independent playtests |
 
 **Why replay first?** Once an opponent remembers previous matches, a seed alone cannot explain a loss. Record the model and policy versions, starting weights, seed, difficulty, computation budget, tick-indexed inputs and control transfers. Checkpoint the recurrent state and random streams for branching. A scripted defender is enough to test isolation before building the first neural defender. Do not wait for a population of evolved agents to try a playable fork.
 
@@ -236,4 +327,4 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 
 ## Keeping context across sessions
 
-When direction changes, record the decision, its reason, and what evidence would change it. Keep shipped behavior in [DISCOVERY.md](DISCOVERY.md), update this roadmap when priorities change, and keep [README.md](README.md) short. Preserve the distinction between a player request, an agreed principle and a proposed experiment. If code and intent diverge, describe both before deciding which to change.
+When resuming, identify the next numbered milestone and relevant [parallel tracks](#parallel-research-tracks). When work lands, update both where needed and link the evidence or record the open question. When direction changes, record the decision, its reason, and what evidence would change it. Keep shipped behavior in [DISCOVERY.md](DISCOVERY.md), update this roadmap when priorities change, and keep [README.md](README.md) short. Preserve the distinction between a player request, an agreed principle and a proposed experiment. If code and intent diverge, describe both before deciding which to change.

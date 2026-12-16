@@ -2,7 +2,7 @@
 
 Read [README.md](README.md) for the project map and [DISCOVERY.md](DISCOVERY.md) for the current rules. At the start of a fresh or resumed session, read [DESIGN.md](DESIGN.md) for player feedback, architectural intent, open experiments and the roadmap. Check the current code before treating any proposal as implemented.
 
-- For research work, start with the [roadmap](DESIGN.md#roadmap). Preserve the connection between [shadow defenders](DESIGN.md#shadow-defenders) and the [playable lab](DESIGN.md#playable-evolutionary-lab). Both should use the same simulation and replay format.
+- For research work, read the [roadmap](DESIGN.md#roadmap) for build order and the [parallel tracks](DESIGN.md#parallel-research-tracks) for questions that span milestones. Keep both in sync when priorities change. Record human playtest evidence separately from simulations. Preserve the connection between [shadow defenders](DESIGN.md#shadow-defenders) and the [playable lab](DESIGN.md#playable-evolutionary-lab). Both should use the same simulation and replay format.
 - Preserve [placement as neural network design](DESIGN.md#placement-as-neural-network-design). Test local intelligence and communication in isolated lab forks before introducing them to normal play. An adjacency bonus alone does not demonstrate communication.
 - Keep game decisions in the compiled network. Change `compile.mjs` for rules, `cell.js` for generic inference, and `view.js` for display and input. Regenerate `weights.js` with `node compile.mjs` and run `node test.mjs`.
 - Preserve the simple opening. Let players discover useful responses through visible consequences. Keep tower stats consistent across difficulties.
