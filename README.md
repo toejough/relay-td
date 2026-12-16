@@ -14,6 +14,8 @@ Inspired by [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/
 
 ## Where to start
 
+[Design intent and research roadmap](DESIGN.md) explains how Relay could evolve both threats and the tools players use to answer them, and how we could test whether adaptation pays off.
+
 The root contains **Discovery**, the current game. [The gameplay guide](DISCOVERY.md) covers difficulty, upgrades, planning limits and simulation experiments.
 
 | Question | Files |
