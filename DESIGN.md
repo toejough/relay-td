@@ -4,6 +4,8 @@
 
 Relay's long-term direction is a co-evolving neural roguelike. The game evolves threats. The player evolves technology. The director decides how closely the opportunities fit the threats. The interesting moment is when the player sees a relationship, improvises a response, and changes what the opponent tries next.
 
+**Priority for the next experiments.** Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
+
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
 ## Commitments and the reasons behind them
@@ -23,20 +25,22 @@ The model estimates familiarity from actions and outcomes. A clean wave alone ca
 
 ## Target architecture
 
-Four cooperating roles guide the simulation. They can be identifiable parts of one network. Separate models or services are unnecessary.
+Four roles guide the experience. A fifth, the neural defender, can play it. These can be identifiable circuits within one network. The player model estimates what a human tends to do. A defender produces an actual sequence of legal actions. Keep those responsibilities independently testable.
 
 ```text
-                     Player behavior
+ Human decisions --> Player model
+                       /       \
+             Enemy generator   Tool generator
+                       \       /
+                      Game director <--------- trial outcomes
+                            |                        ^
+                      threat + offers                |
+                            v                        |
+ Human or autoplay --> Live simulation          Trial copies <-- Shadow defenders
+                            |                        ^
+                            +--- planning snapshot --+
                             |
-                      Player model
-                       /         \
-             Enemy generator    Tool generator
-                       \         /
-                      Game director <---- trial outcomes
-                            |                   ^
-                     Simulation network --------+
-                            |
-                       HTML canvas
+                         Canvas
 ```
 
 | Role | Question it answers |
@@ -45,9 +49,52 @@ Four cooperating roles guide the simulation. They can be identifiable parts of o
 | Enemy generator | Which formations, relationships, mutations and route changes could challenge this defense within health, speed and complexity budgets? |
 | Tool generator | Which towers, mutations, sites, resources or information could the player legally use? Generate multiple possibilities before ranking them. |
 | Game director | Which pairing creates an understandable decision at this difficulty? Evaluate pressure, response diversity, novelty and agency together. |
+| Neural defender | Given the visible board, available tools and budget, what would I do next? Output an action or wait. Use the same input tokens and legality checks as the human. |
 | Simulation network | What actually happens? Use the same rules for imagined futures and committed play. Isolate trial state, random streams, rewards and mutable weights. |
 
 Fixed weights protect fundamental rules, costs, bounds and permitted writes. Recurrent state holds the world. Generated weights could express particular towers, enemies and terrain. Plastic weights could retain experience. A hypernetwork that emits bounded circuits is a research option. Keep the opponent's long-term memory separate from temporary match advantages.
+
+## Shadow defenders
+
+**The question is what would have happened if the player had kept doing what worked before.** A player who loses two lives after changing tactics may have saved a doomed run. A perfect wave might have required no adaptation. The director needs evidence about that difference before using performance to adjust pressure.
+
+Start with one quiet observer. At a planning decision, record the defender's proposed action without executing it. To estimate an outcome, fork the snapshot and let the defender make subsequent decisions from its own evolving board. Feeding later human board states into a diverged run would invalidate the comparison.
+
+| Defender | What it tests |
+| --- | --- |
+| Continuation | Freeze the player's estimated preferences before a new threat appears. Keep buying in that style while respecting legal moves. Until imitation works, label a fixed policy as a proxy. |
+| Adaptive | Give the same policy access to the new visible evidence. Keep its actions, resources and computation budget matched to the baseline. |
+| Specialist | Try thrift, concentrated fire, distributed coverage or experimental synergies to explore other viable responses. |
+| Apprentice | With opt-in local history, learn a player's style and test whether it predicts choices on unseen runs. Keep this lineage separate from the opponent. |
+
+**First comparison.** Save the state before shopping, including the committed threat, offers, resources, clock, random streams and writable weights. Replay the human and the continuation policy through the same wave. Give both the same information and opportunities to act. Record lives lost, leaks, spending and remaining resources. Keep the threat and external random events matched even when action counts differ. Separate longer experiments in which the opponent is allowed to respond.
+
+For example, from six lives, a human finishing with four while continuation loses all six suggests a valuable response. An adaptive shadow finishing with five suggests another viable line. These are illustrative outcomes. The human's edge over continuation and the gap between two controlled policies answer different questions. Neither establishes human understanding from a single wave.
+
+**Guardrails.** In normal play, show no preferred move. Shadows get no hidden future state. Run them silently for measurement first. With identical human inputs and learning disabled, switching observers on or off must leave the live replay identical, including random draws and weight writes. Only consider feeding aggregate evidence back into later planning after comparisons hold up across seeds. Never use a shadow's winning move to punish the player who found it.
+
+## Playable evolutionary lab
+
+**The lab is a game mode in its own right.** Imagine watching a defender survive for seventeen waves, pausing at its first breach, taking control just before it spent its last gold, then racing the original replay with a different purchase. Save the fork and its parents. A striking result from overnight simulations should open at the exact decision that made it interesting.
+
+| Mode | Who acts |
+| --- | --- |
+| Human / shadow | The human controls the live board. Optional defenders run privately. |
+| Autoplay / takeover | A neural defender plays. Human input takes priority at a recorded decision boundary. Hand control back without resetting the world. |
+| Spectator / fork | Watch attacker, defender and director interact. Pause, step, rewind via replay, branch and compare. Later try taking the attacker's side within its original budget. |
+| Apprentice | Play against or alongside a local strategic descendant trained on your decisions. |
+
+Use the same simulation and recording format for headless runs and interactive play. Keep independent lineages for attackers seeking weaknesses, defenders seeking robust strategies and directors seeking understandable challenges. Preserve diverse strategies and revealing failures alongside winners. Later add geographers and technology generators. Save the paired competitors, director, seed, generation, ancestry and model versions so a friend can replay or fork the encounter.
+
+**Observatory.** In the lab, connect selected towers and decisions to their activations, proposed actions, changed weights, trial scores and rejected futures. Offer a whole-network pixel view for patterns and a focused trace for explanation. To test a causal claim, fork the same checkpoint, freeze one memory or disable one adaptation, then compare matched outcomes. Label interventions, retain the unmodified control and keep experiments out of live opponent memory.
+
+## Execution and inspiration
+
+Muffin Smithing's [Breakout demo](https://muffinsmithing.com/breakout/app/mobile/?engine=neural-v3-integer&model=inference-loop&autoplay=1) inspired the split between a game and a neural player. Its [steering adapter](https://muffinsmithing.com/breakout/app/inference-loop-player.js) can evaluate a decision while a human retains control. Its [engine](https://muffinsmithing.com/breakout/app/game/neural-engine.js) runs bounded model-defined stages. Relay's extensions are parallel alternative histories, evolving lineages and playable experiments.
+
+- **Conditional computation.** Give active combat, rare discoveries and planning distinct execution schedules. Let model outputs request bounded repetition or extra trials when choices are close. Enforce hard limits in the generic runtime.
+- **Three clocks.** Simulation advances in deterministic ticks. Presentation renders smoothly from snapshots. Deliberation evaluates private worlds. Fix trial order, tie breaks and evaluation counts per decision. Never select whichever trial finishes first. If required work runs late, hold the decision boundary while the UI stays responsive. Device speed must not change an opponent's intelligence.
+- **Measure before optimizing.** Benchmark a dedicated worker, batched worlds, packed weights and integer or SIMD WebAssembly against the JavaScript reference. Check state, actions and writable weights at every tick, including pause, takeover and replay. Track mobile frame delays, memory and trials per second. Keep the simplest backend that meets the budget. See Breakout's [worker](https://muffinsmithing.com/breakout/app/mobile/neural-browser-worker.js) and [presentation layer](https://muffinsmithing.com/breakout/app/mobile/presentation.js).
 
 ## Difficulty has several independent controls
 
@@ -98,14 +145,17 @@ Recommended order, subject to playtest evidence. Keep interpretability and playe
 | Phase | Milestone | Evidence worth keeping |
 | --- | --- | --- |
 | 1 · Active | Refine Discovery and identify the state, outputs and writable rows for each role | First-time players can explain purchases and react to changes without a winning hint |
-| 2 · Proposed next | Deterministic match recordings, then optional persistent local opponents | Record model version, initial opponent weights, seed and tick-indexed inputs. Reproduce state and weight changes exactly. Reset, fork and compare a learned opponent with a fresh one |
-| 3 | Expand paired trials and build a headless evolutionary laboratory | Co-evolve attackers, defenders, directors, geographers and technology generators. Keep diverse discoveries, failed cases and replayable comparisons on held-out seeds |
+| 2a · Next experiment | Record a human wave and fork one continuation shadow | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
+| 2b | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
+| 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
+| 3a | Make a single laboratory match playable | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
+| 3b | Scale up to autonomous evolution and a gallery of discoveries | Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4 | Compose tower and enemy circuits | Players can discover an effective interaction absent from the named catalog. Verify conservation, termination and understandable effects |
 | 5 | Generate geography and environmental mechanics | Routes remain valid and multiple viable construction strategies survive changes |
-| 6 | Share opponent lineages | Name, export, import and fork a small versioned collection of weights. Reproduce a friend's opponent locally |
+| 6 | Share attacker, defender and director lineages | Name, export, import and fork versioned weights. Replay a friend's matchup or challenge either side |
 | 7 · Research | Discover new mechanics and eventually explore changes to learning rules | Replay a novel, useful behavior, explain its ancestry and establish that it survives independent playtests |
 
-**Why replay first?** Once an opponent remembers previous matches, a seed alone cannot explain a loss. Preserve the starting weights before making learning persistent. A useful first experiment is to replay one encounter, change one purchase and inspect the difference. An optional inspector could expose activations, changed connections, rejected futures and lineage without giving tactical hints during play.
+**Why replay first?** Once an opponent remembers previous matches, a seed alone cannot explain a loss. Record the model and policy versions, starting weights, seed, difficulty, computation budget, tick-indexed inputs and control transfers. Checkpoint the recurrent state and random streams for branching. A scripted defender is enough to test isolation before building the first neural defender. Do not wait for a population of evolved agents to try a playable fork.
 
 Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have different capabilities. A stronger shopping script beating Basic alone does not isolate adaptation. Compare equally capable fixed and responsive strategies on matched starts, keep tuning seeds separate, and report survival curves, lives, offer diversity and failure cases. Verify comprehension and enjoyment with people.
 

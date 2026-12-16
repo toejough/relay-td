@@ -2,6 +2,7 @@
 
 Read [README.md](README.md) for the project map and [DISCOVERY.md](DISCOVERY.md) for the current rules. At the start of a fresh or resumed session, read [DESIGN.md](DESIGN.md) for player feedback, architectural intent, open experiments and the roadmap. Check the current code before treating any proposal as implemented.
 
+- For research work, start with the [roadmap](DESIGN.md#roadmap). Preserve the connection between [shadow defenders](DESIGN.md#shadow-defenders) and the [playable lab](DESIGN.md#playable-evolutionary-lab). Both should use the same simulation and replay format.
 - Keep game decisions in the compiled network. Change `compile.mjs` for rules, `cell.js` for generic inference, and `view.js` for display and input. Regenerate `weights.js` with `node compile.mjs` and run `node test.mjs`.
 - Preserve the simple opening. Let players discover useful responses through visible consequences. Keep tower stats consistent across difficulties.
 - For UI work, try touch and mouse placement, cancellation, and a live wave. Keep the static export self-contained. Update `export-site.mjs` if runtime files change.
