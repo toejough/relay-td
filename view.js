@@ -117,8 +117,7 @@ const address=key=>model.tokens.length+model.keys.indexOf(key)
 const slotHP=slots.map((_,i)=>address('h'+i))
 const shields=slots.map((_,i)=>address('shield'+i))
 const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-let planning=null,movies=[],previewStart=null,previewTime=0,lastPaint=0
+let planning=null,movies=[]
 const decisions=[0,0,0]
 function captureTrial(branch,initial,target=movies){
  const k=model.display.holds.indexOf(branch)
@@ -144,21 +143,6 @@ function probeFilms(snapshot,holds=model.display.holds){
  probe.restore(snapshot)
  probe.examine(holds,(branch,x)=>captureTrial(branch,x,films))
  return films
-}
-const previewKey='relay:preview:v1'
-let previewEnabled=true
-try{previewEnabled=localStorage.getItem(previewKey)!=='off'}catch{}
-function setRoadPreview(on){
- previewStart=on?performance.now():null
- previewTime=0
- $('previewRoad').setAttribute('aria-pressed',String(on))
- $('previewRoad').textContent='Preview '+(on?'on':'off')
-}
-$('previewRoad').onclick=()=>{
- previewEnabled=!previewEnabled
- try{localStorage.setItem(previewKey,previewEnabled?'on':'off')}catch{}
- setRoadPreview(previewEnabled)
- draw()
 }
 const symbols={9:'⬡',10:'+',11:'◯',13:'∞'}
 function shortRule(id){
@@ -186,28 +170,6 @@ function enemyMark(x,y,event,shield){
  }
  c.restore()
 }
-function drawArrival(){
- if(previewStart===null||s.clock||drag)return
- const k=(s.formation||2)-1,arrivals=movies[k]?.arrivals
- if(!arrivals?.length)return
- const period=arrivals.at(-1).tick+model.spacing[k]
- const time=(reducedMotion.matches?9:previewTime+6)%period
- c.save()
- for(const {tick,lane,event,shield} of arrivals){
-   // Loop the recorded entrance stream. No predicted shots or casualties.
-   const pos=((time-tick+period)%period)*(lane?2:1)
-   if(pos>=12)continue
-   const j=Math.floor(pos), [a,b]=trackPoint(j,lane),[u,v]=trackPoint(j+1,lane)
-   const x=a+(u-a)*(pos-j),y=b+(v-b)*(pos-j)
-   c.globalAlpha=Math.min(1,(12-pos)/2)
-   const color=lane?coral:gold
-   dot(x,y,14,'#102339')
-   c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.stroke()
-   label(x,y,lane?'»':'›',color,19)
-   enemyMark(x,y,event,shield)
- }
- c.restore()
-}
 const hpRange=v=>String(v.maxHP)+(v.bonusHP?'–'+(v.maxHP+1):'')
 const totalHP=v=>v.maxHP*v.count+v.bonusHP
 const pointsFor=v=>totalHP(v)+v.speedCost+v.gapCost
@@ -232,7 +194,6 @@ function showDirector(completed,count){
  stream.innerHTML=movies[k].arrivals.slice(0,6).map(a=>a.lane?'<i class="fast"></i>':'<i></i>').join('')
  $('portrait').open=false
  $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
- $('previewRoad').hidden=!!s.clock
  $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
  $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')
  const start=movies[k].frames[0].state.life
@@ -282,7 +243,6 @@ function finishInput(t,before,byPilot){
  const completed=archive.record(t,before,s,auto?$('pilotType').value:'human',s.formation?movies:null)
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
  if(completed)trialCount=predict.trials.length
- if(completed||t==='reset'||t==='launch')setRoadPreview(!!completed&&!s.lost&&previewEnabled)
  if(completed||t==='reset')$('rules').open=false
  if(completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
@@ -532,7 +492,6 @@ function draw(){
   })
   // Keep beams above every build site, with enemy health readable on top.
   // Shot neurons identify the struck cells before the movement step.
-  drawArrival()
   if(phase<0.65&&s.clock){
     c.globalAlpha=1-phase/0.65
     for(const [i,j] of beams){
@@ -679,11 +638,6 @@ function frame(now){
    }
    requestAnimationFrame(frame)
    return
- }
- if(previewStart!==null&&!reducedMotion.matches&&!document.hidden&&now-lastPaint>32){
-   lastPaint=now
-   previewTime=(now-previewStart)/160
-   if(!drag)draw()
  }
  if(auto&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
    const action=decide(s)

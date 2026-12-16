@@ -87,12 +87,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #director{position:relative;margin:12px 0 6px;background:linear-gradient(110deg,#12333e,#101f35);border:1px solid #33546a;border-radius:12px}
 #directorName{font:600 14px system-ui;color:#79ead1}
 #portrait{margin:0;padding:0 10px;font-size:13px}
-#portrait summary{line-height:44px;margin-right:85px;white-space:nowrap}
+#portrait summary{line-height:44px;white-space:nowrap}
 #portrait[open]{padding-bottom:8px}
 #stream{display:inline-flex;align-items:center;vertical-align:middle;gap:var(--gap);margin-left:10px}
 #stream i{width:6px;height:6px;border-radius:50%;background:#ffda78}
 #stream i.fast{background:#ff736a;transform:rotate(45deg);border-radius:1px}
-#previewRoad{position:absolute;top:5px;right:6px}
 #rules{margin:5px 0 9px}
 #ruleLabels{font-size:13px;color:#ffd378;line-height:2.2}
 #ruleLabels span{display:inline-block;padding:0 8px;background:#132838;border-radius:7px;margin-right:5px}
@@ -102,11 +101,8 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #tools button{min-width:0;flex:1;text-align:center}
 #tools button span{font-variant-numeric:tabular-nums;text-wrap:balance;line-height:1.4}
 #pilotStatus:empty,#feedback:empty{display:none}
-@media(max-width:360px){#stream{display:none}}
 #verdict{font-size:16px;display:block;margin:4px 0;line-height:1.15}
 #rationale{text-wrap:balance;font-size:12px;color:#c3d7e6;line-height:1.4}
-#previewRoad{font:600 12px system-ui;padding:8px;background:#0c2132;border-color:#477684;color:#82f6de}
-#previewRoad[aria-pressed=true]{background:#174844}
 #waveBudget{font-size:12px;color:#91ead9;margin-top:5px}
 #evidence hr{border:0;border-top:1px solid #355368;margin:4px 0}
 #layoutTest{padding:5px 0;color:#ffda78;font-size:12px}
@@ -150,7 +146,6 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
   <div id="traitBars"></div>
   <p id="memoryLink"></p>
  </details>
- <button id="previewRoad" aria-pressed="false" hidden>Preview</button>
 </section>
 <details id="rules" hidden>
  <summary id="ruleLabels" aria-live="polite"></summary>
@@ -204,5 +199,5 @@ The ring refills between shots. Filters dim towers below either minimum. Basic a
 </dialog>
 
 </main>
-<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=28"></script>
+<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=29"></script>
 </html>

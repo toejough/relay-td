@@ -46,8 +46,6 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 Wave one opens with four enemies at 10 HP, three ticks apart. After every clear, Iris tests the next wave against the towers you finished with. The dots beside Iris sample the first six arrivals. Wider gaps mean slower arrivals. Coral diamonds mark runners. Tap the row for changes in spacing, count and HP since the last wave. The result is frozen before shopping. Tap **Iris** for the lives lost without buying anything in each test.
 
-The road preview loops between waves until you toggle **Preview** off. The browser remembers that preference when local storage is available. Reduced motion shows a still. Dragging and live combat temporarily hide it. Hollow markers illustrate entry times and lanes from a no-purchase simulation. They show the rule at arrival, without forecasting hits or casualties. Extreme can change rules during combat.
-
 A new discovery can leave an earlier temporary rule active. The rule stays visible until replaced. Tap the rule for its source wave and effect. The white hexagon means Armor. Each tick it subtracts three from the combined incoming damage per enemy, down to zero. Two hits of five on the same tick deal seven together. A Phase ring instead disappears when it absorbs the first damaging volley. Menders carry a plus and Pack enemies carry a linked loop.
 
 After **any** completed wave, tap **Observatory**. The three cards show arrival gaps, starting HP and lives left with the towers in place before shopping. Tap one to replay it alongside your recorded match. Changes in purchases and formation can both affect the result. Compare the three cards with each other to isolate formation effects.
