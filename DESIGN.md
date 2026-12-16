@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Priority for the next experiments.** Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
+**Priority for the next experiments.** Pair a deterministic runtime snapshot with a one-wave replay ([phases 1.5a and 2a](#roadmap)). Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -151,6 +151,14 @@ Before ordinary play, test whether someone can predict what connecting or discon
 
 Muffin Smithing's [Breakout demo](https://muffinsmithing.com/breakout/app/mobile/?engine=neural-v3-integer&model=inference-loop&autoplay=1) inspired the split between a game and a neural player. Its [steering adapter](https://muffinsmithing.com/breakout/app/inference-loop-player.js) can evaluate a decision while a human retains control. Its [engine](https://muffinsmithing.com/breakout/app/game/neural-engine.js) runs bounded model-defined stages. Relay's extensions are parallel alternative histories, evolving lineages and playable experiments.
 
+### Neural execution infrastructure
+
+The proposed neural virtual machine keeps [cell.js](cell.js) as a readable JavaScript reference. The compiler emits a versioned artifact containing named circuits, a state schema, allowed weight writes and a bounded execution program. Hash the artifact so a recording identifies the exact model it needs. A generic interpreter can run a stage, follow a model-produced gate, repeat within a limit and commit state. Knowledge of targeting, damage and placement stays in the weights.
+
+For example, a model could run movement on each active tick, evaluate construction only on a purchase attempt and invoke technology generation at a discovery boundary. Skipping a stage must preserve every required state update. Keep the original whole-graph evaluator as a comparison while splitting circuits.
+
+Distinguish the runtime's hard limits from a future gameplay budget. The director could allocate neurons, synapses, memory, communication bandwidth, inference steps and writable connections to individual entities within those limits. This would let a tower grow computationally while keeping a replay's cost predictable.
+
 - **Conditional computation.** Give active combat, rare discoveries and planning distinct execution schedules. Let model outputs request bounded repetition or extra trials when choices are close. Enforce hard limits in the generic runtime.
 - **Three clocks.** Simulation advances in deterministic ticks. Presentation renders smoothly from snapshots. Deliberation evaluates private worlds. Fix trial order, tie breaks and evaluation counts per decision. Never select whichever trial finishes first. If required work runs late, hold the decision boundary while the UI stays responsive. Device speed must not change an opponent's intelligence.
 - **Measure before optimizing.** Benchmark a dedicated worker, batched worlds, packed weights and integer or SIMD WebAssembly against the JavaScript reference. Check state, actions and writable weights at every tick, including pause, takeover and replay. Track mobile frame delays, memory and trials per second. Keep the simplest backend that meets the budget. See Breakout's [worker](https://muffinsmithing.com/breakout/app/mobile/neural-browser-worker.js) and [presentation layer](https://muffinsmithing.com/breakout/app/mobile/presentation.js).
@@ -199,12 +207,18 @@ Other probes include consecutive hits building momentum, idle cycles charging bu
 
 ## Roadmap
 
-Recommended order, subject to playtest evidence. Keep interpretability and player agency visible throughout.
+**Start with 1.5a and 2a together.** Capture one planning boundary, replay the wave in the reference interpreter, then change one purchase on an isolated copy. Save that encounter as the first correctness and performance benchmark.
+
+Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside the playable milestones. The first shadow can run in JavaScript before modular execution, workers or WebAssembly are ready. Use its measured cost to prioritize 1.5b–d. Keep interpretability and player agency visible throughout.
 
 | Phase | Milestone | Evidence worth keeping |
 | --- | --- | --- |
 | 1 · Active | Refine Discovery and identify the state, outputs and writable rows for each role | First-time players can explain purchases and react to changes without a winning hint |
-| 2a · Next experiment | Record a human wave and fork one continuation shadow | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
+| 1.5a · Next with 2a | Define the reference runtime, versioned model and state schemas, and deterministic snapshots | Restore a snapshot into a fresh instance. Match outputs, recurrent state, random streams and writable weights tick by tick. Reject incompatible model hashes |
+| 1.5b | Introduce modular circuits and conditional execution | Compare staged and full evaluation on identical recordings. Demonstrate fewer evaluated rows on idle ticks and enforce bounds on repeated stages |
+| 1.5c | Move simulation into a worker and separate simulation, presentation and deliberation clocks | Vary frame rate and trial completion order. Confirm identical decisions, pause behavior and replay while measuring input latency |
+| 1.5d · Benchmark | Test packed weights, batched worlds, integer arithmetic and WebAssembly SIMD against the JavaScript reference | Compare artifact size, peak memory, mobile frame delays and trials per second on the first shadow workload. Require exact replay parity and verified numeric bounds before adopting integer kernels |
+| 2a · Next with 1.5a | Record a human wave and fork one continuation shadow | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
 | 2b | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
 | 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
 | 3a | Make a single laboratory match playable | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
