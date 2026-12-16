@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Priority for the next experiments.** Pair a deterministic runtime snapshot with a one-wave replay ([phases 1.5a and 2a](#roadmap)). Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
+**Current experiment.** [The Observatory](DISCOVERY.md#observatory) pairs snapshots and one-wave replay with a scripted continuation shadow. Next, compare a neural defender against the baseline and test human takeover ([2b](#roadmap)). The same defender that silently tests an alternative in a human match should be able to play that alternative in the [playable lab](#playable-evolutionary-lab).
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -293,21 +293,21 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
-**Start with 1.5a and 2a together.** Capture one planning boundary, replay the wave in the reference interpreter, then change one purchase on an isolated copy. Save that encounter as the first correctness and performance benchmark.
+**First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, Basic at B2 leaves five lives, C4 leaves six and B1 leaves four. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
 
-**Include three small pieces in that first replay.** Record a [baseline player model](#player-model-and-adaptive-director) of opportunities and choices. Build a minimal [Observatory](#observatory) showing the state and first divergent action. Run one [agency and adaptation check](#recurring-human-playtests) comparing equal starting resources and the same committed wave. Report a single fork as a case study. Estimate adaptation advantage across matched policies and seeds in 2b.
+**Scope of the first replay.** Record a [baseline player model](#player-model-and-adaptive-director) of opportunities and choices. Build a minimal [Observatory](#observatory) showing the state and first divergent action. Run one [agency and adaptation check](#recurring-human-playtests) comparing equal starting resources and the same committed wave. Report a single fork as a case study. Estimate adaptation advantage across matched policies and seeds in 2b.
 
 Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside the playable milestones. The first shadow can run in JavaScript before modular execution, workers or WebAssembly are ready. Use its measured cost to prioritize 1.5b–d. Keep interpretability and player agency visible throughout.
 
 | Phase | Milestone | Evidence worth keeping |
 | --- | --- | --- |
 | 1 · Active | Refine Discovery and identify the state, outputs and writable rows for each role | First-time players can explain purchases and react to changes without a winning hint |
-| 1.5a · Next with 2a | Define the reference runtime, versioned model and state schemas, and deterministic snapshots | Restore a snapshot into a fresh instance. Match outputs, recurrent state, random streams and writable weights tick by tick. Reject incompatible model hashes |
+| 1.5a · Implemented | Define the reference runtime, versioned model and state schemas, and deterministic snapshots | Restore a snapshot into a fresh instance. Match outputs, recurrent state, random streams and writable weights tick by tick. Reject incompatible model hashes |
 | 1.5b | Introduce modular circuits and conditional execution | Compare staged and full evaluation on identical recordings. Demonstrate fewer evaluated rows on idle ticks and enforce bounds on repeated stages |
 | 1.5c | Move simulation into a worker and separate simulation, presentation and deliberation clocks | Vary frame rate and trial completion order. Confirm identical decisions, pause behavior and replay while measuring input latency |
 | 1.5d · Benchmark | Test packed weights, batched worlds, integer arithmetic and WebAssembly SIMD against the JavaScript reference | Compare artifact size, peak memory, mobile frame delays and trials per second on the first shadow workload. Require exact replay parity and verified numeric bounds before adopting integer kernels |
-| 2a · Next with 1.5a | Record choices and opportunities, fork a continuation shadow and inspect the first divergence in the Observatory | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
-| 2b | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
+| 2a · Scripted baseline | Record choices and opportunities, fork a continuation shadow and inspect the first divergence in the Observatory | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
+| 2b · Next experiment | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
 | 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
 | 2d | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 3a | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |

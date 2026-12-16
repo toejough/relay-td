@@ -42,8 +42,107 @@ globalThis.createCell = (model,observe=()=>{})=>{
     }
     forward(v,t)
     observe(v)
-    return Object.fromEntries(keys.map((key,j)=>[key,v[tokens.length+j]]))
+    return infer.state()
   }
   infer.weights=()=>writes.map(({row,column})=>bank[row][column])
+  // Only recurrent state crosses an inference boundary. Writable coefficients
+  // are exact projections of state keys, including after a planning search.
+  infer.state=()=>Object.fromEntries(keys.map((key,j)=>[key,v[tokens.length+j]]))
+  infer.snapshot=()=>({schema:1,hash:model.hash,state:Array.from(v.subarray(tokens.length,base))})
+  infer.restore=snapshot=>{
+    if(model.schema!==1||!model.hash||snapshot.schema!==1||snapshot.hash!==model.hash)
+      throw Error('Incompatible replay model')
+    if(!Array.isArray(snapshot.state)||snapshot.state.length!==keys.length||
+       !snapshot.state.every(x=>Number.isFinite(x)&&Math.fround(x)===x))
+      throw Error('Invalid replay state')
+    v.fill(0)
+    v.set(snapshot.state,tokens.length)
+    sync(v)
+    infer.trials=[]
+    return infer.state()
+  }
   return infer
+}
+
+// An ordered input tape preserves decisions between clock pulses. Private
+// replay cells never invoke the live observer or use its mutable rows.
+globalThis.createReplay=(model,live)=>{
+  const records=[]
+  let current,previous,seed
+  const placement=token=>model.towers.find(t=>token.startsWith(t.name))
+  function record(token,before,after){
+    if(token==='reset'){
+      records.length=0
+      current=previous=seed=null
+      return
+    }
+    if(model.seeds.includes(token))seed=token
+    if(!seed)return
+    if(model.seeds.includes(token)||model.modes.includes(token)){
+      current={start:live.snapshot(),inputs:[],previous,seed}
+      return
+    }
+    current.inputs.push(token)
+    if(placement(token)&&after.cash<before.cash)previous=token
+    if(token==='step'&&(after.lost||!after.clock)){
+      const end=live.snapshot()
+      records.unshift({...current,end})
+      if(records.length>8)records.pop()
+      current={start:end,inputs:[],previous,seed}
+      return true
+    }
+  }
+
+  // A deliberately limited proxy. Repeat the last pre-wave tower once on
+  // the nearest available site. With no history or budget, keep the board.
+  function continuation(start,last){
+    if(!last)return null
+    const tower=placement(last)
+    const [x,y]=model.pads[Number(last.slice(tower.name.length))]
+    let distance=Infinity,choice=null
+    model.pads.forEach(([u,v],i)=>{
+      const d=(x-u)**2+(y-v)**2
+      if(start['buy'+i]&&tower.cost[0]<=start.cash&&d<distance){
+        distance=d
+        choice=tower.name+i
+      }
+    })
+    return choice
+  }
+
+  function replay(tape,edit){
+    const cell=createCell(model)
+    let state=cell.restore(tape.start)
+    const frames=[{state,tick:0,action:'Start',spent:0}]
+    let tick=0,spent=0
+    const proxy=edit==='shadow'
+    const proposed=proxy&&continuation(state,tape.previous)
+    function apply(action){
+      const before=state
+      if(action){
+        state=cell(action)
+        if(state.pending)state=cell('deal')
+      }
+      if(action==='step')tick++
+      else spent+=Math.max(0,before.cash-state.cash)
+      frames.push({state,tick,spent,action:action||'Wait'})
+    }
+    // Preserve alignment by input index. The shadow ignores human orders.
+    // Its own planning decision is made before launch even on an empty tape.
+    for(const [i,input] of tape.inputs.entries()){
+      if(state.lost||(tick&&!state.clock))break
+      if(input==='step'||input==='launch'){
+        if(proxy&&i===0&&proposed)apply(proposed)
+        apply(input)
+      }else if(proxy)apply(i===0?proposed:null)
+      else apply(edit?.index===i?edit.action:input)
+    }
+    // A changed defense may need additional pulses to finish the same wave.
+    if(edit)while(state.clock&&!state.lost&&tick<256)apply('step')
+    if(state.clock&&!state.lost)throw Error('Replay did not finish')
+    if(!edit&&JSON.stringify(cell.snapshot())!==JSON.stringify(tape.end))
+      throw Error('Replay failed to match recorded state')
+    return frames
+  }
+  return {record,records,replay}
 }

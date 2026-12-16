@@ -90,3 +90,95 @@ assert.equal(stats.cd6,2)
 assert.equal(check('step').cd6,1)
 assert.equal(check('step').cd6,0)
 console.log('Passed cooldown and strength readouts')
+
+// Record at the same boundary as the browser, including planning inference.
+// A second, unobserved cell is the control for every live input.
+{
+ const live=createCell(model),control=createCell(model)
+ const archive=createReplay(model,live)
+ let state
+ function send(token){
+   const before=state
+   state=live(token)
+   let baseline=control(token)
+   if(state.pending)state=live('deal')
+   if(baseline.pending)baseline=control('deal')
+   archive.record(token,before,state)
+   assert.deepEqual(state,baseline)
+   assert.deepEqual(live.weights(),control.weights())
+ }
+ for(const token of ['reset','Normal','seed3','Basic12','Basic7'])send(token)
+ const saved=JSON.parse(JSON.stringify(live.snapshot()))
+ const clone=createCell(model)
+ assert.throws(()=>clone.restore({...saved,hash:'other'}),/Incompatible/)
+ assert.throws(()=>clone.restore({...saved,state:[]}),/Invalid/)
+ assert.deepEqual(clone.restore(saved),state)
+ assert.deepEqual(clone.weights(),live.weights())
+ let wrote=false
+ for(let wave=0;wave<10&&!state.lost;wave++){
+   if(state.seen0&&state.cash>=state.price12&&state.price12)send('A12')
+   if(state.cash>=50&&state.buy11)send('Basic11')
+   send('launch')
+   let n=0
+   while(state.clock&&!state.lost){
+     if(++n>140)throw Error('Replay test wave timed out')
+     send('step')
+     if(n===2&&state.clock&&state.cash>=50&&state.buy8)send('Basic8')
+   }
+   const record=JSON.parse(JSON.stringify(archive.records[0]))
+   const frames=archive.replay(record)
+   const fork=createCell(model)
+   fork.restore(record.start)
+   for(const [i,input] of record.inputs.entries()){
+     let v=fork(input)
+     if(v.pending)v=fork('deal')
+     assert.deepEqual(frames[i+1].state,v)
+     const restored=createCell(model)
+     restored.restore(fork.snapshot())
+     assert.deepEqual(restored.weights(),fork.weights())
+     wrote ||= !!v.impact12
+   }
+   const shadow=archive.replay(record,'shadow')
+   assert.deepEqual(shadow[0].state,frames[0].state)
+   assert.deepEqual(archive.replay(record,'shadow').at(-1),shadow.at(-1))
+   if(!wave){
+     assert.equal(shadow.at(-1).spent,0)
+     const alternative=archive.replay(record,{index:0,action:'Basic5'})
+     assert.equal(alternative[1].state.t5,1)
+     assert.equal(alternative[1].state.t12,0)
+     assert.equal(alternative.at(-1).spent,frames.at(-1).spent)
+     assert.equal(archive.replay(record,{index:0,action:''}).at(-1).spent,50)
+   }
+   assert.deepEqual(live.snapshot(),control.snapshot())
+   assert.deepEqual(live.weights(),control.weights())
+ }
+ assert.ok(wrote)
+ assert.ok(archive.records.length<=8)
+ send('reset')
+ assert.equal(archive.records.length,0)
+ console.log('Replay snapshots, writable rows, shadow isolation and purchase forks passed')
+}
+
+// Matched-spending case study. Change only the fifth wave's placement.
+{
+ const f=createCell(model),lab=createReplay(model,f)
+ let state
+ function act(action){
+   const old=state
+   state=f(action)
+   if(state.pending)state=f('deal')
+   lab.record(action,old,state)
+ }
+ for(const token of ['reset','Normal','seed3','Basic12'])act(token)
+ for(let w=1;w<=5;w++){
+   if(w>=3)act('Basic'+(w+1))
+   act('launch')
+   while(state.clock&&!state.lost)act('step')
+ }
+ const tape=lab.records[0]
+ const finals=[undefined,{index:0,action:'Basic17'},{index:0,action:'Basic1'}]
+   .map(edit=>lab.replay(tape,edit).at(-1))
+ assert.deepEqual(finals.map(f=>f.spent),[50,50,50])
+ assert.deepEqual(finals.map(f=>f.state.life),[5,6,4])
+ console.log('Matched wave 5, 50 gold each: B2 5 lives, C4 6 lives, B1 4 lives')
+}

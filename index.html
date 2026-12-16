@@ -52,6 +52,24 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:100;border:1.5px solid;border-radius:50%;background:radial-gradient(transparent 15%,color-mix(in srgb,currentColor 18%,transparent));display:grid;place-items:center}
 #ghost[hidden]{display:none}
 #ghost span{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#152739;border:2px solid;font-size:18px}
+#observe{width:100%;margin-top:14px;color:#88e9da}
+#lab{background:#0c1929;color:#ebf5fc;border:1px solid #34526c;border-radius:18px;width:min(96vw,740px);padding:16px;max-height:94dvh;font-size:14px}
+#lab::backdrop{background:#030a15d9}
+#lab h2{font-size:19px;margin:0}
+#lab p{line-height:1.45;color:#bcd2e5;margin:10px 0}
+#lab select{max-width:100%;min-width:0}
+#lab label{display:grid;gap:5px;margin-top:9px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#pair section{background:#132639;padding:8px;border-radius:11px;min-width:0;font-size:13px}
+#pair strong{color:#68efd0}
+#pair section+section strong{color:#ffd780}
+#pair svg{width:100%;display:block;margin:7px 0;background:#0b1725;border-radius:7px}
+#timeline{width:100%;accent-color:#68efd0;margin:14px 0}
+#lab button{padding:9px 11px}
+#result{color:#87f2d5!important}
+#lab small{line-height:1.5}
+#lab .row{gap:6px}
+@media(max-width:480px){#lab{padding:11px}#pair{gap:5px}#pair section{padding:6px;font-size:12px}}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small>WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
@@ -69,7 +87,23 @@ The ring refills after each shot. Tap a tower for its cooldown in ticks. Filters
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
+<button id="observe" disabled>Observatory · Finish a wave to replay</button>
+<dialog id="lab" aria-labelledby="labTitle">
+  <div class="row"><h2 id="labTitle">Observatory</h2><select id="historyWave" aria-label="Recorded wave"></select><button id="closeLab">Close</button></div>
+  <p id="labInfo"></p>
+  <div id="labBody" hidden>
+    <label>Compare your wave with<select id="policy"></select></label>
+    <label id="forkLabel" hidden>Replace this order with<select id="replacement"></select></label>
+    <p id="assumption"></p>
+    <div id="pair"><section id="actual"></section><section id="alternate"></section></div>
+    <input id="timeline" type="range" min="0" aria-label="Replay position">
+    <div class="row"><button id="watch">Replay</button><button id="diverge">First difference</button><small id="position"></small></div>
+    <p id="result"></p>
+    <details><summary>Decisions and opportunities</summary><div id="choices"></div></details>
+    <small>Private replay · Last eight waves · Reset or reload clears history</small>
+  </div>
+</dialog>
 <aside id="stats"></aside>
 </main>
-<script src="weights.js?v=14"></script><script src="cell.js?v=12"></script><script src="view.js?v=18"></script>
+<script src="weights.js?v=15"></script><script src="cell.js?v=13"></script><script src="view.js?v=19"></script>
 </html>

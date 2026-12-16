@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 const modes=['Easy','Normal','Hard','Extreme']
@@ -369,6 +370,7 @@ const searches=[{action:ids.deal,branches:tests.map(t=>ids[t]),enable:tests.map(
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.map((_,j)=>ids['result'+j])}]
 const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
-const model={coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

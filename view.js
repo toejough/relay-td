@@ -12,6 +12,7 @@ function recharge(i){
  return Math.min(1,elapsed/towers[s['kind'+i]-1].rate)
 }
 const predict=createCell(model,v=>{if(token==='step')beams=shots.filter(([,,j])=>v[j])})
+const archive=createReplay(model,predict)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
 const title=i=>discoveries[i-1]?.[0]
 function action(parent,name,text,handler,disabled=false){
@@ -28,6 +29,10 @@ function send(t){
  const before=s
  s=predict(t)
  if(s.pending)s=predict('deal')
+ archive.record(t,before,s)
+ const available=archive.records.length&&(!s.clock||s.lost)
+ $('observe').disabled=!available
+ $('observe').textContent=available?'Observatory · Replay & compare':'Observatory · Finish a wave to replay'
  if(t==='reset'||t==='launch')placed=-1
  else if(before&&t!=='step'){
    const built=pads.findIndex((_,i)=>!before['t'+i]&&s['t'+i])
@@ -377,3 +382,156 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+
+// Only completed waves enter the Observatory. All rendering uses replay
+// snapshots, never temporary assignments to the live canvas state.
+function setupObservatory(){
+ const lab=$('lab'),timeline=$('timeline'),policy=$('policy'),replacement=$('replacement')
+ let tape,human,other,interval,difference
+ const cellName=i=>String.fromCharCode(65+i%5)+(1+Math.floor(i/5))
+ function order(action,state){
+   const m=/^(Basic|Sniper|Splash|A|B|sell)(\d+)$/.exec(action)
+   if(!m)return ({step:'Tick',launch:'Launch',repair:'Repair'})[action]||action
+   const i=Number(m[2])
+   const name=m[1]==='A'?branches[0][0]:m[1]==='B'?branches[state['branch'+i]-1]?.[0]||'Branch':m[1]
+   return name+' · '+cellName(i)
+ }
+ function options(state){
+   const list=[]
+   pads.forEach((_,i)=>{
+     if(state['buy'+i])towers.forEach((t,k)=>{
+       if((!k||state['seen'+(k+1)])&&state.cash>=t.cost[0])list.push(t.name+i)
+     })
+     if(state.ready&&state.seen0&&state['price'+i]&&state.cash>=state['price'+i]){
+       list.push('A'+i)
+       if(state['branch'+i])list.push('B'+i)
+     }
+   })
+   return list
+ }
+ function stop(){
+   clearInterval(interval);interval=null
+   $('watch').textContent='Replay'
+ }
+ function board(id,title,frames,index){
+   const j=Math.min(index,frames.length-1),{state:v,spent,action}=frames[j]
+   const path=routes[v.route]
+   let svg='<polyline stroke="#425875" fill="none" stroke-width="44" points="'+path.map(p=>at(p).join(',')).join(' ')+'"/>'
+   for(const [i,p] of pads.entries()){
+     const [x,y]=at(p),k=v['kind'+i]-1
+     if(k>=0)svg+='<circle cx="'+x+'" cy="'+y+'" r="29" fill="'+inks[k]+'"/>'
+     if(k>=0||v['buy'+i])svg+='<text x="'+x+'" y="'+(y+10)+'" text-anchor="middle" font-size="31" font-weight="700" fill="'+(k>=0?'#081322':'#91abc4')+'">'+cellName(i)+'</text>'
+   }
+   slots.forEach(({pos,lane},i)=>{
+     if(v['h'+i]&&path[pos]){
+       const [x,y]=at(path[pos])
+       svg+='<circle cx="'+x+'" cy="'+(y+(lane?-11:11))+'" r="16" fill="'+(lane?coral:gold)+'"/>'
+     }
+   })
+   const prior=frames[Math.max(0,j-1)].state
+   const rejected=j>0&&!['step','Wait','launch'].includes(action)&&prior.cash===v.cash&&prior.life===v.life
+   const caption=index>=frames.length?'Finished':order(action,prior)+(rejected?' (blocked)':'')
+   $(id).innerHTML='<strong>'+title+'</strong><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
+     v.life+' lives · '+v.cash+'g<br>'+spent+'g spent<br>'+caption
+ }
+ function show(){
+   const i=Number(timeline.value)
+   board('actual','You',human,i)
+   board('alternate',policy.value==='shadow'?'Shadow':'Your fork',other,i)
+   const frame=human[i]||other[i]
+   $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
+ }
+ function compareReplay(){
+   stop()
+   const shadow=policy.value==='shadow'
+   const edit=shadow?'shadow':{index:Number(policy.value),action:replacement.value}
+   other=archive.replay(tape,edit)
+   // A no-order human wave can have one extra shadow purchase before launch.
+   human=recorded
+   if(shadow&&tape.inputs[0]==='launch'&&other[1].action!=='launch')
+     human=[recorded[0],{...recorded[0],action:'Wait'},...recorded.slice(1)]
+   difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
+   $('diverge').disabled=difference<0
+   $('assumption').textContent=shadow?
+     'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or gold it holds the board.':
+     'Only this order changes. Later orders are retried at the same tick and may become invalid.'
+   timeline.max=Math.max(human.length,other.length)-1
+   timeline.value=timeline.max
+   const a=human.at(-1),b=other.at(-1),delta=a.state.life-b.state.life
+   $('result').textContent='Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
+     'You finished with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
+     (a.spent===b.spent?'Both spent '+a.spent+'g.':'You spent '+a.spent+'g vs '+b.spent+'g.')+
+     ' One wave cannot measure skill.'
+   show()
+ }
+ function selectOrder(){
+   const shadow=policy.value==='shadow'
+   $('forkLabel').hidden=shadow
+   if(!shadow){
+     const i=Number(policy.value),v=recorded[i].state
+     replacement.replaceChildren(new Option('Skip purchase',''))
+     for(const action of options(v))if(action!==tape.inputs[i])replacement.add(new Option(order(action,v),action))
+   }
+   compareReplay()
+ }
+ let recorded
+ function loadWave(){
+   stop()
+   tape=archive.records[Number($('historyWave').value)]
+   recorded=archive.replay(tape)
+   const first=recorded[0].state
+   $('labInfo').textContent=modes[first.mode]+' · '+first.count+' enemies × '+first.maxHP+' HP · Start '+first.life+' lives / '+first.cash+'g'
+   policy.replaceChildren(new Option('Continuation shadow','shadow'))
+   $('choices').replaceChildren()
+   const note=document.createElement('p')
+   note.textContent=tape.previous?'Previous build · '+order(tape.previous,first):'No earlier build in this run.'
+   $('choices').append(note)
+   tape.inputs.forEach((action,i)=>{
+     if(action==='step')return
+     const {state:v,tick}=recorded[i],next=recorded[i+1].state
+     const list=options(v)
+     const label='Tick '+tick+' · '+order(action,v)
+     if(next.cash<v.cash)policy.add(new Option('Change '+label,i))
+     const p=document.createElement('p')
+     const affordable=towers.filter(t=>list.some(a=>a.startsWith(t.name))).map(t=>t.name)
+     p.textContent=label+' · '+v.cash+'g available · '+pads.filter((_,j)=>v['buy'+j]).length+
+       ' open sites · '+(affordable.join(', ')||'No affordable build')+' · '+list.filter(a=>/^[AB]\d/.test(a)).length+' upgrade choices'
+     $('choices').append(p)
+   })
+   selectOrder()
+   $('labBody').hidden=false
+ }
+ $('observe').onclick=()=>{
+   const history=$('historyWave')
+   history.replaceChildren()
+   archive.records.forEach((r,i)=>{
+     const v=r.start.state
+     const read=k=>v[model.keys.indexOf(k)]
+     history.add(new Option('Wave '+(1+read('millions')*1e6+read('thousands')*1e3+read('units')),i))
+   })
+   lab.showModal()
+   loadWave()
+ }
+ $('historyWave').onchange=loadWave
+ policy.onchange=selectOrder
+ replacement.onchange=compareReplay
+ $('closeLab').onclick=()=>lab.close()
+ lab.onclose=()=>{
+   stop()
+   human=other=recorded=tape=null
+   $('labBody').hidden=true
+ }
+ timeline.oninput=()=>{stop();show()}
+ $('diverge').onclick=()=>{stop();timeline.value=difference;show()}
+ $('watch').onclick=()=>{
+   if(interval)return stop()
+   if(timeline.value===timeline.max)timeline.value=0
+   show()
+   $('watch').textContent='Pause'
+   interval=setInterval(()=>{
+     timeline.stepUp();show()
+     if(timeline.value===timeline.max)stop()
+   },170)
+ }
+}
+setupObservatory()
