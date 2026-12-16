@@ -4,6 +4,8 @@
 
 Relay's long-term direction is a co-evolving neural roguelike. The game evolves threats. The player evolves technology. The director decides how closely the opportunities fit the threats. The interesting moment is when the player sees a relationship, improvises a response, and changes what the opponent tries next.
 
+**The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
+
 **Priority for the next experiments.** Build [shadow defenders](#shadow-defenders) and make the [evolutionary lab playable](#playable-evolutionary-lab). The same defender that silently tests an alternative in a human match should be able to play that alternative in front of us. Replay makes the comparison trustworthy. Both features are planned.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
@@ -25,7 +27,7 @@ The model estimates familiarity from actions and outcomes. A clean wave alone ca
 
 ## Target architecture
 
-Four roles guide the experience. A fifth, the neural defender, can play it. These can be identifiable circuits within one network. The player model estimates what a human tends to do. A defender produces an actual sequence of legal actions. Keep those responsibilities independently testable.
+Four roles guide the experience. A fifth, the neural defender, can play it. Within the simulation, individual towers and enemies could also make local decisions. These can be identifiable circuits within one network. The player model estimates what a human tends to do. A defender produces an actual sequence of legal actions. Keep those responsibilities independently testable.
 
 ```text
  Human decisions --> Player model
@@ -50,6 +52,7 @@ Four roles guide the experience. A fifth, the neural defender, can play it. Thes
 | Tool generator | Which towers, mutations, sites, resources or information could the player legally use? Generate multiple possibilities before ranking them. |
 | Game director | Which pairing creates an understandable decision at this difficulty? Evaluate pressure, response diversity, novelty and agency together. |
 | Neural defender | Given the visible board, available tools and budget, what would I do next? Output an action or wait. Use the same input tokens and legality checks as the human. |
+| Entity networks | Given local observations, private history and signals from reachable peers, what should this tower or enemy try on this tick? |
 | Simulation network | What actually happens? Use the same rules for imagined futures and committed play. Isolate trial state, random streams, rewards and mutable weights. |
 
 Fixed weights protect fundamental rules, costs, bounds and permitted writes. Recurrent state holds the world. Generated weights could express particular towers, enemies and terrain. Plastic weights could retain experience. A hypernetwork that emits bounded circuits is a research option. Keep the opponent's long-term memory separate from temporary match advantages.
@@ -87,6 +90,62 @@ For example, from six lives, a human finishing with four while continuation lose
 Use the same simulation and recording format for headless runs and interactive play. Keep independent lineages for attackers seeking weaknesses, defenders seeking robust strategies and directors seeking understandable challenges. Preserve diverse strategies and revealing failures alongside winners. Later add geographers and technology generators. Save the paired competitors, director, seed, generation, ancestry and model versions so a friend can replay or fork the encounter.
 
 **Observatory.** In the lab, connect selected towers and decisions to their activations, proposed actions, changed weights, trial scores and rejected futures. Offer a whole-network pixel view for patterns and a focused trace for explanation. To test a causal claim, fork the same checkpoint, freeze one memory or disable one adaptation, then compare matched outcomes. Label interventions, retain the unmodified control and keep experiments out of live opponent memory.
+
+## Placement as neural network design
+
+**The first moment we want a player to discover.** Two towers cover different bends. A third site offers poor coverage but could connect them. Build there and the rear tower starts reserving shots for runners the front tower will miss. Sell the middle tower and the coordination disappears. Can the player notice why, recreate the effect elsewhere and decide when the lost coverage is worth it?
+
+This example describes a behavior to look for. Hardcoding the middle tower to send a warning would answer a different question. Discovery's existing Resonance bonus adds damage for eligible neighbors. That is a useful control for comparison. It does not demonstrate communication.
+
+### Who decides what
+
+The human or neural defender chooses purchases and placement. The attacker proposes populations. The director sets opportunities and pressure. Inside each side, small recurrent networks turn observations into intentions. The simulation validates and resolves those intentions. The lab can evolve the circuits over many matches while an individual remembers events over a few ticks.
+
+| Entity | Local evidence | Possible decisions within unlocked capabilities |
+| --- | --- | --- |
+| Tower | Enemies in view, recent hits, wasted damage, cooldown, charge, neighbor activity | Rank legal targets, hold a shot, spend energy or transmit a signal |
+| Enemy | Nearby allies, observed fire, incoming damage, distance to the core | Adjust spacing, wait, protect a neighbor, choose a legal branch or transmit a signal |
+
+Begin with a common circuit template and private state for each instance. Preserve the familiar Basic opening. Experiment with new decision abilities as explicit discoveries or upgrades. Keep range, damage, movement limits, cooldowns, costs and information boundaries enforceable by the simulation weights. A brain cannot grant itself an extra action.
+
+### Three meanings of sharing neurons
+
+```text
+   A <------> B <------> C       B connects two otherwise isolated peers
+   A                     C       selling B cuts both links
+```
+
+1. **Communication.** Start with a few bounded, continuous outputs per entity. Neighbors read the previous tick's values. Leave their meaning open. Let evolution find a use for them before assigning labels such as a target claim.
+2. **Shared memory.** A connected group can read and contribute to a limited pool of recurrent cells. Define how simultaneous writes combine and what survives a split or merge. Begin by clearing shared cells on membership changes while retaining private memory. Test other policies separately.
+3. **Neural fusion.** Placement enables actual weighted connections between compatible private circuits. Removing a bridge gates those connections off. Test whether the connected network can accomplish something the same neurons working independently cannot. Manual wiring is a later lab experiment.
+
+Use the model to derive bounded links from position and capability. Read one snapshot, compute intentions and signals, then commit together so iteration order cannot favor a tower. A relay takes time to propagate. Track enemy memory with the moving individual across board slots and clear it on removal. Checkpoint connectivity, delayed signals, shared state and writable weights for isolated forks. Verify identical results when evaluation order changes.
+
+### Intelligence as progression
+
+Keep four mechanisms distinguishable. **Memory** retains activations. **Plasticity** updates designated synapses from experience. **Growth** unlocks neurons, connections or extra inference steps. **Cooperation** changes who can exchange information or compute together. A tower can remember without learning, and a larger network can still make poor decisions.
+
+Try an upgrade choice between more damage and a longer predictive memory at the same price. Start with reactive targeting, then test memory, prediction, communication and specialization separately. Growth can activate dormant capacity under a fixed ceiling. Measure improvement before describing an upgrade as smarter. Show the capability and its cost in ordinary play. Reserve neuron counts for the Observatory.
+
+Budget sensing, processing, memory, plasticity and communication alongside health, speed and defenses. A fragile convoy might spend its allowance on a coordinating member. A scout could pass danger information back, or a group could change spacing to protect vulnerable allies. Can a player disrupt coordination by separating the group? Can the attackers evolve another response? Avoid a universal advantage for clustering or a mandatory relay purchase.
+
+### Experiments in the playable lab
+
+Start with one replayable wave. Fork the same placement and switch only the communication links. Moving a tower also changes coverage, so use a link intervention first. Hold physical stats, opportunities, threat and random events fixed. Compare equally budgeted alternatives on held-out encounters. Keep the failures.
+
+| Test | What would be convincing |
+| --- | --- |
+| Independent brains | A small reactive circuit improves target selection over a fixed policy with identical capabilities |
+| Memory | Preserving history beats clearing it each tick on encounters requiring prediction |
+| Communication | Intact links reduce overkill or leaks compared with muted, delayed or shuffled signals. Repeat across layouts |
+| Growth | Added capacity improves decisions at fixed physical stats. Compare its value per gold against a damage upgrade |
+| Plasticity | Allowing writes beats freezing them with the same starting weights and memory. Test whether specialization transfers |
+| Collective computation | Shared cells or cross-network links beat private circuits with matched total capacity. Cut the bridge, restore it and replay |
+| Co-evolution | Opponents discover responses across generations. Check older and unfamiliar rivals for brittle cycles |
+
+In the **Observatory**, select an entity to see active capacity, private and shared memory, learned connections, neighbors, recent inputs and decisions. Trace a signal through a bridge, mute it and replay the fork. Treat guessed signal meanings as hypotheses. A glowing link alone cannot establish that a message mattered.
+
+Before ordinary play, test whether someone can predict what connecting or disconnecting a site will change. Preview prospective links alongside firing range and show disruptions when a tower is sold. Keep the decision with the player. Avoid highlighting a winning site or exposing hidden enemy intentions.
 
 ## Execution and inspiration
 
@@ -150,8 +209,10 @@ Recommended order, subject to playtest evidence. Keep interpretability and playe
 | 2c | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
 | 3a | Make a single laboratory match playable | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
 | 3b | Scale up to autonomous evolution and a gallery of discoveries | Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
-| 4 | Compose tower and enemy circuits | Players can discover an effective interaction absent from the named catalog. Verify conservation, termination and understandable effects |
-| 5 | Generate geography and environmental mechanics | Routes remain valid and multiple viable construction strategies survive changes |
+| 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
+| 4b · Lab | Let placement and formations wire collective brains | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
+| 4c · Playtest | Compose tower and enemy circuits, then introduce understandable discoveries | Players can discover an effective interaction absent from the named catalog. Verify conservation, termination and understandable effects |
+| 5 | Generate geography and environmental mechanics | Routes remain valid. Maps create meaningful trade-offs between coverage and connectivity with multiple viable layouts |
 | 6 | Share attacker, defender and director lineages | Name, export, import and fork versioned weights. Replay a friend's matchup or challenge either side |
 | 7 · Research | Discover new mechanics and eventually explore changes to learning rules | Replay a novel, useful behavior, explain its ancestry and establish that it survives independent playtests |
 
