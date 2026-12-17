@@ -14,7 +14,7 @@ From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Har
 
 Break the core in as few waves as possible. Echo, the neural defender, builds before you pick a formation. Check the towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
 
-The opening wave has 40 points. Easier settings increase subsequent attack allowances faster. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
+Both roles start with 40 points. The same wave and pressure give Iris and a human attacker the same budget on every difficulty. Strong containment increases pressure and breaches reduce it. The allowance grows smoothly each wave. Difficulty still affects planning, discoveries and available sites. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
 
 ### Custom attackers
 

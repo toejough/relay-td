@@ -332,11 +332,11 @@ for(const [site,choice] of [[12,1],[9,2]]){
    while(state.clock&&!state.lost)act('step')
  }
  const tape=lab.records[0]
- const finals=[undefined,{index:0,action:'Basic17'},{index:0,action:'Basic16'}]
+ const finals=[undefined,{index:0,action:'Basic14'},{index:0,action:'Basic16'}]
    .map(edit=>lab.replay(tape,edit).at(-1))
  assert.deepEqual(finals.map(f=>f.spent),[50,50,50])
- assert.deepEqual(finals.map(f=>f.state.life),[5,5,4])
- console.log('Matched wave 5, 50 gold each: B2 5 lives, C4 5 lives, B4 4 lives')
+ assert.deepEqual(finals.map(f=>f.state.life),[4,5,4])
+ console.log('Matched wave 5, 50 gold each: B2 4 lives, E3 5 lives, B4 4 lives')
 }
 
 // Both policy heads use visible inputs, issue ordinary tokens and share
@@ -782,7 +782,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  console.log('Generated and edited rosters, runner gates, HP allocation and actual arrivals passed')
 }
 
-// Attack mode changes the wave allowance only. A setup token cannot
+// Roles share one wave allowance. A setup token cannot
 // change roles during play. Each lineup gets the same points after Echo
 // commits to its orders, and a fresh reset must restore defense rules.
 {
@@ -810,7 +810,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    f('launch')
    assert.equal(f('assault').invading,0)
  }
- assert.deepEqual(totals,[34,28,25,22])
+ assert.deepEqual(totals,[15,15,15,15])
  console.log('Attacker difficulty, Echo purchases, equal budgets and role reset passed')
 }
 

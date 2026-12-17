@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Victory prediction](#director-victory-prediction) after each wave. Keep it observational. Compare against economy-specific baselines before allowing forecasts to influence resource allocation. The [shared economy](#competitive-equilibrium-and-player-difficulty) remains in the headless lab.
+**Current experiment.** [Victory prediction](#director-victory-prediction) after each wave. Keep it observational. Compare against economy-specific baselines before allowing forecasts to influence resource allocation. Both playable roles and headless matches now use the [shared economy](#shared-economy-in-play).
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -342,7 +342,7 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
-**First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, Basic at B2 leaves five lives, C4 leaves six and B1 leaves four. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
+**First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, the shared economy leaves four lives with Basic at B2, five at E3 and four at B4. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
 
 **Scope of the first replay.** Record a [baseline player model](#player-model-and-adaptive-director) of opportunities and choices. Build a minimal [Observatory](#observatory) showing the state and first divergent action. Run one [agency and adaptation check](#recurring-human-playtests) comparing equal starting resources and the same committed wave. Report a single fork as a case study. Estimate adaptation advantage across matched policies and seeds in 2b.
 
@@ -361,7 +361,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Evaluate wave-one search depth and explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
 | 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
-| 3a.1 · Active lab | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
+| 3a.1 · Shared curve live | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
 | 3a.1b · Forecast in play | Train the director on Iris vs Echo outcomes, withhold entire seeds and compare against role-specific predictions | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
@@ -423,7 +423,7 @@ Check deeper search on matched boards with identical gold and unlocks. Its best 
 
 The player wanted to start on offense without having to build a defense first. Lead with the roles. Keep **?** available wherever Iris or Echo is named. Use a shared explanation in the Observatory. Each side gets a separate recurrent cell, so switching can preserve both runs. Only human defense orders teach the local profile.
 
-Echo shops against the initial forecast and commits before the human selects an attack. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. The attack mode flag changes budget growth in the weights. Difficulty still sets discovery pace. On offense, easier settings also grant more points at a given wave and pressure.
+Echo shops against the initial forecast and commits before the human selects an attack. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. Attack mode changes who chooses the lineup. Both roles use the same allowance at equal wave and pressure. Difficulty still sets discovery pace.
 
 **Initial simulation evidence.** The defense budget left Echo with all six lives after 35 repeated Rush waves in a browser test. With the revised attack allowance, a fresh Echo on Normal seed 0 lost on wave four against repeated Spaced and wave six against Rush. These are examples from one seed. Test for dominant lineups across seeds, learned profiles and difficulty settings before calling this balanced.
 
@@ -479,7 +479,7 @@ The neutral fit on seeds 0–5 chose the middle stepped curve. Iris won 10/16 on
 
 The offline trainer fits 81 parameters in a ten-unit ReLU network from completed self-play matches. Inputs are wave, surviving lives, difficulty, the completed attack's point budget, points relative to wave and distance to the checkpoint. It sees no future purchases or seeds. The compiler emits a piecewise linear sigmoid and stores the side-specific probability in recurrent state. The browser only formats that output. Wave scaling stops at 35, the last fully observed five-wave window. Later estimates are extrapolations.
 
-**Validation.** 288 matches across 32 seeds, 200 training matches and 88 held out. All variants of each seed stay together. Seeds 28–31 extended late validation after the initial test on 26–27. The fitted weights stayed unchanged. Each eligible completed wave is one observation. Repeated observations within a match are correlated. The table reports mean squared probability error (Brier score, lower is better) against the training frequency for the same group.
+**Historical validation before shared play.** 288 matches across 32 seeds, 200 training matches and 88 held out. All variants of each seed stay together. Seeds 28–31 extended late validation after the initial test on 26–27. The fitted weights stayed unchanged. Each eligible completed wave is one observation. Repeated observations within a match are correlated. The table reports mean squared probability error (Brier score, lower is better) against the training frequency for the same group.
 
 | Checkpoint and economy | Test waves | Director | Constant |
 | --- | ---: | ---: | ---: |
@@ -490,3 +490,11 @@ The offline trainer fits 81 parameters in a ten-unit ReLU network from completed
 | Next five after 20, Defender only | 340 | .084 | .085 |
 
 A pooled improvement can hide worse estimates in the shipped economies. All Attacker-economy test matches ended in a breach. No late Attacker examples were available. The reference opponent commits first as Iris in both economic settings. No human matches trained this model. Before using the forecast to steer difficulty, test richer board observations, initiative and opponent diversity. Evaluate reliability by probability band, economy and wave against fresh opponents. Keep the 90/50/10/1 player targets separate from outcome labels. A target must never be an input telling the predictor what to report.
+
+### Shared economy in play
+
+**Decision.** The role flag used to select such different budgets that knowing the environment nearly determined the winner. Retire both curves. Use the smooth middle schedule from the pilot in Defender, Attacker and default self-play. The first wave costs 40. Each cleared wave advances growth, then pressure modifies the next allowance. At equal wave and pressure the budget is identical across roles and difficulties. The final marginal increase of 33 HP per budget unit continues past wave 20 until the existing cap. Tower rules and earned income remain intact. This choice removes the five-wave jumps. The pilot did not establish an optimal growth rate.
+
+**Self-play check.** Reused the 40 smooth pilot matches and added 88 matches on seeds 10–31 up to wave 40. Iris committed first. Across 32 seeds per mode, wave-20 core losses were Easy 19, Normal 20, Hard 21 and Extreme 24. These are bot outcomes. They cannot establish the 90/50/10/1 human targets, especially with a different commitment order in playable Attacker mode.
+
+**Current forecast.** Refit on 80 matches from this curve only and held out 48 by seed. On 792 unresolved test waves before wave 20, Brier error was .2551 versus .2548 for the training frequency. On 70 late observations the rolling forecast scored .2066 versus .2518. Keep it observational. Next, test whether board coverage, savings, investment and forecast damage improve held-out calibration. Compare initiative orders and intelligence budgets before authorizing the director to allocate future resources. Keep one common law in both roles.

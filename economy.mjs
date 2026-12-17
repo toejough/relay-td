@@ -1,4 +1,5 @@
-// Offline compiler inputs. Match neutral attack points over waves 1–20
+export const liveGrowth=[8,16,24,32]
+// Compiler inputs. Match neutral attack points over waves 1–20
 // and the final allowance. Live pressure can still change actual spending.
 export function schedule(rates,smooth=false){
  if(rates.length!==4||rates.some(x=>!Number.isInteger(x)||x<0||x>64))

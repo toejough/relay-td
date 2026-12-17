@@ -35,3 +35,19 @@ for(const smooth of [false,true]){
  }
 }
 console.log('Shared economy, schedule parity and release hash passed')
+
+// Release parity at equal pressure, including the extra count threshold,
+// the continuation past the checkpoint and the endless cap.
+assert.equal(compile(rates,true).hash,model.hash)
+for(const [wave,pressure,hp,count] of [[1,0,13,6],[1,6,25,7],[19,10,396,14],[20,0,409,14],[500,10,3600,14]]){
+ for(const mode of [0,1,2,3])for(const invading of [0,1]){
+   const cell=createCell(model)
+   cell('reset')
+   const snap=cell.snapshot()
+   for(const [key,value] of Object.entries({wave,pressure,mode,invading,clock:120,pace:1000}))
+     snap.state[model.keys.indexOf(key)]=value
+   cell.restore(snap)
+   const end=cell('step')
+   assert.deepEqual([end.pressure,end.maxHP,end.count],[pressure,hp,count])
+ }
+}

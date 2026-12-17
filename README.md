@@ -65,11 +65,10 @@ Run a seeded match from a fresh profile. Arguments are seed (0–63), wave limit
 
 ```sh
 node duel.mjs 0 20
-ECONOMY=attacker node duel.mjs 0 20
 IRIS_CAP=1 ECHO_CAP=1 node duel.mjs 0 20 Hard
 ```
 
-The default uses Defender rules with the full Attacker shopping search. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. The alternate economy switches only the budget during live combat so Iris still plans every wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
+Headless matches use the same smooth resource curve as both playable roles. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
 
 ### Shared economy experiment
 
@@ -82,19 +81,17 @@ JOBS=4 node balance.mjs > /tmp/relay-matches.jsonl
 node balance.mjs --report < /tmp/relay-matches.jsonl
 ```
 
-The four integers are marginal HP factor increases for successive blocks of five cleared waves. [economy.mjs](economy.mjs) fits an optional per-wave quadratic with the same final and cumulative neutral allowance. The sweep fits stepped schedules on seeds 0–5 and checks them on 6–9. The neutral fit minimizes squared error from 50% across difficulties. The two role fits are independent diagnostics of how much assistance might be needed. Four validation matches per mode are too few to certify a win rate. The browser still uses the shipped economy.
+The four integers are marginal HP factor increases for successive blocks of five cleared waves. [economy.mjs](economy.mjs) fits an optional per-wave quadratic with the same final and cumulative neutral allowance. The sweep fits stepped schedules on seeds 0–5 and checks them on 6–9. The neutral fit minimizes squared error from 50% across difficulties. The two role fits are independent diagnostics of how much assistance might be needed. Four validation matches per mode are too few to certify a win rate. The browser uses the smooth middle schedule, with a shared 40-point opening and per-wave pressure feedback.
 
 ### Train the director
 
-The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. To reproduce this experiment, start with the 160 matches from the shared economy sweep above and add both shipped budget curves and longer Defender matches.
+The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. To reproduce the current training set, run the live curve on 32 seeds across all four difficulties. The first ten seeds reuse the smooth pilot conditions.
 
 ```sh
-cp /tmp/relay-matches.jsonl /tmp/director-games.jsonl
-for seed in {10..19}; do
-  ECONOMY=defender node duel.mjs "$seed" 20 >> /tmp/director-games.jsonl
-  ECONOMY=attacker node duel.mjs "$seed" 20 >> /tmp/director-games.jsonl
-done
-for seed in {20..31}; do
+for seed in {0..9}; do
+  node duel.mjs "$seed" 20
+done > /tmp/director-games.jsonl
+for seed in {10..31}; do
   node duel.mjs "$seed" 40 >> /tmp/director-games.jsonl
 done
 node train-director.mjs < /tmp/director-games.jsonl

@@ -2,8 +2,8 @@ import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
-import {schedule} from './economy.mjs'
-export function compile(growth=null,smooth=false){
+import {schedule,liveGrowth} from './economy.mjs'
+export function compile(growth=liveGrowth,smooth=true){
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
  ['Research','Each tower keeps its discoveries and has two upgrade slots.'],
@@ -424,20 +424,8 @@ out.furthest=gate(furthest,no(start))
 const clean=and(eq(wounds,0),no(ge(r(0,distance,['count',-18]),1)))
 const pressure=cap(r(0,'pressure',clean,[wounds,-2]),10)
 out.pressure=pick('pressure',pressure,clear)
-// Headless economy experiment. Both roles use the same headcount and
-// piecewise linear allowance. A stage changes marginal growth only.
-const lab=growth!==null
-const tier=lab?r(2):r(0,one,no(easy),hard,extreme)
-const slope=r(0,['wave',3],[gate('wave',no(easy)),2],[gate('wave',hard),2],gate('wave',extreme))
-// Ramp continuously after the twelfth wave. Settle the next forecast
-// before the player can spend.
-const late=r(-12,'wave')
-const ramp=r(0,[late,5],[gate(late,no(easy)),4],[gate(late,hard),3])
-const defenseBudget=cap(r(8,slope,[pressure,2],ramp),3600)
-// In attack mode the player faces a growing automated defense. Easier
-// settings grant a larger allowance. All lineups still share one budget.
-const assaultBudget=cap(r(8,['wave',12],[gate('wave',easy),12],[gate('wave',normal),6],
- [gate('wave',hard),3],[r(-7,'wave'),28],[pressure,2]),3600)
+// One allowance for both roles. The last marginal rate continues
+// beyond the calibration horizon until the HP cap is reached.
 function sharedBudget(){
  const curve=schedule(growth,smooth)
  const slopes=curve.slice(1).map((x,i)=>x-curve[i])
@@ -447,7 +435,7 @@ function sharedBudget(){
  })
  return cap(r(8,...terms,[pressure,2]),3600)
 }
-const budget=lab?sharedBudget():pick(defenseBudget,assaultBudget,'invading')
+const budget=sharedBudget()
 // Before deal, count and maxHP hold the common budget factors. A solo
 // entrant can hold all 50,400 points, hence the 65,536-unit state mux.
 // Private Iris orders reuse the original factors, including the HP
@@ -579,7 +567,7 @@ profiles.forEach((p,k)=>{
 })
 experiments.forEach((_,j)=>memo('trialScore'+j,'result'+(14+j)))
 sites.forEach((site,j)=>memo('response'+j,gate(r(0,site,[types[j],100]),enabled[j])))
-const headcount=cap(r(3,tier,clampWave('wave'),ge(pressure,6)),14)
+const headcount=cap(r(5,clampWave('wave'),ge(pressure,6)),14)
 for(const key of Object.keys(plans[0])){
  const select=mask=>r(0,...plans.map((plan,k)=>gate(plan[key],mask[k])))
  const next=key==='count'?headcount:key==='maxHP'?budget:zero

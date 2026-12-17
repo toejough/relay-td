@@ -1,25 +1,18 @@
 // Headless Iris vs Echo. One process per seed. Use a fresh profile for every match.
+import {liveGrowth} from './economy.mjs'
 import {compile} from './compile.mjs'
 import './cell.js'
 import assert from 'node:assert/strict'
-const economy=process.env.ECONOMY??'defender'
-assert(['defender','attacker','shared'].includes(economy))
-const smooth=process.env.SMOOTH==='1'
-const growth=process.env.GROWTH
-if(economy==='shared'){
+const economy='shared'
+assert(!process.env.ECONOMY||process.env.ECONOMY===economy,'Role-specific budgets have been retired')
+const growth=process.env.GROWTH??liveGrowth.join(',')
+const smooth=process.env.SMOOTH!=='0'
+if(process.env.GROWTH||process.env.SMOOTH){
  assert(/^\d+(,\d+){3}$/.test(growth),'Set GROWTH to four comma-separated rates')
  globalThis.model=compile(growth.split(',').map(Number),smooth)
 }else await import('./weights.js')
 const [seed='0',limit='20',...settings]=process.argv.slice(2)
 assert(model.seeds[Number(seed)] && Number.isInteger(+limit) && +limit>0)
-// Keep the seeded Iris opening and all planning in Defender mode.
-// Only live combat uses the alternate budget latch. Clear it before deal.
-function budgetLatch(f,on){
- if(economy!=='attacker')return
- const snap=f.snapshot()
- snap.state[model.keys.indexOf('invading')]=Number(on)
- f.restore(snap)
-}
 // Lab only. Silence proposal gates in this process, leaving the live
 // scoring, discovery schedule, combat, and budget rules intact.
 const iris=Number(process.env.IRIS_CAP??4),echo=Number(process.env.ECHO_CAP??4)
@@ -48,11 +41,9 @@ for(const mode of settings.length?settings:model.modes){
    assert(winner<echo)
    policies.push(winner)
    for(const token of orders)assert.equal(f(token).paidOrder,1)
-   budgetLatch(f,true)
    s=f('launch')
    for(let j=0;j<150&&s.clock&&!s.lost;j++)s=f('step')
    assert(s.lost||s.pending)
-   budgetLatch(f,false)
    lives.push(s.life)
    if(s.lost)break
  }
