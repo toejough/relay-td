@@ -38,6 +38,8 @@ try{
        migrated[migrated.length-1]=Number(saved.orders>0)
        saved.weights=migrated
      }
+     // Older Echo profiles learned the specialization class as a whole.
+     if(saved.weights.length===139)saved.weights.splice(138,0,0,0,0,0)
      checkProfile(model,saved.weights)
      for(const metric of ['scored','hits','control']){
        saved[metric]??=0
@@ -295,6 +297,9 @@ function finishInput(t,before,byPilot){
  path=routes[s.route]
  refresh()
 }
+// Put the general unlock beside Impact so new specialties don't move it.
+const cardOrder=[branches[0],branches[4],...branches.slice(1,4)]
+const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
@@ -356,7 +361,7 @@ function refresh(){
  $('banner').hidden=!s.lost
  if(s.lost)$('banner').innerHTML='<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
  $('feedback').textContent=showMessage
- const signature=[focus,selected,s.cash,s.sealed,s.lost,s.seen0,s.seen2,s.seen3,s.seen5,s['t'+focus],s['branch'+focus],s['linked'+focus],s['sellable'+focus]].join('/')
+ const signature=[focus,selected,s.cash,s.sealed,s.lost,s.seen0,s.seen2,s.seen3,s.seen5,s['t'+focus],...branches.map(([name])=>s['offer'+name+focus]),s['linked'+focus],s['sellable'+focus]].join('/')
  if(signature!==lastPanel){panel();lastPanel=signature}
  if(focus>=0&&$('readout')){
    const cd=s['cd'+focus]
@@ -384,7 +389,7 @@ function panel(){
    detail.innerHTML=s.sealed?'':!s.wave&&!pads.some((_,i)=>s['t'+i])?'<p>Drag a tower onto +</p>':''
    return
  }
- const i=focus,k=s['kind'+i]-1,t=towers[k],price=s['price'+i],branch=s['branch'+i]
+ const i=focus,k=s['kind'+i]-1,t=towers[k],price=s['price'+i]
  const effects=['impact','fork','pierce','flak','mint'].flatMap((key,j)=>s[key+i]?
    [j===0?'Impact · +'+6*s[key+i]+' damage':branches[j].join(' · ')]:[])
  if(s['linked'+i])effects.push('Resonance +6')
@@ -393,11 +398,11 @@ function panel(){
    (effects.length?'<p>'+effects.join(' · ')+'</p>':'')
  $('back').onclick=()=>{focus=-1;refresh()}
  if(s.seen0&&price){
-   const reason=['','','Groups in range · '+s['crowd'+i],'Overkill hits · '+s['over'+i],'Runner hits · '+s['fast'+i],'Combat experience'][branch]
-   if(reason)detail.insertAdjacentHTML('beforeend','<details><summary>Why this upgrade?</summary>'+reason+'</details>')
-   for(const j of [1,branch].filter(Boolean)){
-     const [name,text]=branches[j-1]
-     action('actions',name+' · '+price+'g',text,()=>send((j===1?'A':'B')+i),!s.ready||s.cash<price)
+   const slotsLeft=3-s['t'+i]
+   detail.insertAdjacentHTML('beforeend','<details><summary>'+slotsLeft+' upgrade '+(slotsLeft===1?'slot':'slots')+' left</summary>'+
+     'Choices stay until used. Groups unlock Fork, excess damage unlocks Piercing and hitting runners unlocks Flak. Any of these events unlocks Harvest. Splash skips Fork and Piercing.</details>')
+   for(const [name,text] of offers(s,i)){
+     action('actions',name+' · '+price+'g',text,()=>send(name+i),!s.ready||s.cash<price)
    }
  }
  if(s['sellable'+i])action('actions','Sell · +'+s['refund'+i]+'g','Remove this tower',()=>send('sell'+i))
@@ -688,12 +693,11 @@ requestAnimationFrame(frame)
 // Only completed waves enter the Observatory. All rendering uses replay
 // snapshots, never temporary assignments to the live canvas state.
 const cellName=i=>String.fromCharCode(65+i%5)+(1+Math.floor(i/5))
-function describeOrder(action,state){
-   const m=/^(Basic|Sniper|Splash|A|B|sell)(\d+)$/.exec(action)
+function describeOrder(action){
+   const m=/^([A-Za-z]+)(\d+)$/.exec(action)
    if(!m)return ({step:'Tick',launch:'Launch',repair:'Repair'})[action]||action
    const i=Number(m[2])
-   const name=m[1]==='A'?branches[0][0]:m[1]==='B'?branches[state['branch'+i]-1]?.[0]||'Branch':m[1]
-   return name+' · '+cellName(i)
+   return m[1]+' · '+cellName(i)
  }
 function setupObservatory(){
  const lab=$('lab'),timeline=$('timeline'),policy=$('policy'),replacement=$('replacement')
@@ -705,8 +709,7 @@ function setupObservatory(){
        if((!k||state['seen'+(k+1)])&&state.cash>=t.cost[0])list.push(t.name+i)
      })
      if(state.ready&&state.seen0&&state['price'+i]&&state.cash>=state['price'+i]){
-       list.push('A'+i)
-       if(state['branch'+i])list.push('B'+i)
+       for(const [name] of offers(state,i))list.push(name+i)
      }
    })
    return list
@@ -923,7 +926,7 @@ function setupObservatory(){
      const p=document.createElement('p')
      const affordable=towers.filter(t=>list.some(a=>a.startsWith(t.name))).map(t=>t.name)
      p.textContent=label+' · '+v.cash+'g available · '+pads.filter((_,j)=>v['buy'+j]).length+
-       ' open sites · '+(affordable.join(', ')||'No affordable build')+' · '+list.filter(a=>/^[AB]\d/.test(a)).length+' upgrade choices'
+       ' open sites · '+(affordable.join(', ')||'No affordable build')+' · '+list.filter(a=>branches.some(([name])=>a.startsWith(name))).length+' upgrade choices'
      $('choices').append(p)
    })
    selectOrder()

@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
- ['Research','Select a tower to choose an upgrade. Its combat history shapes the choices.'],
+ ['Research','Each tower keeps its discoveries and has two upgrade slots.'],
  ['Runners','Fast enemies use the outer track and move two cells per tick.'],
  ['Sniper','Build a long-range tower. It hits one enemy for 25 every three ticks.'],
  ['Splash','Build a tower that deals 12 damage to every enemy in range every two ticks.'],
@@ -20,17 +20,19 @@ const discoveries=[
 ]
 const branches=[
  ['Impact','+6 damage per hit.'],
- ['Fork','Hit a second target in range for half of base damage, rounded down.'],
- ['Piercing','Pass excess base damage to the next target in range.'],
+ ['Fork','Second target takes half base damage, rounded down.'],
+ ['Piercing','Excess base damage hits the next target.'],
  ['Flak','+15 damage against runners.'],
- ['Harvest','Earn 1 gold per volley that hits.']
+ ['Harvest','+1 gold per volley that hits.']
 ]
+const upgradesByName=branches.map(([name])=>name)
+const orderNames=[...towers.map(t=>t.name),...upgradesByName]
 const seeds=Array.from({length:64},(_,i)=>'seed'+i)
 const formations=['Spaced','Regular','Rush']
 const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...towers.map(t=>t.name+i),'sell'+i,'A'+i,'B'+i])]
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i])]
 const keys=['paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
@@ -39,7 +41,7 @@ const keys=['paidOrder','previousFormation','lastType','formation','fallback','p
  ...tests.map((_,j)=>'result'+j),
  ...discoveries.map((_,j)=>'seen'+j),
  ...Array.from({length:16},(_,j)=>['log'+j,'when'+j]).flat(),
- ...pads.flatMap((_,i)=>['kind','t','cd','fast','crowd','over','branch','impact','fork','pierce','flak','mint','refund','open','buy','price','linked','sellable','power','fastPower'].map(k=>k+i)),
+ ...pads.flatMap((_,i)=>['kind','t','cd','fast','crowd','over','preferred',...upgradesByName.map(name=>'offer'+name),'impact','fork','pierce','flak','mint','refund','open','buy','price','linked','sellable','power','fastPower'].map(k=>k+i)),
  ...slots.flatMap((_,j)=>['h'+j,'shield'+j,'max'+j])]
 const coverage=routes.map(()=>pads.map(()=>towers.map(()=>[])))
 let rows=[]
@@ -201,9 +203,8 @@ pads.forEach(([a,b],i)=>{
  const trial=any(...offers.map((o,j)=>and(tests[j],eq(o,i+1))),and(tests[13],eq(offers[0],i+1)))
  const built=[],upgrades=[]
  const upgradesOpen=and(ready,seen(0),no(empty),no(ge(tier,3)))
- const alt=r(0,...branches.map((_,j)=>[eq(key('branch'),j+1),j+1]))
- const branchActive=and('B'+i,ge(alt,1))
- const improve=any('A'+i,branchActive)
+ const chosen=upgradesByName.map(name=>and(name+i,key('offer'+name)))
+ const improve=any(...chosen)
  const hits=[],excess=[],groups=[],fastHits=[],reload=[]
  const linkedPower=link
  const impact=synapse(key('impact'),one),flak=synapse(key('flak'),one)
@@ -268,7 +269,7 @@ pads.forEach(([a,b],i)=>{
    out[key(name)]=resetIfSold(cap(r(0,key(name),mark),999))
  }
  for(const [j,name] of ['impact','fork','pierce','flak','mint'].entries()){
-   const take=j===0?'A'+i:and(branchActive,eq(alt,j+1))
+   const take=chosen[j]
    out[key(name)]=resetIfSold(r(0,key(name),and(up,take)))
  }
  // Missing flak history never unlocks it. Keep Splash on single-volley
@@ -281,8 +282,13 @@ pads.forEach(([a,b],i)=>{
    and(any(out[key('over')],out[key('fast')],out[key('crowd')]),no(out[key('mint')]))
  ]
  const scores=options.map((ok,j)=>gate(r([2,3,5,1][j],...[['crowd'],['over'],['fast'],[]][j].map(z=>out[key(z)])),ok))
- const branch=gate(r(0,...argmax(scores).map((x,j)=>[x,j+2])),any(...options))
- out[key('branch')]=branch
+ // History only grows until sale. Publish every eligible upgrade,
+ // independently of cash or the defender's preferred specialization.
+ const room=and(ge(out[tier],1),no(ge(out[tier],3)))
+ upgradesByName.forEach((name,j)=>{
+   out[key('offer'+name)]=and(room,j===0?one:options[j-1])
+ })
+ out[key('preferred')]=gate(r(0,...argmax(scores).map((x,j)=>[x,j+2])),any(...options))
  // Financial readouts for the renderer are generated from the new board.
  const after=towers.map((_,k)=>eq(out[kind],k+1))
  out[key('price')]=r(0,...towers.flatMap((t,k)=>[1,2].map(j=>[and(after[k],eq(out[tier],j)),t.cost[j]])))
@@ -524,16 +530,18 @@ function compileDefender(){
  const routesNow=routes.map((_,i)=>eq('route',i))
  const candidates=[]
  const context=playerContext()
- const preference=Array.from({length:5+pads.length*2+context.length*7},()=>r(0))
+ const specialtyOffset=5+pads.length*2+context.length*7
+ const preference=Array.from({length:specialtyOffset+upgradesByName.length-1},()=>r(0))
  const conditional=Array.from({length:7},(_,k)=>r(0,...context.map((flag,j)=>
    gate(preference[5+pads.length+j*7+k],flag))))
  // Opening sites decay only when the player chooses another opening.
  const opening=pads.map((_,i)=>gate(preference[5+pads.length+context.length*7+i],context[0]))
  function offer(token,legal,score,...bonuses){
-   const match=/^(Basic|Sniper|Splash|A|B)(\d+)$/.exec(token)
-   const type=match?[...towers.map(t=>t.name),'A','B'].indexOf(match[1]):token==='launch'?5:6
+   const match=/^([A-Za-z]+)(\d+)$/.exec(token)
+   const type=match?Math.min(4,orderNames.indexOf(match[1])):token==='launch'?5:6
    const prior=r(0,score,...bonuses)
    const personal=match?[[preference[type],9],[preference[5+Number(match[2])],16],[opening[Number(match[2])],20]]:[]
+   if(type===4)personal.push([preference[specialtyOffset+upgradesByName.indexOf(match[1])-1],12])
    const echo=r(0,prior,...personal,[conditional[type],type===5?9:4])
    candidates.push({action:r(ids[token]),legal,steady:gate(score,legal),echo:gate(echo,legal),
      responsive:gate(prior,legal)})
@@ -551,12 +559,14 @@ function compileDefender(){
        [[pack,45],[rush,30]]]
      offer(t.name+i,legal,score,...bonuses[k])
    })
-   const price='price'+i, branch='branch'+i
+   const price='price'+i, preferred='preferred'+i
    const canUpgrade=and(planning,'seen0',ge(price,1),ge(r(1,'cash',n(price)),1))
    const reachOwned=r(0,...reach.map((v,k)=>gate(v,eq('kind'+i,k+1))))
-   offer('A'+i,canUpgrade,r(18,[reachOwned,4]),[armored,20])
-   offer('B'+i,and(canUpgrade,ge(branch,2)),r(20,[reachOwned,4]),
-     [and(eq(branch,2),rush),35],[eq(branch,4),25],[and(eq(branch,3),pack),20])
+   const extra=[[armored,20],[rush,35],[pack,20],[ge('runners',1),25],[one,0]]
+   upgradesByName.forEach((name,j)=>{
+     const score=r(j?16:18,[reachOwned,4],[eq(preferred,j+1),4])
+     offer(name+i,and(canUpgrade,'offer'+name+i),score,extra[j])
+   })
  })
  // A linear-size tournament. Ties favor the first legal token.
  const decisions={}
@@ -579,8 +589,10 @@ const defender=compileDefender()
 function compileLearning(){
  const gameRows=rows
  rows=[]
- const names=[...towers.map(t=>t.name),'A','B']
- const types=names.map(name=>any(...pads.map((_,i)=>name+i)))
+ const names=orderNames
+ const orders=names.map(name=>any(...pads.map((_,i)=>name+i)))
+ const specialties=orders.slice(4)
+ const types=[...orders.slice(0,4),any(...specialties)]
  const sites=pads.map((_,i)=>any(...names.map(name=>name+i)))
  const build=any(...types.slice(0,3))
  const update=any(...types)
@@ -599,6 +611,7 @@ function compileLearning(){
    ...sites.map(signal=>learn(signal,update,4)),
    ...context.flatMap(flag=>classes.map(signal=>learn(and(flag,signal),and(flag,observed),2))),
    ...sites.map(site=>learn(and(context[0],site),and(context[0],update),3)),
+   ...specialties.map(signal=>learn(signal,types[4],3)),
    learn(observed,observed,1)
  ]
  const graph={rows,bias,outputs,limit:6,trained:hasHistory-base,opponent:counterBias.map(x=>x-base)}

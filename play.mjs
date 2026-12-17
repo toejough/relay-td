@@ -17,7 +17,7 @@ export function play(mode,seed=0,n=20,verbose=true,policy='adapt'){
          const value=hits*t.damage/t.rate/t.cost[0]*(k===2?2:1)
          if(value>best){best=value;m=t.name+i}
        }
-       if(policy!=='fixed'&&s.seen0&&tier&&tier<3&&s.cash>=s['price'+i]&&best<0.52){best=.52;m=(s['branch'+i]?'B':'A')+i}
+       if(policy!=='fixed'&&s.seen0&&tier&&tier<3&&s.cash>=s['price'+i]&&best<0.52){best=.52;m=model.branches[(s['preferred'+i]||1)-1][0]+i}
      })
      if(!m)break
      s=f(m)

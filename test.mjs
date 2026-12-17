@@ -20,7 +20,7 @@ for(const [mode,every] of modes.map((m,i)=>[m,[3,2,1,1][i]])){
  assert.ok(pads.every((_,i)=>init['buy'+i]))
  for(const key of ['Sniper5','Splash6','repair','sell5'])assert.equal(f(key).cash,100)
  f('Basic5')
- assert.equal(f('A5').t5,1)
+ assert.equal(f('Impact5').t5,1)
  f('launch')
  assert.equal(f('Basic9').t9,1)
  if(mode==='Extreme'){
@@ -45,18 +45,61 @@ for(const [mode,every] of modes.map((m,i)=>[m,[3,2,1,1][i]])){
 }
 const basic={kind6:1,t6:1,seen0:1,clock:2,h4:7,max4:7}
 let f=fixture(basic)
-assert.equal(f('step').branch6,3)
-assert.equal(f('B6').pierce6,1)
-assert.equal(f('A6').t6,2)
+assert.equal(f('step').offerPiercing6,1)
+assert.equal(f('Piercing6').pierce6,1)
+assert.equal(f('Impact6').t6,2)
 f=fixture({...basic,h4:10,h5:10,max5:10})
-assert.equal(f('step').branch6,2)
-assert.equal(f('B6').fork6,1)
+assert.equal(f('step').offerFork6,1)
+assert.equal(f('Fork6').fork6,1)
 f=fixture({...basic,t6:2,fork6:1,h4:20,h5:20})
 assert.equal(f('step').h5,15)
 f=fixture({...basic,t6:2,pierce6:1,h4:20,h5:6})
 assert.equal(f('step').h5,16)
 f=fixture({...basic,t6:2,impact6:1,h4:20})
 assert.equal(f('step').h5,4)
+// The same volley can unlock multiple upgrades. Purchase by exact name.
+{
+ const tower=fixture({...basic,cash:55,h4:10,h5:10,max5:10})
+ assert.equal(tower('Harvest6').paidOrder,0)
+ let v=tower('step')
+ assert.equal(v.offerHarvest6,1)
+ assert.equal(v.offerFork6,1)
+ assert.equal(v.offerPiercing6,0)
+ assert.equal(v.cash,62)
+ assert.equal(tower('Harvest6').mint6,1)
+ assert.equal(tower('Harvest6').paidOrder,0)
+}
+{
+ const tower=fixture({kind6:1,t6:1,seen0:1,seen5:1,crowd6:1,fast6:1,over6:1,cash:250})
+ const v=tower('step')
+ for(const [name] of model.branches)assert.equal(v['offer'+name+6],1)
+ const bought=tower('Harvest6')
+ assert.equal(bought.cash,190)
+ assert.equal(bought.offerHarvest6,0)
+ assert.equal(bought.offerFlak6,1)
+ assert.equal(tower('Harvest6').cash,190)
+ const maxed=tower('Flak6')
+ assert.equal(maxed.cash,110)
+ assert.equal(maxed.mint6,1)
+ assert.equal(maxed.flak6,1)
+ for(const [name] of model.branches)assert.equal(maxed['offer'+name+6],0)
+ assert.equal(tower('Impact6').cash,110)
+ tower('sell6')
+ const rebuilt=tower('Basic6')
+ assert.equal(rebuilt.offerHarvest6,0)
+ assert.equal(rebuilt.mint6,0)
+ assert.equal(rebuilt.offerImpact6,1)
+}
+{
+ const tower=fixture({kind6:3,t6:1,seen0:1,crowd6:1,fast6:1,over6:1,cash:250})
+ const v=tower('step')
+ assert.equal(v.offerHarvest6,1)
+ assert.equal(v.offerFlak6,1)
+ assert.equal(v.offerFork6+v.offerPiercing6,0)
+ assert.equal(tower('Fork6').cash,250)
+ assert.equal(tower('Impact6').impact6,1)
+ assert.equal(tower('Impact6').impact6,2)
+}
 for(const [mode,price] of [50,37,25,12].entries()){
  f=fixture({mode,life:5,cash:120,seen7:1,seen5:1,kind6:1,t6:1})
  const a=f('repair')
@@ -116,7 +159,7 @@ console.log('Passed cooldown and strength readouts')
  assert.deepEqual(clone.weights(),live.weights())
  let wrote=false
  for(let wave=0;wave<10&&!state.lost;wave++){
-   if(state.seen0&&state.cash>=state.price12&&state.price12)send('A12')
+   if(state.seen0&&state.cash>=state.price12&&state.price12)send('Impact12')
    if(state.cash>=50&&state.buy11)send('Basic11')
    send('launch')
    let n=0
@@ -534,4 +577,43 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.equal(echo({...rush,cash:0}),'launch')
  assert.equal(echo.hasChoice,false)
  console.log('Context-dependent prediction and legal action masking passed')
+}
+
+// Save across waves. New Flak research must leave Harvest for sale,
+// and an alternate replay must purchase the specific replacement.
+{
+ const f=createCell(model),lab=createReplay(model,f)
+ let s
+ function act(t){
+   const before=s
+   s=f(t)
+   if(s.pending)s=f('deal')
+   lab.record(t,before,s)
+ }
+ function wave(){
+   act('launch')
+   while(s.clock&&!s.lost)act('step')
+ }
+ for(const t of ['reset','Hard','seed0','Basic12','Basic13'])act(t)
+ wave();wave()
+ act('Impact13')
+ assert.equal(s.offerHarvest12,1)
+ assert.equal(s.offerFlak12,0)
+ assert.ok(s.cash<s.price12)
+ act('Harvest12')
+ assert.equal(s.paidOrder,0)
+ wave()
+ assert.equal(s.offerFlak12,1)
+ assert.equal(s.offerHarvest12,1)
+ const before=s
+ act('Harvest12')
+ assert.equal(s.mint12,1)
+ assert.equal(s.cash,before.cash-before.price12)
+ wave()
+ const tape=lab.records[0]
+ assert.equal(lab.replay(tape)[1].state.mint12,1)
+ const fork=lab.replay(tape,{index:0,action:'Flak12'})[1].state
+ assert.equal(fork.flak12,1)
+ assert.equal(fork.mint12,0)
+ console.log('Harvest survives saving and Flak discovery. Named upgrade replay and fork passed')
 }

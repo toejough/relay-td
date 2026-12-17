@@ -2,6 +2,20 @@
 
 Open index.html. Choose a pace, then drag the Basic card to a plus to preview range and release to build. A red preview cancels the drop. Hold a tower card still to show all matching towers’ ranges. Release to dismiss or slide onto the board to build. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed.
 
+## Tower upgrades
+
+Once Research unlocks, select a tower to see its choices and remaining slots. A dim card stays available while you save. Discoveries accumulate on each tower independently until you sell it or end the run. A purchase spends one of two slots. You can buy Impact twice and each other upgrade once.
+
+| Upgrade | Discovery | Effect |
+| --- | --- | --- |
+| Impact | Always available after Research | +6 damage per hit |
+| Harvest | Any group, overkill or runner experience | +1 gold per volley that hits |
+| Fork | Fire with multiple enemies in range | A second target takes half base damage rounded down |
+| Piercing | Base damage exceeds the target’s remaining HP | Pass excess base damage to the next target |
+| Flak | Hit a runner | +15 damage against runners |
+
+Splash can discover Harvest and Flak. Fork and Piercing are for single-target towers. A replacement tower starts with a clean history. Echo and replays use the exact upgrade name and site, so an alternate order cannot silently switch to a different upgrade.
+
 ## Neural autoplay
 
 Press **Autoplay · Echo** to hand over between-wave shopping and launching. Press **Take over**, interact with the board or make a purchase to resume control. Opening the Observatory returns control too. Replay an Echo wave against Responsive to compare the learned policy with its starting point.
@@ -16,7 +30,7 @@ New browsers start with profile A shared across difficulties. Existing A and B p
 - **Apply & restart** switches profiles or selects **Off · Fresh** on the same seed. **Fork** copies a profile including scores. **Forget** deletes the selected profile’s learning and scores. Forgetting the active profile also clears this game and turns memory off.
 - **Decisions and opportunities** shows each scored choice for the selected wave. **Director · Compare formations** shows Echo’s predicted first order and remaining lives for each trial after learning begins. The separate Echo replay plays the whole shopping phase.
 
-Only accepted human purchases, upgrades, repairs and voluntary launches update the profile. Combat purchases contribute preferences. Rejected actions, selling, forced launches, Autoplay and private trials do not. Each update is available for the next decision. Profiles store 139 integer coefficients bounded from zero to six plus aggregate counts. These cover recent tower and site preferences, opening placement, context-dependent actions, a learning indicator and three discovery biases. Basic favors Armor, Sniper favors Menders and Splash favors Phase when eligible. No stats, resources or tower damage carry over.
+Only accepted human purchases, upgrades, repairs and voluntary launches update the profile. Combat purchases contribute preferences. Rejected actions, selling, forced launches, Autoplay and private trials do not. Each update is available for the next decision. Profiles store 143 integer coefficients bounded from zero to six plus aggregate counts. These cover recent tower, specialization and site preferences, opening placement, context-dependent actions, a learning indicator and three discovery biases. Basic favors Armor, Sniper favors Menders and Splash favors Phase when eligible. No stats, resources or tower damage carry over.
 
 Memory stays in this browser’s local storage. Public and tailnet origins have separate profiles. No input history is uploaded or saved across reloads. With storage unavailable, changes last until reload.
 
