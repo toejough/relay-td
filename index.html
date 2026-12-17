@@ -89,6 +89,24 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #roster button{font-size:12px;padding:5px 0;font-variant-numeric:tabular-nums}
 #roster span{display:block;color:#ffda78;font-size:15px}
 #roster .swift{color:#ff817a}
+#attackCount{min-width:0;font-size:13px;padding:7px 3px}
+.countCaption,#gapTools{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:#b9cde0}
+.countCaption{justify-content:space-between}
+#solo{padding:6px 9px;color:#ffda78;font-size:12px}
+#gapTools{margin:9px 0}
+#gapTools:empty{display:none}
+#gapTools button{padding:5px 2px;flex:1;max-width:53px}
+#gapTools small,#roster small{display:block;font:10px system-ui;margin-top:2px}
+#roster button{min-width:0}
+#roster.single{grid-template-columns:minmax(75px,1fr)}
+#formationEditor:has(#roster.single) .countCaption span{display:none}
+@media(max-width:480px){
+ #editAttack button{padding:8px}
+ #attackPanel{padding-top:6px}
+ #attackOptions{margin:6px 0}
+ #roster button{padding:3px 0}
+ #unitNote{margin:5px 0}
+}
 #unitTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;font-size:12px}
 #unitTools button{font-size:12px}
 #unitNote{display:block;text-align:center;margin:8px 0}
@@ -114,7 +132,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #portrait{margin:0;padding:0 10px;font-size:13px}
 #portrait summary{line-height:44px;white-space:nowrap}
 #portrait[open]{padding-bottom:8px}
-#stream{display:inline-flex;align-items:center;vertical-align:middle;gap:var(--gap);margin-left:10px}
+#stream{display:inline-flex;align-items:center;vertical-align:middle;gap:0;margin-left:10px}
 #stream i{width:6px;height:6px;border-radius:50%;background:#ffda78}
 #stream i.boost{outline:1px solid #d6bdff;outline-offset:2px}
 #stream i.fast{background:#ff736a;transform:rotate(45deg);border-radius:1px}
@@ -189,7 +207,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
   <strong id="verdict"></strong><div id="rationale"></div><div id="waveBudget"></div>
   <div id="layoutTest"></div>
   <div id="evidence"></div><p id="trialNote"></p>
-  <p>Each HP costs 1 point. Double speed costs 3 extra per runner. A 2-tick gap costs 1 extra per enemy.</p>
+  <p>Each HP costs 1 point. Double speed costs 3 extra per runner. Each tick closer or farther than 3 costs 1 point per gap.</p>
   <p id="trackRecord"></p>
  </details>
 </section>
@@ -205,7 +223,8 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <section id="attackPanel" hidden>
  <div id="attackGoal" role="status"></div><div id="attackOptions"></div>
  <div id="editAttack"></div><div id="formationEditor" hidden>
-   <div id="roster"></div><div id="unitTools"></div><small id="unitNote"></small>
+   <div class="countCaption"><button id="solo">Solo · all HP</button><span>Tap an attacker to edit</span></div>
+   <div id="roster"></div><div id="gapTools"></div><div id="unitTools"></div><small id="unitNote"></small>
  </div>
  <div id="attackSpend"></div>
 </section>
@@ -255,5 +274,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
  <p><strong>Echo · Defender</strong><br>Builds and upgrades towers. Echo plays against you in Attacker mode and takes over your towers during Autoplay.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=27"></script><script src="cell.js?v=22"></script><script src="view.js?v=38"></script>
+<script src="weights.js?v=28"></script><script src="cell.js?v=22"></script><script src="view.js?v=39"></script>
 </html>

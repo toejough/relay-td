@@ -8,6 +8,14 @@ Break the core in as few waves as possible. Echo, the neural defender, builds be
 
 The opening wave has 40 points. Easier settings increase subsequent attack allowances faster. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
 
+### Custom attackers
+
+Choose **Customize** and pick **1–16 attackers** from the count menu. **Solo · all HP** makes one walking enemy with the full wave budget. On wave one, that’s a single 40 HP attacker. Each enemy that reaches the core takes one life, regardless of HP.
+
+The first attacker starts immediately. Tap any later tile to set the gap before it to **1–5 ticks**. Three ticks is free. Moving one tick in either direction costs one point per gap. A row of gaps reading +1t, +5t, +3t sends four attackers at ticks 0, 1, 6 and 9 for four spacing points. The three formation buttons in the editor overwrite all gaps at once.
+
+The model spends remaining points on HP. It rejects edits that would leave less than one HP per enemy. Switch a runner back to walking or return a gap to three ticks to free up points. If a timing edit moves a runner ahead of its unlock, it walks and its speed points return to HP.
+
 ## Defender
 
 Iris selects incoming attacks. Choose a pace, then drag the Basic card to a plus to preview range and release to build. A red preview cancels the drop. You can also tap a card to select it in green, then tap a plus to build. Hold a tower card still to show all matching towers’ ranges. Release to dismiss or slide onto the board to build. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed.
@@ -52,9 +60,9 @@ After a wave, open **Observatory** below the controls. Choose a completed wave, 
 
 Clearing the wave or losing the core saves the attempt under **Compare your wave with** as Timeline 1, Timeline 2 and so on. The numbers show your attempt minus the recording. Negative spending means you spent less. Close the Observatory to return to live play. Attempts stay with their original wave in the eight-wave history until it rolls off, you reset or you reload. They never teach Iris or Echo.
 
-**Replay as attacker** puts you on offense for one recorded wave. The board shows the defense after its recorded shopping. Pick Spaced, Regular or Rush and press **Send**. Every formation spends the same points. Tighter spacing and runners leave less for HP. Gold dots walk and coral dots run. Retry restarts the attack and Exit returns to the Observatory.
+**Replay as attacker** puts you on offense for one recorded wave. The board shows the defense after its recorded shopping. Pick Spaced, Regular or Rush and press **Send**. Every formation spends the same points. Changing gaps from three ticks and adding runners leave less for HP. Gold dots walk and coral dots run. Retry restarts the attack and Exit returns to the Observatory.
 
-Tap **Customize** on any completed wave. Pick the spacing and use **−** or **+** to change the headcount. The tiles show arrival order and HP. Select an enemy and toggle **Runner** to change its speed once unlocked. **+HP** and **++HP** concentrate health on one enemy by taking a smaller or larger share from everyone else. **Even** redistributes it. **Reset lineup** restores the starting choice. **Retry** keeps your edits. Completed custom attempts appear separately in the comparison menu.
+Use the same [custom attacker controls](#custom-attackers) on any completed wave. The tiles show arrival order and HP. Select an enemy and toggle **Runner** to change its speed once unlocked. **+HP** and **++HP** concentrate health on one enemy by taking a smaller or larger share from everyone else. **Even** redistributes it. **Reset lineup** restores the starting choice. **Retry** keeps your edits. Completed custom attempts appear separately in the comparison menu.
 
 The defender retries recorded orders at the original ticks. A change in kill income can make a purchase fail. If the attack lasts longer, the towers keep firing without new orders. Aim to leave fewer core lives. When neither attack breaches the core, compare the farthest road tile reached. If the recording already destroyed the core, try to match it. The comparison menu keeps one attack per formation for that recorded wave. The formation cards elsewhere in the Observatory test the board before shopping.
 
@@ -91,7 +99,7 @@ Open **Settings** before the first build. Change pressure, site assistance and d
 
 The model tests up to 18 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression, difficulty and recent performance set one point budget before Iris runs any trials. The panel shows how it changed since the last wave. Tap **Iris** to see how the alternatives spend exactly that amount.
 
-Iris uses the following opening patterns through wave five. From wave six, each name describes spacing only. The network generates one lineup for each gap. It can vary headcount from two below to two above the baseline, assign individual runners and concentrate HP on any one enemy. A ring on the arrival strip marks a reinforced enemy among the first six. Expand Iris to see its position and HP.
+Iris uses the following opening patterns through wave five. From wave six each name describes a starting rhythm. Iris can vary individual gaps, sample counts from 1 to 16, assign individual runners and concentrate HP on one enemy. A ring on the arrival strip marks a reinforced enemy among the first six. Expand Iris to see its position and HP.
 
 | Formation | Gap | Opening count vs Regular | Opening double-speed slots after Runners unlock |
 | --- | --- | --- | --- |
@@ -99,9 +107,9 @@ Iris uses the following opening patterns through wave five. From wave six, each 
 | Regular | 3 ticks | Baseline | Third, sixth, ninth and so on |
 | Rush | 2 ticks | Two more | Third, fifth, seventh and so on |
 
-Each HP costs one point. Each runner costs three additional points. Rush spends one extra point per enemy on its short gap. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. If reinforced, the chosen enemy then receives one eighth or one quarter of base HP from each other enemy, rounded down and bounded to 1–100 HP per donor. For example, with an even split at 90 points before Runners, Spaced buys four enemies with 23, 23, 22 and 22 HP. Regular buys six with 15 HP each. Rush buys eight with 82 total HP and spends eight on timing.
+Each HP costs one point. Each runner costs three additional points. Each gap costs one point per tick of deviation from three. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. If reinforced, the chosen enemy then receives one eighth or one quarter of base HP from each other enemy, rounded down and bounded to 1–100 HP per donor. For example, with an even split at 90 points before Runners, Spaced spends three on timing and buys four enemies with 22, 22, 22 and 21 HP. Regular buys six with 15 HP each. Rush buys eight with 83 total HP and spends seven on timing.
 
-**Runner unlocks.** The discovery log dates when Iris gained the option to send runners. The forecast counts the runners in the committed formation, including zero. A Spaced wave can unlock runners and send none. If runners unlock during combat on Extreme, the first two enemies must still walk. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
+**Runner unlocks.** The discovery log dates when Iris gained the option to send runners. The forecast counts the runners in the committed formation, including zero. A Spaced wave can unlock runners and send none. If runners unlock during combat on Extreme, only attackers scheduled at offset four or later can run. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
 
 The baseline count caps at 14, allowing up to 16 attackers. The baseline HP factor caps at 3,600 for a maximum of 50,400 points. The budget covers the entry roster. Rules like Armor and rewards per kill apply separately. A trial that destroys the core can end before all scheduled enemies enter.
 

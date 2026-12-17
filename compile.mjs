@@ -33,7 +33,11 @@ const controls=['gentle','guidedSites','randomSites','standardSites','practiceWa
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
 const attacks=formations.map(name=>'attack'+name)
 const positions=Array.from({length:16},(_,i)=>i)
+const intervals=[1,2,3,4,5],neutralGap=3
+const intervalPrices=intervals.map(t=>Math.abs(t-neutralGap))
 const editor={
+ count:positions.map(j=>'countTo'+(j+1)),
+ delay:positions.slice(1).flatMap(j=>intervals.map(t=>'delay'+j+'by'+t)),
  size:['removeUnit','addUnit'],gap:formations.map(name=>'gap'+name),
  speed:positions.map(i=>'sprintAt'+i),focus:positions.map(i=>'focusAt'+i),
  share:['evenHP','lightHP','heavyHP']
@@ -41,8 +45,8 @@ const editor={
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
   ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits]
-const keys=['invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
- ...positions.flatMap(i=>['sprint'+i,'unitHP'+i,'canRun'+i]),'furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
+const keys=['overBudget','shortGap','longGap','invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
+ ...positions.flatMap(i=>['sprint'+i,'unitHP'+i,'canRun'+i,'delay'+i,'arrival'+i]),'furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
  ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k,'echoAction'+k,'echoScore'+k,'prediction'+k]),
@@ -70,7 +74,7 @@ function r(b,...terms){
 const n=x=>[x,-1], no=x=>r(1,n(x)), ge=(x,t)=>r(0,r(1-t,x),n(r(-t,x)))
 const eq=(x,t)=>r(1,n(r(-t,x)),n(r(t,n(x))))
 const and=(...xs)=>r(1-xs.length,...xs), any=(...xs)=>ge(r(0,...xs),1)
-const cap=(x,t)=>r(0,x,n(r(-t,x))),gate=(x,b)=>r(-8192,x,[b,8192])
+const cap=(x,t)=>r(0,x,n(r(-t,x))),gate=(x,b)=>r(-65536,x,[b,65536])
 const pick=(x,y,b)=>r(0,x,n(gate(x,b)),gate(y,b))
 const argmax=arr=>arr.map((x,i)=>and(...arr.flatMap((y,j)=>j===i?[]:[ge(r(1,x,n(y)),j<i?2:1)])))
 const code=bits=>r(0,...bits.map((x,j)=>[x,j+1]))
@@ -337,11 +341,10 @@ out.lastType=pick('lastType',purchasedType,ge(purchasedType,1))
 const hold=(key,x)=>pick(key,x,tick)
 const spacing=[4,3,2]
 const timing=spacing.map((_,k)=>k===1?any(eq('formation',0),eq('formation',2)):eq('formation',k+1))
-const spawnAt=Array.from({length:16},(_,j)=>and(ge('count',j+1),
- any(...spacing.map((gap,k)=>and(timing[k],eq('clock',1+j*gap))))))
+// Arrival times are cumulative offsets from the first spawn.
+const spawnAt=positions.map(j=>and(ge('count',j+1),eq(r(0,'clock',n('arrival'+j)),1)))
 const spawn=r(0,...spawnAt)
-// The first two entrants always walk. Even at the tightest spacing
-// the third enters after Extreme's tick-four discovery has resolved.
+// Opening patterns. Later rosters gate runner eligibility by arrival time.
 const runnerSlot=(k,j)=>j>=2&&k>0&&(j-2)%(k===1?3:2)===0
 const swift=and(seen(1),any(...spawnAt.map((arrives,j)=>and(arrives,'sprint'+j))))
 const fresh=r(0,...spawnAt.map((arrives,j)=>gate('unitHP'+j,arrives)))
@@ -351,7 +354,7 @@ slots.forEach(({prev,lane},i)=>{
  out['shield'+i]=hold('shield'+i,prev===null?and(ge(arriving,1),event(10)):shields[prev])
  out['max'+i]=hold('max'+i,prev===null?arriving:gate('max'+prev,ge(arriving,1)))
 })
-const sent=any(...spacing.map((gap,k)=>and(timing[k],ge(r(gap,'clock',['count',-gap]),1))))
+const sent=ge(r(0,'clock',n('arrival15')),1)
 const finish=and(tick,sent,no(any(...slots.map((_,i)=>out['h'+i]))))
 out.clock=r(0,'clock',tick,start,n(gate(r(1,'clock'),finish)))
 out.wave=cap(r(0,'wave',start),500)
@@ -394,8 +397,8 @@ const defenseBudget=cap(r(8,slope,[pressure,2],ramp),3600)
 const assaultBudget=cap(r(8,['wave',12],[gate('wave',easy),12],[gate('wave',normal),6],
  [gate('wave',hard),3],[r(-7,'wave'),28],[pressure,2]),3600)
 const budget=pick(defenseBudget,assaultBudget,'invading')
-// Before deal, count and maxHP hold the common budget factors. Never
-// gate the product (up to 50,400) through the 8,192-unit state mux.
+// Before deal, count and maxHP hold the common budget factors. A solo
+// entrant can hold all 50,400 points, hence the 65,536-unit state mux.
 // Private Iris orders reuse the original factors, including the HP
 // already spent on speed and spacing. A second pick cannot compound them.
 out.budgetCount=pick('budgetCount','count',commit)
@@ -415,10 +418,17 @@ const compose=ge('wave',5)
 const splash=any(...pads.map((_,i)=>eq('kind'+i,3)))
 const flak=any(...pads.map((_,i)=>ge('flak'+i,1)))
 const sniper=any(...pads.map((_,i)=>eq('kind'+i,2)))
-const eligible=positions.map(j=>j<2?seen(1):runnerReady)
-const canAdd=and(no(ge('count',16)),ge(r(2,baseCount,n('count')),1))
-const canRemove=ge(r(2,'count',n(baseCount)),1)
-const editedSize=r(0,'count',and('addUnit',canAdd),n(and('removeUnit',canRemove)))
+const eligible=arrival=>any(seen(1),and(runnerReady,ge(arrival,4)))
+const resized=r(0,'count',and('addUnit',no(ge('count',16))),n(and('removeUnit',ge('count',2))))
+const editedSize=pick(resized,code(editor.count),any(...editor.count))
+const solo=and(editing,eq(editedSize,1),any(...editor.count,...editor.size))
+const resetGaps=any(...editor.gap)
+const customGaps=positions.map(j=>{
+ if(!j)return zero
+ const options=editor.delay.slice((j-1)*intervals.length,j*intervals.length)
+ const previous=pick(r(3),'delay'+j,ge('count',j+1))
+ return pick(previous,code(options),any(...options))
+})
 const focusPick=any(...editor.focus)
 const chosenUnit=pick('focusUnit',code(editor.focus),focusPick)
 const sharePick=pick('shareHP',r(0,'lightHP',['heavyHP',2]),any(...editor.share))
@@ -429,15 +439,29 @@ const plans=spacing.map((gap,k)=>{
  const draw=threshold=>ge(seed=roll(seed),threshold)
  const mix=r(0,seed,[sniper,160],[splash,-180])
  const offset=r(-2,...[170,380,650,860].map(t=>ge(mix,t)))
- const generated=cap(r(0,baseCount,offset),16)
+ // Retain a typical mix often, but sample the entire 1–16 range too.
+ const broad=code(positions.map(j=>and(ge(seed,j*64),no(ge(seed,(j+1)*64)))))
+ const generated=pick(cap(r(0,baseCount,offset),16),broad,ge(roll(seed),768))
+
  const size=pick(pick(cap(r([-2,0,2][k],baseCount),16),generated,compose),editedSize,editing)
  const roster={}
  const active=positions.map(j=>ge(size,j+1))
+ let arrival=zero
+ const arrivals=positions.map(j=>{
+   if(!j)return zero
+   const varied=draw(740)
+   const delta=pick(r(1),zero,draw(512))
+   const proposed=pick(r(gap),r(gap-1,[delta,2]),and(compose,varied))
+   const delay=gate(pick(proposed,pick(customGaps[j],r(gap),resetGaps),editing),active[j])
+   roster['delay'+j]=delay
+   arrival=r(0,arrival,delay)
+   return arrival
+ })
  const flags=positions.map(j=>{
    const rollFast=draw(530)
    const randomFast=and(rollFast,any(no(flak),ge(seed,885)))
    const user=pick('sprint'+j,no('sprint'+j),editor.speed[j])
-   return roster['sprint'+j]=and(active[j],eligible[j],pick(pick(runnerSlot(k,j)?one:zero,randomFast,compose),user,editing))
+   return roster['sprint'+j]=and(active[j],no(solo),eligible(arrivals[j]),pick(pick(runnerSlot(k,j)?one:zero,randomFast,compose),user,editing))
  })
  const runners=r(0,...flags)
  const concentrate=any(draw(550),splash)
@@ -445,25 +469,33 @@ const plans=spacing.map((gap,k)=>{
  const target=code(argmax(active.map(on=>{seed=roll(seed);return gate(r(1,seed),on)})))
  const focus=pick(target,chosenUnit,editing)
  const share=pick(gate(r(1,heavy),and(compose,concentrate)),editedShare,editing)
- roster.shareHP=gate(share,and(ge(focus,1),ge(r(1,size,n(focus)),1)))
+ roster.shareHP=gate(share,and(ge(size,2),ge(focus,1),ge(r(1,size,n(focus)),1)))
  roster.focusUnit=gate(focus,ge(roster.shareHP,1))
  const speedCost=r(0,[runners,3])
- const gapCost=gap===2?size:zero
+ // Three ticks is neutral. Every tick of compression or separation
+ // spends one point, with no charge before the first entrant.
+ const gapCost=r(0,...positions.slice(1).flatMap(j=>{
+   const d=roster['delay'+j]
+   return [r(-neutralGap,d),r(0,[active[j],neutralGap],n(d))]
+ }))
  // Binary long division by the candidate headcount. Spend the remainder
  // as one extra HP on each of the first entrants, never discard points.
  let remaining=r(0,points,n(speedCost),n(gapCost))
  const bits=[]
- for(let bit=4096;bit;bit>>=1){
+ for(let bit=32768;bit;bit>>=1){
    const fits=ge(r(1,remaining,[size,-bit]),1)
    bits.push([fits,bit])
    remaining=r(0,remaining,[gate(size,fits),-bit])
  }
  return {...roster,count:size,maxHP:r(0,...bits),bonusHP:remaining,runners,speedCost,gapCost}
 })
+// Reject unaffordable edits atomically. Every enemy needs at least 1 HP.
+out.overBudget=and(editing,any(...plans.map((p,k)=>and(attackMask[k],eq(p.maxHP,0)))))
+const accepted=and(attack,no(out.overBudget))
 const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
 memo('formation',choice)
 out.previousFormation=pick('previousFormation',choice,commit)
-out.formation=pick(pick(out.formation,code(variant),experiment),code(attackMask),attack)
+out.formation=pick(pick(out.formation,code(variant),experiment),code(attackMask),accepted)
 memo('fallback',noSafe)
 profiles.forEach((p,k)=>{
  memo('rating'+k,p.value)
@@ -480,12 +512,22 @@ for(const key of Object.keys(plans[0])){
  const select=mask=>r(0,...plans.map((plan,k)=>gate(plan[key],mask[k])))
  const next=key==='count'?headcount:key==='maxHP'?budget:zero
  const scheduled=pick(pick(pick(key,next,clear),select(winning),commit),select(variant),experiment)
- out[key]=pick(scheduled,select(attackMask),attack)
+ out[key]=pick(scheduled,select(attackMask),accepted)
 }
 // Allocate one eighth or one quarter from every other enemy. Cap
 // donations so even the largest legal wave fits the state multiplexer.
-out.canAdd=and(no(ge(out.count,16)),ge(r(2,out.budgetCount,n(out.count)),1))
-out.canRemove=ge(r(2,out.count,n(out.budgetCount)),1)
+out.canAdd=and(no(ge(out.count,16)),any(ge(out.maxHP,2),ge(out.bonusHP,1)))
+out.canRemove=ge(out.count,2)
+out.delay0=out.arrival0=zero
+let shortest=r(5),longest=zero
+for(const j of positions.slice(1)){
+ const delay=out['delay'+j]
+ out['arrival'+j]=r(0,out['arrival'+(j-1)],delay)
+ shortest=r(0,shortest,n(gate(r(0,shortest,n(delay)),ge(delay,1))))
+ longest=r(0,longest,r(0,delay,n(longest)))
+}
+out.shortGap=gate(shortest,ge(out.count,2))
+out.longGap=longest
 let donation=zero
 for(let bit=64;bit;bit>>=1){
  const cost=r(0,[eq(out.shareHP,1),8],[eq(out.shareHP,2),4])
@@ -497,7 +539,7 @@ const hpPool=r(0,...positions.map(j=>gate(donation,ge(out.count,j+1))))
 let peak=zero,low=out.maxHP
 for(const j of positions){
  const exists=ge(out.count,j+1)
- out['canRun'+j]=and(exists,eligible[j])
+ out['canRun'+j]=and(exists,eligible(out['arrival'+j]))
  const health=r(0,out.maxHP,ge(out.bonusHP,j+1),n(donation),gate(hpPool,eq(out.focusUnit,j+1)))
  out['unitHP'+j]=gate(health,exists)
  peak=r(0,peak,r(0,out['unitHP'+j],n(peak)))
@@ -598,13 +640,18 @@ pads.forEach(([a,b],i)=>{
 const directing=planning
 const trialEnable=and('pending',guided,'limit',no(directing))
 const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enable:tests.slice(0,14).map((_,j)=>j<12?trialEnable:zero),
-  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.slice(0,14).map((_,j)=>ids['result'+j])},
+  begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.score,results:tests.slice(0,14).map((_,j)=>ids['result'+j])},
  {action:ids.deal,branches:experiments.map(t=>ids[t]),enable:sampleEnable,
-  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])},
+  begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])},
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
   policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
-  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
+  begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
 const initial={unitHP0:10,unitHP1:10,unitHP2:10,unitHP3:10,minHP:10,peakHP:10,budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
+for(const j of positions){
+ initial['delay'+j]=j>0&&j<4?3:0
+ initial['arrival'+j]=Math.min(j,3)*3
+}
+initial.shortGap=initial.longGap=3
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 // Compile a second feed-forward graph using the same state addresses.
 // Only public board information enters the graph. No seed, future rules,
@@ -715,7 +762,7 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,display,formations,attacks,editor,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

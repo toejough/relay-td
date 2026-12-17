@@ -382,7 +382,7 @@ for(const [count,maxHP,mode,seen1,intent] of [[4,10,0,0,1],[7,23,1,1,1],[9,41,3,
    const k=model.display.holds.indexOf(branch),size=read(x,'count')
    sizes.push(size)
    speeds.push(read(x,'runners'))
-   assert.equal(read(x,'gapCost'),k===2?size:0)
+   assert.equal(read(x,'gapCost'),k===1?0:size-1)
    assert.equal(read(x,'speedCost'),speeds[k]*3)
    assert.ok(read(x,'bonusHP')<size&&read(x,'maxHP')>=1)
    let total=0,fast=0,arrived=0,last=1
@@ -398,7 +398,7 @@ for(const [count,maxHP,mode,seen1,intent] of [[4,10,0,0,1],[7,23,1,1,1],[9,41,3,
      if(!clock||read(v,'lost')){
        assert.equal(arrived,size)
        assert.equal(fast,speeds[k])
-       assert.equal(total+3*fast+(k===2?size:0),count*maxHP)
+       assert.equal(total+3*fast+(k===1?0:size-1),count*maxHP)
      }
    }
  })
@@ -411,14 +411,15 @@ console.log('Equal budgets verified against spawned HP, runners and timing')
 // Early-wave Observatory probes must neither commit an order nor change
 // plastic weights. Regular must reproduce the real no-purchase wave.
 {
- const f=fixture({count:6,maxHP:30,event:9,signal:3,t12:1,kind12:1})
+ const f=fixture({budgetCount:6,budgetHP:30,event:9,signal:3,t12:1,kind12:1})
+ f('attackRegular')
  const before=f.snapshot(),writes=f.weights(),hp=[],life=[]
  const read=(x,key)=>x[model.tokens.length+model.keys.indexOf(key)]
  f.examine(model.display.holds,(branch,x)=>{
    hp.push(read(x,'maxHP'))
    return v=>{life[model.display.holds.indexOf(branch)]=read(v,'life')}
  })
- assert.deepEqual(hp,[45,30,21])
+ assert.deepEqual(hp,[44,30,21])
  assert.deepEqual(f.snapshot(),before)
  assert.deepEqual(f.weights(),writes)
  assert.throws(()=>f.examine([0]),/Invalid probe/)
@@ -516,11 +517,11 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
 {
  const game=createCell(model)
  const opening=game('reset')
- for(const t of ['Hard','seed3','Basic0','launch'])game(t)
+ for(const t of ['Hard','seed3','Basic1','launch'])game(t)
  let v
  do{v=game('step')}while(v.clock)
  const saved=game.snapshot()
- for(const [site,expected] of [[12,3],[25,2]]){
+ for(const [site,expected] of [[11,3],[12,2]]){
    let memory=blankProfile(model)
    for(let i=0;i<3;i++)memory=learnProfile(model,memory,'Basic'+site,opening)
    game.restore(saved)
@@ -538,7 +539,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    assert.equal(end.projection,s['echoScore'+(expected-1)])
    assert.deepEqual(game.snapshot().memory,memory)
  }
- console.log('Same Hard board, remembered C3 selects Rush, A6 selects Regular. Echo trial parity passed')
+ console.log('Same Hard board, remembered B3 selects Rush, C3 selects Regular. Echo trial parity passed')
 }
 
 // A replay reproduces human updates in input order. Private Echo orders
@@ -680,18 +681,19 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
      edited=f(e.gap[k])
      edited=f(e.size[edited.count<v.count?1:0])
      assert.equal(edited.count,v.count)
+     for(let i=1;i<v.count;i++)edited=f(e.delay[(i-1)*5+v['delay'+i]-1])
      for(let i=0;i<v.count;i++)if(edited['sprint'+i]!==v['sprint'+i])edited=f(e.speed[i])
      if(v.focusUnit)f(e.focus[v.focusUnit-1])
      edited=f(e.share[v.shareHP])
      assert.deepEqual(roster(edited),expected)
      for(const direction of [0,1]){
-       for(let i=0;i<6;i++)edited=f(e.size[direction])
-       assert.equal(edited.count,count+(direction?2:-2))
+       for(let i=0;i<16;i++)edited=f(e.size[direction])
+       assert.equal(edited.count,direction?16:1)
        assert.equal(edited[direction?'canAdd':'canRemove'],0)
      }
      for(let i=0;i<edited.count;i++){
        if(!edited['sprint'+i])edited=f(e.speed[i])
-       assert.equal(edited['sprint'+i],Number(!!seen1||intent===2&&i>=2))
+       assert.equal(edited['sprint'+i],Number(!!seen1||intent===2&&edited['arrival'+i]>=4))
      }
      f(e.focus[2])
      edited=f(e.share[2])
@@ -706,7 +708,10 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
        const prior=state.clock
        state=f('step')
        if(state.clock<=prior)continue
-       entrants.forEach((id,lane)=>{if(state['h'+id])actual.push([state['h'+id],lane])})
+       entrants.forEach((id,lane)=>{if(state['h'+id]){
+         assert.equal(prior,edited['arrival'+actual.length]+1)
+         actual.push([state['h'+id],lane])
+       }})
      }
      assert.deepEqual(actual,units)
      f.restore(snap)
@@ -747,3 +752,40 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.deepEqual(totals,[34,28,25,22])
  console.log('Attacker difficulty, Echo purchases, equal budgets and role reset passed')
 }
+
+// The entire budget must survive a solo spawn, a silent interval and
+// movement through the HP state gates. The first spawn has no gap.
+{
+ const f=fixture({wave:7,life:6,mode:2,pending:1,forecast:1,count:14,maxHP:3600,seen1:1})
+ f('deal')
+ const solo=f('countTo1')
+ assert.deepEqual([solo.count,solo.unitHP0,solo.speedCost,solo.gapCost],[1,50400,0,0])
+ assert.equal(f('removeUnit').count,1)
+ let v=f('launch')
+ while(v.clock){
+   v=f('step')
+   if(v.clock)assert.equal(Math.max(...model.slots.map((_,j)=>v['h'+j])),50400)
+ }
+ assert.equal(v.life,5)
+}
+{
+ const f=createCell(model)
+ f('reset')
+ f('attackRegular')
+ f('delay1by1')
+ f('delay2by5')
+ const v=f('delay3by2')
+ assert.deepEqual([v.arrival0,v.arrival1,v.arrival2,v.arrival3],[0,1,6,8])
+ assert.equal(v.gapCost,5)
+ assert.equal(v.count*v.maxHP+v.bonusHP,35)
+ assert.equal(f('gapRegular').gapCost,0)
+ f('countTo16')
+ f('gapRush')
+ for(let j=1;j<=9;j++)f('delay'+j+'by1')
+ const rejected=f('delay10by1')
+ assert.equal(rejected.overBudget,1)
+ assert.equal(rejected.delay10,2)
+ assert.equal(rejected.minHP,1)
+ assert.equal(rejected.gapCost,24)
+}
+console.log('Solo 50,400 HP, independent spacing and minimum HP checks passed')

@@ -135,7 +135,7 @@ $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.de
 const address=key=>model.tokens.length+model.keys.indexOf(key)
 const slotHP=slots.map((_,i)=>address('h'+i))
 const shields=slots.map((_,i)=>address('shield'+i))
-const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','minHP','peakHP','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
+const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','minHP','peakHP','shortGap','longGap','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
 let planning=null,movies=[]
 const decisions=[0,0,0]
 function captureTrial(branch,initial,target=movies){
@@ -192,8 +192,9 @@ function enemyMark(x,y,event,shield){
 const hpRange=v=>String(v.minHP)+(v.peakHP!==v.minHP?'–'+v.peakHP:'')
 const totalHP=v=>v.maxHP*v.count+v.bonusHP
 const pointsFor=v=>totalHP(v)+v.speedCost+v.gapCost
-function formationStats(v,k){
- return v.count+' × '+hpRange(v)+' HP<br>'+model.spacing[k]+' ticks apart<br>'+(v.runners?v.runners+' at 2× speed':'All at 1× speed')
+const gapText=v=>v.count===1?'Solo':(v.shortGap===v.longGap?v.shortGap:v.shortGap+'–'+v.longGap)+' tick'+(v.longGap===1?'':'s')+' apart'
+function formationStats(v){
+ return v.count+' × '+hpRange(v)+' HP<br>'+gapText(v)+'<br>'+(v.runners?v.runners+' at 2× speed':'All at 1× speed')
 }
 function showDirector(completed,count){
  if(completed&&s.formation)decisions[s.formation-1]++
@@ -203,28 +204,26 @@ function showDirector(completed,count){
  const previous=archive.records[0].start.state
  const read=key=>previous[model.keys.indexOf(key)]
  const lastWave=Object.fromEntries(Object.keys(readout).map(key=>[key,read(key)]))
- const k=s.formation-1,prior=(read('formation')||2)-1
- const gap=model.spacing[k],oldGap=model.spacing[prior]
- const direction=gap===oldGap?'Same spacing':gap<oldGap?'Closer together':'Farther apart'
+ const k=s.formation-1
+
  const change=(a,b)=>a===b?String(b):a+' → '+b
  $('directorName').textContent='Iris · '+model.formations[k]
  const stream=$('stream')
- stream.style.setProperty('--gap',(gap*3-4)+'px')
  stream.innerHTML=movies[k].arrivals.slice(0,6).map((a,j)=>
-   '<i class="'+(a.lane?'fast ':'')+(s.focusUnit===j+1?'boost':'')+'"></i>').join('')
+   '<i style="margin-left:'+s['delay'+j]*2+'px" class="'+(a.lane?'fast ':'')+(s.focusUnit===j+1?'boost':'')+'"></i>').join('')
  $('portrait').open=false
  $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
- $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
+ $('verdict').textContent=change(gapText(lastWave),gapText(s))
  $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')+
    (s.focusUnit?' · #'+s.focusUnit+' reinforced to '+s.peakHP+' HP':'')
  const start=movies[k].frames[0].state.life
  const losses=movies.map(m=>start-m.frames.at(-1).state.life)
- $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Widest gap.':
+ $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Spaced selected.':
    losses.every(x=>!x)?'All 3 formations stopped':losses[k]===start?'Core falls without changes':
    losses[k]?losses[k]+' of '+s.count+' get through':'All '+s.count+' stopped')
  $('evidence').innerHTML=model.formations.map((name,i)=>{
    const v=movies[i].frames[0].state
-   return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v,i)+
+   return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v)+
      '<hr>'+totalHP(v)+' HP total<br>'+v.speedCost+' speed pts<br>'+v.gapCost+' gap pts<hr><b>'+pointsFor(v)+' pts</b><br>'+losses[i]+(losses[i]===1?' life':' lives')+' lost</div>'
  }).join('')
  $('trialNote').textContent='Lives lost with no purchases · '+count+' trials including builds.'
@@ -319,7 +318,7 @@ const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
- $('levels').hidden=liveAttack?!!(s.wave||s.clock):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
+ $('levels').hidden=liveAttack?!!(s.wave||s.clock||liveAttack.editing):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
  $('tuning').hidden=!!liveAttack||$('levels').hidden
  $('moreTime').hidden=s.mode===3
  $('gentle').checked=!!s.gentleMode
@@ -337,6 +336,7 @@ function refresh(){
  $('attackPanel').hidden=!attack||!!s.lost
  if(attack&&!s.lost){
    $('editAttack').hidden=!!s.clock
+   $('attackOptions').hidden=!!s.clock||!!(attack.editing&&s.count===1)
    $('formationEditor').hidden=!!s.clock||!attack.editing
    if(!s.clock)$('play').textContent=attack.player.custom?'Send custom':'Send '+model.formations[s.formation-1]
    for(const button of $('attackOptions').children)button.disabled=!!s.clock
@@ -556,7 +556,7 @@ function draw(){
    dot(x,y,15,ink)
    if(lane)label(x,y-20,'»',coral,17)
    enemyMark(x,y,s.event,s['shield'+i])
-   label(x,y,hp,'#091320',hp>=1000?10:hp>=100?12:15)
+   label(x,y,hp,'#091320',hp>=10000?9:hp>=1000?10:hp>=100?12:15)
  })
 }
 function pick(e){
@@ -681,7 +681,7 @@ function renderAttack(owner,alternatives,goal,choose){
  }
  function editor(){
    const e=model.editor
-   for(const id of ['editAttack','roster','unitTools'])$(id).replaceChildren()
+   for(const id of ['editAttack','roster','unitTools','gapTools'])$(id).replaceChildren()
    function control(id,text,onclick,pressed,disabled=false){
      const b=action(id,text,'',onclick,disabled)
      if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed))
@@ -690,22 +690,45 @@ function renderAttack(owner,alternatives,goal,choose){
    control('editAttack',editing?'Reset lineup':'Customize',()=>{
      if(editing){owner.editing=false;choose();return}
      editing=owner.editing=true
-     owner.unit=unit=Math.max(0,s.focusUnit-1)
+     owner.unit=unit=s.focusUnit?s.focusUnit-1:Math.min(1,s.count-1)
      showAttacks()
      refresh()
    })
    if(!editing)return
    control('editAttack','−',()=>configure(e.size[0]),undefined,!s.canRemove).ariaLabel='Remove enemy'
-   $('editAttack').append(s.count+' enemies')
+   const count=document.createElement('select')
+   count.id='attackCount'
+   count.ariaLabel='Attacker count'
+   e.count.forEach((_,j)=>count.add(new Option(j?j+1+' attackers':'1 attacker',j)))
+   count.selectedIndex=s.count-1
+   count.onchange=()=>configure(e.count[count.selectedIndex])
+   $('editAttack').append(count)
    control('editAttack','+',()=>configure(e.size[1]),undefined,!s.canAdd).ariaLabel='Add enemy'
+   $('solo').onclick=()=>configure(e.count[0])
+   $('solo').hidden=s.count===1&&!s.runners
+   $('roster').classList.toggle('single',s.count===1)
    for(let j=0;j<s.count;j++){
      const fast=s['sprint'+j],hp=s['unitHP'+j]
      const icon=(fast?'»':'●')+(s.focusUnit===j+1?'⁺':'')
-     const b=control('roster','<span class="'+(fast?'swift':'')+'">'+icon+'</span>'+hp,()=>{owner.unit=unit=j;editor()},unit===j)
-     b.ariaLabel='Enemy '+(j+1)+', '+hp+' HP'+(fast?', runner':'')
+     const b=control('roster','<span class="'+(fast?'swift':'')+'">'+icon+'</span>'+hp+'<small>'+(j?'+'+s['delay'+j]+'t':'Start')+'</small>',()=>{owner.unit=unit=j;editor()},unit===j)
+     b.ariaLabel='Enemy '+(j+1)+', '+hp+' HP'+(fast?', runner':'')+(j?', gap '+s['delay'+j]+' ticks':'')
    }
    $('unitTools').append('#'+(unit+1))
    control('unitTools','Runner',()=>configure(e.speed[unit]),!!s['sprint'+unit],!s['canRun'+unit])
+   if(unit){
+     const label=document.createElement('span')
+     label.textContent='Gap before #'+(unit+1)
+     $('gapTools').append(label)
+     model.intervals.forEach((ticks,i)=>{
+       const b=control('gapTools',ticks+'<small>'+model.intervalPrices[i]+(model.intervalPrices[i]===1?' pt':' pts')+'</small>',
+         ()=>configure(e.delay[(unit-1)*model.intervals.length+i]),s['delay'+unit]===ticks)
+       b.ariaLabel=ticks+' ticks before enemy '+(unit+1)+', '+model.intervalPrices[i]+' points'
+     })
+   }else if(s.count>1)$('gapTools').textContent='First out · Tap another enemy to set its gap'
+   if(s.count===1){
+     $('unitNote').textContent=s.runners?'Runner costs 3 pts':'Solo · All points in HP'
+     return
+   }
    const boost=s.focusUnit===unit+1?s.shareHP:0
    for(const [i,label] of ['Even','+HP','++HP'].entries()){
      control('unitTools',label,()=>configure(...(i?[e.focus[unit],e.share[i]]:[e.share[0]])),i?i===boost:!s.shareHP)
@@ -720,11 +743,11 @@ function renderAttack(owner,alternatives,goal,choose){
    alternatives.forEach(({frames,arrivals},k)=>{
      const v=frames[0].state
      const button=document.createElement('button')
-     button.setAttribute('aria-pressed',String(k===s.formation-1))
-     button.innerHTML=editing?model.formations[k]+'<span>'+model.spacing[k]+' ticks apart</span>':
+     button.setAttribute('aria-pressed',String(editing?s.shortGap===s.longGap&&s.shortGap===model.spacing[k]:k===s.formation-1))
+     button.innerHTML=editing?model.formations[k]+'<span>'+model.spacing[k]+' ticks · all gaps</span>':
        model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
-       arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+j*model.spacing[k]*5)+'" cy="7" r="4" fill="'+(a.lane?coral:gold)+'"/>').join('')+
-       '</svg><span>'+formationStats(v,k)+'</span>'
+       arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+a.tick*4)+'" cy="7" r="2.8" fill="'+(a.lane?coral:gold)+'"/>').join('')+
+       '</svg><span>'+formationStats(v)+'</span>'
      button.onclick=()=>{
        if(editing)return configure(model.editor.gap[k])
        choose(k)
@@ -732,7 +755,7 @@ function renderAttack(owner,alternatives,goal,choose){
      options.append(button)
    })
    editor()
-   $('attackSpend').textContent=pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
+   $('attackSpend').textContent=(s.overBudget?'Not enough HP · ':'')+pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
  }
  showAttacks()
 }
@@ -812,7 +835,7 @@ function prepareAttack(initial,before){
  const options=model.attacks.map(action=>{
    cell.restore(base)
    const v=cell(action)
-   const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j]}))
+   const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j],tick:v['arrival'+j]}))
    for(const order of orders)cell(order)
    return {frames:[{state:v}],arrivals,board:cell.snapshot()}
  })
@@ -1026,7 +1049,7 @@ function setupObservatory(){
    if(attacking){
      const a=recorded[0].state,b=other[0].state
      if((a.formation||2)!==b.formation||a.count!==b.count||model.editor.speed.some((_,j)=>
-       a['unitHP'+j]!==b['unitHP'+j]||a['sprint'+j]!==b['sprint'+j]))difference=0
+       a['delay'+j]!==b['delay'+j]||a['unitHP'+j]!==b['unitHP'+j]||a['sprint'+j]!==b['sprint'+j]))difference=0
    }
    if(trial>=0&&trial+1!==(recorded[0].state.formation||2))difference=1
    $('diverge').disabled=difference<0
@@ -1097,7 +1120,7 @@ function setupObservatory(){
        svg+=replayEnemy(densest.state,i,x,y+(lane?-12:12),lane,23)
      })
      button.innerHTML='<b>'+name+'</b><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
-       '<small>'+formationStats(frames[0].state,k)+'<br>'+pointsFor(frames[0].state)+' pts · '+frames.at(-1).state.life+' lives left</small><em>'+(chosen?'◆ Iris chose':!v.formation&&k===1?'◆ Scheduled':'▷ Watch')+'</em>'
+       '<small>'+formationStats(frames[0].state)+'<br>'+pointsFor(frames[0].state)+' pts · '+frames.at(-1).state.life+' lives left</small><em>'+(chosen?'◆ Iris chose':!v.formation&&k===1?'◆ Scheduled':'▷ Watch')+'</em>'
      button.onclick=()=>{
        policy.value='trial'+k
        selectOrder()
@@ -1239,7 +1262,7 @@ function setupObservatory(){
      $('sandbox').hidden=true
      document.body.classList.remove('playingTimeline','attacking')
      $('attackPanel').hidden=true
-     for(const id of ['attackOptions','editAttack','roster','unitTools'])$(id).replaceChildren()
+     for(const id of ['attackOptions','editAttack','roster','unitTools','gapTools'])$(id).replaceChildren()
      $('retry').onclick=$('exitBranch').onclick=null
      resumeBoard(saved)
      scrollTo(0,saved.scroll)
