@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Private preparation](#private-preparation) in both roles. Remeasure [two-sided self-play](#two-sided-self-play) before adjusting the economy or retraining the director.
+**Current experiment.** [Private preparation](#private-preparation) in both roles. The [matched rerun](#private-preparation-results) found a persistent Attacker advantage. Test whether knowing the player role improves forecasts.
 
 ### Private preparation
 
@@ -375,7 +375,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 3a.1b · Internal forecast | Train the director on Iris vs Echo outcomes and [board inputs](#director-board-inputs), withhold entire seeds and compare against a matched baseline | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
 | 3a.1c · Live | [Compare allocations](#counterfactual-allocation) before each eligible deal | Repeat the same starts with steering off. Test whether custom play still outperforms fixed lineups and whether prediction error changes after selection |
 | 3a.1d · Lab | [Run both player roles](#two-sided-self-play) with offers and legal custom replies | Historical sequential baseline. Compare with private preparation. |
-| 3a.1e · Implemented | [Private preparation](#private-preparation) in play and self-play | Repeat paired runs and assess calibration before changing budgets. |
+| 3a.1e · Implemented | [Private preparation](#private-preparation) in play and self-play | [Paired runs complete](#private-preparation-results). Compare role-aware forecasts on fresh starts before changing budgets. |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -573,4 +573,19 @@ In Attacker, Echo commits once against the three offers. A lab-only compiled Iri
 
 On the earlier eight Extreme starts with steering, the cycle won once, Iris choosing among offers won six times and Iris with edits won seven. Across the full steered custom experiment Iris chose edits on 437 of 762 waves. The director has limited control over the strongest response to a locked defense. These are proxy strategies. Sixteen starts cannot measure a 1% rate or establish human difficulty.
 
-**Next experiment.** Repeat the same starts under private preparation. Measure both sides and recalibrate predictions on fresh seeds. Preserve the value of anticipating an opponent without revealing their move.
+### Private preparation results
+
+At d2c0c2c, reran `node matchups.mjs` on the same 384 combinations as 681b4a4. Fresh profiles, seeds 32–47, wave 20 checkpoint. Each cell counts player wins out of 16 with allocation steering off → on. Pressure adaptation remains active in both conditions.
+
+| Difficulty | Target | Echo defends | Iris attacks with offers | Iris can also edit |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 90% | 11 → 15 | 16 → 15 | 16 → 16 |
+| Normal | 50% | 4 → 9 | 16 → 13 | 16 → 16 |
+| Hard | 10% | 7 → 1 | 16 → 11 | 16 → 15 |
+| Extreme | 1% | 2 → 2 | 16 → 9 | 16 → 14 |
+
+With steering, Echo held 27/64 in both versions. Iris with offers went from 50 to 48 wins, and Iris with edits from 60 to 61. She chose custom proposals in 410 of 748 waves. The earlier attribution of attacker strength to seeing purchases was too strong. Both sides lost information and guided site selection changed. This comparison cannot isolate any one cause. The two player roles use different policies. These small self-play samples cannot establish human rates or resolve the 1% target.
+
+For steered matches, mean squared probability error against the final outcome (Brier score, lower is better) went from 0.143 to 0.137 for Defender, 0.343 to 0.327 for offers and 0.381 to 0.252 with edits. Each unresolved wave counts once, so longer games contribute more. The mix of trajectories changed and the predictor weights stayed fixed.
+
+**Next experiment.** The forecast estimates core destruction and uses its complement for Defender. Difficulty enters the predictor but role does not. Compare adding the player role and past editing behavior on held-out seeds using the same trajectories. Keep current orders private. Separately test whether any legal allocations can reach the desired rates against adaptive attackers. Better prediction alone does not guarantee control.
