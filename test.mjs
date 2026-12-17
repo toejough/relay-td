@@ -202,8 +202,69 @@ console.log('Passed cooldown and strength readouts')
  console.log('Replay snapshots, writable rows, shadow isolation and purchase forks passed')
 }
 
+// Each opening search is private. All finalists replay from a single seed,
+// and the chosen one must reproduce every forecasted spawn before shopping.
+{
+ const variety=new Set(),depths=[]
+ for(const [i,mode] of modes.entries()){
+   const game=createCell(model)
+   game('reset')
+   game(mode)
+   const trace=[]
+   const start=game('seed3',(branch,x)=>{
+     const k=model.display.holds.indexOf(branch)
+     if(k<0)return
+     const read=key=>x[model.tokens.length+model.keys.indexOf(key)]
+     trace[k]=Object.fromEntries(model.keys.map(key=>[key,read(key)]))
+   })
+   const expected=[3,6,9,12][i]
+   depths.push(start.searched)
+   assert.equal(start.searched,expected)
+   assert.equal(game.trials.filter(t=>model.tokens[t.branch].startsWith('survey')).length,i?expected:0)
+   assert.equal(start.wave,0)
+   assert.equal(start.cash,100)
+   assert.equal(start.known,0)
+   assert.equal(start.life,6)
+   assert.equal(start.ready,1)
+   assert.equal(start.pending,0)
+   assert.equal(trace.length,3)
+   const fields=v=>Array.from({length:v.count},(_,j)=>[v['arrival'+j],v['unitHP'+j],v['sprint'+j]])
+   const snap=game.snapshot()
+   for(const [k,trial] of trace.entries()){
+     const units=fields(trial)
+     assert.equal(trial.runners,0)
+     assert.ok(units.every(([,hp])=>hp>0))
+     assert.equal(units.reduce((total,[,hp])=>total+hp,trial.gapCost),40)
+     assert.deepEqual(fields(game(model.attacks[k])),units)
+     if(k+1===start.formation)assert.deepEqual(fields(start),units)
+     variety.add(JSON.stringify(units))
+     game.restore(snap)
+   }
+   const replay=createCell(model)
+   replay('reset')
+   replay(mode)
+   assert.deepEqual(replay('seed3'),start)
+   assert.deepEqual(replay.snapshot().memory,blankProfile(model))
+   let state=game('launch'),j=0
+   const first=model.slots.findIndex(slot=>!slot.lane&&slot.prev===null)
+   while(state.clock&&!state.lost){
+     const clock=state.clock
+     state=game('step')
+     if(state.clock>clock&&state['h'+first]){
+       assert.equal(clock-1,start['arrival'+j])
+       assert.equal(state['h'+first],start['unitHP'+j])
+       j++
+     }
+   }
+   assert.ok(j>0)
+   if(!state.lost)assert.equal(j,start.count)
+ }
+ assert.ok(variety.size>3)
+ console.log('Opening search, 40-point rosters and arrival parity passed',depths)
+}
+
 // A discovery unlocks runners for Iris. Only the committed roster
-// predicts arrivals. Normal seed 0 unlocks on 3 and sends runners on 4.
+// predicts arrivals. Normal seed 0 unlocks and sends runners on 3.
 {
  const game=createCell(model),decide=createDefender(model)
  const entrance=model.slots.findIndex(slot=>slot.lane&&slot.prev===null)
@@ -216,7 +277,7 @@ console.log('Passed cooldown and strength readouts')
      assert.equal(v.seen1,1)
    }
    const expected=v.runners
-   assert.equal(expected,wave===4?2:0)
+   assert.equal(expected,[0,0,4,11][wave-1])
    while(!v.clock)v=game(decide(v))
    assert.equal(v.units,wave)
    let arrived=0
@@ -232,7 +293,7 @@ console.log('Passed cooldown and strength readouts')
 
 // Same seed, opening spend, health budget and perfect defense.
 // Changing only the site changes which formation can break through.
-for(const [site,choice] of [[12,2],[14,1]]){
+for(const [site,choice] of [[12,1],[9,2]]){
  const game=createCell(model)
  for(const t of ['reset','Normal','seed3','Basic'+site])game(t)
  let v=game('launch')
@@ -243,9 +304,9 @@ for(const [site,choice] of [[12,2],[14,1]]){
    assert.ok(v.formation&&game.trials.length>=3)
    if(wave===1){
      assert.equal(v.life,6)
-     assert.equal(v.hp1,15)
+     assert.equal(v.hp1,11)
      assert.equal(v.formation,choice)
-     assert.equal(Math.floor((v.trialScore0-1)/1000),site===12?6:5)
+     assert.equal(Math.floor((v.trialScore0-1)/1000),site===12?5:3)
    }
    if(wave<3){
      const decide=createDefender(model)
@@ -271,11 +332,11 @@ for(const [site,choice] of [[12,2],[14,1]]){
    while(state.clock&&!state.lost)act('step')
  }
  const tape=lab.records[0]
- const finals=[undefined,{index:0,action:'Basic17'},{index:0,action:'Basic1'}]
+ const finals=[undefined,{index:0,action:'Basic17'},{index:0,action:'Basic16'}]
    .map(edit=>lab.replay(tape,edit).at(-1))
  assert.deepEqual(finals.map(f=>f.spent),[50,50,50])
- assert.deepEqual(finals.map(f=>f.state.life),[5,6,4])
- console.log('Matched wave 5, 50 gold each: B2 5 lives, C4 6 lives, B1 4 lives')
+ assert.deepEqual(finals.map(f=>f.state.life),[5,5,4])
+ console.log('Matched wave 5, 50 gold each: B2 5 lives, C4 5 lives, B4 4 lives')
 }
 
 // Both policy heads use visible inputs, issue ordinary tokens and share
@@ -447,7 +508,7 @@ for(const mode of [0,1,2,3]){
  }
  assert.equal(s.maxHP,s['hp'+(s.formation-1)])
  assert.equal(s.count*s.maxHP+s.bonusHP+s.speedCost+s.gapCost,8*38)
- assert.equal(f.trials.length,s.response2?15:12)
+ assert.equal(f.trials.length,(s.response2?15:12)+[0,6,9,12][mode])
  assert.equal(!!s.response2,mode<2)
  const restored=createCell(model)
  restored.restore(saved)
@@ -498,7 +559,7 @@ for(const mode of [0,1,2,3]){
 {
  const f=fixture({mode:2,wave:7,forecast:1,pending:1,count:16,life:1,maxHP:200,cash:0})
  const s=f('deal')
- assert.equal(f.trials.length,3)
+ assert.equal(f.trials.length,12)
  assert.equal(s.fallback,1)
  assert.equal(s.formation,1)
  assert.equal(s.response0,0)
@@ -517,11 +578,11 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
 {
  const game=createCell(model)
  const opening=game('reset')
- for(const t of ['Hard','seed3','Basic1','launch'])game(t)
+ for(const t of ['Hard','seed3','Basic0','launch'])game(t)
  let v
  do{v=game('step')}while(v.clock)
  const saved=game.snapshot()
- for(const [site,expected] of [[11,3],[12,2]]){
+ for(const [site,expected] of [[11,3],[12,1]]){
    let memory=blankProfile(model)
    for(let i=0;i<3;i++)memory=learnProfile(model,memory,'Basic'+site,opening)
    game.restore(saved)
@@ -539,7 +600,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    assert.equal(end.projection,s['echoScore'+(expected-1)])
    assert.deepEqual(game.snapshot().memory,memory)
  }
- console.log('Same Hard board, remembered B3 selects Rush, C3 selects Regular. Echo trial parity passed')
+ console.log('Same Hard board, remembered B3 selects Rush, C3 selects Spaced. Echo trial parity passed')
 }
 
 // A replay reproduces human updates in input order. Private Echo orders
@@ -592,7 +653,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    assert.deepEqual(result.inputs.slice(0,4),['Basic12','launch','Basic7','step'])
    assert.deepEqual(archive.replay(result).at(-1).state,attacker.state)
    assert.ok(attacker.state.furthest>0)
-   if(k===1){
+   if(k+1===archive.replay(tape)[0].state.formation){
      assert.equal(attacker.state.life,state.life)
      assert.equal(attacker.state.furthest,state.furthest)
    }
@@ -636,7 +697,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    act('launch')
    while(s.clock&&!s.lost)act('step')
  }
- for(const t of ['reset','Hard','seed0','Basic12','Basic13'])act(t)
+ for(const t of ['reset','Hard','seed6','Basic12','Basic13'])act(t)
  wave();wave()
  act('Impact13')
  assert.equal(s.offerHarvest12,1)
@@ -789,3 +850,22 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.equal(rejected.gapCost,24)
 }
 console.log('Solo 50,400 HP, independent spacing and minimum HP checks passed')
+
+// The smallest search pool alone must be able to generate every count.
+// The solo case also checks the opening is actually selected by Iris.
+{
+ const counts=new Set(),gaps=new Set(),f=createCell(model)
+ for(const i of [0,1,2,3,4,5,8,10,11,15,28,38]){
+   f('reset')
+   const v=f('seed'+i)
+   if(i===15)assert.deepEqual([v.count,v.unitHP0],[1,40])
+   for(const action of model.attacks){
+     const option=f(action)
+     counts.add(option.count)
+     for(let j=1;j<option.count;j++)gaps.add(option['delay'+j])
+   }
+ }
+ assert.equal(counts.size,16)
+ assert.equal(gaps.size,5)
+ console.log('Wave one offers all 16 headcounts and all five intervals across seeds')
+}

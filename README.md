@@ -14,7 +14,7 @@ Try **Autoplay · Echo** to let a neural defender build defenses and launch wave
 
 [Iris and Echo share a player model](DISCOVERY.md#local-memory). Echo predicts your next order and Iris tests it against each possible formation. Human tower orders teach both immediately. Autoplay and replays never train them. Memory is local to this browser and enabled by default for new players. Open **Observatory → Iris & Echo** to see prediction accuracy, fork a profile, turn memory off or forget it.
 
-Meet [Iris, the director](DISCOVERY.md#adaptive-director), after the opening wave. After every clear, Iris tests three formations against your layout and locks one in before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. Tap Iris to see the trade-offs and how many enemies got through. The dots beside Iris show arrival spacing and mark runners with coral diamonds. After any wave, tap **Observatory** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
+In Defender, [Iris](DISCOVERY.md#adaptive-director) designs wave one before you build. Easy considers 3 lineups, Normal 6, Hard 9 and Extreme 12. Every opening costs 40 points. Iris tests the three finalists and commits before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. Tap Iris to see the trade-offs and how many enemies got through. The dots beside Iris show arrival spacing and mark runners with coral diamonds. After any wave, tap **Observatory** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
 
 ## How can weights run a game?
 

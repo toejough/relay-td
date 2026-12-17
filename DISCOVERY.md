@@ -86,26 +86,27 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
-Wave one opens with four enemies at 10 HP, three ticks apart. After every clear, Iris tests the next wave against the towers you finished with. The dots beside Iris sample the first six arrivals. Wider gaps mean slower arrivals. Coral diamonds mark runners. Tap the row for changes in spacing, count and HP since the last wave. The result is frozen before shopping. Tap **Iris** for the lives lost without buying anything in each test.
+In Defender, Iris spends 40 points on a custom opening before your first purchase. Changing the difficulty or settings before building runs the search again. After every clear, Iris tests the next wave against the towers you finished with. The dots beside Iris sample the first six arrivals. Wider gaps mean slower arrivals. Coral diamonds mark runners. Tap the row for changes in spacing, count and HP since the last wave. The result is frozen before shopping. Tap **Iris** for the lives lost without buying anything in each test.
 
 A new discovery can leave an earlier temporary rule active. The rule stays visible until replaced. Tap the rule for its source wave and effect. The white hexagon means Armor. Each tick it subtracts three from the combined incoming damage per enemy, down to zero. Two hits of five on the same tick deal seven together. A Phase ring instead disappears when it absorbs the first damaging volley. Menders carry a plus and Pack enemies carry a linked loop.
 
 After **any** completed wave, tap **Observatory**. The three cards show arrival gaps, starting HP and lives left with the towers in place before shopping. Tap one to replay it alongside your recorded match. Changes in purchases and formation can both affect the result. Compare the three cards with each other to isolate formation effects.
 
 - **Iris’s recorded trials** come from the decision before shopping. Look for **Iris trials** in the wave selector. The purchase trials are available as scores in the table.
-- **What if?** cards run the same three no-purchase branches on an isolated copy of the saved starting board when you open wave one. Regular matches the schedule. These comparisons never influence Iris or the live game.
+- The three cards are the finalists. The lineup count in the Iris panel includes the preliminary candidates.
 
 Open **Settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentle pressure prioritizes keeping more lives without another purchase, with a preference for Spaced in close decisions. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
-The model tests up to 18 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression, difficulty and recent performance set one point budget before Iris runs any trials. The panel shows how it changed since the last wave. Tap **Iris** to see how the alternatives spend exactly that amount.
+All difficulties allow the same counts, spacing and HP transfers. From wave one, Iris can send a single heavy enemy, a swarm or a group with uneven arrival times and a reinforced enemy. Runners still require discovery. A ring on the arrival strip marks a reinforced enemy among the first six. Expand Iris to see its position, HP and search size.
 
-Iris uses the following opening patterns through wave five. From wave six each name describes a starting rhythm. Iris can vary individual gaps, sample counts from 1 to 16, assign individual runners and concentrate HP on one enemy. A ring on the arrival strip marks a reinforced enemy among the first six. Expand Iris to see its position and HP.
+| Mode | Lineups considered | Preference |
+| --- | ---: | --- |
+| Easy | 3 | Fewer lives lost without new purchases |
+| Normal | 6 | Close calls with several viable responses |
+| Hard | 9 | Exploit weaknesses in the current and predicted defense |
+| Extreme | 12 | Explore unusual counts and intervals and press for breaches |
 
-| Formation | Gap | Opening count vs Regular | Opening double-speed slots after Runners unlock |
-| --- | --- | --- | --- |
-| Spaced | 4 ticks | Two fewer | None |
-| Regular | 3 ticks | Baseline | Third, sixth, ninth and so on |
-| Rush | 2 ticks | Two more | Third, fifth, seventh and so on |
+Above Easy, Iris simulates one Echo order against each proposal and selects a finalist for each base rhythm. All three finalists then face the full defense tests. Spaced, Regular and Rush start from four, three and two ticks respectively. Individual gaps can vary. In Attacker, the opening cards keep simple starting patterns. You can customize any card immediately.
 
 Each HP costs one point. Each runner costs three additional points. Each gap costs one point per tick of deviation from three. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. If reinforced, the chosen enemy then receives one eighth or one quarter of base HP from each other enemy, rounded down and bounded to 1–100 HP per donor. For example, with an even split at 90 points before Runners, Spaced spends three on timing and buys four enemies with 22, 22, 22 and 21 HP. Regular buys six with 15 HP each. Rush buys eight with 83 total HP and spends seven on timing.
 
@@ -115,7 +116,7 @@ The baseline count caps at 14, allowing up to 16 attackers. The baseline HP fact
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
 
-A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, a formation earns six extra rating points if it takes one or two lives from the unchanged layout while leaving the core intact. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Once the profile has observations, Iris also runs one Echo trial per formation. Echo gets that candidate’s visible roster and legal sites, predicts one order and then the trial launches. A survivable loss of one or two earns five rating points. On Easy, gentle pressure or the last life, preserving all lives earns the bonus instead. This bonus cannot qualify a rejected candidate. Echo can predict an upgrade, repair or immediate launch. Trials never search purchase combinations or mid-wave purchases.
+A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, Iris favors a survivable breach. Hard and Extreme also reward larger breaches against the current layout and Echo’s prediction. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Once the profile has observations, Iris also runs one Echo trial per formation. Echo gets that candidate’s visible roster and legal sites, predicts one order and then the trial launches. A survivable loss of one or two earns five rating points. On Easy, gentle pressure or the last life, preserving all lives earns the bonus instead. This bonus cannot qualify a rejected candidate. Echo can predict an upgrade, repair or immediate launch. Trials never search purchase combinations or mid-wave purchases.
 
 The forecast shows the committed formation and timing before shopping. Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
 

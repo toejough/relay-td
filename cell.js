@@ -126,6 +126,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
       if(search.resolve!==undefined)forward(v,search.resolve)
     }
     forward(v,t)
+    for(const next of model.follow||[])if(v[next.when])return yield* stages(tokens[next.action],trace)
     observe(v)
     return infer.state()
   }
@@ -186,7 +187,7 @@ globalThis.createReplay=(model,live)=>{
     if(model.seeds.includes(token))seed=token
     if(!seed)return
     if(model.seeds.includes(token)||model.modes.includes(token)||model.controls.includes(token)){
-      current={start:live.snapshot(),inputs:[],previous,seed,transfers:[{at:0,controller}]}
+      current={start:live.snapshot(),inputs:[],previous,seed,futures,transfers:[{at:0,controller}]}
       return
     }
     if(lesson)(current.lessons??=[]).push(current.inputs.length)

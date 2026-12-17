@@ -198,11 +198,11 @@ function formationStats(v){
 }
 function showDirector(completed,count){
  if(completed&&s.formation)decisions[s.formation-1]++
- $('director').hidden=!archive.records.length||!!s.lost
+ $('director').hidden=!s.formation||!!s.lost
  if($('director').hidden)return
  // Freeze the comparison at the planning boundary, before any orders.
- const previous=archive.records[0].start.state
- const read=key=>previous[model.keys.indexOf(key)]
+ const previous=archive.records[0]?.start.state
+ const read=key=>previous?previous[model.keys.indexOf(key)]:s[key]
  const lastWave=Object.fromEntries(Object.keys(readout).map(key=>[key,read(key)]))
  const k=s.formation-1
 
@@ -218,7 +218,7 @@ function showDirector(completed,count){
    (s.focusUnit?' · #'+s.focusUnit+' reinforced to '+s.peakHP+' HP':'')
  const start=movies[k].frames[0].state.life
  const losses=movies.map(m=>start-m.frames.at(-1).state.life)
- $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Spaced selected.':
+ $('layoutTest').textContent=(previous?'Test vs your last layout · ':'Before building · ')+(s.fallback?'No safe option. Spaced selected.':
    losses.every(x=>!x)?'All 3 formations stopped':losses[k]===start?'Core falls without changes':
    losses[k]?losses[k]+' of '+s.count+' get through':'All '+s.count+' stopped')
  $('evidence').innerHTML=model.formations.map((name,i)=>{
@@ -226,7 +226,8 @@ function showDirector(completed,count){
    return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v)+
      '<hr>'+totalHP(v)+' HP total<br>'+v.speedCost+' speed pts<br>'+v.gapCost+' gap pts<hr><b>'+pointsFor(v)+' pts</b><br>'+losses[i]+(losses[i]===1?' life':' lives')+' lost</div>'
  }).join('')
- $('trialNote').textContent='Lives lost with no purchases · '+count+' trials including builds.'
+ $('trialNote').textContent=s.searched+' lineups · '+count+' trials including builds.'
+ $('trackRecord').hidden=!previous
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
 
 }
@@ -245,7 +246,7 @@ function send(t,byPilot=false,paint=false){
    if(completed)return timelineRun.finish(completed)
    return updateBoard(t,before)
  }
- s=predict(t)
+ s=predict(t,captureTrial)
  if(s.pending){
    movies=[]
    if(paint){
@@ -282,9 +283,10 @@ function finishInput(t,before,byPilot){
  }
  const completed=archive.record(t,before,s,auto?'echo':'human',s.formation?movies:null,lesson)
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
- if(completed)trialCount=predict.trials.length
+ const opening=!s.wave&&s.formation&&predict.trials.length
+ if(completed||opening)trialCount=predict.trials.length
  if(completed||t==='reset')$('rules').open=false
- if(completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
+ if(opening||completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
@@ -1102,7 +1104,7 @@ function setupObservatory(){
    $('futurePanel').hidden=false
    $('futuresTitle').textContent=tape.futures?'Formation cards · Iris’s recorded trials':'Formation cards · What if?'
    $('formationSource').textContent=(tape.futures?
-     'Iris tested these before you shopped. ':
+     'Iris considered '+v.searched+' lineups. These three reached the final trials. ':
      'This was a regular wave. These alternatives were simulated here, after play. ')+
      'All three use your starting towers with no new purchases.'
    const road=routes[v.route].map(p=>at(p).join(',')).join(' ')
