@@ -216,6 +216,43 @@ globalThis.createReplay=(model,live)=>{
     return choice
   }
 
+  function advance(cell,before,action,lesson){
+    let state=cell(action)
+    if(lesson)cell.loadProfile(learnProfile(model,cell.snapshot().memory,action,before))
+    if(state.pending)state=cell('deal')
+    return state
+  }
+
+  // Copy the history through the selected frame. New orders never teach
+  // the profile. The finished tape goes through the usual replay verifier.
+  function fork(tape,at=0,observe){
+    if(!Number.isInteger(at)||at<0||at>=tape.inputs.length)throw RangeError('Choose an unfinished frame')
+    const branch={start:tape.start,seed:tape.seed,previous:tape.previous,forkAt:at,
+      inputs:tape.inputs.slice(0,at),lessons:(tape.lessons||[]).filter(i=>i<at),
+      transfers:[...tape.transfers.filter(t=>t.at<at),{at,controller:'human'}]}
+    let ready=false
+    const cell=createCell(model,v=>{if(ready)observe?.(v)})
+    let state=cell.restore(branch.start)
+    branch.inputs.forEach((action,i)=>{
+      state=advance(cell,state,action,branch.lessons.includes(i))
+    })
+    ready=true
+    return {
+      get state(){return state},
+      send(action){
+        if(branch.end)throw Error('Timeline finished')
+        if(['reset','deal',...model.modes,...model.controls,...model.seeds].includes(action))
+          throw Error('Cannot change timeline setup')
+        state=advance(cell,state,action,false)
+        branch.inputs.push(action)
+        if(action==='step'&&(state.lost||!state.clock)){
+          branch.end=cell.snapshot()
+          return branch
+        }
+      }
+    }
+  }
+
   function replay(tape,edit){
     const cell=createCell(model)
     let state=cell.restore(tape.start)
@@ -225,11 +262,7 @@ globalThis.createReplay=(model,live)=>{
     const proposed=proxy&&continuation(state,tape.previous)
     function apply(action,lesson=false){
       const before=state
-      if(action){
-        state=cell(action)
-        if(lesson)cell.loadProfile(learnProfile(model,cell.snapshot().memory,action,before))
-        if(state.pending)state=cell('deal')
-      }
+      if(action)state=advance(cell,state,action,lesson)
       if(action==='step')tick++
       else spent+=Math.max(0,before.cash-state.cash)
       frames.push({state,tick,spent,action:action||'Wait'})
@@ -260,5 +293,5 @@ globalThis.createReplay=(model,live)=>{
       throw Error('Replay failed to match recorded state')
     return frames
   }
-  return {record,records,replay,transfer}
+  return {record,records,replay,transfer,fork}
 }

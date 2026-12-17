@@ -38,6 +38,10 @@ Memory stays in this browser’s local storage. Public and tailnet origins have 
 
 After a wave, open **Observatory** below the controls. Choose a completed wave, press Replay or drag the timeline. First difference jumps to the first different order. The two small boards label sites by column and row. The decisions list reconstructs your available gold, open sites, affordable tower types and upgrade counts from the recorded states.
 
+**Play this wave** opens a separate timeline before shopping. Or drag the slider to any unfinished moment on the Recorded board and press **Take over recorded wave here**. Mid-combat starts paused. Press **Resume** when ready. **Retry** returns to your takeover point. **Exit** discards an unfinished attempt.
+
+Clearing the wave or losing the core saves the attempt under **Compare your wave with** as Timeline 1, Timeline 2 and so on. The numbers show your attempt minus the recording. Negative spending means you spent less. Close the Observatory to return to live play. Attempts stay with their original wave in the eight-wave history until it rolls off, you reset or you reload. They never teach Iris or Echo.
+
 Choose **Neural · Responsive** or **Neural · Steady** to simulate the entire wave from its initial planning state. Each uses its own decisions and the same engine as live play. The boards line up at launch and each clock pulse. Wait frames fill gaps between orders. The decisions list includes control changes at their recorded input positions.
 
 The continuation shadow is a scripted comparison. It tries one purchase near the last tower built before this wave, using the same type, then waits. It holds the existing board if there was no prior build, eligible site or budget. On wave one that means an empty board. It has no learned preferences or access to future threats.

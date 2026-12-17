@@ -556,6 +556,21 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.deepEqual(tape.lessons,[0,2])
  assert.deepEqual(archive.replay(tape).at(-1).state,state)
  assert.equal(archive.replay(tape,'echo')[1].action,'Basic9')
+ assert.throws(()=>archive.fork(tape,tape.inputs.length),RangeError)
+ for(const at of [0,2,4]){
+   const player=archive.fork(tape,at)
+   assert.deepEqual(player.state,archive.replay(tape)[at].state)
+   assert.throws(()=>player.send('reset'))
+   if(!at){player.send('Basic7');player.send('launch')}
+   let result
+   while(!result)result=player.send('step')
+   assert.deepEqual(result.lessons,tape.lessons.filter(i=>i<at))
+   assert.deepEqual(archive.replay(result).at(-1).state,player.state)
+   if(at===4)assert.deepEqual(result.end,end)
+   else assert.notDeepEqual(result.end,end)
+   assert.throws(()=>player.send('step'))
+ }
+ assert.deepEqual(archive.records,[tape])
  assert.equal(createDefender(model,'echo',weights)(createCell(model)('reset')),'Basic12')
  assert.deepEqual(f.snapshot(),end)
  console.log('Human lesson replay, persistent opening and private Echo isolation passed')

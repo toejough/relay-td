@@ -4,7 +4,7 @@ Relay is an endless tower defense game whose rules run inside a small recurrent 
 
 Drag the Basic tower card onto a **+** to preview its range. Release to build, or release on red to cancel. Hold a card still to see the firing ranges of all towers of that type. Start a wave and watch what gets through. Each tower keeps the upgrades it discovers in combat. Choose how to spend its two slots. Difficulty controls how quickly new mechanics appear.
 
-Try **Autoplay · Echo** to let a neural defender build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Replays leave the live board untouched.
+Try **Autoplay · Echo** to let a neural defender build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Choose **Play this wave** to try your own defense, or scrub back and take over at a specific moment. Compare lives and spending side by side without changing your live game.
 
 [Iris and Echo share a player model](DISCOVERY.md#local-memory). Echo predicts your next order and Iris tests it against each possible formation. Human choices teach both immediately. Autoplay and replays never train them. Memory is local to this browser and enabled by default for new players. Open **Observatory → Iris & Echo** to see prediction accuracy, fork a profile, turn memory off or forget it.
 

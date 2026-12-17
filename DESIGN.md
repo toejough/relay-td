@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Iris](DISCOVERY.md#adaptive-director) makes the director’s trials observable through a compact formation row and recorded alternatives. Test with people whether they can anticipate danger and find multiple responses. The next build is a [playable lab](#playable-evolutionary-lab) where a person can take over an alternative timeline and keep both outcomes.
+**Current experiment.** [Playable timelines](DISCOVERY.md#observatory) let the player intervene in one recorded wave. Can players spot a costly decision, try a different defense against the same formation and understand the outcome without being told the best move?
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -319,7 +319,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
-| 3a · Next experiment | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
+| 3a · Architect playable | Test one-wave takeovers, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
 | 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
@@ -357,6 +357,12 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 **2e readability playtest.** The player found constant reading got in the way of play. Keep the road, roster, build cards and launch control together on a phone. The player found the arrival dots beside Iris sufficient. Keep the road clear until launch and preserve the range preview while placing towers. Keep short labels for active rules, unlocks and warnings. Put explanations, budgets and trial results behind a tap. Show the drag cue only before the first build. When adding a mechanic, first ask what the player can see happen on the board. Test whether players can follow a wave without opening details and still find an explanation when they want one.
 
 **Coverage gesture.** The filter panel was confusing. A stationary card hold reveals every matching tower’s radius and road coverage. Motion takes priority over the hold, including after the ranges appear. Keep tap selection, drag placement and cancellation immediate. Releasing a hold must never buy a tower.
+
+### Architect timelines
+
+A timeline asks what would have happened if the player had acted differently against Iris’s committed formation. Start from the original wave snapshot, reconstruct orders and human learning through the selected frame in a private cell, then hand control to the player. Comparison boards insert waits to align orders. Always use the recorded input position underneath those waits. Every new order runs through the existing model. Keep the live cell, its history and both shared memory profiles out of the experiment.
+
+Finish at the first clear or loss. Verify the new recording against its ending snapshot and show changes in lives and gold spent. No overall score or recommended purchase. An expensive rescue and a cheaper hold answer different questions. Attempts belong to the original wave for its lifetime in the eight-wave session history. Branching from another attempt, continuing through later waves and exporting lineages remain open work.
 
 ## Keeping context across sessions
 

@@ -11,9 +11,11 @@ function recharge(i){
  const elapsed=s.clock-firedAt[i]+(s.warn?0:phase)
  return Math.min(1,elapsed/towers[s['kind'+i]-1].rate)
 }
-const predict=createCell(model,v=>{
+let timelineRun=null
+function observeShots(v){
  if(token==='step')beams=shots.filter(([,,j])=>v[j])
-})
+}
+const predict=createCell(model,observeShots)
 const archive=createReplay(model,predict)
 let decide
 const baseline=createDefender(model,'responsive')
@@ -233,6 +235,12 @@ function send(t,byPilot=false,paint=false){
  if(!byPilot&&t!=='step'&&auto)setAuto(false)
  token=t
  const before=s
+ if(timelineRun){
+   const completed=timelineRun.player.send(t)
+   s=timelineRun.player.state
+   if(completed)return timelineRun.finish(completed)
+   return updateBoard(t,before)
+ }
  s=predict(t)
  if(s.pending){
    movies=[]
@@ -283,6 +291,9 @@ function finishInput(t,before,byPilot){
  $('observe').disabled=!!s.clock&&!s.lost
  $('observe').textContent=available?'▷ Observatory':'Observatory'
  $('observe').title=available?'Replay and compare wave '+number():'Iris and Echo memory'
+ updateBoard(t,before)
+}
+function updateBoard(t,before){
  if(t==='reset'||t==='launch')placed=-1
  else if(before&&t!=='step'){
    const built=pads.findIndex((_,i)=>!before['t'+i]&&s['t'+i])
@@ -303,7 +314,7 @@ const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
- $('levels').hidden=!!(s.wave||pads.some((_,i)=>s['t'+i]))
+ $('levels').hidden=!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
  $('tuning').hidden=$('levels').hidden
  $('moreTime').hidden=s.mode===3
  $('gentle').checked=!!s.gentleMode
@@ -633,6 +644,7 @@ canvas.onpointerup=e=>{
  refresh()
 }
 function restart(seed){
+ if(timelineRun)return
  runSeed=typeof seed==='string'?seed:model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]
  useMemory()
  $('slot').value=active
@@ -748,6 +760,7 @@ function setupObservatory(){
    const i=Number(timeline.value)
    board('actual','Recorded',human,i)
    board('alternate',labels[policy.value]||'Your fork',other,i)
+   $('takeHere').disabled=!human[i]||human[i].sourceIndex>=tape.inputs.length
    const frame=human[i]||other[i]
    $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
  }
@@ -757,7 +770,9 @@ function setupObservatory(){
    const shadow=!!labels[policy.value]
    const edit=shadow?policy.value:{index:Number(policy.value),action:replacement.value}
    const trial=policy.value.startsWith('trial')?Number(policy.value.slice(5)):-1
-   if(trial>=0){
+   const saved=branchesByWave.get(tape)?.get(policy.value)
+   if(saved)other=archive.replay(saved)
+   else if(trial>=0){
      const start=recorded[0].state
      other=[recorded[0],...films[trial].frames.map(frame=>({
        ...frame,state:{...start,...frame.state}
@@ -781,7 +796,9 @@ function setupObservatory(){
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
    if(trial>=0&&trial+1!==(recorded[0].state.formation||2))difference=1
    $('diverge').disabled=difference<0
-   $('assumption').textContent=trial>=0?
+   $('assumption').textContent=saved?
+     (saved.forkAt?'Took over after input '+saved.forkAt:'Played from the start')+' · Same formation.':
+     trial>=0?
      'Your recorded wave vs '+model.formations[trial]+' with your starting towers and no new purchases.':
      policy.value==='echo'?
      'Echo uses memory from the start of this wave. Responsive is the fresh baseline.':
@@ -793,7 +810,10 @@ function setupObservatory(){
    timeline.max=Math.max(human.length,other.length)-1
    timeline.value=timeline.max
    const a=human.at(-1),b=other.at(-1),delta=a.state.life-b.state.life
-   $('result').textContent='Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
+   const change=n=>n>0?'+'+n:String(n)
+   $('result').textContent=saved?
+     labels[policy.value]+' vs recorded · '+change(-delta)+' lives · '+change(b.spent-a.spent)+'g spent':
+     'Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
      'Recorded wave ended with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
      (a.spent===b.spent?'Both spent '+a.spent+'g.':'Recorded spend '+a.spent+'g vs '+b.spent+'g.')+
      ' One wave cannot measure skill.'
@@ -879,10 +899,11 @@ function setupObservatory(){
      '<p>No sampled purchase was affordable and available.</p>')+prediction
  }
  let recorded
- function loadWave(){
+ const branchesByWave=new WeakMap()
+ function loadWave(preferred){
    stop()
    tape=archive.records[Number($('historyWave').value)]
-   recorded=archive.replay(tape)
+   recorded=archive.replay(tape).map((f,sourceIndex)=>({...f,sourceIndex}))
    const first=recorded[0].state
    $('labInfo').textContent=modes[first.mode]+' · '+pointsFor(first)+' pts · '+first.count+' enemies · '+hpRange(first)+' HP · Start '+first.life+' lives / '+first.cash+'g'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
@@ -929,10 +950,70 @@ function setupObservatory(){
        ' open sites · '+(affordable.join(', ')||'No affordable build')+' · '+list.filter(a=>branches.some(([name])=>a.startsWith(name))).length+' upgrade choices'
      $('choices').append(p)
    })
+   for(const key of branchesByWave.get(tape)?.keys()||[])policy.add(new Option(labels[key],key))
+   if(preferred)policy.value=preferred
    selectOrder()
    $('labBody').hidden=false
  }
- $('observe').onclick=()=>{
+ function takeOver(at){
+   stop()
+   const source=tape,index=Number($('historyWave').value)
+   const saved={s,focus,placed,selected,paused,speed,phase,beams,showMessage,token,
+     shots:firedAt.slice(),rules:$('rules').open,scroll:scrollY}
+   lab.close()
+   function start(){
+     cancelDrag()
+     const player=archive.fork(source,at,observeShots)
+     timelineRun={player,finish}
+     s=player.state
+     path=routes[s.route]
+     paused=!!s.clock
+     focus=hover=placed=-1
+     selected=phase=0
+     beams=[]
+     firedAt.fill(-Infinity)
+     lastPanel=showMessage=''
+     $('rules').open=false
+     $('sandbox').hidden=false
+     $('branchName').textContent='Timeline · Wave '+displayedWave()
+     document.body.classList.add('playingTimeline')
+     refresh()
+     scrollTo(0,0)
+   }
+   function finish(result){
+     cancelDrag()
+     timelineRun=null
+     ;({s,focus,placed,selected,paused,speed,phase,beams,showMessage,token}=saved)
+     path=routes[s.route]
+     hover=-1
+     lastPanel=''
+     firedAt.splice(0,firedAt.length,...saved.shots)
+     $('speed').textContent=speed+'×'
+     $('rules').open=saved.rules
+     $('sandbox').hidden=true
+     document.body.classList.remove('playingTimeline')
+     $('retry').onclick=$('exitBranch').onclick=null
+     refresh()
+     scrollTo(0,saved.scroll)
+     let key
+     if(result){
+       const list=branchesByWave.get(source)||new Map()
+       key='timeline'+(list.size+1)
+       labels[key]='Timeline '+(list.size+1)
+       list.set(key,result)
+       branchesByWave.set(source,list)
+     }
+     openLab(index,key)
+     if(result)$('pair').scrollIntoView({block:'center'})
+   }
+   $('retry').onclick=start
+   $('exitBranch').onclick=()=>finish()
+   start()
+ }
+ $('tryWave').onclick=()=>takeOver(0)
+ $('takeHere').onclick=()=>takeOver(human[Number(timeline.value)].sourceIndex)
+ $('observe').onclick=()=>openLab()
+ function openLab(index=0,preferred){
    if(auto)setAuto(false)
    const history=$('historyWave')
    history.replaceChildren()
@@ -945,14 +1026,18 @@ function setupObservatory(){
    $('labInfo').hidden=history.hidden
    $('memory').open=history.hidden
    lab.showModal()
-   if(!history.hidden)loadWave()
+   if(!history.hidden){
+     history.selectedIndex=index
+     loadWave(preferred)
+   }
    lab.scrollTop=0
  }
- $('historyWave').onchange=loadWave
+ $('historyWave').onchange=()=>loadWave()
  policy.onchange=selectOrder
  replacement.onchange=compareReplay
  $('closeLab').onclick=()=>lab.close()
  lab.onclose=()=>{
+   if(lab.open)return
    stop()
    human=other=recorded=tape=null
    $('labBody').hidden=true

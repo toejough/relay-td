@@ -70,6 +70,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #pair strong{color:#68efd0}
 #pair section+section strong{color:#ffd780}
 #pair svg{width:100%;display:block;margin:7px 0;background:#0b1725;border-radius:7px}
+#sandbox{background:#20203e;color:#dcc4ff;padding:7px 10px;border-radius:12px;margin:8px 0}
+#sandbox button{padding:8px 12px}
+.playingTimeline :is(#director,#pilot,#reset){display:none}
+.playingTimeline canvas{outline:2px solid #ba95ff}
+#tryWave{background:#68efd0;color:#092232}
 #timeline{width:100%;accent-color:#68efd0;margin:14px 0}
 #lab button{padding:9px 11px}
 #result{color:#87f2d5!important}
@@ -126,6 +131,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
+<div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
 
 <details id="tuning"><summary>Settings</summary><div id="status"></div>
@@ -169,6 +175,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </details>
   <p id="labInfo"></p>
   <div id="labBody" hidden>
+    <div class="row"><button id="tryWave">Play this wave</button><small>Separate timeline · No learning</small></div>
     <section id="futurePanel" hidden>
       <strong id="futuresTitle">Director trials · No purchases</strong>
       <p id="formationSource"></p>
@@ -182,6 +189,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
     <div id="pair"><section id="actual"></section><section id="alternate"></section></div>
     <input id="timeline" type="range" min="0" aria-label="Replay position">
     <div class="row"><button id="watch">Replay</button><button id="diverge">First difference</button><small id="position"></small></div>
+    <button id="takeHere">Take over recorded wave here</button>
     <p id="result"></p>
     <details id="trials" hidden><summary>Director · Compare formations</summary><div id="trialBody"></div></details>
     <details><summary>Decisions and opportunities</summary><div id="choices"></div></details>
@@ -190,5 +198,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </dialog>
 
 </main>
-<script src="weights.js?v=24"></script><script src="cell.js?v=19"></script><script src="view.js?v=33"></script>
+<script src="weights.js?v=24"></script><script src="cell.js?v=20"></script><script src="view.js?v=34"></script>
 </html>
