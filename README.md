@@ -6,7 +6,7 @@ Drag the Basic tower card onto a **+** to preview its range. Release to build, o
 
 Try **Autoplay · Echo** to let a neural defender build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Choose **Play this wave** to try your own defense, or scrub back and take over at a specific moment. Compare lives and spending side by side without changing your live game.
 
-**Observatory → Play as Iris** lets you attack your own recorded defense. Pick a formation, spend the same wave budget and watch your towers replay their orders. Can you get farther than Iris did?
+**Observatory → Play as Iris** lets you attack your own recorded defense. Pick a formation or tap **Customize** to adjust headcount, spacing, runner positions and which enemy gets extra HP. Watch your towers replay their orders against the same wave budget. Can you get farther than Iris did?
 
 [Iris and Echo share a player model](DISCOVERY.md#local-memory). Echo predicts your next order and Iris tests it against each possible formation. Human choices teach both immediately. Autoplay and replays never train them. Memory is local to this browser and enabled by default for new players. Open **Observatory → Iris & Echo** to see prediction accuracy, fork a profile, turn memory off or forget it.
 

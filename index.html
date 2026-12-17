@@ -82,6 +82,16 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #attackOptions button[aria-pressed=true]{opacity:1}
 #attackOptions span{display:block;font-size:11px;font-weight:400}
 #attackOptions svg{width:100%;max-width:150px;display:block;margin:5px auto}
+#editAttack{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:9px 0}
+#attackPanel button{touch-action:manipulation}
+#editAttack button,#unitTools button{padding:9px 11px}
+#roster{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}
+#roster button{font-size:12px;padding:5px 0;font-variant-numeric:tabular-nums}
+#roster span{display:block;color:#ffda78;font-size:15px}
+#roster .swift{color:#ff817a}
+#unitTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;font-size:12px}
+#unitTools button{font-size:12px}
+#unitNote{display:block;text-align:center;margin:8px 0}
 #attackPanel{padding-top:12px}
 #attackGoal,#attackSpend{font-size:13px;text-align:center;color:#dcc4ff}
 #attackSpend{color:#ffda78;margin-bottom:10px}
@@ -106,6 +116,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #portrait[open]{padding-bottom:8px}
 #stream{display:inline-flex;align-items:center;vertical-align:middle;gap:var(--gap);margin-left:10px}
 #stream i{width:6px;height:6px;border-radius:50%;background:#ffda78}
+#stream i.boost{outline:1px solid #d6bdff;outline-offset:2px}
 #stream i.fast{background:#ff736a;transform:rotate(45deg);border-radius:1px}
 #rules{margin:5px 0 9px}
 #ruleLabels{font-size:13px;color:#ffd378;line-height:2.2}
@@ -172,6 +183,9 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <section id="attackPanel" hidden>
  <div id="attackGoal"></div><div id="attackOptions"></div>
+ <div id="editAttack"></div><div id="formationEditor" hidden>
+   <div id="roster"></div><div id="unitTools"></div><small id="unitNote"></small>
+ </div>
  <div id="attackSpend"></div>
 </section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
@@ -214,5 +228,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </dialog>
 
 </main>
-<script src="weights.js?v=25"></script><script src="cell.js?v=21"></script><script src="view.js?v=36"></script>
+<script src="weights.js?v=26"></script><script src="cell.js?v=22"></script><script src="view.js?v=37"></script>
 </html>

@@ -261,7 +261,7 @@ Build a read-only inspector with replay. Let each new circuit expose its inputs,
 
 ### Playable roles and evolutionary objectives
 
-In the lab, try three human roles on the same encounter. **Architect** places and connects defenses. **Swarm** allocates an attack budget across units, formations and collective abilities. **Director** sets the challenge, available technologies, terrain and evolutionary constraints before play. Preserve the same legality checks for people and policies. Save human-created strategies as challengers for future populations. Architect and the formation choice within Swarm are playable. The broader controls remain proposals.
+In the lab, try three human roles on the same encounter. **Architect** places and connects defenses. **Swarm** allocates an attack budget across units, formations and collective abilities. **Director** sets the challenge, available technologies, terrain and evolutionary constraints before play. Preserve the same legality checks for people and policies. Save human-created strategies as challengers for future populations. Architect and the budgeted lineup editor within Swarm are playable. The broader controls remain proposals.
 
 | Population | Selection question |
 | --- | --- |
@@ -319,7 +319,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
-| 3a · Architect and Iris playable | Test both sides of a wave, then expand [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
+| 3a · Architect and custom Swarm playable | Test paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
 | 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
@@ -370,7 +370,11 @@ Finish at the first clear or loss. Verify the new recording against its ending s
 
 Offer the same three formations that Iris evaluates. The compiled model retains the two original budget factors at commitment and reuses the shared allocation circuit on a private snapshot. Hold the recorded sites and defense orders fixed so the player can attribute a change in outcome to the attack. The human sees the recorded purchases before choosing, so this is a hindsight puzzle. Iris had to predict those purchases. Avoid claiming this measures who is smarter.
 
-The defense can win every trial. When neither attack breaches, show the farthest occupied tile from the network as a second comparison. Test whether players can predict which tower stopped the leading enemy. The next Swarm experiment could vary runner placement under the same budget. Keep any new controls available to the neural opponent too.
+The defense can win every trial. When neither attack breaches, show the farthest occupied tile from the network as a second comparison. Test whether players can predict which tower stopped the leading enemy. Keep new controls available to the neural opponent too.
+
+**Shared formation controls.** Preserve five opening waves of recognizable patterns. Starting on wave six Iris proposes one roster for each gap. Seeded variation and the pre-shopping defense shape those proposals. Snipers bias toward more bodies, Splash toward fewer and a reinforced enemy, and Flak reduces the chance of runners. Each proposal goes through the existing matched defense trials and safety checks. Iris samples this space, so she can miss a better lineup the player discovers.
+
+A player can customize any completed wave. The compiled network sets count bounds, speed eligibility, movement costs, HP transfers and ordered arrivals for both roles. See [the roster rules](DISCOVERY.md#adaptive-director). The private editor applies input tokens before replaying the recorded purchases. Its saved start snapshot holds the resulting lineup. Keep edits isolated from live weights and learning. Next, measure whether players can exploit a different runner order at fixed headcount, speed spend and HP. Test how much the advantage persists when Echo can change orders.
 
 ## Keeping context across sessions
 

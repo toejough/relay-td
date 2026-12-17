@@ -32,9 +32,17 @@ const formations=['Spaced','Regular','Rush']
 const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
 const attacks=formations.map(name=>'attack'+name)
+const positions=Array.from({length:16},(_,i)=>i)
+const editor={
+ size:['removeUnit','addUnit'],gap:formations.map(name=>'gap'+name),
+ speed:positions.map(i=>'sprintAt'+i),focus:positions.map(i=>'focusAt'+i),
+ share:['evenHP','lightHP','heavyHP']
+}
+const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks]
-const keys=['furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits]
+const keys=['focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
+ ...positions.flatMap(i=>['sprint'+i,'unitHP'+i,'canRun'+i]),'furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
  ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k,'echoAction'+k,'echoScore'+k,'prediction'+k]),
@@ -334,10 +342,8 @@ const spawn=r(0,...spawnAt)
 // The first two entrants always walk. Even at the tightest spacing
 // the third enters after Extreme's tick-four discovery has resolved.
 const runnerSlot=(k,j)=>j>=2&&k>0&&(j-2)%(k===1?3:2)===0
-const swift=and(seen(1),any(...timing.map((active,k)=>and(active,
- any(...spawnAt.filter((_,j)=>runnerSlot(k,j)))))))
-const extra=any(...spawnAt.map((arrives,j)=>and(arrives,ge('bonusHP',j+1))))
-const fresh=gate(r(0,'maxHP',extra),spawn)
+const swift=and(seen(1),any(...spawnAt.map((arrives,j)=>and(arrives,'sprint'+j))))
+const fresh=r(0,...spawnAt.map((arrives,j)=>gate('unitHP'+j,arrives)))
 slots.forEach(({prev,lane},i)=>{
  const arriving=prev===null?gate(fresh,lane?swift:no(swift)):survivors[prev]
  out['h'+i]=hold('h'+i,arriving)
@@ -388,14 +394,53 @@ const budget=cap(r(8,slope,[pressure,2],ramp),3600)
 // already spent on speed and spacing. A second pick cannot compound them.
 out.budgetCount=pick('budgetCount','count',commit)
 out.budgetHP=pick('budgetHP','maxHP',commit)
-const attack=and(idle,no('pending'),any(...attacks))
+const editing=and(idle,no('pending'),any(...edits))
+const attack=and(idle,no('pending'),any(...attacks,...edits))
+const gapChoice=timing.map((current,k)=>pick(current,editor.gap[k],any(...editor.gap)))
+const attackMask=attacks.map((token,k)=>pick(token,gapChoice[k],editing))
 const baseCount=pick('count','budgetCount',attack)
 const baseHP=pick('maxHP','budgetHP',attack)
 const points=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
 const runnerReady=any(seen(1),and(extreme,eq('intent',2)))
+// After the opening, propose one seeded lineup per gap. The generators
+// see only the pre-shopping board. Every probe, purchase trial and replay
+// of a candidate therefore uses the same roster.
+const compose=ge('wave',5)
+const splash=any(...pads.map((_,i)=>eq('kind'+i,3)))
+const flak=any(...pads.map((_,i)=>ge('flak'+i,1)))
+const sniper=any(...pads.map((_,i)=>eq('kind'+i,2)))
+const eligible=positions.map(j=>j<2?seen(1):runnerReady)
+const canAdd=and(no(ge('count',16)),ge(r(2,baseCount,n('count')),1))
+const canRemove=ge(r(2,'count',n(baseCount)),1)
+const editedSize=r(0,'count',and('addUnit',canAdd),n(and('removeUnit',canRemove)))
+const focusPick=any(...editor.focus)
+const chosenUnit=pick('focusUnit',code(editor.focus),focusPick)
+const sharePick=pick('shareHP',r(0,'lightHP',['heavyHP',2]),any(...editor.share))
+const editedShare=pick(sharePick,one,and(focusPick,eq(sharePick,0)))
 const plans=spacing.map((gap,k)=>{
- const size=cap(r([-2,0,2][k],baseCount),16)
- const runners=gate(r(0,...spawnAt.flatMap((_,j)=>runnerSlot(k,j)?[ge(size,j+1)]:[])),runnerReady)
+ let seed='rng'
+ for(let i=0;i<=k*3;i++)seed=roll(seed)
+ const draw=threshold=>ge(seed=roll(seed),threshold)
+ const mix=r(0,seed,[sniper,160],[splash,-180])
+ const offset=r(-2,...[170,380,650,860].map(t=>ge(mix,t)))
+ const generated=cap(r(0,baseCount,offset),16)
+ const size=pick(pick(cap(r([-2,0,2][k],baseCount),16),generated,compose),editedSize,editing)
+ const roster={}
+ const active=positions.map(j=>ge(size,j+1))
+ const flags=positions.map(j=>{
+   const rollFast=draw(530)
+   const randomFast=and(rollFast,any(no(flak),ge(seed,885)))
+   const user=pick('sprint'+j,no('sprint'+j),editor.speed[j])
+   return roster['sprint'+j]=and(active[j],eligible[j],pick(pick(runnerSlot(k,j)?one:zero,randomFast,compose),user,editing))
+ })
+ const runners=r(0,...flags)
+ const concentrate=any(draw(550),splash)
+ const heavy=draw(680)
+ const target=code(argmax(active.map(on=>{seed=roll(seed);return gate(r(1,seed),on)})))
+ const focus=pick(target,chosenUnit,editing)
+ const share=pick(gate(r(1,heavy),and(compose,concentrate)),editedShare,editing)
+ roster.shareHP=gate(share,and(ge(focus,1),ge(r(1,size,n(focus)),1)))
+ roster.focusUnit=gate(focus,ge(roster.shareHP,1))
  const speedCost=r(0,[runners,3])
  const gapCost=gap===2?size:zero
  // Binary long division by the candidate headcount. Spend the remainder
@@ -407,12 +452,12 @@ const plans=spacing.map((gap,k)=>{
    bits.push([fits,bit])
    remaining=r(0,remaining,[gate(size,fits),-bit])
  }
- return {count:size,maxHP:r(0,...bits),bonusHP:remaining,runners,speedCost,gapCost}
+ return {...roster,count:size,maxHP:r(0,...bits),bonusHP:remaining,runners,speedCost,gapCost}
 })
 const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
 memo('formation',choice)
 out.previousFormation=pick('previousFormation',choice,commit)
-out.formation=pick(pick(out.formation,code(variant),experiment),code(attacks),attack)
+out.formation=pick(pick(out.formation,code(variant),experiment),code(attackMask),attack)
 memo('fallback',noSafe)
 profiles.forEach((p,k)=>{
  memo('rating'+k,p.value)
@@ -429,8 +474,31 @@ for(const key of Object.keys(plans[0])){
  const select=mask=>r(0,...plans.map((plan,k)=>gate(plan[key],mask[k])))
  const next=key==='count'?headcount:key==='maxHP'?budget:zero
  const scheduled=pick(pick(pick(key,next,clear),select(winning),commit),select(variant),experiment)
- out[key]=pick(scheduled,select(attacks),attack)
+ out[key]=pick(scheduled,select(attackMask),attack)
 }
+// Allocate one eighth or one quarter from every other enemy. Cap
+// donations so even the largest legal wave fits the state multiplexer.
+out.canAdd=and(no(ge(out.count,16)),ge(r(2,out.budgetCount,n(out.count)),1))
+out.canRemove=ge(r(2,out.count,n(out.budgetCount)),1)
+let donation=zero
+for(let bit=64;bit;bit>>=1){
+ const cost=r(0,[eq(out.shareHP,1),8],[eq(out.shareHP,2),4])
+ const fits=ge(r(1,out.maxHP,[cost,-bit],[gate(donation,eq(out.shareHP,1)),-8],[gate(donation,eq(out.shareHP,2)),-4]),1)
+ donation=r(0,donation,[and(ge(out.shareHP,1),fits),bit])
+}
+donation=cap(r(0,donation,and(eq(donation,0),ge(out.maxHP,2),ge(out.shareHP,1))),100)
+const hpPool=r(0,...positions.map(j=>gate(donation,ge(out.count,j+1))))
+let peak=zero,low=out.maxHP
+for(const j of positions){
+ const exists=ge(out.count,j+1)
+ out['canRun'+j]=and(exists,eligible[j])
+ const health=r(0,out.maxHP,ge(out.bonusHP,j+1),n(donation),gate(hpPool,eq(out.focusUnit,j+1)))
+ out['unitHP'+j]=gate(health,exists)
+ peak=r(0,peak,r(0,out['unitHP'+j],n(peak)))
+ low=r(0,low,n(gate(r(0,low,n(health)),exists)))
+}
+out.minHP=low
+out.peakHP=peak
 // A surviving life dominates all transit penalties. Zero means defeat.
 out.projection=gate(r(1,[out.life,1000],r(999,n(distance))),and(finish,no(out.lost)))
 function clampWave(x){return cap(x,9)}
@@ -530,7 +598,7 @@ const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enabl
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
   policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
-const initial={budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
+const initial={unitHP0:10,unitHP1:10,unitHP2:10,unitHP3:10,minHP:10,peakHP:10,budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 // Compile a second feed-forward graph using the same state addresses.
 // Only public board information enters the graph. No seed, future rules,
@@ -641,7 +709,7 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,display,formations,attacks,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,display,formations,attacks,editor,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

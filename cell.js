@@ -170,6 +170,8 @@ globalThis.createCell = (model,observe=()=>{})=>{
 // replay cells never invoke the live observer or use its mutable rows.
 globalThis.createReplay=(model,live)=>{
   const records=[]
+  const edits=Object.values(model.editor).flat()
+  const setup=new Set(['reset','deal',...model.attacks,...edits,...model.modes,...model.controls,...model.seeds])
   let current,previous,seed
   const placement=token=>model.towers.find(t=>token.startsWith(t.name))
   function transfer(controller){
@@ -241,7 +243,7 @@ globalThis.createReplay=(model,live)=>{
       get state(){return state},
       send(action){
         if(branch.end)throw Error('Timeline finished')
-        if(['reset','deal',...model.attacks,...model.modes,...model.controls,...model.seeds].includes(action))
+        if(setup.has(action))
           throw Error('Cannot change timeline setup')
         state=advance(cell,state,action,false)
         branch.inputs.push(action)
@@ -259,12 +261,24 @@ globalThis.createReplay=(model,live)=>{
     if(!Number.isInteger(k)||!model.attacks[k])throw RangeError('Unknown formation')
     const cell=createCell(model)
     cell.restore(tape.start)
-    cell(model.attacks[k])
+    let plan=cell(model.attacks[k])
     let cursor=tape.inputs.indexOf('launch')
     if(cursor<0)throw Error('Missing launch')
-    const player=fork({...tape,start:cell.snapshot(),lessons:[]},cursor,observe)
+    const prepare=()=>fork({...tape,start:cell.snapshot(),lessons:[]},cursor,observe)
+    let player=prepare(),custom=false
     return {
       get state(){return player.state},
+      get custom(){return custom},
+      configure(...actions){
+        if(player.state.clock||actions.some(a=>!edits.includes(a)))throw Error('Invalid formation edit')
+        for(const action of actions)plan=cell(action)
+        custom=true
+        player=prepare()
+      },
+      retry(){
+        cursor=tape.inputs.indexOf('launch')
+        player=prepare()
+      },
       send(action){
         if(action==='launch'&&cursor===tape.inputs.indexOf('launch')){
           cursor++
@@ -275,7 +289,7 @@ globalThis.createReplay=(model,live)=>{
           player.send(tape.inputs[cursor++])
         cursor++
         const result=player.send('step')
-        if(result)return {...result,attack:k,transfers:tape.transfers.filter(t=>t.at<result.inputs.length)}
+        if(result)return {...result,attack:plan.formation-1,custom,transfers:tape.transfers.filter(t=>t.at<result.inputs.length)}
       }
     }
   }

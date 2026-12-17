@@ -134,7 +134,7 @@ $('stats').textContent=rows.length.toLocaleString()+' game neurons · '+model.de
 const address=key=>model.tokens.length+model.keys.indexOf(key)
 const slotHP=slots.map((_,i)=>address('h'+i))
 const shields=slots.map((_,i)=>address('shield'+i))
-const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
+const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','minHP','peakHP','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
 let planning=null,movies=[]
 const decisions=[0,0,0]
 function captureTrial(branch,initial,target=movies){
@@ -188,7 +188,7 @@ function enemyMark(x,y,event,shield){
  }
  c.restore()
 }
-const hpRange=v=>String(v.maxHP)+(v.bonusHP?'–'+(v.maxHP+1):'')
+const hpRange=v=>String(v.minHP)+(v.peakHP!==v.minHP?'–'+v.peakHP:'')
 const totalHP=v=>v.maxHP*v.count+v.bonusHP
 const pointsFor=v=>totalHP(v)+v.speedCost+v.gapCost
 function formationStats(v,k){
@@ -209,11 +209,13 @@ function showDirector(completed,count){
  $('directorName').textContent='Iris · '+model.formations[k]
  const stream=$('stream')
  stream.style.setProperty('--gap',(gap*3-4)+'px')
- stream.innerHTML=movies[k].arrivals.slice(0,6).map(a=>a.lane?'<i class="fast"></i>':'<i></i>').join('')
+ stream.innerHTML=movies[k].arrivals.slice(0,6).map((a,j)=>
+   '<i class="'+(a.lane?'fast ':'')+(s.focusUnit===j+1?'boost':'')+'"></i>').join('')
  $('portrait').open=false
  $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
  $('verdict').textContent=direction+' · '+change(oldGap,gap)+' ticks apart'
- $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')
+ $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')+
+   (s.focusUnit?' · #'+s.focusUnit+' reinforced to '+s.peakHP+' HP':'')
  const start=movies[k].frames[0].state.life
  const losses=movies.map(m=>start-m.frames.at(-1).state.life)
  $('layoutTest').textContent='Test vs your last layout · '+(s.fallback?'No safe option. Widest gap.':
@@ -329,7 +331,9 @@ function refresh(){
  $('cash').textContent=s.cash
  $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+displayedWave()
  if(timelineRun?.attacking){
-   if(!s.clock)$('play').textContent='Send '+model.formations[s.formation-1]
+   $('editAttack').hidden=!!s.clock
+   $('formationEditor').hidden=!!s.clock||!timelineRun.editing
+   if(!s.clock)$('play').textContent=timelineRun.player.custom?'Send custom':'Send '+model.formations[s.formation-1]
    for(const button of $('attackOptions').children)button.disabled=!!s.clock
  }
  $('repair').hidden=!s.seen7||s.clock||s.lost||s.life===6
@@ -814,7 +818,11 @@ function setupObservatory(){
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
    const attacking=saved?.attack!==undefined
    $('againIris').hidden=!attacking
-   if(attacking&&saved.attack+1!==(recorded[0].state.formation||2))difference=0
+   if(attacking){
+     const a=recorded[0].state,b=other[0].state
+     if((a.formation||2)!==b.formation||a.count!==b.count||model.editor.speed.some((_,j)=>
+       a['unitHP'+j]!==b['unitHP'+j]||a['sprint'+j]!==b['sprint'+j]))difference=0
+   }
    if(trial>=0&&trial+1!==(recorded[0].state.formation||2))difference=1
    $('diverge').disabled=difference<0
    $('assumption').textContent=attacking?
@@ -835,7 +843,7 @@ function setupObservatory(){
    const a=human.at(-1),b=other.at(-1),delta=a.state.life-b.state.life
    const change=n=>n>0?'+'+n:String(n)
    $('result').textContent=attacking?
-     model.formations[saved.attack]+' · '+(delta?Math.abs(delta)+(delta>0?' more':' fewer')+' core HP taken':
+     (saved.custom?'Custom':model.formations[saved.attack])+' · '+(delta?Math.abs(delta)+(delta>0?' more':' fewer')+' core HP taken':
        a.state.life===human[launch(human)].state.life&&a.state.furthest!==b.state.furthest?
        (b.state.furthest>a.state.furthest?'Farther':'Shorter')+' · Tile '+b.state.furthest+' vs '+a.state.furthest:
        'Tied the recording'):
@@ -995,6 +1003,47 @@ function setupObservatory(){
    const saved={s,focus,placed,selected,paused,speed,phase,beams,showMessage,token,
      shots:firedAt.slice(),rules:$('rules').open,scroll:scrollY}
    lab.close()
+   let editing=false,unit=0
+   function configure(...actions){
+     timelineRun.player.configure(...actions)
+     s=timelineRun.player.state
+     unit=Math.min(unit,s.count-1)
+     showAttacks()
+     refresh()
+   }
+   function editor(){
+     const e=model.editor
+     for(const id of ['editAttack','roster','unitTools'])$(id).replaceChildren()
+     function control(id,text,onclick,pressed,disabled=false){
+       const b=action(id,text,'',onclick,disabled)
+       if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed))
+       return b
+     }
+     control('editAttack',editing?'Reset lineup':'Customize',()=>{
+       if(editing){editing=false;start();return}
+       editing=timelineRun.editing=true
+       unit=Math.max(0,s.focusUnit-1)
+       showAttacks()
+       refresh()
+     })
+     if(!editing)return
+     control('editAttack','−',()=>configure(e.size[0]),undefined,!s.canRemove).ariaLabel='Remove enemy'
+     $('editAttack').append(s.count+' enemies')
+     control('editAttack','+',()=>configure(e.size[1]),undefined,!s.canAdd).ariaLabel='Add enemy'
+     for(let j=0;j<s.count;j++){
+       const fast=s['sprint'+j],hp=s['unitHP'+j]
+       const icon=(fast?'»':'●')+(s.focusUnit===j+1?'⁺':'')
+       const b=control('roster','<span class="'+(fast?'swift':'')+'">'+icon+'</span>'+hp,()=>{unit=j;editor()},unit===j)
+       b.ariaLabel='Enemy '+(j+1)+', '+hp+' HP'+(fast?', runner':'')
+     }
+     $('unitTools').append('#'+(unit+1))
+     control('unitTools','Runner',()=>configure(e.speed[unit]),!!s['sprint'+unit],!s['canRun'+unit])
+     const boost=s.focusUnit===unit+1?s.shareHP:0
+     for(const [i,label] of ['Even','+HP','++HP'].entries()){
+       control('unitTools',label,()=>configure(...(i?[e.focus[unit],e.share[i]]:[e.share[0]])),i?i===boost:!s.shareHP)
+     }
+     $('unitNote').textContent=(s['canRun'+unit]?'Runner costs 3 pts':'Runner locked')+' · HP comes from the others'
+   }
    function showAttacks(){
      $('attackPanel').hidden=false
      $('attackGoal').textContent='Beat '+model.formations[scheduled]+' · '+(breached?'Leave less than '+originalLife+' core HP':'Get past tile '+original.furthest)
@@ -1004,19 +1053,25 @@ function setupObservatory(){
      alternatives.forEach(({frames,arrivals},k)=>{
        const v=frames[0].state
        const button=document.createElement('button')
-       button.setAttribute('aria-pressed',String(k===attackIndex))
-       button.innerHTML=model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
+       button.setAttribute('aria-pressed',String(k===s.formation-1))
+       button.innerHTML=editing?model.formations[k]+'<span>'+model.spacing[k]+' ticks apart</span>':
+         model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
          arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+j*model.spacing[k]*5)+'" cy="7" r="4" fill="'+(a.lane?coral:gold)+'"/>').join('')+
          '</svg><span>'+formationStats(v,k)+'</span>'
-       button.onclick=()=>{attackIndex=k;start()}
+       button.onclick=()=>{
+         if(editing)return configure(model.editor.gap[k])
+         attackIndex=k;start()
+       }
        options.append(button)
      })
+     editor()
      $('attackSpend').textContent=pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
    }
-   function start(){
+   function start(retry=false){
      cancelDrag()
-     const player=attacking?archive.attack(source,attackIndex,observeShots):archive.fork(source,at,observeShots)
-     timelineRun={player,finish,attacking}
+     const player=retry?timelineRun.player:attacking?archive.attack(source,attackIndex,observeShots):archive.fork(source,at,observeShots)
+     if(retry)player.retry()
+     timelineRun={player,finish,attacking,editing}
      s=player.state
      path=routes[s.route]
      paused=!!s.clock
@@ -1049,7 +1104,7 @@ function setupObservatory(){
      $('sandbox').hidden=true
      document.body.classList.remove('playingTimeline','attacking')
      $('attackPanel').hidden=true
-     $('attackOptions').replaceChildren()
+     for(const id of ['attackOptions','editAttack','roster','unitTools'])$(id).replaceChildren()
      $('retry').onclick=$('exitBranch').onclick=null
      refresh()
      scrollTo(0,saved.scroll)
@@ -1057,15 +1112,21 @@ function setupObservatory(){
      if(result){
        const list=branchesByWave.get(source)||new Map()
        const number=1+[...list.values()].filter(v=>v.attack===undefined).length
-       key=attacking?'attack'+attackIndex:'timeline'+number
-       labels[key]=attacking?'Your attack · '+model.formations[attackIndex]:'Timeline '+number
+       if(result.custom){
+         const id=1+[...list.values()].filter(v=>v.custom).length
+         key='custom'+id
+         labels[key]='Custom '+id
+       }else{
+         key=attacking?'attack'+attackIndex:'timeline'+number
+         labels[key]=attacking?'Your attack · '+model.formations[attackIndex]:'Timeline '+number
+       }
        list.set(key,result)
        branchesByWave.set(source,list)
      }
      openLab(index,key)
      if(result)$('pair').scrollIntoView({block:'center'})
    }
-   $('retry').onclick=start
+   $('retry').onclick=()=>start(attacking)
    $('exitBranch').onclick=()=>finish()
    start()
  }

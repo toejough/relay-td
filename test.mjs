@@ -658,3 +658,60 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.equal(fork.mint12,0)
  console.log('Harvest survives saving and Flak discovery. Named upgrade replay and fork passed')
 }
+
+// Every generated roster can be reproduced in the editor. Compare real
+// spawns, not only the HUD, including the 50,400-point upper bound.
+{
+ const e=model.editor,indices=Array.from({length:16},(_,j)=>j)
+ const entrants=model.slots.flatMap((slot,i)=>slot.prev===null?[i]:[])
+ const roster=v=>indices.slice(0,v.count).map(j=>[v['unitHP'+j],v['sprint'+j]])
+ const diversity=new Set()
+ for(const [count,maxHP,rng,mode,seen1,intent] of [[8,38,737,2,1,1],[14,3600,81,3,0,2],[9,29,99,1,0,1]]){
+   const f=fixture({count,maxHP,rng,mode,seen1,intent,life:30,wave:7,pending:1,forecast:1})
+   const live=f('deal'),snap=f.snapshot()
+   for(const [k,action] of model.attacks.entries()){
+     const v=f(action)
+     diversity.add(v.count-count)
+     assert.equal(v.maxHP,live['hp'+k])
+     if(k+1===live.formation)assert.deepEqual(roster(v),roster(live))
+     const expected=roster(v)
+     let edited=f(e.gap[(k+1)%3])
+     edited=f(e.size[edited.canAdd?1:0])
+     edited=f(e.gap[k])
+     edited=f(e.size[edited.count<v.count?1:0])
+     assert.equal(edited.count,v.count)
+     for(let i=0;i<v.count;i++)if(edited['sprint'+i]!==v['sprint'+i])edited=f(e.speed[i])
+     if(v.focusUnit)f(e.focus[v.focusUnit-1])
+     edited=f(e.share[v.shareHP])
+     assert.deepEqual(roster(edited),expected)
+     for(const direction of [0,1]){
+       for(let i=0;i<6;i++)edited=f(e.size[direction])
+       assert.equal(edited.count,count+(direction?2:-2))
+       assert.equal(edited[direction?'canAdd':'canRemove'],0)
+     }
+     for(let i=0;i<edited.count;i++){
+       if(!edited['sprint'+i])edited=f(e.speed[i])
+       assert.equal(edited['sprint'+i],Number(!!seen1||intent===2&&i>=2))
+     }
+     f(e.focus[2])
+     edited=f(e.share[2])
+     const units=roster(edited)
+     assert.equal(edited.peakHP,units[2][0])
+     assert.equal(edited.minHP,Math.min(...units.map(([hp])=>hp)))
+     assert.ok(edited.minHP>0)
+     assert.equal(units.reduce((sum,[hp,fast])=>sum+hp+3*fast,edited.gapCost),count*maxHP)
+     let state=f('launch')
+     const actual=[]
+     while(state.clock){
+       const prior=state.clock
+       state=f('step')
+       if(state.clock<=prior)continue
+       entrants.forEach((id,lane)=>{if(state['h'+id])actual.push([state['h'+id],lane])})
+     }
+     assert.deepEqual(actual,units)
+     f.restore(snap)
+   }
+ }
+ assert.ok(diversity.size>=3)
+ console.log('Generated and edited rosters, runner gates, HP allocation and actual arrivals passed')
+}
