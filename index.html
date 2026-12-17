@@ -151,9 +151,30 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #formationSource{margin:4px 0;font-size:12px;line-height:1.4}
 #futureHint{margin:6px 0}
 @media(max-width:480px){#verdict{font-size:14px}#rationale{font-size:11px}#futures small{font:11px/1.45 system-ui}}
+#roles{display:flex;gap:6px;margin:10px 0;flex-wrap:nowrap}
+#roles button{flex:1;padding:10px}
+#attacker[aria-pressed=true]{border-color:#dfaeff;color:#eccbff;background:#38294e}
+.roleHelp,#lab .roleHelp{font:700 16px system-ui;display:inline-grid;place-items:center;padding:0;width:32px;height:32px;flex:none;border-radius:50%;color:#bdefff}
+#director>.roleHelp{position:absolute;right:6px;top:6px}
+#opponent{display:none;align-items:center;justify-content:space-between;margin:6px 0;gap:6px;font-size:13px;color:#e1ceff}
+.offense #opponent{display:flex}
+.offense :is(#director,#pilot),.playingTimeline #roles{display:none}
+.offense #banner b{color:#66f4cd}
+.offense canvas{border-color:#9476be}
+#rolesHelp{width:min(90vw,390px);border-radius:18px;border:1px solid #486277;color:#deebf6;background:#0e2032;padding:20px;line-height:1.5}
+#rolesHelp h2{font-size:18px;margin:0}
+#rolesHelp p{font-size:14px}
+#rolesHelp strong{color:#77efd4}
+#rolesHelp::backdrop{background:#030a15ba}
+#lab>.roleHelp{float:right;position:sticky;top:0;z-index:3;margin-left:6px}
+#pilot{gap:6px;flex-wrap:wrap}
+#pilotStatus{order:4;flex-basis:100%}
+@media(max-width:480px){#lab h2{font-size:16px}#lab{padding:12px}#historyWave{max-width:145px}}
 </style>
 <main>
-<header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small>GOLD</small><b id="cash"></b></nav></header>
+<header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">GOLD</small><b id="cash"></b></nav></header>
+<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button></nav>
+<div id="opponent"><strong>Break Echo’s core</strong><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button></div>
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
 
@@ -162,7 +183,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <label id="moreTime"><input id="practiceWave" type="checkbox"> One extra practice wave between discoveries</label>
 <label>Rotating sites <select id="sitePolicy"><option value="standardSites">Difficulty default</option><option value="guidedSites">Favor useful sites</option><option value="randomSites">Seeded draw</option></select></label>
 <small>Locked after your first build.</small></details>
-<section id="director" hidden>
+<section id="director" hidden><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button>
  <details id="portrait">
   <summary aria-label="Iris · Compare formations"><span id="directorName"></span><span id="stream" aria-hidden="true"></span></summary>
   <strong id="verdict"></strong><div id="rationale"></div><div id="waveBudget"></div>
@@ -182,17 +203,17 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <div id="feedback" role="status"></div>
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <section id="attackPanel" hidden>
- <div id="attackGoal"></div><div id="attackOptions"></div>
+ <div id="attackGoal" role="status"></div><div id="attackOptions"></div>
  <div id="editAttack"></div><div id="formationEditor" hidden>
    <div id="roster"></div><div id="unitTools"></div><small id="unitNote"></small>
  </div>
  <div id="attackSpend"></div>
 </section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
-<div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
+<div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 
-<dialog id="lab" aria-labelledby="labTitle">
+<dialog id="lab" aria-labelledby="labTitle"><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button>
   <div class="row"><h2 id="labTitle">Observatory</h2><select id="historyWave" aria-label="Recorded wave"></select><button id="closeLab">Close</button></div>
 <details id="memory">
 <summary id="memoryTitle">Iris &amp; Echo</summary>
@@ -205,7 +226,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </details>
   <p id="labInfo"></p>
   <div id="labBody" hidden>
-    <div class="row"><button id="tryWave">Play this wave</button><button id="tryIris">Play as Iris</button></div>
+    <div class="row"><button id="tryWave">Play this wave</button><button id="tryIris">Replay as attacker</button></div>
     <section id="futurePanel" hidden>
       <strong id="futuresTitle">Director trials · No purchases</strong>
       <p id="formationSource"></p>
@@ -228,5 +249,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </dialog>
 
 </main>
-<script src="weights.js?v=26"></script><script src="cell.js?v=22"></script><script src="view.js?v=37"></script>
+<dialog id="rolesHelp" aria-labelledby="helpTitle">
+ <div class="row"><h2 id="helpTitle">Who’s playing?</h2><button id="closeRoles">Close</button></div>
+ <p><strong>Iris · Attacker</strong><br>When you defend, Iris tests formations against your towers and chooses how to spend the wave budget. When you attack, you make that choice.</p>
+ <p><strong>Echo · Defender</strong><br>Builds and upgrades towers. Echo plays against you in Attacker mode and takes over your towers during Autoplay.</p>
+ <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
+</dialog>
+<script src="weights.js?v=27"></script><script src="cell.js?v=22"></script><script src="view.js?v=38"></script>
 </html>

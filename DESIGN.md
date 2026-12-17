@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Playable timelines and Iris](DISCOVERY.md#observatory) let a person replay either side of one recorded wave. Can players read the defense and improve the attack using the same points? Test whether the visual spacing, runner count and HP trade make the decision clear.
+**Current experiment.** [Attacker and Defender](DISCOVERY.md#attacker) are peer modes from the first screen. Can players tell who is acting, read Echo’s defensive changes and improve their next attack? Compare a multi-wave run with a one-wave Observatory replay.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -319,7 +319,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
-| 3a · Architect and custom Swarm playable | Test paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
+| 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
 | 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
@@ -366,7 +366,15 @@ A timeline asks what would have happened if the player had acted differently aga
 
 Finish at the first clear or loss. Verify the new recording against its ending snapshot and show changes in lives and gold spent. No overall score or recommended purchase. An expensive rescue and a cheaper hold answer different questions. Attempts belong to the original wave for its lifetime in the eight-wave session history. Branching from another attempt, continuing through later waves and exporting lineages remain open work.
 
-### Play as Iris
+### Two playable sides
+
+The player wanted to start on offense without having to build a defense first. Lead with the roles. Keep **?** available wherever Iris or Echo is named. Use a shared explanation in the Observatory. Each side gets a separate recurrent cell, so switching can preserve both runs. Only human defense orders teach the local profile.
+
+Echo shops against the initial forecast and commits before the human selects an attack. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. The attack mode flag changes budget growth in the weights. Difficulty still sets discovery pace. On offense, easier settings also grant more points at a given wave and pressure.
+
+**Initial simulation evidence.** The defense budget left Echo with all six lives after 35 repeated Rush waves in a browser test. With the revised attack allowance, a fresh Echo on Normal seed 0 lost on wave four against repeated Spaced and wave six against Rush. These are examples from one seed. Test for dominant lineups across seeds, learned profiles and difficulty settings before calling this balanced.
+
+### Replay as attacker
 
 Offer the same three formations that Iris evaluates. The compiled model retains the two original budget factors at commitment and reuses the shared allocation circuit on a private snapshot. Hold the recorded sites and defense orders fixed so the player can attribute a change in outcome to the attack. The human sees the recorded purchases before choosing, so this is a hindsight puzzle. Iris had to predict those purchases. Avoid claiming this measures who is smarter.
 

@@ -29,7 +29,7 @@ const upgradesByName=branches.map(([name])=>name)
 const orderNames=[...towers.map(t=>t.name),...upgradesByName]
 const seeds=Array.from({length:64},(_,i)=>'seed'+i)
 const formations=['Spaced','Regular','Rush']
-const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
+const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave','assault']
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
 const attacks=formations.map(name=>'attack'+name)
 const positions=Array.from({length:16},(_,i)=>i)
@@ -41,7 +41,7 @@ const editor={
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
   ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits]
-const keys=['focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
+const keys=['invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
  ...positions.flatMap(i=>['sprint'+i,'unitHP'+i,'canRun'+i]),'furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
@@ -91,6 +91,7 @@ for(const [key,token] of [['gentleMode','gentle'],['slower','practiceWave']])
  out[key]=pick(key,no(key),and(setup,token))
 out.assistance=pick('assistance',r(0,'guidedSites',['randomSites',2]),and(setup,any('guidedSites','randomSites','standardSites')))
 out.mode=pick('mode',r(0,...modes.map((m,j)=>[m,j])),and(setup,any(...modes)))
+out.invading=any('invading',and(setup,'assault'))
 const start=and(idle,'launch',no('pending'))
 const waiting=ge('warn',1),pulse=and(run,live,'step'),tick=and(pulse,no(waiting))
 const warnStart=and(tick,extreme,eq('clock',4))
@@ -387,7 +388,12 @@ const slope=r(0,['wave',3],[gate('wave',no(easy)),2],[gate('wave',hard),2],gate(
 // before the player can spend.
 const late=r(-12,'wave')
 const ramp=r(0,[late,5],[gate(late,no(easy)),4],[gate(late,hard),3])
-const budget=cap(r(8,slope,[pressure,2],ramp),3600)
+const defenseBudget=cap(r(8,slope,[pressure,2],ramp),3600)
+// In attack mode the player faces a growing automated defense. Easier
+// settings grant a larger allowance. All lineups still share one budget.
+const assaultBudget=cap(r(8,['wave',12],[gate('wave',easy),12],[gate('wave',normal),6],
+ [gate('wave',hard),3],[r(-7,'wave'),28],[pressure,2]),3600)
+const budget=pick(defenseBudget,assaultBudget,'invading')
 // Before deal, count and maxHP hold the common budget factors. Never
 // gate the product (up to 50,400) through the 8,192-unit state mux.
 // Private Iris orders reuse the original factors, including the HP

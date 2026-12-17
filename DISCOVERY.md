@@ -1,6 +1,16 @@
 # Relay · Discovery
 
-Open index.html. Choose a pace, then drag the Basic card to a plus to preview range and release to build. A red preview cancels the drop. You can also tap a card to select it in green, then tap a plus to build. Hold a tower card still to show all matching towers’ ranges. Release to dismiss or slide onto the board to build. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed.
+Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+
+## Attacker
+
+Break the core in as few waves as possible. Echo, the neural defender, builds before you pick a formation. Check the towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
+
+The opening wave has 40 points. Easier settings increase subsequent attack allowances faster. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
+
+## Defender
+
+Iris selects incoming attacks. Choose a pace, then drag the Basic card to a plus to preview range and release to build. A red preview cancels the drop. You can also tap a card to select it in green, then tap a plus to build. Hold a tower card still to show all matching towers’ ranges. Release to dismiss or slide onto the board to build. Build during combat. Select an existing tower to inspect it and, once research appears, buy upgrades. The discovery log keeps the last 16 announcements. Reset starts a new seed.
 
 ## Tower upgrades
 
@@ -42,7 +52,7 @@ After a wave, open **Observatory** below the controls. Choose a completed wave, 
 
 Clearing the wave or losing the core saves the attempt under **Compare your wave with** as Timeline 1, Timeline 2 and so on. The numbers show your attempt minus the recording. Negative spending means you spent less. Close the Observatory to return to live play. Attempts stay with their original wave in the eight-wave history until it rolls off, you reset or you reload. They never teach Iris or Echo.
 
-**Play as Iris** puts you on offense. The board shows the defense after its recorded shopping. Pick Spaced, Regular or Rush and press **Send**. Every formation spends the same points. Tighter spacing and runners leave less for HP. Gold dots walk and coral dots run. Retry restarts the attack and Exit returns to the Observatory.
+**Replay as attacker** puts you on offense for one recorded wave. The board shows the defense after its recorded shopping. Pick Spaced, Regular or Rush and press **Send**. Every formation spends the same points. Tighter spacing and runners leave less for HP. Gold dots walk and coral dots run. Retry restarts the attack and Exit returns to the Observatory.
 
 Tap **Customize** on any completed wave. Pick the spacing and use **−** or **+** to change the headcount. The tiles show arrival order and HP. Select an enemy and toggle **Runner** to change its speed once unlocked. **+HP** and **++HP** concentrate health on one enemy by taking a smaller or larger share from everyone else. **Even** redistributes it. **Reset lineup** restores the starting choice. **Retry** keeps your edits. Completed custom attempts appear separately in the comparison menu.
 

@@ -11,7 +11,8 @@ function recharge(i){
  const elapsed=s.clock-firedAt[i]+(s.warn?0:phase)
  return Math.min(1,elapsed/towers[s['kind'+i]-1].rate)
 }
-let timelineRun=null
+let timelineRun=null,liveAttack=null
+const attackView=()=>liveAttack||(timelineRun?.attacking?timelineRun:null)
 function observeShots(v){
  if(token==='step')beams=shots.filter(([,,j])=>v[j])
 }
@@ -111,7 +112,7 @@ function setAuto(value){
  nextOrder=performance.now()+750
  $('auto').textContent=auto?'Take over':'Autoplay · Echo'
  $('auto').setAttribute('aria-pressed',String(auto))
- $('pilotStatus').textContent=auto?'Echo':''
+ $('pilotStatus').textContent=auto?'Planning':''
 }
 $('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
@@ -234,6 +235,7 @@ function showDirector(completed,count){
 let trialCount=0
 function send(t,byPilot=false,paint=false){
  if(planning)return
+ if(liveAttack)return attackInput(t,paint)
  if(!byPilot&&t!=='step'&&auto)setAuto(false)
  token=t
  const before=s
@@ -288,12 +290,12 @@ function finishInput(t,before,byPilot){
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
    nextOrder=performance.now()+2200
-   $('pilotStatus').textContent='Echo · Planning'
+   $('pilotStatus').textContent='Planning'
  }
  const available=archive.records.length&&(!s.clock||s.lost)
  $('observe').disabled=!!s.clock&&!s.lost
  $('observe').textContent=available?'▷ Observatory':'Observatory'
- $('observe').title=available?'Replay and compare wave '+number():'Iris and Echo memory'
+ $('observe').title=available?'Replay and compare wave '+number():'Local memory'
  updateBoard(t,before)
 }
 function updateBoard(t,before){
@@ -317,8 +319,8 @@ const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
- $('levels').hidden=!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
- $('tuning').hidden=$('levels').hidden
+ $('levels').hidden=liveAttack?!!(s.wave||s.clock):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
+ $('tuning').hidden=!!liveAttack||$('levels').hidden
  $('moreTime').hidden=s.mode===3
  $('gentle').checked=!!s.gentleMode
  $('practiceWave').checked=!!s.slower
@@ -328,12 +330,15 @@ function refresh(){
  $('wave').textContent=displayedWave()
  $('waveLabel').textContent=!s.clock&&!s.lost?'NEXT WAVE':'WAVE'
  $('life').textContent=s.life
- $('cash').textContent=s.cash
+ $('cashLabel').textContent=liveAttack?'PTS':'GOLD'
+ $('cash').textContent=liveAttack?pointsFor(s):s.cash
  $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+displayedWave()
- if(timelineRun?.attacking){
+ const attack=attackView()
+ $('attackPanel').hidden=!attack||!!s.lost
+ if(attack&&!s.lost){
    $('editAttack').hidden=!!s.clock
-   $('formationEditor').hidden=!!s.clock||!timelineRun.editing
-   if(!s.clock)$('play').textContent=timelineRun.player.custom?'Send custom':'Send '+model.formations[s.formation-1]
+   $('formationEditor').hidden=!!s.clock||!attack.editing
+   if(!s.clock)$('play').textContent=attack.player.custom?'Send custom':'Send '+model.formations[s.formation-1]
    for(const button of $('attackOptions').children)button.disabled=!!s.clock
  }
  $('repair').hidden=!s.seen7||s.clock||s.lost||s.life===6
@@ -379,7 +384,7 @@ function refresh(){
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
    ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:''
  $('banner').hidden=!s.lost
- if(s.lost)$('banner').innerHTML='<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
+ if(s.lost)$('banner').innerHTML=liveAttack?'<b>Victory</b>Core destroyed on wave '+number():'<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
  $('feedback').textContent=showMessage
  const signature=[focus,selected,s.cash,s.sealed,s.lost,s.seen0,s.seen2,s.seen3,s.seen5,s['t'+focus],...branches.map(([name])=>s['offer'+name+focus]),s['linked'+focus],s['sellable'+focus]].join('/')
  if(signature!==lastPanel){panel();lastPanel=signature}
@@ -504,7 +509,7 @@ function draw(){
   }
   pads.forEach((p,i)=>{
     const [x,y]=at(p),tier=s['t'+i],k=(s['kind'+i]||(drag?.type??selected)+1)-1
-    if(!tier&&timelineRun?.attacking)return
+    if(!tier&&attackView())return
     if(!tier&&!s['buy'+i]){
       dot(x,y,12,'#28384a');label(x,y,'×','#879db2',16);return
     }
@@ -598,7 +603,7 @@ function track(e){
  draw()
 }
 function beginDrag(e,card){
- if(timelineRun?.attacking||!e.isPrimary||e.button!==0||s.lost)return
+ if(attackView()||!e.isPrimary||e.button!==0||s.lost)return
  // A missed release must never block all subsequent primary taps.
  if(drag)cancelDrag()
  if(auto)setAuto(false)
@@ -620,7 +625,7 @@ function beginDrag(e,card){
 canvas.onpointerdown=e=>beginDrag(e)
 // A tap can finish on its button if pointer capture never took effect.
 window.addEventListener('pointermove',e=>{
- if(timelineRun?.attacking)return
+ if(attackView())return
  if(drag?drag.id===e.pointerId:e.target===canvas&&e.isPrimary&&e.pointerType!=='touch')track(e)
 },true)
 canvas.onpointerleave=()=>{if(!drag){hover=-1;draw()}}
@@ -665,8 +670,205 @@ window.addEventListener('pointerup',e=>{
  else return send(towers[selected].name+i)
  refresh()
 },true)
+function renderAttack(owner,alternatives,goal,choose){
+ let {editing,unit=0}=owner
+ function configure(...actions){
+   owner.player.configure(...actions)
+   s=owner.player.state
+   owner.unit=unit=Math.min(unit,s.count-1)
+   showAttacks()
+   refresh()
+ }
+ function editor(){
+   const e=model.editor
+   for(const id of ['editAttack','roster','unitTools'])$(id).replaceChildren()
+   function control(id,text,onclick,pressed,disabled=false){
+     const b=action(id,text,'',onclick,disabled)
+     if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed))
+     return b
+   }
+   control('editAttack',editing?'Reset lineup':'Customize',()=>{
+     if(editing){owner.editing=false;choose();return}
+     editing=owner.editing=true
+     owner.unit=unit=Math.max(0,s.focusUnit-1)
+     showAttacks()
+     refresh()
+   })
+   if(!editing)return
+   control('editAttack','−',()=>configure(e.size[0]),undefined,!s.canRemove).ariaLabel='Remove enemy'
+   $('editAttack').append(s.count+' enemies')
+   control('editAttack','+',()=>configure(e.size[1]),undefined,!s.canAdd).ariaLabel='Add enemy'
+   for(let j=0;j<s.count;j++){
+     const fast=s['sprint'+j],hp=s['unitHP'+j]
+     const icon=(fast?'»':'●')+(s.focusUnit===j+1?'⁺':'')
+     const b=control('roster','<span class="'+(fast?'swift':'')+'">'+icon+'</span>'+hp,()=>{owner.unit=unit=j;editor()},unit===j)
+     b.ariaLabel='Enemy '+(j+1)+', '+hp+' HP'+(fast?', runner':'')
+   }
+   $('unitTools').append('#'+(unit+1))
+   control('unitTools','Runner',()=>configure(e.speed[unit]),!!s['sprint'+unit],!s['canRun'+unit])
+   const boost=s.focusUnit===unit+1?s.shareHP:0
+   for(const [i,label] of ['Even','+HP','++HP'].entries()){
+     control('unitTools',label,()=>configure(...(i?[e.focus[unit],e.share[i]]:[e.share[0]])),i?i===boost:!s.shareHP)
+   }
+   $('unitNote').textContent=(s['canRun'+unit]?'Runner costs 3 pts':'Runner locked')+' · HP comes from the others'
+ }
+ function showAttacks(){
+   $('attackPanel').hidden=false
+   $('attackGoal').textContent=goal
+   const options=$('attackOptions')
+   options.replaceChildren()
+   alternatives.forEach(({frames,arrivals},k)=>{
+     const v=frames[0].state
+     const button=document.createElement('button')
+     button.setAttribute('aria-pressed',String(k===s.formation-1))
+     button.innerHTML=editing?model.formations[k]+'<span>'+model.spacing[k]+' ticks apart</span>':
+       model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
+       arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+j*model.spacing[k]*5)+'" cy="7" r="4" fill="'+(a.lane?coral:gold)+'"/>').join('')+
+       '</svg><span>'+formationStats(v,k)+'</span>'
+     button.onclick=()=>{
+       if(editing)return configure(model.editor.gap[k])
+       choose(k)
+     }
+     options.append(button)
+   })
+   editor()
+   $('attackSpend').textContent=pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
+ }
+ showAttacks()
+}
+
+// The two roles own separate recurrent cells. Switching parks the
+// presentation too, so returning to a board never advances its clock.
+let parkedDefense,parkedAttack
+function parkBoard(){
+ return {s,focus,placed,selected,paused,speed,phase,beams,showMessage,token,
+   shots:firedAt.slice(),rules:$('rules').open}
+}
+function resumeBoard(board){
+ ;({s,focus,placed,selected,paused,speed,phase,beams,showMessage,token}=board)
+ firedAt.splice(0,firedAt.length,...board.shots)
+ $('rules').open=board.rules
+ $('speed').textContent=speed+'×'
+ path=routes[s.route]
+ last=performance.now()
+ lastPanel=''
+ hover=-1
+ refresh()
+}
+function switchRole(attack){
+ if(timelineRun||planning||attack===!!liveAttack)return
+ cancelDrag()
+ if(auto)setAuto(false)
+ document.body.classList.toggle('attacking',attack)
+ document.body.classList.toggle('offense',attack)
+ $('defender').setAttribute('aria-pressed',String(!attack))
+ $('attacker').setAttribute('aria-pressed',String(attack))
+ canvas.ariaLabel=attack?'Enemy route and defending towers':'Tower defense board. Drag to preview range. Release on a plus to build.'
+ if(attack){
+   parkedDefense=parkBoard()
+   if(parkedAttack){
+     liveAttack=parkedAttack.run
+     resumeBoard(parkedAttack.board)
+     if(!s.lost){liveAttack.render();refresh()}
+   }else newAttack(s.mode)
+ }else{
+   parkedAttack={run:liveAttack,board:parkBoard()}
+   liveAttack=null
+   resumeBoard(parkedDefense)
+ }
+ scrollTo(0,0)
+}
+$('attacker').onclick=()=>switchRole(true)
+$('defender').onclick=()=>switchRole(false)
+function newAttack(mode){
+ const cell=createCell(model,observeShots)
+ cell.loadProfile(personal)
+ const echo=createDefender(model,'echo',personal)
+ liveAttack={cell,echo}
+ paused=false
+ focus=placed=hover=-1
+ phase=selected=0
+ lastPanel=showMessage=''
+ beams=[]
+ firedAt.fill(-Infinity)
+ cell('reset')
+ cell('assault')
+ cell(modes[mode])
+ prepareAttack(cell(model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]))
+}
+function prepareAttack(initial,before){
+ const run=liveAttack,{cell,echo}=run
+ // Echo commits its ordinary neural shopping orders once. Each lineup
+ // starts from that same defense, even if the player edits it repeatedly.
+ const base=cell.snapshot(),orders=[]
+ let state=initial
+ for(let i=0;i<128;i++){
+   const order=echo(state)
+   if(order==='launch')break
+   if(!order||i===127)throw Error('Invalid defense plan')
+   state=cell(order)
+   orders.push(order)
+ }
+ const options=model.attacks.map(action=>{
+   cell.restore(base)
+   const v=cell(action)
+   const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j]}))
+   for(const order of orders)cell(order)
+   return {frames:[{state:v}],arrivals,board:cell.snapshot()}
+ })
+ let chosen=(initial.formation||2)-1
+ const damage=before?run.startLife-initial.life:0
+ const goal=!before?'Win in as few waves as possible':
+   'Wave '+number()+' · '+(damage?damage+' core damage':'Stopped at tile '+initial.furthest)
+ run.render=()=>renderAttack(run,options,goal,choose)
+ function choose(k=chosen){
+   chosen=k
+   s=cell.restore(options[k].board)
+   run.editing=false
+   run.player={
+     custom:false,
+     get state(){return cell.state()},
+     configure(...actions){
+       for(const action of actions)cell(action)
+       this.custom=true
+     }
+   }
+   run.render()
+   refresh()
+ }
+ path=routes[initial.route]
+ $('rules').open=false
+ choose()
+ if(before)updateBoard('step',before)
+}
+function attackInput(t,paint){
+ const {cell}=liveAttack
+ if(modes.includes(t)&&!s.wave)return newAttack(modes.indexOf(t))
+ if(t!=='launch'&&t!=='step')return
+ const before=s
+ if(t==='launch')liveAttack.startLife=s.life
+ token=t
+ s=cell(t)
+ if(s.pending){
+   if(!paint)return prepareAttack(cell('deal'),before)
+   planning={before,it:cell.stages('deal')}
+   document.querySelector('main').inert=true
+   return
+ }
+ updateBoard(t,before)
+}
+for(const button of document.querySelectorAll('.roleHelp')){
+ button.onclick=e=>{
+   e.preventDefault()
+   e.stopPropagation()
+   $('rolesHelp').showModal()
+ }
+}
+$('closeRoles').onclick=()=>$('rolesHelp').close()
+
 function restart(seed){
  if(timelineRun)return
+ if(liveAttack)return newAttack(s.mode)
  runSeed=typeof seed==='string'?seed:model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]
  useMemory()
  $('slot').value=active
@@ -696,25 +898,28 @@ function frame(now){
    if(result.done){
      const {before}=planning
      planning=null
-     s=result.value
      document.querySelector('main').inert=false
-     finishInput('step',before,false)
+     if(liveAttack)prepareAttack(result.value,before)
+     else{
+       s=result.value
+       finishInput('step',before,false)
+     }
    }
    requestAnimationFrame(frame)
    return
  }
- if(auto&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
+ if(auto&&!$('rolesHelp').open&&!drag&&!paused&&!s.clock&&!s.lost&&!document.hidden&&!$('lab').open&&now>=nextOrder){
    const action=decide(s)
    if(action){
      const caption=describeOrder(action,s)
      last=now
      send(action,true)
      nextOrder=now+850
-     $('pilotStatus').textContent=action==='launch'?'Echo · Watching':
-       'Echo · '+caption
+     $('pilotStatus').textContent=action==='launch'?'Watching':
+       caption
    }else setAuto(false)
  }
- if(!paused&&s.clock&&!s.lost&&!document.hidden){
+ if(!paused&&!$('rolesHelp').open&&s.clock&&!s.lost&&!document.hidden){
    phase+=Math.min(80,Math.max(0,now-last))/(s.warn?250:240/speed)
    last=now
    if(phase>=1){phase-=1;send('step',false,true)}
@@ -1000,78 +1205,13 @@ function setupObservatory(){
    const breached=originalLife<recorded[recorded.findIndex(f=>f.action==='launch')].state.life
    stop()
    const source=tape,index=Number($('historyWave').value)
-   const saved={s,focus,placed,selected,paused,speed,phase,beams,showMessage,token,
-     shots:firedAt.slice(),rules:$('rules').open,scroll:scrollY}
+   const saved={...parkBoard(),scroll:scrollY}
    lab.close()
-   let editing=false,unit=0
-   function configure(...actions){
-     timelineRun.player.configure(...actions)
-     s=timelineRun.player.state
-     unit=Math.min(unit,s.count-1)
-     showAttacks()
-     refresh()
-   }
-   function editor(){
-     const e=model.editor
-     for(const id of ['editAttack','roster','unitTools'])$(id).replaceChildren()
-     function control(id,text,onclick,pressed,disabled=false){
-       const b=action(id,text,'',onclick,disabled)
-       if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed))
-       return b
-     }
-     control('editAttack',editing?'Reset lineup':'Customize',()=>{
-       if(editing){editing=false;start();return}
-       editing=timelineRun.editing=true
-       unit=Math.max(0,s.focusUnit-1)
-       showAttacks()
-       refresh()
-     })
-     if(!editing)return
-     control('editAttack','−',()=>configure(e.size[0]),undefined,!s.canRemove).ariaLabel='Remove enemy'
-     $('editAttack').append(s.count+' enemies')
-     control('editAttack','+',()=>configure(e.size[1]),undefined,!s.canAdd).ariaLabel='Add enemy'
-     for(let j=0;j<s.count;j++){
-       const fast=s['sprint'+j],hp=s['unitHP'+j]
-       const icon=(fast?'»':'●')+(s.focusUnit===j+1?'⁺':'')
-       const b=control('roster','<span class="'+(fast?'swift':'')+'">'+icon+'</span>'+hp,()=>{unit=j;editor()},unit===j)
-       b.ariaLabel='Enemy '+(j+1)+', '+hp+' HP'+(fast?', runner':'')
-     }
-     $('unitTools').append('#'+(unit+1))
-     control('unitTools','Runner',()=>configure(e.speed[unit]),!!s['sprint'+unit],!s['canRun'+unit])
-     const boost=s.focusUnit===unit+1?s.shareHP:0
-     for(const [i,label] of ['Even','+HP','++HP'].entries()){
-       control('unitTools',label,()=>configure(...(i?[e.focus[unit],e.share[i]]:[e.share[0]])),i?i===boost:!s.shareHP)
-     }
-     $('unitNote').textContent=(s['canRun'+unit]?'Runner costs 3 pts':'Runner locked')+' · HP comes from the others'
-   }
-   function showAttacks(){
-     $('attackPanel').hidden=false
-     $('attackGoal').textContent='Beat '+model.formations[scheduled]+' · '+(breached?'Leave less than '+originalLife+' core HP':'Get past tile '+original.furthest)
-     if(!originalLife)$('attackGoal').textContent='Match '+model.formations[scheduled]+' · Break the core'
-     const options=$('attackOptions')
-     options.replaceChildren()
-     alternatives.forEach(({frames,arrivals},k)=>{
-       const v=frames[0].state
-       const button=document.createElement('button')
-       button.setAttribute('aria-pressed',String(k===s.formation-1))
-       button.innerHTML=editing?model.formations[k]+'<span>'+model.spacing[k]+' ticks apart</span>':
-         model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
-         arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+j*model.spacing[k]*5)+'" cy="7" r="4" fill="'+(a.lane?coral:gold)+'"/>').join('')+
-         '</svg><span>'+formationStats(v,k)+'</span>'
-       button.onclick=()=>{
-         if(editing)return configure(model.editor.gap[k])
-         attackIndex=k;start()
-       }
-       options.append(button)
-     })
-     editor()
-     $('attackSpend').textContent=pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
-   }
    function start(retry=false){
      cancelDrag()
      const player=retry?timelineRun.player:attacking?archive.attack(source,attackIndex,observeShots):archive.fork(source,at,observeShots)
      if(retry)player.retry()
-     timelineRun={player,finish,attacking,editing}
+     timelineRun={player,finish,attacking,editing:retry&&timelineRun.editing}
      s=player.state
      path=routes[s.route]
      paused=!!s.clock
@@ -1082,10 +1222,12 @@ function setupObservatory(){
      lastPanel=showMessage=''
      $('rules').open=false
      $('sandbox').hidden=false
-     $('branchName').textContent=(attacking?'Iris':'Timeline')+' · Wave '+displayedWave()
+     $('branchName').textContent=(attacking?'Attacker':'Timeline')+' · Wave '+displayedWave()
      if(attacking){
        document.body.classList.add('attacking')
-       showAttacks()
+       const goal=originalLife?'Beat '+model.formations[scheduled]+' · '+(breached?'Leave less than '+originalLife+' core HP':'Get past tile '+original.furthest):
+         'Match '+model.formations[scheduled]+' · Break the core'
+       renderAttack(timelineRun,alternatives,goal,(k=attackIndex)=>{attackIndex=k;start()})
      }
      document.body.classList.add('playingTimeline')
      refresh()
@@ -1094,19 +1236,12 @@ function setupObservatory(){
    function finish(result){
      cancelDrag()
      timelineRun=null
-     ;({s,focus,placed,selected,paused,speed,phase,beams,showMessage,token}=saved)
-     path=routes[s.route]
-     hover=-1
-     lastPanel=''
-     firedAt.splice(0,firedAt.length,...saved.shots)
-     $('speed').textContent=speed+'×'
-     $('rules').open=saved.rules
      $('sandbox').hidden=true
      document.body.classList.remove('playingTimeline','attacking')
      $('attackPanel').hidden=true
      for(const id of ['attackOptions','editAttack','roster','unitTools'])$(id).replaceChildren()
      $('retry').onclick=$('exitBranch').onclick=null
-     refresh()
+     resumeBoard(saved)
      scrollTo(0,saved.scroll)
      let key
      if(result){

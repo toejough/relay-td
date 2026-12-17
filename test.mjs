@@ -715,3 +715,35 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  assert.ok(diversity.size>=3)
  console.log('Generated and edited rosters, runner gates, HP allocation and actual arrivals passed')
 }
+
+// Attack mode changes the wave allowance only. A setup token cannot
+// change roles during play. Each lineup gets the same points after Echo
+// commits to its orders, and a fresh reset must restore defense rules.
+{
+ const totals=[]
+ for(const mode of modes){
+   const f=createCell(model),echo=createDefender(model,'echo')
+   f('reset')
+   f('assault')
+   f(mode)
+   const start=f('seed0')
+   assert.equal(start.invading,1)
+   let v=start
+   while(!v.clock)v=f(echo(v))
+   assert.ok(v.cash<start.cash)
+   while(v.clock&&!v.lost)v=f('step')
+   assert.equal(v.pending,1)
+   v=f('deal')
+   const budget=v.budgetCount*v.budgetHP
+   totals.push(v.budgetHP)
+   for(const attack of model.attacks){
+     v=f(attack)
+     assert.equal(v.count*v.maxHP+v.bonusHP+v.speedCost+v.gapCost,budget)
+   }
+   assert.equal(f('reset').invading,0)
+   f('launch')
+   assert.equal(f('assault').invading,0)
+ }
+ assert.deepEqual(totals,[34,28,25,22])
+ console.log('Attacker difficulty, Echo purchases, equal budgets and role reset passed')
+}
