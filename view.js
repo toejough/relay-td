@@ -573,7 +573,11 @@ function track(e){
  if(drag){
    drag.x=e.clientX
    drag.y=e.clientY
-   if(!drag.moved&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>8){
+   // A finger can drift while tapping. Only start a card drag once
+   // it leaves the original card. Returning after a drag still cancels.
+   const r=drag.bounds
+   const inside=r&&drag.x>=r.left&&drag.x<=r.right&&drag.y>=r.top&&drag.y<=r.bottom
+   if(!inside&&!drag.moved&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>8){
      clearTimeout(drag.timer)
      drag.holding=false
      drag.moved=true
@@ -584,13 +588,16 @@ function track(e){
  draw()
 }
 function beginDrag(e,card){
- if(drag||!e.isPrimary||e.button!==0||s.lost)return
+ if(!e.isPrimary||e.button!==0||s.lost)return
+ // A missed release must never block all subsequent primary taps.
+ if(drag)cancelDrag()
  if(auto)setAuto(false)
  canvas.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,start:pick(e),type:card??selected,card,x0:e.clientX,y0:e.clientY}
  // Capture immediately so a drag never waits for the hold timer.
  if(card!==undefined){
    const press=drag
+   press.bounds=e.currentTarget.getBoundingClientRect()
    press.timer=setTimeout(()=>{
      if(drag!==press||press.moved)return
      press.holding=true
@@ -601,9 +608,10 @@ function beginDrag(e,card){
  track(e)
 }
 canvas.onpointerdown=e=>beginDrag(e)
-canvas.onpointermove=e=>{
- if(drag?drag.id===e.pointerId:e.isPrimary&&e.pointerType!=='touch')track(e)
-}
+// A tap can finish on its button if pointer capture never took effect.
+window.addEventListener('pointermove',e=>{
+ if(drag?drag.id===e.pointerId:e.target===canvas&&e.isPrimary&&e.pointerType!=='touch')track(e)
+},true)
 canvas.onpointerleave=()=>{if(!drag){hover=-1;draw()}}
 function clearDrag(){
  clearTimeout(drag.timer)
@@ -617,11 +625,14 @@ function cancelDrag(){
  clearDrag()
  draw()
 }
-canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+function interruptPointer(e){
  if(drag?.id===e.pointerId)cancelDrag()
 }
+window.addEventListener('pointercancel',interruptPointer,true)
+canvas.onlostpointercapture=interruptPointer
 window.addEventListener('blur',cancelDrag)
-canvas.onpointerup=e=>{
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()})
+window.addEventListener('pointerup',e=>{
  if(drag?.id!==e.pointerId)return
  const i=pick(e),{start,type,card,moved,holding}=drag
  clearDrag()
@@ -642,7 +653,7 @@ canvas.onpointerup=e=>{
  else if(towers[selected].cost[0]>s.cash)showMessage='Need '+towers[selected].cost[0]+' gold.'
  else return send(towers[selected].name+i)
  refresh()
-}
+},true)
 function restart(seed){
  if(timelineRun)return
  runSeed=typeof seed==='string'?seed:model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]

@@ -356,7 +356,9 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 
 **2e readability playtest.** The player found constant reading got in the way of play. Keep the road, roster, build cards and launch control together on a phone. The player found the arrival dots beside Iris sufficient. Keep the road clear until launch and preserve the range preview while placing towers. Keep short labels for active rules, unlocks and warnings. Put explanations, budgets and trial results behind a tap. Show the drag cue only before the first build. When adding a mechanic, first ask what the player can see happen on the board. Test whether players can follow a wave without opening details and still find an explanation when they want one.
 
-**Coverage gesture.** The filter panel was confusing. A stationary card hold reveals every matching tower’s radius and road coverage. Motion takes priority over the hold, including after the ranges appear. Keep tap selection, drag placement and cancellation immediate. Releasing a hold must never buy a tower.
+**Coverage gesture.** The filter panel was confusing. A stationary card hold reveals every matching tower’s radius and road coverage. Dragging out of the card takes priority over the hold, including after the ranges appear. Keep tap selection, drag placement and cancellation immediate. Releasing a hold must never buy a tower.
+
+**Wave 11 touch report.** Sniper stayed selected when the player tapped Basic or Splash. A simulated tap with 10 pixels of drift reproduced the symptom. Allow movement inside the original card and recover from a missed release on the next primary press. Check on a phone that tapping each card turns it green, holding leaves selection unchanged and dragging back from the board cancels.
 
 ### Architect timelines
 
