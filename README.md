@@ -35,7 +35,7 @@ The root contains **Discovery**, the current game. [The gameplay guide](DISCOVER
 | Where are the rules defined? | [compile.mjs](compile.mjs) builds the network using the map and unit data in [board.mjs](board.mjs). |
 | How does the model run? | [cell.js](cell.js) evaluates the generated `weights.js`, applies weight updates and runs trial simulations. |
 | What does the player see? | [index.html](index.html) and [view.js](view.js) handle controls, animation and canvas rendering. |
-| How do we test it? | [test.mjs](test.mjs) checks rules and replay. [play.mjs](play.mjs) runs headless games. [compare.mjs](compare.mjs) compares two purchase strategies. |
+| How do we test it? | [test.mjs](test.mjs) checks rules and replay. [play.mjs](play.mjs) runs headless games. [compare.mjs](compare.mjs) compares two purchase strategies. [duel.mjs](duel.mjs) pits Iris against Echo. |
 
 ## Change and test the game
 
@@ -58,3 +58,15 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
 The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
+
+### Iris vs Echo
+
+Run a seeded match from a fresh profile. Arguments are seed (0–63), wave limit and optional difficulty names. Each output line reports one match. The arrays track lives after combat, attack points before combat and the index of the chosen shopping policy per wave.
+
+```sh
+node duel.mjs 0 20
+ECONOMY=attacker node duel.mjs 0 20
+IRIS_CAP=1 ECHO_CAP=1 node duel.mjs 0 20 Hard
+```
+
+The default uses Defender rules with the full Attacker shopping search. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. The alternate economy switches only the budget during live combat so Iris still plans every wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.

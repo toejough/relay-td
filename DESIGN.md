@@ -412,3 +412,18 @@ A player can customize any completed wave. The compiled network sets count bound
 ## Keeping context across sessions
 
 When resuming, identify the next numbered milestone and relevant [parallel tracks](#parallel-research-tracks). When work lands, update both where needed and link the evidence or record the open question. When direction changes, record the decision, its reason, and what evidence would change it. Keep shipped behavior in [DISCOVERY.md](DISCOVERY.md), update this roadmap when priorities change, and keep [README.md](README.md) short. Preserve the distinction between a player request, an agreed principle and a proposed experiment. If code and intent diverge, describe both before deciding which to change.
+
+### Iris vs Echo balance baseline
+
+At 7eca469, [duel.mjs](duel.mjs) ran seeds 0–15 with fresh profiles for up to 20 waves. Iris commits first. Echo can use the forecast and evaluates its shopping plans against the three lineup alternatives. Switch the live budget curve alone to measure the effect of role economics. This is a lab matchup. The human attacker usually sees Echo shop first. Survival at the cutoff leaves the endless game unresolved.
+
+| Difficulty | Defender budget, cores destroyed | Mean lives left of six | Attacker budget, cores destroyed | Median wave of destruction on Attacker budget |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 0/16 | 6.00 | 16/16 | 6.5 |
+| Normal | 0/16 | 3.06 | 16/16 | 7.5 |
+| Hard | 1/16 | 1.69 | 16/16 | 9.5 |
+| Extreme | 0/16 | 1.69 | 16/16 | 10.5 |
+
+Hold Hard rules and the Defender curve fixed. With one proposal per rhythm for Iris, expanding Echo from one to three shopping policies changed mean remaining lives from 2.81 to 2.25. Against three proposals per rhythm, the same expansion improved lives from 1.31 to 1.69. These are paired starts. Later pressure, income and unlocks can diverge. More one-wave search gives no guarantee of better long-run decisions.
+
+**Next experiment.** Separate the director's teaching goals from adversarial play. Use shared economic rules across roles, swap who commits first and give each side a measured simulation budget. Compare survival, time to breach, remaining lives and diversity across held-out seeds. Keep costs, legality and bounded simulation fixed. Let learned proposal weights spend attack points on individual units and timing, or gold on sites, upgrades and saving. Compare those proposals against the current hand-authored scores and check whether gains survive a change of opponent. Keep human pacing as a separate playtest question.
