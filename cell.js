@@ -119,11 +119,15 @@ globalThis.createCell = (model,observe=()=>{})=>{
         }
       }finally{sync(v)}
       plans[k]=orders.map(t=>tokens[t])
-      for(const trial of graph.trials[k]){
+      yield* simulate(graph.trials[k],orders)
+    }
+    function* simulate(trials,orders){
+      for(const trial of trials){
         try{
           restore()
           forward(copy,trial.action)
           for(const t of orders)forward(copy,t)
+          if(trial.after!==undefined)forward(copy,trial.after)
           forward(copy,graph.begin)
           for(let i=0;i<graph.limit&&copy[graph.running]&&!copy[graph.terminal];i++)
             forward(copy,graph.advance)
@@ -135,7 +139,19 @@ globalThis.createCell = (model,observe=()=>{})=>{
     }
     evaluateRows(graph.rows,x,graph.offset)
     const winner=x[graph.winner]-1
-    return {orders:plans[winner],winner,plans,scores:plans.map((_,i)=>x[graph.scores[i]])}
+    // Only the selected sequence may enter the optional response stage.
+    if(graph.reply?.trials.length){
+      yield* simulate(graph.reply.trials,plans[winner].map(token=>tokens.indexOf(token)))
+      evaluateRows(graph.rows,x,graph.offset)
+    }
+    const result={orders:plans[winner],winner,plans,scores:plans.map((_,i)=>x[graph.scores[i]])}
+    if(graph.reply){
+      const index=x[graph.reply.choice]-1
+      const trial=[...graph.trials[winner],...graph.reply.trials][index]
+      result.reply={index,scores:graph.reply.scores.map(i=>x[i]),
+        action:tokens[trial.action],after:tokens[trial.after]}
+    }
+    return result
   }
   // Read-only probes for the Observatory. Never resolve or commit a search.
   infer.examine=(branches,trace)=>{

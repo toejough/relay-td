@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Counterfactual allocation](#counterfactual-allocation) in both roles. Compare alternative rosters using the learned director while conserving the [shared budget](#shared-economy-in-play). Check whether human adaptation still pays.
+**Current experiment.** [Two-sided self-play](#two-sided-self-play) tests how [counterfactual allocation](#counterfactual-allocation) handles adaptive choices in both roles. Compare alternative rosters using the learned director while conserving the [shared budget](#shared-economy-in-play). Check whether human adaptation still pays.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -258,7 +258,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | E · Entity intelligence | When do memory, growth, communication and topology justify their cost? | 4a–c, 5a |
 | F · World generation | How do ecology, geography, placement, resources and objectives change viable strategies? | 2d, 4b–c, 5a–c |
 | G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d–e, 3a–b, 4a–c, 7 |
-| I · Competitive equilibrium | Can a shared economy reward skill on either side across seeds, opponents and commit orders? | 3a.1–5, 3b, 6 |
+| I · Competitive equilibrium | Can a shared economy reward skill on either side across seeds, opponents and commit orders? [Measure the advantage of responding last](#two-sided-self-play). | 3a.1–5, 3b, 6 |
 | H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d–e and every playable milestone |
 
 ### Player model and adaptive director
@@ -364,6 +364,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 3a.1 · Shared curve live | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
 | 3a.1b · Forecast in play | Train the director on Iris vs Echo outcomes and [board inputs](#director-board-inputs), withhold entire seeds and compare against a matched baseline | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
 | 3a.1c · Live | [Compare allocations](#counterfactual-allocation) before each eligible deal | Repeat the same starts with steering off. Test whether custom play still outperforms fixed lineups and whether prediction error changes after selection |
+| 3a.1d · Lab | [Run both player roles](#two-sided-self-play) with offers and legal custom replies | Test forecasts conditioned on the committed defense and plausible responses. Preserve the player's freedom to outperform the estimate. |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -539,3 +540,24 @@ Run this comparison when preparing waves 2–19 and 21–35. Simulating wave 20 
 | Extreme | 3/16 → 1/16 | 5/8 → 1/8 |
 
 The selector replaced the original in 339 of 1,020 eligible played Defender lineups. The samples cannot resolve a 1% rate. The scripted attacker still sweeps Normal. Compare adaptive purchases and customized rosters with fixed play across more seeds. Recheck calibration on the selected distribution before extending the intervention to economic growth or other systems.
+
+### Two-sided self-play
+
+The fixed cycle isolated the effect of allocation steering by holding attack choices constant. It missed the value of seeing the defense and responding. Run `matchups.mjs` to pair the same fresh starts with steering off and on. Other difficulty settings and pressure adaptation stay active. Outcomes can change later budgets.
+
+Each match has one player target. Defender asks Echo to hold through wave 20 against Iris. Attacker asks Iris to destroy the core by wave 20 against Echo. Echo still searches one to four shopping policies by difficulty in either seat. These are different play orders and capabilities, so the two rates need not sum to 100%.
+
+In Attacker, Echo commits once against the three offers. A lab-only compiled Iris head scores those outcomes against the chosen defense, favoring lost lives then route progress. As the player she always tries to win. The custom condition also runs Iris’s roster generator on the committed board for three more candidates under the same points cap. This samples a small part of the editor. Echo cannot shop again. The director chooses allocations before seeing the final edits. No browser rules or weights change.
+
+**Matched simulation evidence.** Seeds 32–47, 384 matches. Each cell counts player wins out of 16 with allocation steering off → on.
+
+| Difficulty | Target | Echo defends | Iris attacks with offers | Iris can also edit |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 90% | 10 → 15 | 16 → 16 | 16 → 16 |
+| Normal | 50% | 9 → 7 | 16 → 15 | 16 → 16 |
+| Hard | 10% | 7 → 4 | 16 → 10 | 16 → 15 |
+| Extreme | 1% | 3 → 1 | 14 → 9 | 15 → 13 |
+
+On the earlier eight Extreme starts with steering, the cycle won once, Iris choosing among offers won six times and Iris with edits won seven. Across the full steered custom experiment Iris chose edits on 437 of 762 waves. The director has limited control over the strongest response to a locked defense. These are proxy strategies. Sixteen starts cannot measure a 1% rate or establish human difficulty.
+
+**Next experiment.** Give Echo simulated custom replies when comparing shopping plans. Forecast what Iris could do against each defense before committing. Hold budgets and seeds fixed, compare against this baseline, then validate on fresh seeds. Keep the final player edit private and measure whether thoughtful editing still pays.

@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
 import {schedule,liveGrowth,playerTargets} from './economy.mjs'
-export function compile(growth=liveGrowth,smooth=true){
+export function compile(growth=liveGrowth,smooth=true,{irisReply=false,custom=false}={}){
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
  ['Research','Each tower keeps its discoveries and has two upgrade slots.'],
@@ -38,6 +38,9 @@ const alternatives=formations.map((_,k)=>Array.from({length:3},(_,j)=>'allocate'
 const allocations=alternatives.flat()
 const surveys=Array.from({length:12},(_,i)=>'survey'+i)
 const attacks=formations.map(name=>'attack'+name)
+// Lab-only proposals use the same composition graph as Iris. Extra
+// actions never enter the browser token vocabulary or Echo's search.
+const counter=irisReply&&custom?formations.map(name=>'counter'+name):[]
 const positions=Array.from({length:16},(_,i)=>i)
 const intervals=[1,2,3,4,5],neutralGap=3
 const intervalPrices=intervals.map(t=>Math.abs(t-neutralGap))
@@ -50,7 +53,7 @@ const editor={
 }
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations]
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations,...counter]
 const keys=['allocationOdds','allocationTrials',
  ...formations.map((_,k)=>'allocation'+k),...allocations.map(t=>t+'Result'),
  ...allocations.map(t=>t+'Odds'),'seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore'+i),
@@ -183,6 +186,7 @@ const gentle=any('gentleMode',easy,eq('life',1))
 const breadth=[one,no(easy),any(hard,extreme),extreme]
 const screening=and(planning,no(easy),no('invading'))
 const surveyEnable=surveys.map((_,i)=>and(screening,breadth[i%4]))
+const attackPressure=projection=>r(7001,n(projection))
 const finalists=formations.map((_,k)=>{
  const group=surveys.slice(4*k,4*k+4)
  const ranks=group.map((_,j)=>{
@@ -190,7 +194,7 @@ const finalists=formations.map((_,k)=>{
    out[key]=zero
    // High projection means more lives and earlier stops. Prefer a
    // survivable close call on Normal and a deeper breach above it.
-   const pressure=r(7001,n(key))
+   const pressure=attackPressure(key)
    const loss=r(0,'life',n(r(0,...Array.from({length:6},(_,l)=>ge(key,1001+l*1000)))))
    const close=and(ge(loss,1),no(ge(loss,3)))
    return gate(pick(r(1,pressure,[and(normal,close),7500]),key,gentle),and(surveyEnable[i],ge(key,1)))
@@ -471,9 +475,10 @@ const bindBudget=any(commit,allocating)
 out.budgetCount=pick('budgetCount','count',bindBudget)
 out.budgetHP=pick('budgetHP','maxHP',bindBudget)
 const editing=and(idle,no('pending'),any(...edits))
-const attack=and(idle,no('pending'),any(...attacks,...edits))
+const countering=counter.length?any(...counter):zero
+const attack=and(idle,no('pending'),any(...attacks,...edits,...counter))
 const gapChoice=timing.map((current,k)=>pick(current,editor.gap[k],any(...editor.gap)))
-const attackMask=attacks.map((token,k)=>pick(token,gapChoice[k],editing))
+const attackMask=attacks.map((token,k)=>pick(counter.length?any(token,counter[k]):token,gapChoice[k],editing))
 const baseCount=pick('count','budgetCount',attack)
 const baseHP=pick('maxHP','budgetHP',attack)
 const points=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
@@ -481,7 +486,7 @@ const runnerReady=any(seen(1),and(extreme,eq('intent',2)))
 // Generate full rosters from the first defense. The generators
 // see only the pre-shopping board. Every probe, purchase trial and replay
 // of a candidate therefore uses the same roster.
-const compose=any(and('seeded',no('invading')),ge('wave',1))
+const compose=any(and('seeded',no('invading')),ge('wave',1),...counter)
 const splash=any(...pads.map((_,i)=>eq('kind'+i,3)))
 const flak=any(...pads.map((_,i)=>ge('flak'+i,1)))
 const sniper=any(...pads.map((_,i)=>eq('kind'+i,2)))
@@ -504,7 +509,7 @@ const plans=spacing.map((gap,k)=>{
  let seed='rng'
  for(let i=0;i<=k*3;i++)seed=roll(seed)
  // Independently salt the proposals without advancing the live RNG.
- const candidate=finalists[k]
+ const candidate=counter.length?pick(finalists[k],r(2),countering):finalists[k]
  const variants=[seed]
  for(let i=0;i<3;i++){
    for(let j=0;j<5;j++)seed=roll(seed)
@@ -513,7 +518,7 @@ const plans=spacing.map((gap,k)=>{
  seed=r(0,...variants.map((x,i)=>gate(x,i?eq(candidate,i+1):no(ge(candidate,2)))))
  // Alternative random streams enter the same constrained roster generator.
  // Live RNG, total points and every manual edit remain independent of search.
- const salt=selectedAllocation[k]
+ const salt=counter.length?gate(selectedAllocation[k],no(countering)):selectedAllocation[k]
  const secondSeed=roll(roll(roll(seed)))
  const thirdSeed=roll(roll(roll(roll(secondSeed))))
  seed=pick(pick(seed,secondSeed,eq(salt,2)),thirdSeed,eq(salt,3))
@@ -913,6 +918,7 @@ function compileShopping(){
  rows=[]
  const policies=['echo','early','spread','reinforce']
  const inputs=policies.map(()=>attacks.map(()=>({life:r(0),projection:r(0)})))
+ const extra=counter.map(()=>r(0))
  const offset=base+rows.length
  const enabled=policies.map((_,k)=>ge('mode',k))
  const min=(a,b)=>r(0,a,n(r(0,a,n(b))))
@@ -922,7 +928,15 @@ function compileShopping(){
    return gate(r(1,[lives.reduce(min),6400],...lives.map(i=>[i,300]),worst),enabled[k])
  })
  const winner=code(argmax(scores))
- const graph={policies,enabled,scores,winner,offset,rows:rows.slice(offset-base),
+ // In the lab Iris can occupy the human attacker's seat. Only expose
+ // outcomes for the defense Echo committed to. Reuse the survey pressure
+ // objective without the opponent's mercy and teaching preferences.
+ const replies=irisReply?attacks.map((_,j)=>attackPressure(r(0,...inputs.map(
+   (group,k)=>gate(group[j].projection,eq(winner,k+1)))))):null
+ if(irisReply)for(const projection of extra)replies.push(attackPressure(projection))
+ const reply=irisReply?{choice:code(argmax(replies)),scores:replies,
+   trials:extra.map((to,j)=>({action:ids[attacks[j]],after:ids[counter[j]],read:[[ids.projection,to]]}))}:undefined
+ const graph={policies,enabled,scores,winner,reply,offset,rows:rows.slice(offset-base),
    trials:inputs.map(group=>group.map(({life,projection},j)=>({
      action:ids[attacks[j]],read:[[ids.life,life],[ids.projection,projection]]
    }))),

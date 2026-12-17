@@ -78,11 +78,16 @@ The director tests alternate ways to spend the same points. Open **Director fore
 node allocation.test.mjs
 DIRECTOR=0 node duel.mjs 32 20 Easy
 node duel.mjs 32 20 Easy
-LINEUPS=cycle DIRECTOR=0 node duel.mjs 32 20 Easy
-LINEUPS=cycle node duel.mjs 32 20 Easy
+ROLE=attacker node duel.mjs 32 20 Easy
+ROLE=attacker LINEUPS=custom node duel.mjs 32 20 Easy
+node duel.test.mjs
+JOBS=4 node matchups.mjs > ../matches.jsonl
+node matchups.mjs --report < ../matches.jsonl
 ```
 
-Use the same seed for each pair. The default runs Iris against Echo from the Defender perspective. The cycle script plays Attacker, choosing Spaced, Regular and Rush in order after Echo shops. In the JSON output, each nonempty `allocations` entry gives the one-based choice and three player win estimates in percent for the formation played. A value of −1 marks a simulated immediate breach of the core. The control silences the allocation gate in that process only.
+The default tests Defender with Echo as the player. In Attacker, Iris picks the strongest of three offers against Echo’s committed purchases. With `LINEUPS=custom` she can also try three editor-legal rosters. Keep `LINEUPS=cycle` for the fixed Spaced, Regular, Rush control. Set `DIRECTOR=0` to disable only allocation steering.
+
+The [paired benchmark](DESIGN.md#two-sided-self-play) runs all three adaptive scenarios with steering off and on for seeds 32–47. The CSV counts wins from the player’s seat. In the match logs, `lost` always means core destruction. Each nonempty `allocations` entry gives the one-based selection and three player win estimates in percent for the base formation before any edits. A value of −1 marks a simulated immediate breach. Attacker `replies` list pressure scores in formation order, offers first and custom variants second. Higher scores favor Iris.
 
 ### Shared economy experiment
 
