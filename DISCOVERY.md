@@ -2,21 +2,17 @@
 
 Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
 
-## Director forecast
+## Private preparation
 
-After a wave, open **Director forecast** below the controls. Defender shows the chance of holding the core through wave 20. Attacker shows the chance of breaking it by then. Wave 20 records the outcome. Later waves look five waves ahead, refreshed after each battle. Shopping leaves the previous forecast in place.
+The board shows the last revealed defense. Both players know the available resources. Iris’s points show the change from the previous wave. Echo’s gold shows how much was earned since the previous launch. On wave one the board starts empty.
 
-Before you see the next wave, the director simulates three ways to spend each lineup’s points. The nine estimates show your predicted chance of reaching the checkpoint after a simulated battle. A check mark shows which version was kept for that lineup. **Breach** means the simulated core fell during the battle. You can still customize any offered attack. Your changes never trigger another comparison.
-
-The opening stays fixed at 40 points. The director skips this comparison when preparing wave 20, when the simulation would already resolve the checkpoint, and after wave 35, beyond training support.
-
-The forecast considers how much road the towers cover, gold invested in standing towers, available gold and potential damage along the route. Damage assumes one unarmored walker with no competition for shots. Treat this as a self-play experiment. The estimates are especially uncertain for human play and late attacks. They have no effect on the next wave.
+Prepare independently. **Launch** or **Send** reveals new purchases and starts the attack. A player can infer likely responses from past waves. The director’s simulations stay private. Completed Defender waves can be studied in the Observatory.
 
 ## Attacker
 
-From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same gold and faces all three preset attacks in simulation. Tap the plan count to see what Echo bought. Try changing your count or gaps to exploit that defense. Echo has already committed.
+From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same gold and faces three hypothetical attacks generated independently of your cards and edits.
 
-Break the core in as few waves as possible. Echo, the neural defender, builds before you pick a formation. Check the towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
+Break the core in as few waves as possible. Check the previous towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
 
 Both roles start with 40 points. The same wave and pressure give Iris and a human attacker the same budget on every difficulty. Strong containment increases pressure and breaches reduce it. The allowance grows smoothly each wave. Difficulty still affects planning, discoveries and available sites. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
 
@@ -50,7 +46,7 @@ Splash can discover Harvest and Flak. Fork and Piercing are for single-target to
 
 Press **Autoplay · Echo** to hand over between-wave shopping and launching. Press **Take over**, interact with the board or make a purchase to resume control. Opening the Observatory returns control too. Replay an Echo wave against Responsive to compare the learned policy with its starting point.
 
-The defender is a compiled ReLU network. Steady prioritizes coverage and upgrades. Responsive also reacts to visible conditions such as armor, enemy count and low lives. Echo starts with Responsive and adds personal preferences. All three can build, upgrade, repair and launch. They cannot sell or shop during combat.
+The defender is a compiled ReLU network. Steady prioritizes coverage and upgrades. Responsive also reacts to visible conditions such as armor, last wave’s enemy count and low lives. Echo starts with Responsive and adds personal preferences. All three can build, upgrade, repair and launch. They cannot sell or shop during combat.
 
 ## Local memory
 
@@ -98,14 +94,14 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
-In Defender, Iris spends 40 points on a custom opening before your first purchase. Changing the difficulty or settings before building runs the search again. After every clear, Iris tests the next wave against the towers you finished with. The dots beside Iris sample the first six arrivals. Wider gaps mean slower arrivals. Coral diamonds mark runners. Tap the row for changes in spacing, count and HP since the last wave. The result is frozen before shopping. Tap **Iris** for the lives lost without buying anything in each test.
+In Defender, Iris spends 40 points on a custom opening before your first purchase. Changing the difficulty or settings before building runs the search again. After every clear, Iris tests the next wave against the towers you finished with. Iris cannot react to purchases made during preparation.
 
 A new discovery can leave an earlier temporary rule active. The rule stays visible until replaced. Tap the rule for its source wave and effect. The white hexagon means Armor. Each tick it subtracts three from the combined incoming damage per enemy, down to zero. Two hits of five on the same tick deal seven together. A Phase ring instead disappears when it absorbs the first damaging volley. Menders carry a plus and Pack enemies carry a linked loop.
 
 After **any** completed wave, tap **Observatory**. The three cards show arrival gaps, starting HP and lives left with the towers in place before shopping. Tap one to replay it alongside your recorded match. Changes in purchases and formation can both affect the result. Compare the three cards with each other to isolate formation effects.
 
 - **Iris’s recorded trials** come from the decision before shopping. Look for **Iris trials** in the wave selector. The purchase trials are available as scores in the table.
-- The three cards are the finalists. The lineup count in the Iris panel includes the preliminary candidates.
+- The three cards are the finalists.
 
 Open **Settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentle pressure prioritizes keeping more lives without another purchase, with a preference for Spaced in close decisions. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
@@ -122,7 +118,7 @@ Above Easy, Iris simulates one Echo order against each proposal and selects a fi
 
 Each HP costs one point. Each runner costs three additional points. Each gap costs one point per tick of deviation from three. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. If reinforced, the chosen enemy then receives one eighth or one quarter of base HP from each other enemy, rounded down and bounded to 1–100 HP per donor. For example, with an even split at 90 points before Runners, Spaced spends three on timing and buys four enemies with 22, 22, 22 and 21 HP. Regular buys six with 15 HP each. Rush buys eight with 83 total HP and spends seven on timing.
 
-**Runner unlocks.** The discovery log dates when Iris gained the option to send runners. The forecast counts the runners in the committed formation, including zero. A Spaced wave can unlock runners and send none. If runners unlock during combat on Extreme, only attackers scheduled at offset four or later can run. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
+**Runner unlocks.** The discovery log dates when Iris gained the option to send runners. A Spaced wave can unlock runners and send none. If runners unlock during combat on Extreme, only attackers scheduled at offset four or later can run. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
 
 The baseline count caps at 14, allowing up to 16 attackers. The baseline HP factor caps at 3,600 for a maximum of 50,400 points. The budget covers the entry roster. Rules like Armor and rewards per kill apply separately. A trial that destroys the core can end before all scheduled enemies enter.
 
@@ -130,7 +126,7 @@ For each formation the model holds the board, tries the last built tower type at
 
 A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, Iris favors a survivable breach. Hard and Extreme also reward larger breaches against the current layout and Echo’s prediction. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Once the profile has observations, Iris also runs one Echo trial per formation. Echo gets that candidate’s visible roster and legal sites, predicts one order and then the trial launches. A survivable loss of one or two earns five rating points. On Easy, gentle pressure or the last life, preserving all lives earns the bonus instead. This bonus cannot qualify a rejected candidate. Echo can predict an upgrade, repair or immediate launch. Trials never search purchase combinations or mid-wave purchases.
 
-The forecast shows the committed formation and timing before shopping. Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
+Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
 
 ## Verification
 

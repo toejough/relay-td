@@ -139,15 +139,15 @@ globalThis.createCell = (model,observe=()=>{})=>{
     }
     evaluateRows(graph.rows,x,graph.offset)
     const winner=x[graph.winner]-1
-    // Only the selected sequence may enter the optional response stage.
+    // Parallel proposals start from the same snapshot without any orders.
     if(graph.reply?.trials.length){
-      yield* simulate(graph.reply.trials,plans[winner].map(token=>tokens.indexOf(token)))
+      yield* simulate(graph.reply.trials,[])
       evaluateRows(graph.rows,x,graph.offset)
     }
     const result={orders:plans[winner],winner,plans,scores:plans.map((_,i)=>x[graph.scores[i]])}
     if(graph.reply){
       const index=x[graph.reply.choice]-1
-      const trial=[...graph.trials[winner],...graph.reply.trials][index]
+      const trial=graph.reply.trials[index]
       result.reply={index,scores:graph.reply.scores.map(i=>x[i]),
         action:tokens[trial.action],after:tokens[trial.after]}
     }

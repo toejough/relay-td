@@ -72,7 +72,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #pair svg{width:100%;display:block;margin:7px 0;background:#0b1725;border-radius:7px}
 #sandbox{background:#20203e;color:#dcc4ff;padding:7px 10px;border-radius:12px;margin:8px 0}
 #sandbox button{padding:8px 12px}
-.playingTimeline :is(#director,#pilot,#reset){display:none}
+.playingTimeline :is(#pilot,#reset){display:none}
 .playingTimeline canvas{outline:2px solid #ba95ff}
 .attacking :is(#panel,#repair,#expiry){display:none}
 .attacking canvas{touch-action:pan-y}
@@ -127,15 +127,6 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #trials th:first-child{text-align:left}
 #trials td,#trials th{padding:6px 3px;border-bottom:1px solid #30485d}
 #trials .chosen{color:#7de3d0;background:#17353b}
-#director{position:relative;margin:12px 0 6px;background:linear-gradient(110deg,#12333e,#101f35);border:1px solid #33546a;border-radius:12px}
-#directorName{font:600 14px system-ui;color:#79ead1}
-#portrait{margin:0;padding:0 10px;font-size:13px}
-#portrait summary{line-height:44px;white-space:nowrap}
-#portrait[open]{padding-bottom:8px}
-#stream{display:inline-flex;align-items:center;vertical-align:middle;gap:0;margin-left:10px}
-#stream i{width:6px;height:6px;border-radius:50%;background:#ffda78}
-#stream i.boost{outline:1px solid #d6bdff;outline-offset:2px}
-#stream i.fast{background:#ff736a;transform:rotate(45deg);border-radius:1px}
 #rules{margin:5px 0 9px}
 #ruleLabels{font-size:13px;color:#ffd378;line-height:2.2}
 #ruleLabels span{display:inline-block;padding:0 8px;background:#132838;border-radius:7px;margin-right:5px}
@@ -145,18 +136,9 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #tools button{min-width:0;flex:1;text-align:center}
 #tools button span{font-variant-numeric:tabular-nums;text-wrap:balance;line-height:1.4}
 #pilotStatus:empty,#feedback:empty{display:none}
-#verdict{font-size:16px;display:block;margin:4px 0;line-height:1.15}
-#rationale{text-wrap:balance;font-size:12px;color:#c3d7e6;line-height:1.4}
-#waveBudget{font-size:12px;color:#91ead9;margin-top:5px}
-#evidence hr{border:0;border-top:1px solid #355368;margin:4px 0}
-#layoutTest{padding:5px 0;color:#ffda78;font-size:12px}
-#evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;line-height:1.5}
-#evidence div{background:#091724;padding:6px;border-radius:7px}
-#evidence .picked{color:#79ead1;box-shadow:inset 0 0 0 1px}
-#portrait p{margin:7px 0}
 #traitBars{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px 10px}
 #traitBars meter{width:100%;height:14px}
-#forecast{font-variant-numeric:tabular-nums}
+#resources{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 #futures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 #lab #futures button{padding:7px 4px;background:#102339;text-align:left;display:grid;gap:4px;align-content:start}
 #futures button[aria-pressed=true]{box-shadow:0 0 0 1px #63f9d0}
@@ -173,14 +155,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #roles button{flex:1;padding:10px}
 #attacker[aria-pressed=true]{border-color:#dfaeff;color:#eccbff;background:#38294e}
 .roleHelp,#lab .roleHelp{font:700 16px system-ui;display:inline-grid;place-items:center;padding:0;width:32px;height:32px;flex:none;border-radius:50%;color:#bdefff}
-#director>.roleHelp{position:absolute;right:6px;top:6px}
-#opponent{display:none;align-items:center;justify-content:space-between;margin:6px 0;gap:6px;font-size:13px;color:#e1ceff}
-.offense #opponent{display:flex;flex-wrap:wrap}
-#echoPlan{margin:0 0 0 auto;font-size:13px}
-#echoPlan summary{padding:6px}
-#planOrders{display:none;width:100%;font-size:12px;color:#d4e6fa}
-#echoPlan[open]~#planOrders{display:block}
-.offense :is(#director,#pilot),.playingTimeline #roles{display:none}
+.offense #pilot,.playingTimeline #roles{display:none}
 .offense #banner b{color:#66f4cd}
 .offense canvas{border-color:#9476be}
 #rolesHelp{width:min(90vw,390px);border-radius:18px;border:1px solid #486277;color:#deebf6;background:#0e2032;padding:20px;line-height:1.5}
@@ -192,15 +167,10 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #pilot{gap:6px;flex-wrap:wrap}
 #pilotStatus{order:4;flex-basis:100%}
 @media(max-width:480px){#lab h2{font-size:16px}#lab{padding:12px}#historyWave{max-width:145px}}
-#paths{margin:8px 0;padding:8px 0;border-block:1px solid #34475a}
-#pathRows div{display:grid;grid-template-columns:1.2fr repeat(3,1fr);font-variant-numeric:tabular-nums;margin:5px 0}
-#pathRows span{text-align:right}
-#pathRows .kept{color:#75f1cc;font-weight:bold}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">GOLD</small><b id="cash"></b></nav></header>
 <nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button></nav>
-<div id="opponent"><strong>Break Echo’s core</strong><details id="echoPlan"><summary id="planCount"></summary></details><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button><span id="planOrders"></span></div>
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
 
@@ -209,21 +179,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <label id="moreTime"><input id="practiceWave" type="checkbox"> One extra practice wave between discoveries</label>
 <label>Rotating sites <select id="sitePolicy"><option value="standardSites">Difficulty default</option><option value="guidedSites">Favor useful sites</option><option value="randomSites">Seeded draw</option></select></label>
 <small>Locked after your first build.</small></details>
-<section id="director" hidden><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button>
- <details id="portrait">
-  <summary aria-label="Iris · Compare formations"><span id="directorName"></span><span id="stream" aria-hidden="true"></span></summary>
-  <strong id="verdict"></strong><div id="rationale"></div><div id="waveBudget"></div>
-  <div id="layoutTest"></div>
-  <div id="evidence"></div><p id="trialNote"></p>
-  <p>Each HP costs 1 point. Double speed costs 3 extra per runner. Each tick closer or farther than 3 costs 1 point per gap.</p>
-  <p id="trackRecord"></p>
- </details>
-</section>
 <details id="rules" hidden>
  <summary id="ruleLabels" aria-live="polite"></summary>
  <section id="notice" hidden></section><div id="conditions" hidden></div>
 </details>
-<div class="row" id="boardhead"><strong id="forecast"></strong><span id="expiry"></span></div>
+<div class="row" id="boardhead"><span id="resources"><strong id="budget"></strong><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button></span><span id="expiry"></span></div>
 
 <div id="scene"><canvas width="1700" height="1100" aria-label="Tower defense board. Drag between plus signs to preview range. Release on a plus to build."></canvas><div id="banner" hidden></div></div>
 <div id="feedback" role="status"></div>
@@ -238,16 +198,6 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
-<details id="odds" hidden><summary>Director forecast</summary>
- <strong id="oddsValue"></strong>
- <div id="oddsNote"></div>
- <section id="paths" hidden>
-  <strong>Simulated odds after the next wave</strong>
-  <div id="pathRows"></div>
-  <small>✓ marks the version kept for each lineup. Each spends the same points. Estimates use a simulated defense before your moves.</small>
- </section>
- <small>Experimental estimates from computer matches.</small>
-</details>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 
 <dialog id="lab" aria-labelledby="labTitle"><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button>
@@ -288,8 +238,9 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </main>
 <dialog id="rolesHelp" aria-labelledby="helpTitle">
  <div class="row"><h2 id="helpTitle">Who’s playing?</h2><button id="closeRoles">Close</button></div>
- <p><strong>Iris · Attacker</strong><br>When you defend, Iris tests formations against your towers and chooses how to spend the wave budget. When you attack, you make that choice.</p>
- <p><strong>Echo · Defender</strong><br>When you attack, Echo tests more tower placements and upgrades on higher difficulties. The defense locks before you choose your lineup. Tap the plan count to see what Echo bought. Echo can also defend for you during Autoplay.</p>
+ <p>Both sides know the last wave and available resources. New purchases and attacks stay hidden until launch.</p>
+ <p><strong>Iris · Attacker</strong><br>Iris spends points on enemies, health, speed and spacing.</p>
+ <p><strong>Echo · Defender</strong><br>Echo spends gold on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
 <script src="weights.js?v=34"></script><script src="cell.js?v=25"></script><script src="view.js?v=43"></script>

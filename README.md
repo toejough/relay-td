@@ -4,7 +4,9 @@ Relay is a two-sided tower defense game whose rules run inside a small recurrent
 
 Choose **Defender** or **Attacker** at the top. Switching roles pauses the other board until you return. Tap **?** to meet Iris, the attacker, and Echo, the defender.
 
-**Attacker** — Break Echo’s core in as few waves as possible. Inspect the towers, choose a lineup or **Customize** it, then press **Send**. Choose **Solo · all HP** for a single heavy attacker, or send up to 16 and [set the gaps between them](DISCOVERY.md#custom-attackers). Each wave gives you a new point budget and Echo another chance to build. Higher difficulties let Echo compare more placements and upgrades before you choose.
+**Plan in secret.** Both sides see the last wave and available resources. The number in parentheses shows the change in attack points or gold earned since launch. New towers and incoming enemies stay hidden until launch.
+
+**Attacker** — Break Echo’s core in as few waves as possible. Inspect the previous defense, choose a lineup or **Customize** it, then press **Send**. Choose **Solo · all HP** for a single heavy attacker, or send up to 16 and [set the gaps between them](DISCOVERY.md#custom-attackers). Each wave gives you a new point budget and Echo another chance to build. Higher difficulties let Echo compare more placements and upgrades privately.
 
 **Defender** — Survive Iris’s waves for as long as possible. Drag the Basic tower card onto a **+** to preview its range. Release to build, or release on red to cancel. Hold a card still to see the firing ranges of all towers of that type. Start a wave and watch what gets through. Each tower keeps the upgrades it discovers in combat. Choose how to spend its two slots. Difficulty controls how quickly new mechanics appear.
 
@@ -14,7 +16,7 @@ Try **Autoplay · Echo** to let a neural defender build defenses and launch wave
 
 [Iris and Echo share a player model](DISCOVERY.md#local-memory). Echo predicts your next order and Iris tests it against each possible formation. Human tower orders teach both immediately. Autoplay and replays never train them. Memory is local to this browser and enabled by default for new players. Open **Observatory → Iris & Echo** to see prediction accuracy, fork a profile, turn memory off or forget it.
 
-In Defender, [Iris](DISCOVERY.md#adaptive-director) designs wave one before you build. Easy considers 3 lineups, Normal 6, Hard 9 and Extreme 12. Every opening costs 40 points. Iris tests the three finalists and commits before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. Tap Iris to see the trade-offs and how many enemies got through. The dots beside Iris show arrival spacing and mark runners with coral diamonds. After any wave, tap **Observatory** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
+In Defender, [Iris](DISCOVERY.md#adaptive-director) designs wave one before you build. Easy considers 3 lineups, Normal 6, Hard 9 and Extreme 12. Every opening costs 40 points. Iris tests the three finalists and commits before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. After any wave, tap **Observatory** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
 
 ## How can weights run a game?
 
@@ -68,11 +70,11 @@ node duel.mjs 0 20
 IRIS_CAP=1 ECHO_CAP=1 node duel.mjs 0 20 Hard
 ```
 
-Headless matches use the same smooth resource curve as both playable roles. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
+Headless matches use the same smooth resource curve as both playable roles. Iris evaluates attacks against the prior board. Echo evaluates purchases against independent hypothetical attacks. Both lock before reveal. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
 
 ### Compare the director with the original allocator
 
-The director tests alternate ways to spend the same points. Open **Director forecast** after the first wave to inspect the three estimates for each formation. [How the selector works](DESIGN.md#counterfactual-allocation).
+The director tests alternate ways to spend the same points. Estimates stay internal during play and are available in the match logs. [How the selector works](DESIGN.md#counterfactual-allocation).
 
 ```sh
 node allocation.test.mjs
@@ -85,13 +87,13 @@ JOBS=4 node matchups.mjs > ../matches.jsonl
 node matchups.mjs --report < ../matches.jsonl
 ```
 
-The default tests Defender with Echo as the player. In Attacker, Iris picks the strongest of three offers against Echo’s committed purchases. With `LINEUPS=custom` she can also try three editor-legal rosters. Keep `LINEUPS=cycle` for the fixed Spaced, Regular, Rush control. Set `DIRECTOR=0` to disable only allocation steering.
+The default tests Defender with Echo as the player. In Attacker, Iris picks the strongest of three offers against the last revealed defense. With `LINEUPS=custom` she can also try three editor-legal rosters. Keep `LINEUPS=cycle` for the fixed Spaced, Regular, Rush control. Set `DIRECTOR=0` to disable only allocation steering.
 
 The [paired benchmark](DESIGN.md#two-sided-self-play) runs all three adaptive scenarios with steering off and on for seeds 32–47. The CSV counts wins from the player’s seat. In the match logs, `lost` always means core destruction. Each nonempty `allocations` entry gives the one-based selection and three player win estimates in percent for the base formation before any edits. A value of −1 marks a simulated immediate breach. Attacker `replies` list pressure scores in formation order, offers first and custom variants second. Higher scores favor Iris.
 
 ### Shared economy experiment
 
-[balance.mjs](balance.mjs) runs a 160-match pilot. Iris commits first in every match. Compare three attack growth schedules and a smooth version of the middle schedule, all compiled in memory. Both roles use the same resource equation. Adaptive pressure still changes after each cleared wave. [DESIGN.md](DESIGN.md#competitive-equilibrium-and-player-difficulty) defines the 20-wave checkpoint and player targets.
+[balance.mjs](balance.mjs) runs a 160-match pilot. Both sides plan privately. Compare three attack growth schedules and a smooth version of the middle schedule, all compiled in memory. Both roles use the same resource equation. Adaptive pressure still changes after each cleared wave. [DESIGN.md](DESIGN.md#competitive-equilibrium-and-player-difficulty) defines the 20-wave checkpoint and player targets.
 
 ```sh
 node economy.test.mjs
@@ -104,7 +106,7 @@ The four integers are marginal HP factor increases for successive blocks of five
 
 ### Train the director
 
-The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. Each row includes the model’s coverage, tower investment, cash and estimated walker damage at each wave end. The `holdOdds` series stores compiled Defender probabilities in per mille for future comparisons. To reproduce the training set, run all 64 seeds across all four difficulties.
+The internal [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. Each row includes the model’s coverage, tower investment, cash and estimated walker damage at each wave end. The `holdOdds` series stores compiled Defender probabilities in per mille for future comparisons. To reproduce the training set, run all 64 seeds across all four difficulties.
 
 ```sh
 for seed in {0..63}; do

@@ -18,10 +18,6 @@ function plan(f){
  assert.deepEqual(f.snapshot(),before)
  return step.value
 }
-function shop(f,k,orders){
- f(model.attacks[k])
- for(const token of orders)assert.equal(f(token).paidOrder,1)
-}
 function launch(f){
  let s=f('launch')
  for(let i=0;i<150&&s.clock&&!s.lost;i++)s=f('step')
@@ -60,6 +56,28 @@ for(const mode of model.modes){
    const {reply:basic,...first}=plan(cards)
    assert.deepEqual(plan(plain),defense)
    assert.deepEqual(first,defense)
+   // A different secret attack must leave Echo's proposals and all
+   // simulation scores unchanged. Autoplay must be equally blind.
+   const decide=createDefender(model,'echo')
+   const baseline=decide(plain.state())
+   for(const action of model.attacks){
+     plain.restore({...before,hash:model.hash})
+     plain(action)
+     assert.deepEqual(plan(plain),defense)
+     plain(model.editor.count[0])
+     assert.equal(decide(plain.state()),baseline)
+     assert.deepEqual(plan(plain),defense)
+   }
+   // Neither stream selection nor the director's hidden choices can
+   // influence the defensive hypotheses.
+   const secret=plain.snapshot()
+   for(const key of ['rng','allocation0','allocation1','allocation2','finalist0','finalist1','finalist2']){
+     const i=model.keys.indexOf(key)
+     assert(i>=0)
+     secret.state[i]=key==='rng'?987:secret.state[i]===2?1:2
+   }
+   plain.restore(secret)
+   assert.deepEqual(plan(plain),defense)
    assert.deepEqual(basic.scores,reply.scores.slice(0,3))
    for(const pick of [basic,reply])assert.equal(pick.index,pick.scores.indexOf(Math.max(...pick.scores)))
    chosen.add(basic.index)
@@ -67,19 +85,29 @@ for(const mode of model.modes){
    for(const [j,score] of reply.scores.entries()){
      const k=j%3
      f.restore(before)
-     shop(f,k,defense.orders)
+     f(model.attacks[k])
      if(j>=3){
        const proposal=f('counter'+model.formations[k])
        plain.restore({...before,hash:model.hash})
-       shop(plain,k,defense.orders)
+       plain(model.attacks[k])
        edit(plain,proposal)
      }
      assert.equal(7001-launch(f).projection,score)
    }
+   // Commit purchases only after the attack is locked.
+   // Rebuild the chosen attack on the untouched board first.
    f.restore(before)
-   shop(f,model.attacks.indexOf(reply.action),defense.orders)
+   f(reply.action)
    if(reply.after)f(reply.after)
-   if(launch(f).lost)break
+   const locked=roster(f.state())
+   for(const order of defense.orders)assert.equal(f(order).paidOrder,1)
+   assert.deepEqual(roster(f.state()),locked)
+   const lockedBoard=f.state()
+   const result=launch(f)
+   assert.equal(result.lastFormation,lockedBoard.formation)
+   assert.equal(result.lastCount,lockedBoard.count)
+   assert.equal(result.lastCash,lockedBoard.cash)
+   if(result.lost)break
  }
 }
 assert(chosen.size>1&&edits>0)

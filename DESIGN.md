@@ -6,7 +6,17 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Two-sided self-play](#two-sided-self-play) tests how [counterfactual allocation](#counterfactual-allocation) handles adaptive choices in both roles. Compare alternative rosters using the learned director while conserving the [shared budget](#shared-economy-in-play). Check whether human adaptation still pays.
+**Current experiment.** [Private preparation](#private-preparation) in both roles. Remeasure [two-sided self-play](#two-sided-self-play) before adjusting the economy or retraining the director.
+
+### Private preparation
+
+The player wants to read the opponent from previous play and expenditure. Both sides can predict, but neither gets to respond to the other's actual preparation. This supersedes earlier preview and sequential shopping experiments below.
+
+- Keep the last revealed board, observed history, public rules, resources and each side’s own controls. Hide incoming formation details, odds, purchase lists and new towers. Show the opponent's budget and change. Reveal at launch. Preserve normal combat controls and completed-wave analysis.
+- The compiled model captures lineup observations at launch. Autoplay, learned order predictions and shopping use those observations. Echo tests hypothetical attacks drawn from public history without using the private roster, proposal stream or allocation decisions. Guided rotating sites compare route coverage independently of the winning formation.
+- Iris commits against the previous defense. In the lab the player-side Iris scores cards and optional custom rosters on that same board without any new orders. Echo's purchases stay fixed through edits. The runtime applies the chosen orders only at launch. The director can simulate predictions on private copies. Never use the other side's actual new orders in those trials.
+- Test independence by changing only private choices and checking the other side’s plans and scores. This is a game rule in a local client. It offers no security against inspecting browser memory.
+
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -169,12 +179,12 @@ Discovery cadence is already part of play. The opportunity policies below descri
 
 | Mode | Discovery pace | Proposed opportunity policy |
 | --- | --- | --- |
-| Easy | Every third wave after the opening | Strong complementary counters, all sites, detailed forecasts and time to experiment |
+| Easy | Every third wave after the opening | Strong complementary counters, all sites, detailed history and time to experiment |
 | Normal | Every second wave | A useful mix of responses and plausible alternatives, with some favorable sites |
 | Hard | Every wave after the opening | Sample uniformly from legal options. Leave synergy discovery to the player |
 | Extreme | Warned discoveries during waves | Random options under tighter constraints, scarce sites and faster adaptation |
 
-Keep pressure, discovery cadence and assistance independently tunable. Forecast detail, rerolls and response time are possible controls. Even minimal previews must tell the truth about committed rules.
+Keep pressure, discovery cadence and assistance independently tunable. Historical detail, rerolls and response time are possible controls. Even minimal previews must tell the truth about committed rules.
 
 **Example.** Against tightly grouped regenerating runners, Easy might offer an area attack that suppresses healing and a site covering three bends. Normal might offer chain damage, range and slowing across several sites. Hard might offer storage, transfer and adjacency effects that work together if the player recognizes the combination. Never label the best move.
 
@@ -186,7 +196,7 @@ Three independent controls matter.
 
 - **World complexity** sets available components, terrain, construction constraints and discovery cadence. Both sides inhabit the same world.
 - **Intelligence** allocates simulation steps, horizon, working memory and adaptation rate. A first sweep could try 4/8/16/32 simulations and horizons of 1/1/2/3 waves. Let policies trade breadth for depth under a fixed compute allowance. Count simulated ticks as well as candidate counts.
-- **Director assistance** controls previews, opportunity quality, economic help and recovery after errors. Disable it in competitive tests. Move Iris's deliberate mercy on Easy and at one life out of the competitive objective. Today's lab still includes that behavior.
+- **Director assistance** controls historical detail, opportunity quality, economic help and recovery after errors. Disable it in competitive tests. Move Iris's deliberate mercy on Easy and at one life out of the competitive objective. Today's lab still includes that behavior.
 
 The existing rules encode designer preferences in weights. Examples include Iris concentrating HP against Splash, avoiding runners against Flak, and Echo prioritizing named upgrades, early coverage or rear reinforcement. Preserve these as a baseline population. Fix legality, resource conservation, combat physics, capacity and communication bounds, victory conditions and compute limits. Evolve how to spend, connect components, coordinate and plan. Test whether learned proposal weights discover counters without being told which named tower should counter which named enemy.
 
@@ -265,11 +275,11 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 **One memory, two uses.** The player wanted Autoplay to benefit from the same observations that help Iris adapt. Echo acts on a predicted order. Iris tests that prediction against alternatives before committing a wave. Keep technical controls in the Observatory. Default to one history across difficulties on this device. Preserve opt-out, reset, forks and earlier profiles.
 
-**Implemented.** The update circuit reinforces action and site preferences and decays competing evidence. Opening sites update separately. Ten visible features cover an empty board, gold, low lives, runners, Armor, Pack, high count and the three formation identities. Each feature has seven action preferences for three tower classes, Impact, specialization, repair and launch. Four additional preferences distinguish the individual specializations. These bounded weights adjust Responsive’s legal action scores. The [learning rules and controls](DISCOVERY.md#local-memory) describe what persists. The model predicts choices, without assigning the player a personality or a skill rating.
+**Implemented.** The update circuit reinforces action and site preferences and decays competing evidence. Opening sites update separately. Ten visible features cover an empty board, gold, low lives, Armor, Pack and the last revealed wave’s runners, high count and three formation identities. Each feature has seven action preferences for three tower classes, Impact, specialization, repair and launch. Four additional preferences distinguish the individual specializations. These bounded weights adjust Responsive’s legal action scores. The [learning rules and controls](DISCOVERY.md#local-memory) describe what persists. The model predicts choices, without assigning the player a personality or a skill rating.
 
 **Observation boundary.** Score exact planning orders against a fresh Responsive control before updating on the human order. Forced launches carry no evidence. Invalid orders, sales, Echo, replay and private trials cannot train the live profile. Record lesson positions in the in-memory tape. Reconstruct the original privately in order. Forked defenders start from the wave’s initial memory and never see later human lessons.
 
-**Director boundary.** On a private board for each candidate, Echo sees the legal offers and forecast and chooses one move. Launch after that move and measure survival. A bounded rating bonus favors pressure the predicted response survives, or full containment under gentle settings. Preserve the original safety test, legal budget, fallback and commit before shopping. The full shopping simulation remains a separate Observatory comparison. One prediction is a limited proxy for what a person will actually do.
+**Director boundary.** On a private board for each candidate, Echo sees legal purchases and last-wave observations and chooses one move. Launch after that move and measure survival. A bounded rating bonus favors pressure the predicted response survives, or full containment under gentle settings. Preserve the original safety test, legal budget, fallback and commit before shopping. The full shopping simulation remains a separate Observatory comparison. One prediction is a limited proxy for what a person will actually do.
 
 **Next research.** Can a small local network predict human moves better than a strong fresh policy on later runs? Measure exact action and site accuracy by opportunity, difficulty, session and sample size. Separate cheap forced choices from meaningful decisions. Compare shared and difficulty-specific histories, full shopping rollouts and a frozen control. Explore bend and overlap preferences, saving and risk, adaptation latency, reliance on specific synergies and changes of strategy. Learn representations from play before claiming those properties are understood. A person who had no viable relocation opportunity gives little evidence about willingness to relocate. Future lab work can fork earlier Echo versions and practice against them privately. Keep simulated training separate from observed human history.
 
@@ -280,7 +290,7 @@ Vary one difficulty dimension at a time on matched encounters. Hold tower behavi
 | Physical pressure | Generous margins through tight health and speed budgets |
 | Opportunity quality | Highly relevant bundles through uniform legal sampling |
 | Discovery cadence | Practice intervals through warned mid-wave introductions |
-| Information | Detailed forecasts through sparse but truthful previews |
+| Information | Public history and budgets with hidden simultaneous choices |
 | Construction flexibility | Persistent sites through scarce, expiring sites |
 | Strategic novelty | Familiar combinations through unfamiliar interactions |
 | Opponent adaptation | Slow responses through rapid changes between commitments |
@@ -359,12 +369,13 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2b · Implemented | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
 | 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
-| 2e · Playtest | Evaluate wave-one search depth and explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
+| 2e · Playtest | Evaluate wave-one search depth and explain the chosen formation and active rules. Show arrival spacing only in completed wave analysis and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed after combat, then whether the rejected futures clarify the decision |
 | 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3a.1 · Shared curve live | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
-| 3a.1b · Forecast in play | Train the director on Iris vs Echo outcomes and [board inputs](#director-board-inputs), withhold entire seeds and compare against a matched baseline | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
+| 3a.1b · Internal forecast | Train the director on Iris vs Echo outcomes and [board inputs](#director-board-inputs), withhold entire seeds and compare against a matched baseline | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
 | 3a.1c · Live | [Compare allocations](#counterfactual-allocation) before each eligible deal | Repeat the same starts with steering off. Test whether custom play still outperforms fixed lineups and whether prediction error changes after selection |
-| 3a.1d · Lab | [Run both player roles](#two-sided-self-play) with offers and legal custom replies | Test forecasts conditioned on the committed defense and plausible responses. Preserve the player's freedom to outperform the estimate. |
+| 3a.1d · Lab | [Run both player roles](#two-sided-self-play) with offers and legal custom replies | Historical sequential baseline. Compare with private preparation. |
+| 3a.1e · Implemented | [Private preparation](#private-preparation) in play and self-play | Repeat paired runs and assess calibration before changing budgets. |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -391,7 +402,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 
 Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have different capabilities. A stronger shopping script beating Basic alone does not isolate adaptation. Compare equally capable fixed and responsive strategies on matched starts, keep tuning seeds separate, and report survival curves, lives, offer diversity and failure cases. Verify comprehension and enjoyment with people.
 
-**2e rationale.** The director was hard to notice and the score table was hard to interpret. Show the incoming formation before launch and keep the full replays for after play. Never animate invented deliberation, recommend a purchase or present a preferred move as inevitable. The mobile takeover test caught the board shifting when Iris appeared on first launch. Show the panel from the initial forecast so the board stays in place at launch. Human comprehension is still an open question.
+**2e historical rationale, superseded by private preparation.** The director was hard to notice and the score table was hard to interpret. Show the incoming formation before launch and keep the full replays for after play. Never animate invented deliberation, recommend a purchase or present a preferred move as inevitable. The mobile takeover test caught the board shifting when Iris appeared on first launch. Show the panel from the initial forecast so the board stays in place at launch. Human comprehension is still an open question.
 
 **2e follow-up playtest.** The player missed the formation cards, could not decode the lights or brief purple planning state, and saw ordinary previews followed by armored enemies. They wanted the preview to stay until dismissed. The revised view keeps the decision visible, gives inherited rules their source wave and matches enemy markers across forecast and combat. Every completed wave offers three comparisons. Preserve the distinction between trials that informed a decision and simulations generated after play. In the next unaided playtest, ask the player to find an earlier trial, describe the arrival change and explain why Armor persists after another discovery. Check whether they can tell which comparisons Iris actually used.
 
@@ -419,13 +430,13 @@ Finish at the first clear or loss. Verify the new recording against its ending s
 
 **Echo on defense in Attacker mode.** Give Echo the same legal purchases from wave one at every difficulty. Scale how many ways it considers spending the gold. Easy uses its usual profile-informed policy. Normal also tries early coverage and upgrades. Hard adds wider coverage and extra builds. Extreme adds reinforcement near the exit and specialist upgrades. Each policy shops until it would launch. Policies can agree, especially when gold is scarce.
 
-Run each order sequence on private copies against all three preset attacks, for 3/6/9/12 trials. The compiled selector rewards surviving the worst attack first, then weighs total core health and the weakest progress score. Earlier policies win ties. The compiler encodes purchase preferences, search width and ranking in weights. The runtime advances copies and restores writable weights before yielding. Commit one sequence across all previews before the player chooses or edits. A custom attack can exploit a blind spot. Never rerun shopping in response to edits.
+Run each order sequence on private copies against three independent hypothetical attacks, for 3/6/9/12 trials. The compiled selector rewards surviving the worst attack first, then weighs total core health and the weakest progress score. Earlier policies win ties. The compiler encodes purchase preferences, search width and ranking in weights. The runtime advances copies and restores writable weights before yielding. Hold one sequence privately through all player edits. A custom attack can exploit a blind spot. Never rerun shopping in response to edits.
 
 Check deeper search on matched boards with identical gold and unlocks. Its best score should never decrease as policies are added. That guarantee applies only to the three simulated lineups on that board. Measure actual win rates separately. Preserve Defender Autoplay and recorded defenses as independent comparisons.
 
 The player wanted to start on offense without having to build a defense first. Lead with the roles. Keep **?** available wherever Iris or Echo is named. Use a shared explanation in the Observatory. Each side gets a separate recurrent cell, so switching can preserve both runs. Only human defense orders teach the local profile.
 
-Echo shops against the initial forecast and commits before the human selects an attack. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. Attack mode changes who chooses the lineup. Both roles use the same allowance at equal wave and pressure. Difficulty still sets discovery pace.
+Echo shops from public history and hypothetical threats. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. Attack mode changes who chooses the lineup. Both roles use the same allowance at equal wave and pressure. Difficulty still sets discovery pace.
 
 **Initial simulation evidence.** The defense budget left Echo with all six lives after 35 repeated Rush waves in a browser test. With the revised attack allowance, a fresh Echo on Normal seed 0 lost on wave four against repeated Spaced and wave six against Rush. These are examples from one seed. Test for dominant lineups across seeds, learned profiles and difficulty settings before calling this balanced.
 
@@ -526,7 +537,7 @@ Let the forecast influence which opportunities appear. Keep the opening, shared 
 
 Before the deal, take each finalist from the existing search and test three allocations. The first uses the original proposal. The others enter the same roster generator on separate deterministic streams without consuming live randomness. They can vary count, gaps, speed and health concentration. Every roster must conserve the same point total. A private copy of the ordinary Echo policy shops until launch, plays the proposed wave and returns the resulting probability for the player's role. It approximates a response. The real defender remains free to play differently.
 
-For each formation the compiled selector minimizes distance to the 90/50/10/1 target, in whole percentage points. Give the original a two-point preference. It wins ties. Exclude immediate core destruction when another trial survives. If all three destroy the core, retain the original. Zero encodes a destroyed core internally, while 1–101 encode 0–100 percent. Reuse the selected stream for Iris's existing safety checks, purchases, the shown roster and Attacker cards. Edits remain under human control.
+For each formation the compiled selector minimizes distance to the 90/50/10/1 target, in whole percentage points. Give the original a two-point preference. It wins ties. Exclude immediate core destruction when another trial survives. If all three destroy the core, retain the original. Zero encodes a destroyed core internally, while 1–101 encode 0–100 percent. Reuse the selected stream for Iris's existing safety checks, purchases, the hidden roster and Attacker cards. Edits remain under human control.
 
 Run this comparison when preparing waves 2–19 and 21–35. Simulating wave 20 would expose a resolved checkpoint. After wave 35 the rolling forecast extrapolates. Neither should direct play. The current estimate and the nine hypothetical estimates cover different starting states and can have different horizons.
 
@@ -542,6 +553,8 @@ Run this comparison when preparing waves 2–19 and 21–35. Simulating wave 20 
 The selector replaced the original in 339 of 1,020 eligible played Defender lineups. The samples cannot resolve a 1% rate. The scripted attacker still sweeps Normal. Compare adaptive purchases and customized rosters with fixed play across more seeds. Recheck calibration on the selected distribution before extending the intervention to economic growth or other systems.
 
 ### Two-sided self-play
+
+**Historical baseline at 681b4a4.** The measurements and sequence below predate private preparation. Reproduce them at that revision. Current runs use simultaneous hidden plans.
 
 The fixed cycle isolated the effect of allocation steering by holding attack choices constant. It missed the value of seeing the defense and responding. Run `matchups.mjs` to pair the same fresh starts with steering off and on. Other difficulty settings and pressure adaptation stay active. Outcomes can change later budgets.
 
@@ -560,4 +573,4 @@ In Attacker, Echo commits once against the three offers. A lab-only compiled Iri
 
 On the earlier eight Extreme starts with steering, the cycle won once, Iris choosing among offers won six times and Iris with edits won seven. Across the full steered custom experiment Iris chose edits on 437 of 762 waves. The director has limited control over the strongest response to a locked defense. These are proxy strategies. Sixteen starts cannot measure a 1% rate or establish human difficulty.
 
-**Next experiment.** Give Echo simulated custom replies when comparing shopping plans. Forecast what Iris could do against each defense before committing. Hold budgets and seeds fixed, compare against this baseline, then validate on fresh seeds. Keep the final player edit private and measure whether thoughtful editing still pays.
+**Next experiment.** Repeat the same starts under private preparation. Measure both sides and recalibrate predictions on fresh seeds. Preserve the value of anticipating an opponent without revealing their move.

@@ -664,17 +664,18 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
  console.log('Human lesson replay, persistent opening and private Echo isolation passed')
 }
 
-// Control every input except the forecast. Matching the last action
+// Control every input except the last revealed formation. Matching the last action
 // alone cannot reproduce these two different predictions.
 {
  const board={...createCell(model)('reset'),wave:5,t1:1,kind1:1,buy1:0,seen2:1,seen3:1,cash:100}
- const spaced={...board,formation:1},rush={...board,formation:3}
+ const spaced={...board,lastFormation:1},rush={...board,lastFormation:3}
  const fresh=createDefender(model,'responsive')
  assert.equal(fresh(spaced),fresh(rush))
  let weights=learnProfile(model,blankProfile(model),'Basic9',spaced)
  weights=learnProfile(model,weights,'Splash9',rush)
  const echo=createDefender(model,'echo',weights)
  assert.equal(echo(spaced),'Basic9')
+ assert.equal(echo({...spaced,formation:3,count:16,maxHP:999,runners:16}),'Basic9')
  assert.equal(echo(rush),'Splash9')
  assert.notEqual(echo({...rush,buy9:0}),'Splash9')
  assert.equal(echo({...rush,cash:0}),'launch')
@@ -870,7 +871,7 @@ console.log('Solo 50,400 HP, independent spacing and minimum HP checks passed')
  console.log('Wave one offers all 16 headcounts and all five intervals across seeds')
 }
 
-// Echo compares the same three attacks per enabled shopping policy.
+// Echo compares the same three hypothetical attacks per enabled shopping policy.
 function shopping(mode,fields={}){
  const f=createCell(model)
  for(const token of ['reset','assault',mode,'seed0'])f(token)
@@ -908,7 +909,7 @@ function shoppingBoard(cash,hp,rng){
 }
 assert.deepEqual(shopping('Extreme',shoppingBoard(60,20,11)).orders,['Impact9'])
 for(const [cash,hp,rng,k] of [[85,50,172,1],[110,80,448,2],[100,65,310,3]]){
- const board={...shoppingBoard(cash,hp,rng),seen1:1,seen2:1,seen3:1,offerFlak9:1,offerFlak14:1}
+ const board={...shoppingBoard(cash,hp,rng),...(k===1?{lastCount:8,lastFormation:2}:{}),seen1:1,seen2:1,seen3:1,offerFlak9:1,offerFlak14:1}
  const {winner,scores}=shopping('Extreme',board)
  assert.equal(winner,k)
  assert.ok(scores[k]>Math.max(...scores.slice(0,k))+300)

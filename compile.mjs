@@ -40,6 +40,7 @@ const surveys=Array.from({length:12},(_,i)=>'survey'+i)
 const attacks=formations.map(name=>'attack'+name)
 // Lab-only proposals use the same composition graph as Iris. Extra
 // actions never enter the browser token vocabulary or Echo's search.
+const guesses=formations.map(name=>'guess'+name)
 const counter=irisReply&&custom?formations.map(name=>'counter'+name):[]
 const positions=Array.from({length:16},(_,i)=>i)
 const intervals=[1,2,3,4,5],neutralGap=3
@@ -53,8 +54,9 @@ const editor={
 }
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations,...counter]
-const keys=['allocationOdds','allocationTrials',
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations,...counter,...guesses]
+const observations={lastCash:'cash',lastBudgetCount:'budgetCount',lastBudgetHP:'budgetHP',lastCount:'count',lastHP:'maxHP',lastRunners:'runners',lastFormation:'formation'}
+const keys=[...Object.keys(observations),'allocationOdds','allocationTrials',
  ...formations.map((_,k)=>'allocation'+k),...allocations.map(t=>t+'Result'),
  ...allocations.map(t=>t+'Odds'),'seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore'+i),
  ...formations.map((_,i)=>'finalist'+i),'overBudget','shortGap','longGap','invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
@@ -227,9 +229,17 @@ const selectedAllocation=alternatives.map((group,k)=>{
  out[key]=pick(key,best,commit)
  return pick(pick(key,best,planning),code(group),allocating)
 })
+// Rotating sites are public too. Guidance compares route coverage
+// before either side commits, so the grant cannot encode Iris's pick.
+const reachAt=site=>r(0,...pool[1].map(i=>{
+ const [x,y]=pads[i]
+ return gate(r(0,...routes.map((path,m)=>[onMap[m],
+   path.filter(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=towers[0].range).length])),eq(site,i+1))
+}))
+const second=and(enabled[2],ge(r(0,reachAt(sites[2]),n(reachAt(sites[1]))),1))
 const profiles=formations.map((_,k)=>{
  const [hold,prior,a,b,other]=experiments.slice(k*5,k*5+5).map((_,j)=>'result'+(14+k*5+j))
- const preferB=ge(r(0,b,n(a)),1)
+ const preferB=pick(ge(r(0,b,n(a)),1),second,'limit')
  const middle=pick(a,b,preferB)
  // Never count a discarded site as a viable alternative.
  const options=[prior,middle,other]
@@ -265,12 +275,11 @@ const profiles=formations.map((_,k)=>{
  const predicted=gate(loss,and(aggressive,ge(hasHistory,1)))
  const value=gate(r(1,margin,[echoFit,5],[pressureFit,6],[preferred,4],[novelty,5],[gate(heldLives,mild),24],
    [harm,6],[predicted,7],[gate(harm,extreme),3],[gate(paths,normal),4],k===1?hard:zero),safe)
- return {preferB,safe,value,paths}
+ return {safe,value,paths}
 })
 const noSafe=no(any(...profiles.map(p=>p.safe)))
 const winning=argmax(profiles.map(p=>p.value))
 const choice=code(winning) // All zero ties fall back to the slowest formation.
-const second=any(...profiles.map((p,k)=>and(pick(winning[k],echoTrials[k],echoProbe),p.preferB)))
 const selected=pool.map((_,k)=>pick(offers[2*k],offers[2*k+1],
  pick(ge(r(0,'result'+(2*k+1),n('result'+(2*k))),1),k===1?second:zero,planning)))
 tests.forEach((_,j)=>out['result'+j]=zero)
@@ -427,6 +436,9 @@ slots.forEach(({prev,lane},i)=>{
 const sent=ge(r(0,'clock',n('arrival15')),1)
 const finish=and(tick,sent,no(any(...slots.map((_,i)=>out['h'+i]))))
 out.clock=r(0,'clock',tick,start,n(gate(r(1,'clock'),finish)))
+// Launch makes the lineup public. Dealing, editing and shopping never
+// overwrite the defender's observation of the last revealed wave.
+for(const [key,field] of Object.entries(observations))out[key]=pick(key,field,start)
 out.wave=cap(r(0,'wave',start),500)
 let carry=start
 for(const key of ['units','thousands','millions']){
@@ -476,9 +488,10 @@ out.budgetCount=pick('budgetCount','count',bindBudget)
 out.budgetHP=pick('budgetHP','maxHP',bindBudget)
 const editing=and(idle,no('pending'),any(...edits))
 const countering=counter.length?any(...counter):zero
-const attack=and(idle,no('pending'),any(...attacks,...edits,...counter))
+const guessing=any(...guesses)
+const attack=and(idle,no('pending'),any(...attacks,...edits,...counter,...guesses))
 const gapChoice=timing.map((current,k)=>pick(current,editor.gap[k],any(...editor.gap)))
-const attackMask=attacks.map((token,k)=>pick(counter.length?any(token,counter[k]):token,gapChoice[k],editing))
+const attackMask=attacks.map((token,k)=>pick(any(token,guesses[k],...(counter.length?[counter[k]]:[])),gapChoice[k],editing))
 const baseCount=pick('count','budgetCount',attack)
 const baseHP=pick('maxHP','budgetHP',attack)
 const points=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
@@ -506,10 +519,12 @@ const chosenUnit=pick('focusUnit',code(editor.focus),focusPick)
 const sharePick=pick('shareHP',r(0,'lightHP',['heavyHP',2]),any(...editor.share))
 const editedShare=pick(sharePick,one,and(focusPick,eq(sharePick,0)))
 const plans=spacing.map((gap,k)=>{
- let seed='rng'
+ // Echo samples possible threats from public history, never the deal's
+ // random stream, finalists or director-selected allocations.
+ let seed=pick('rng',roll(r(17,'wave',['lastCount',13],['lastFormation',23])),guessing)
  for(let i=0;i<=k*3;i++)seed=roll(seed)
  // Independently salt the proposals without advancing the live RNG.
- const candidate=counter.length?pick(finalists[k],r(2),countering):finalists[k]
+ const candidate=gate(counter.length?pick(finalists[k],r(2),countering):finalists[k],no(guessing))
  const variants=[seed]
  for(let i=0;i<3;i++){
    for(let j=0;j<5;j++)seed=roll(seed)
@@ -518,7 +533,7 @@ const plans=spacing.map((gap,k)=>{
  seed=r(0,...variants.map((x,i)=>gate(x,i?eq(candidate,i+1):no(ge(candidate,2)))))
  // Alternative random streams enter the same constrained roster generator.
  // Live RNG, total points and every manual edit remain independent of search.
- const salt=counter.length?gate(selectedAllocation[k],no(countering)):selectedAllocation[k]
+ const salt=gate(counter.length?gate(selectedAllocation[k],no(countering)):selectedAllocation[k],no(guessing))
  const secondSeed=roll(roll(roll(seed)))
  const thirdSeed=roll(roll(roll(roll(secondSeed))))
  seed=pick(pick(seed,secondSeed,eq(salt,2)),thirdSeed,eq(salt,3))
@@ -828,8 +843,8 @@ const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]
 // Shared feature order for the predictor and the online update circuit.
 // Only signals available at the time of a human decision are eligible.
 function playerContext(){
- return [no(any(...pads.map((_,i)=>'t'+i))),ge('cash',100),no(ge('life',3)),ge('runners',1),
-   eq('event',9),eq('event',13),ge('count',9),...formations.map((_,k)=>eq('formation',k+1))]
+ return [no(any(...pads.map((_,i)=>'t'+i))),ge('cash',100),no(ge('life',3)),ge('lastRunners',1),
+   eq('event',9),eq('event',13),ge('lastCount',9),...formations.map((_,k)=>eq('lastFormation',k+1))]
 }
 function compileDefender(){
  const gameRows=rows
@@ -866,12 +881,12 @@ function compileDefender(){
    const spread=r(build?25:0,prior,build?[near[i],-9]:zeroScore,
      [support,12],type===2?[rush,30]:zeroScore)
    const reinforce=r(upgrade?105+specialist:0,prior,[support,32],
-     [rear,9],match?.[1]==='Flak'?['runners',7]:zeroScore)
+     [rear,9],match?.[1]==='Flak'?['lastRunners',7]:zeroScore)
    candidates.push({action:r(ids[token]),legal,steady:gate(score,legal),echo:gate(echo,legal),
      early:gate(early,legal),spread:gate(spread,legal),reinforce:gate(reinforce,legal),
      responsive:gate(prior,legal)})
  }
- const armored=eq('event',9),pack=eq('event',13),rush=ge('count',8)
+ const armored=eq('event',9),pack=eq('event',13),rush=ge('lastCount',8)
  const planning=and('ready',eq('clock',0),no('lost'))
  offer('launch',planning,r(1))
  offer('repair',and(planning,'seen7',ge('cash',120),no(ge('life',6))),r(10),[no(ge('life',3)),180])
@@ -880,14 +895,14 @@ function compileDefender(){
    towers.forEach((t,k)=>{
      const legal=and(planning,'buy'+i,ge('cash',t.cost[0]),...(k?['seen'+(k+1)]:[]))
      const score=r(2,[reach[k],[9,5,8][k]])
-     const bonuses=[[[eq('event',11),12]],[[armored,40],[ge('maxHP',35),18]],
+     const bonuses=[[[eq('event',11),12]],[[armored,40],[ge('lastHP',35),18]],
        [[pack,45],[rush,30]]]
      offer(t.name+i,legal,score,...bonuses[k])
    })
    const price='price'+i, preferred='preferred'+i
    const canUpgrade=and(planning,'seen0',ge(price,1),ge(r(1,'cash',n(price)),1))
    const reachOwned=r(0,...reach.map((v,k)=>gate(v,eq('kind'+i,k+1))))
-   const extra=[[armored,20],[rush,35],[pack,20],[ge('runners',1),25],[one,0]]
+   const extra=[[armored,20],[rush,35],[pack,20],[ge('lastRunners',1),25],[one,0]]
    upgradesByName.forEach((name,j)=>{
      const score=r(j?16:18,[reachOwned,4],[eq(preferred,j+1),4])
      offer(name+i,and(canUpgrade,'offer'+name+i),score,extra[j])
@@ -918,7 +933,7 @@ function compileShopping(){
  rows=[]
  const policies=['echo','early','spread','reinforce']
  const inputs=policies.map(()=>attacks.map(()=>({life:r(0),projection:r(0)})))
- const extra=counter.map(()=>r(0))
+ const extra=irisReply?[...attacks,...counter].map(()=>r(0)):[]
  const offset=base+rows.length
  const enabled=policies.map((_,k)=>ge('mode',k))
  const min=(a,b)=>r(0,a,n(r(0,a,n(b))))
@@ -928,17 +943,14 @@ function compileShopping(){
    return gate(r(1,[lives.reduce(min),6400],...lives.map(i=>[i,300]),worst),enabled[k])
  })
  const winner=code(argmax(scores))
- // In the lab Iris can occupy the human attacker's seat. Only expose
- // outcomes for the defense Echo committed to. Reuse the survey pressure
- // objective without the opponent's mercy and teaching preferences.
- const replies=irisReply?attacks.map((_,j)=>attackPressure(r(0,...inputs.map(
-   (group,k)=>gate(group[j].projection,eq(winner,k+1)))))):null
- if(irisReply)for(const projection of extra)replies.push(attackPressure(projection))
+ // Independent private trials. Iris sees only the prior board.
+ const replies=extra.map(attackPressure)
  const reply=irisReply?{choice:code(argmax(replies)),scores:replies,
-   trials:extra.map((to,j)=>({action:ids[attacks[j]],after:ids[counter[j]],read:[[ids.projection,to]]}))}:undefined
+   trials:extra.map((to,j)=>({action:ids[attacks[j%attacks.length]],
+     after:ids[counter[j-attacks.length]],read:[[ids.projection,to]]}))}:undefined
  const graph={policies,enabled,scores,winner,reply,offset,rows:rows.slice(offset-base),
    trials:inputs.map(group=>group.map(({life,projection},j)=>({
-     action:ids[attacks[j]],read:[[ids.life,life],[ids.projection,projection]]
+     action:ids[guesses[j]],read:[[ids.life,life],[ids.projection,projection]]
    }))),
    begin:ids.launch,advance:ids.step,running:ids.clock,terminal:ids.lost,limit:150,maxOrders:128}
  rows=saved

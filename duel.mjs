@@ -61,15 +61,14 @@ for(const mode of settings.length?settings:model.modes){
    choices.push(step.value.reply?.after??model.formations[k])
    allocations.push(s.allocationTrials?[s['allocation'+k],...model.alternatives[k].map(t=>s[t+'Odds']-1)]:null)
    if(attacking)f(model.attacks[k])
-   for(const token of orders)assert.equal(f(token).paidOrder,1)
    if(step.value.reply?.after){
      const edited=f(step.value.reply.after)
      assert.equal(edited.count*edited.maxHP+edited.bonusHP+edited.gapCost+edited.speedCost,points.at(-1))
    }
+   for(const token of orders)assert.equal(f(token).paidOrder,1)
    s=f('launch')
    for(let j=0;j<150&&s.clock&&!s.lost;j++)s=f('step')
    assert(s.lost||s.pending)
-   if(irisReply)assert.equal(7001-s.projection,replies.at(-1)[step.value.reply.index])
    defense.push([s.roadCoverage,s.investment,s.cash,s.walkerDamage])
    holdOdds.push(attacking?1000-s.winOdds:s.winOdds)
    lives.push(s.life)

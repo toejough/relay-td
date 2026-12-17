@@ -117,7 +117,6 @@ function setAuto(value){
 $('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
 const displayedWave=()=>number()+(s.clock||s.lost?0:1)
-const runnerCount=()=>s.runners+(s.runners===1?' runner':' runners')
 const title=i=>discoveries[i-1]?.[0]
 function action(parent,name,text,handler,disabled=false){
  const button=document.createElement('button')
@@ -137,7 +136,6 @@ const slotHP=slots.map((_,i)=>address('h'+i))
 const shields=slots.map((_,i)=>address('shield'+i))
 const readout=Object.fromEntries(['cash','life','route','lost','clock','warn','event','signal','minHP','peakHP','shortGap','longGap','maxHP','count','bonusHP','runners','speedCost','gapCost'].map(k=>[k,address(k)]))
 let planning=null,movies=[]
-const decisions=[0,0,0]
 function captureTrial(branch,initial,target=movies){
  const k=model.display.holds.indexOf(branch)
  if(k<0)return
@@ -196,43 +194,6 @@ const gapText=v=>v.count===1?'Solo':(v.shortGap===v.longGap?v.shortGap:v.shortGa
 function formationStats(v){
  return v.count+' × '+hpRange(v)+' HP<br>'+gapText(v)+'<br>'+(v.runners?v.runners+' at 2× speed':'All at 1× speed')
 }
-function showDirector(completed,count){
- if(completed&&s.formation)decisions[s.formation-1]++
- $('director').hidden=!s.formation||!!s.lost
- if($('director').hidden)return
- // Freeze the comparison at the planning boundary, before any orders.
- const previous=archive.records[0]?.start.state
- const read=key=>previous?previous[model.keys.indexOf(key)]:s[key]
- const lastWave=Object.fromEntries(Object.keys(readout).map(key=>[key,read(key)]))
- const k=s.formation-1
-
- const change=(a,b)=>a===b?String(b):a+' → '+b
- $('directorName').textContent='Iris · '+model.formations[k]
- const stream=$('stream')
- stream.innerHTML=movies[k].arrivals.slice(0,6).map((a,j)=>
-   '<i style="margin-left:'+s['delay'+j]*2+'px" class="'+(a.lane?'fast ':'')+(s.focusUnit===j+1?'boost':'')+'"></i>').join('')
- $('portrait').open=false
- $('waveBudget').textContent='Wave budget · '+change(pointsFor(lastWave),pointsFor(s))+' pts'
- $('verdict').textContent=change(gapText(lastWave),gapText(s))
- $('rationale').textContent=change(read('count'),s.count)+' enemies · '+change(hpRange(lastWave),hpRange(s))+' HP each'+(s.seen1||s.runners?' · '+runnerCount():'')+
-   (s.focusUnit?' · #'+s.focusUnit+' reinforced to '+s.peakHP+' HP':'')
- const start=movies[k].frames[0].state.life
- const losses=movies.map(m=>start-m.frames.at(-1).state.life)
- $('layoutTest').textContent=(previous?'Test vs your last layout · ':'Before building · ')+(s.fallback?'No safe option. Spaced selected.':
-   losses.every(x=>!x)?'All 3 formations stopped':losses[k]===start?'Core falls without changes':
-   losses[k]?losses[k]+' of '+s.count+' get through':'All '+s.count+' stopped')
- $('evidence').innerHTML=model.formations.map((name,i)=>{
-   const v=movies[i].frames[0].state
-   return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v)+
-     '<hr>'+totalHP(v)+' HP total<br>'+v.speedCost+' speed pts<br>'+v.gapCost+' gap pts<hr><b>'+pointsFor(v)+' pts</b><br>'+losses[i]+(losses[i]===1?' life':' lives')+' lost</div>'
- }).join('')
- $('trialNote').textContent=s.searched+' initial lineups · '+count+' trials including builds.'
- $('trackRecord').hidden=!previous
- $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
-
-}
-
-let trialCount=0
 function send(t,byPilot=false,paint=false){
  if(planning)return
  if(liveAttack)return attackInput(t,paint)
@@ -282,11 +243,8 @@ function finishInput(t,before,byPilot){
    }
  }
  const completed=archive.record(t,before,s,auto?'echo':'human',s.formation?movies:null,lesson)
- if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
- const opening=!s.wave&&s.formation&&predict.trials.length
- if(completed||opening)trialCount=predict.trials.length
+ if(t==='reset')movies=[]
  if(completed||t==='reset')$('rules').open=false
- if(opening||completed||t==='launch'||t==='reset')showDirector(completed,trialCount)
  $('auto').disabled=!!s.lost
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
@@ -318,33 +276,7 @@ function updateBoard(t,before){
 const cardOrder=[branches[0],branches[4],...branches.slice(1,4)]
 const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
-function refreshOdds(){
- const panel=$('odds')
- panel.hidden=!!timelineRun||!s.oddsWave
- if(panel.hidden)return
- $('paths').hidden=!s.allocationTrials||!!s.lost||!!s.clock
- if(!$('paths').hidden){
-   $('pathRows').innerHTML=model.alternatives.map((group,k)=>{
-     const cells=group.map((key,j)=>{
-       const selected=s['allocation'+k]===j+1
-       const result=s[key+'Odds']
-       return '<span'+(selected?' class="kept">✓ ':'>')+(result?(result-1)+'%':'Breach')+'</span>'
-     })
-     return '<div>'+model.formations[k]+cells.join('')+'</div>'
-   }).join('')
- }
- const goal=liveAttack?'break the core':'hold the core'
- const completed=number()-(s.clock&&!s.lost?1:0)
- const target='wave '+(completed+s.oddsHorizon)
- const chance=s.winOdds/10
- const label=chance>99&&chance<100?'>99':chance>0&&chance<1?'<1':Math.round(chance)
- $('oddsValue').textContent=s.lost?(liveAttack?'Core destroyed':'Core lost'):
-   s.oddsHorizon?label+'% to '+goal+(liveAttack?' by ':' through ')+target:
-   (liveAttack?'Core still standing after wave 20':'Wave 20 survived')
- $('oddsNote').textContent='After wave '+completed+(s.oddsWave>35?' · Beyond training range':s.oddsWave>20?' · Experimental':'')
-}
 function refresh(){
- refreshOdds()
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
  $('levels').hidden=liveAttack?!!(s.wave||s.clock||liveAttack.editing):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
  $('tuning').hidden=!!liveAttack||$('levels').hidden
@@ -375,19 +307,16 @@ function refresh(){
  // A discovery date belongs in the log. A runner unlock can precede
  // the first formation that actually spends points on runners.
  const discovery=s.warn?s.intent:s.logWave%1000===displayedWave()%1000?s.notice:0
- const incoming=s.mode===3&&!s.clock&&s.wave&&s.limit&&!s.lost
  const origin=Array.from({length:16},(_,i)=>i).find(i=>s['log'+i]===s.event)
  const source=origin===undefined?'Active rule':'Wave '+s['when'+origin]+' rule'
  $('conditions').textContent=[
    s.event&&s.event!==discovery?source+' · '+ruleText(s.event)+' Active until replaced.':'',
-   incoming?'During this wave · '+(s.intent===2?'Runners unlock · '+runnerCount()+' scheduled':ruleText(s.intent)):'',
    s.route?'Route · '+model.maps[s.route]:''
  ].filter(Boolean).join(' · ')
  $('conditions').hidden=!$('conditions').textContent
  const labels=[]
  if(discovery)labels.push((s.warn?(s.warn/4).toFixed(2)+'s · ':'New · ')+shortRule(discovery))
  if(s.event&&s.event!==discovery)labels.push(shortRule(s.event))
- if(incoming)labels.push('Soon · '+title(s.intent))
  if(s.route&&s.event!==12)labels.push(model.maps[s.route])
  $('rules').hidden=!labels.length
  $('rules').classList.toggle('alert',!!s.warn)
@@ -399,7 +328,7 @@ function refresh(){
    const [name,body]=discoveries[discovery-1]
    if(discovery===2){
      const label=s.warn?'Runners unlock in '+(s.warn/4).toFixed(2)+' s':'Runners unlocked'
-     const roster=s.runners?runnerCount()+' at double speed.':'No runners in this formation.'
+     const roster='Runners move at double speed.'
      $('notice').innerHTML='<em>Wave '+displayedWave()+'</em> · <strong>'+label+'</strong>'+roster
    }else $('notice').innerHTML='<em>'+(s.warn?'In '+(s.warn/4).toFixed(2)+' s':'Wave '+s.logWave)+'</em> · <strong>'+(symbols[discovery]||'')+' '+name+'</strong>'+body+(discovery>=9&&!s.warn?' Active until replaced.':'')
  }
@@ -408,7 +337,12 @@ function refresh(){
    const item=discoveries[s['log'+i]-1]
    return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+(s['log'+i]===2?' unlocked':'')+'</strong> — '+item[1]+'</li>':''
  }).join('')
- $('forecast').textContent=s.count+' enemies · '+hpRange(s)+' HP'+(s.seen1||s.runners?' · '+runnerCount():'')
+ const amount=attack?s.cash:s.budgetCount*s.budgetHP
+ const previous=attack?s.lastCash:s.lastBudgetCount*s.lastBudgetHP
+ const delta=amount-previous
+ const change=s.wave&&delta?' ('+(delta>0?'+':'')+delta+')':''
+ $('resources').hidden=!!(s.clock||s.lost||timelineRun)
+ $('budget').textContent=(attack?'Echo · ':'Iris · ')+amount+(attack?'g':' pts')+change
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
    ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:''
  $('banner').hidden=!s.lost
@@ -861,16 +795,12 @@ function prepareAttack(initial,before,plan){
    do{step=it.next()}while(!step.done)
    plan=step.value
  }
- const {orders,plans}=plan
- $('echoPlan').open=false
- $('planCount').textContent=plans.length+(plans.length===1?' plan':' plans')
- $('planOrders').textContent=orders.length?orders.map(describeOrder).join('  ·  '):'No purchases'
+ run.orders=plan.orders
  const base=cell.snapshot()
  const options=model.attacks.map(action=>{
    cell.restore(base)
    const v=cell(action)
    const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j],tick:v['arrival'+j]}))
-   for(const order of orders)cell(order)
    return {frames:[{state:v}],arrivals,board:cell.snapshot()}
  })
  let chosen=(initial.formation||2)-1
@@ -903,7 +833,11 @@ function attackInput(t,paint){
  if(modes.includes(t)&&!s.wave)return newAttack(modes.indexOf(t))
  if(t!=='launch'&&t!=='step')return
  const before=s
- if(t==='launch')liveAttack.startLife=s.life
+ if(t==='launch'&&!s.clock&&!s.lost){
+   for(const order of liveAttack.orders)cell(order)
+   liveAttack.orders=[]
+   liveAttack.startLife=cell.state().life
+ }
  token=t
  s=cell(t)
  if(s.pending){
