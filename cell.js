@@ -73,10 +73,14 @@ globalThis.createCell = (model,observe=()=>{})=>{
     let action=search.begin
     if(search.policy){
       const policy=createDefender(model,search.policy,memory)
-      const order=policy(Object.fromEntries(keys.map((key,i)=>[key,copy[tokens.length+i]])))
-      action=tokens.indexOf(order)
-      if(action<0)throw Error('Missing trial decision')
-      if(action!==search.begin)forward(copy,action)
+      for(let j=0;j<(search.orders??1);j++){
+        const order=policy(Object.fromEntries(keys.map((key,i)=>[key,copy[tokens.length+i]])))
+        action=tokens.indexOf(order)
+        if(action<0)throw Error('Missing trial decision')
+        if(action===search.begin)break
+        forward(copy,action)
+        if(j+1===search.orders)throw Error('Incomplete trial orders')
+      }
     }
     forward(copy,search.begin)
     const observeTrial=trace?.(branch,copy)
@@ -162,11 +166,11 @@ globalThis.createCell = (model,observe=()=>{})=>{
       const copy=new Float32Array(v.length)
       for(const [j,branch] of search.branches.entries()){
         if(!probe[search.enable[j]])continue
-        const action=rollout(copy,search,branch,trace)
+        let action
+        try{action=rollout(copy,search,branch,trace)}finally{sync(v)}
         if(search.actions)v[search.actions[j]]=action
         v[search.results[j]]=copy[search.value]
         infer.trials.push({branch,score:copy[search.value]})
-        sync(v)
         yield branch
       }
       sync(v)

@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs'
 import {execFile} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
-const targets={Easy:.90,Normal:.50,Hard:.10,Extreme:.01}
+import {playerTargets} from './economy.mjs'
+const targets=Object.fromEntries(Object.entries(playerTargets).map(([mode,p])=>[mode,p/100]))
 const modes=Object.keys(targets)
 const curves=['6,12,18,24','8,16,24,32','10,20,30,40']
 const jobs=[]

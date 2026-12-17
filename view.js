@@ -226,7 +226,7 @@ function showDirector(completed,count){
    return '<div'+(i===k?' class="picked"':'')+'><b>'+(i===k?'◆ ':'')+name+'</b><br>'+formationStats(v)+
      '<hr>'+totalHP(v)+' HP total<br>'+v.speedCost+' speed pts<br>'+v.gapCost+' gap pts<hr><b>'+pointsFor(v)+' pts</b><br>'+losses[i]+(losses[i]===1?' life':' lives')+' lost</div>'
  }).join('')
- $('trialNote').textContent=s.searched+' lineups · '+count+' trials including builds.'
+ $('trialNote').textContent=s.searched+' initial lineups · '+count+' trials including builds.'
  $('trackRecord').hidden=!previous
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
 
@@ -322,6 +322,17 @@ function refreshOdds(){
  const panel=$('odds')
  panel.hidden=!!timelineRun||!s.oddsWave
  if(panel.hidden)return
+ $('paths').hidden=!s.allocationTrials||!!s.lost||!!s.clock
+ if(!$('paths').hidden){
+   $('pathRows').innerHTML=model.alternatives.map((group,k)=>{
+     const cells=group.map((key,j)=>{
+       const selected=s['allocation'+k]===j+1
+       const result=s[key+'Odds']
+       return '<span'+(selected?' class="kept">✓ ':'>')+(result?(result-1)+'%':'Breach')+'</span>'
+     })
+     return '<div>'+model.formations[k]+cells.join('')+'</div>'
+   }).join('')
+ }
  const goal=liveAttack?'break the core':'hold the core'
  const completed=number()-(s.clock&&!s.lost?1:0)
  const target='wave '+(completed+s.oddsHorizon)

@@ -70,6 +70,20 @@ IRIS_CAP=1 ECHO_CAP=1 node duel.mjs 0 20 Hard
 
 Headless matches use the same smooth resource curve as both playable roles. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
 
+### Compare the director with the original allocator
+
+The director tests alternate ways to spend the same points. Open **Director forecast** after the first wave to inspect the three estimates for each formation. [How the selector works](DESIGN.md#counterfactual-allocation).
+
+```sh
+node allocation.test.mjs
+DIRECTOR=0 node duel.mjs 32 20 Easy
+node duel.mjs 32 20 Easy
+LINEUPS=cycle DIRECTOR=0 node duel.mjs 32 20 Easy
+LINEUPS=cycle node duel.mjs 32 20 Easy
+```
+
+Use the same seed for each pair. The default runs Iris against Echo from the Defender perspective. The cycle script plays Attacker, choosing Spaced, Regular and Rush in order after Echo shops. In the JSON output, each nonempty `allocations` entry gives the one-based choice and three player win estimates in percent for the formation played. A value of −1 marks a simulated immediate breach of the core. The control silences the allocation gate in that process only.
+
 ### Shared economy experiment
 
 [balance.mjs](balance.mjs) runs a 160-match pilot. Iris commits first in every match. Compare three attack growth schedules and a smooth version of the middle schedule, all compiled in memory. Both roles use the same resource equation. Adaptive pressure still changes after each cleared wave. [DESIGN.md](DESIGN.md#competitive-equilibrium-and-player-difficulty) defines the 20-wave checkpoint and player targets.
@@ -89,7 +103,7 @@ The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [dir
 
 ```sh
 for seed in {0..63}; do
-  node duel.mjs "$seed" 40
+  DIRECTOR=0 node duel.mjs "$seed" 40
 done > /tmp/director-games.jsonl
 node train-director.mjs < /tmp/director-games.jsonl
 node compile.mjs
@@ -97,6 +111,6 @@ node director.test.mjs
 node test.mjs
 ```
 
-Training replaces the director weights. Seeds 8–9, 16–19 and 26–47 are held out. The trainer also fits a comparison model with the original inputs and the same initialization and batches. The report breaks out seeds 32–47, which were absent from the previous experiment. If the archive includes `old` (previous Defender win estimates in per mille), it scores those alongside both fits. The player win targets in [balance.mjs](balance.mjs) affect only the lab's choice of economic schedules.
+Training replaces the director weights. Seeds 8–9, 16–19 and 26–47 are held out. The trainer also fits a comparison model with the original inputs and the same initialization and batches. The report breaks out seeds 32–47, which were absent from the previous experiment. If the archive includes `old` (previous Defender win estimates in per mille), it scores those alongside both fits. The [player targets](economy.mjs) guide live allocation choices and offline calibration. They never enter the predictor as outcome labels.
 
 Add `--ablate` to the training command to measure how much error changes when each new input is left out in turn. The optional comparisons do not change which weights are exported.

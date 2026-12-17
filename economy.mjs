@@ -1,3 +1,4 @@
+export const playerTargets={Easy:90,Normal:50,Hard:10,Extreme:1}
 export const liveGrowth=[8,16,24,32]
 // Compiler inputs. Match neutral attack points over waves 1–20
 // and the final allowance. Live pressure can still change actual spending.

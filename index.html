@@ -192,6 +192,10 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #pilot{gap:6px;flex-wrap:wrap}
 #pilotStatus{order:4;flex-basis:100%}
 @media(max-width:480px){#lab h2{font-size:16px}#lab{padding:12px}#historyWave{max-width:145px}}
+#paths{margin:8px 0;padding:8px 0;border-block:1px solid #34475a}
+#pathRows div{display:grid;grid-template-columns:1.2fr repeat(3,1fr);font-variant-numeric:tabular-nums;margin:5px 0}
+#pathRows span{text-align:right}
+#pathRows .kept{color:#75f1cc;font-weight:bold}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">GOLD</small><b id="cash"></b></nav></header>
@@ -237,7 +241,12 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <details id="odds" hidden><summary>Director forecast</summary>
  <strong id="oddsValue"></strong>
  <div id="oddsNote"></div>
- <small>Experimental estimate from computer matches. It has not been calibrated on human play and never changes the wave.</small>
+ <section id="paths" hidden>
+  <strong>Simulated odds after the next wave</strong>
+  <div id="pathRows"></div>
+  <small>✓ marks the version kept for each lineup. Each spends the same points. Estimates use a simulated defense before your moves.</small>
+ </section>
+ <small>Experimental estimates from computer matches.</small>
 </details>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 
@@ -283,5 +292,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
  <p><strong>Echo · Defender</strong><br>When you attack, Echo tests more tower placements and upgrades on higher difficulties. The defense locks before you choose your lineup. Tap the plan count to see what Echo bought. Echo can also defend for you during Autoplay.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=33"></script><script src="cell.js?v=24"></script><script src="view.js?v=42"></script>
+<script src="weights.js?v=34"></script><script src="cell.js?v=25"></script><script src="view.js?v=43"></script>
 </html>

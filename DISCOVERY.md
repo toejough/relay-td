@@ -6,6 +6,10 @@ Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time d
 
 After a wave, open **Director forecast** below the controls. Defender shows the chance of holding the core through wave 20. Attacker shows the chance of breaking it by then. Wave 20 records the outcome. Later waves look five waves ahead, refreshed after each battle. Shopping leaves the previous forecast in place.
 
+Before you see the next wave, the director simulates three ways to spend each lineup’s points. The nine estimates show your predicted chance of reaching the checkpoint after a simulated battle. A check mark shows which version was kept for that lineup. **Breach** means the simulated core fell during the battle. You can still customize any offered attack. Your changes never trigger another comparison.
+
+The opening stays fixed at 40 points. The director skips this comparison when preparing wave 20, when the simulation would already resolve the checkpoint, and after wave 35, beyond training support.
+
 The forecast considers how much road the towers cover, gold invested in standing towers, available gold and potential damage along the route. Damage assumes one unarmored walker with no competition for shots. Treat this as a self-play experiment. The estimates are especially uncertain for human play and late attacks. They have no effect on the next wave.
 
 ## Attacker
@@ -114,7 +118,7 @@ All difficulties allow the same counts, spacing and HP transfers. From wave one,
 | Hard | 9 | Exploit weaknesses in the current and predicted defense |
 | Extreme | 12 | Explore unusual counts and intervals and press for breaches |
 
-Above Easy, Iris simulates one Echo order against each proposal and selects a finalist for each base rhythm. All three finalists then face the full defense tests. Spaced, Regular and Rush start from four, three and two ticks respectively. Individual gaps can vary. In Attacker, the opening cards keep simple starting patterns. You can customize any card immediately.
+Above Easy, Iris simulates one Echo order against each proposal and selects a finalist for each base rhythm. On eligible waves the director compares three allocations for each finalist. The three retained lineups then face the full defense tests. Spaced, Regular and Rush start from four, three and two ticks respectively. Individual gaps can vary. In Attacker, the opening cards keep simple starting patterns. You can customize any card immediately.
 
 Each HP costs one point. Each runner costs three additional points. Each gap costs one point per tick of deviation from three. The model divides the remaining HP evenly, giving the first enemies one extra HP each until the remainder is gone. If reinforced, the chosen enemy then receives one eighth or one quarter of base HP from each other enemy, rounded down and bounded to 1–100 HP per donor. For example, with an even split at 90 points before Runners, Spaced spends three on timing and buys four enemies with 22, 22, 22 and 21 HP. Regular buys six with 15 HP each. Rush buys eight with 83 total HP and spends seven on timing.
 

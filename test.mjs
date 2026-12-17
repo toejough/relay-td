@@ -277,7 +277,7 @@ console.log('Passed cooldown and strength readouts')
      assert.equal(v.seen1,1)
    }
    const expected=v.runners
-   assert.equal(expected,[0,0,4,11][wave-1])
+   assert.equal(expected,[0,0,4,6][wave-1])
    while(!v.clock)v=game(decide(v))
    assert.equal(v.units,wave)
    let arrived=0
@@ -292,7 +292,7 @@ console.log('Passed cooldown and strength readouts')
 }
 
 // Same seed, opening spend, health budget and perfect defense.
-// Changing only the site changes which formation can break through.
+// Changing only the site changes the projected progress and chosen lineup.
 for(const [site,choice] of [[12,1],[9,2]]){
  const game=createCell(model)
  for(const t of ['reset','Normal','seed3','Basic'+site])game(t)
@@ -304,9 +304,9 @@ for(const [site,choice] of [[12,1],[9,2]]){
    assert.ok(v.formation&&game.trials.length>=3)
    if(wave===1){
      assert.equal(v.life,6)
-     assert.equal(v.hp1,11)
+     assert.equal(v.hp1,site===12?11:14)
      assert.equal(v.formation,choice)
-     assert.equal(Math.floor((v.trialScore0-1)/1000),site===12?5:3)
+     assert.equal(v.trialScore0,site===12?6914:6910)
    }
    if(wave<3){
      const decide=createDefender(model)
@@ -335,8 +335,8 @@ for(const [site,choice] of [[12,1],[9,2]]){
  const finals=[undefined,{index:0,action:'Basic14'},{index:0,action:'Basic16'}]
    .map(edit=>lab.replay(tape,edit).at(-1))
  assert.deepEqual(finals.map(f=>f.spent),[50,50,50])
- assert.deepEqual(finals.map(f=>f.state.life),[4,5,4])
- console.log('Matched wave 5, 50 gold each: B2 4 lives, E3 5 lives, B4 4 lives')
+ assert.deepEqual(finals.map(f=>f.state.life),[6,5,5])
+ console.log('Matched wave 5, 50 gold each: B2 6 lives, E3 5 lives, B4 5 lives')
 }
 
 // Both policy heads use visible inputs, issue ordinary tokens and share
@@ -697,7 +697,7 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    act('launch')
    while(s.clock&&!s.lost)act('step')
  }
- for(const t of ['reset','Hard','seed6','Basic12','Basic13'])act(t)
+ for(const t of ['reset','Hard','seed0','Basic12','Basic13'])act(t)
  wave();wave()
  act('Impact13')
  assert.equal(s.offerHarvest12,1)

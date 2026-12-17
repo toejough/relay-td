@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Victory prediction with board inputs](#director-board-inputs) after each wave. Keep it observational. Compare against economy-specific baselines before allowing forecasts to influence resource allocation. Both playable roles and headless matches now use the [shared economy](#shared-economy-in-play).
+**Current experiment.** [Counterfactual allocation](#counterfactual-allocation) in both roles. Compare alternative rosters using the learned director while conserving the [shared budget](#shared-economy-in-play). Check whether human adaptation still pays.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -342,7 +342,7 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
-**First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, the shared economy leaves four lives with Basic at B2, five at E3 and four at B4. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
+**First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, the shared economy leaves six lives with Basic at B2, five at E3 and five at B4. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
 
 **Scope of the first replay.** Record a [baseline player model](#player-model-and-adaptive-director) of opportunities and choices. Build a minimal [Observatory](#observatory) showing the state and first divergent action. Run one [agency and adaptation check](#recurring-human-playtests) comparing equal starting resources and the same committed wave. Report a single fork as a case study. Estimate adaptation advantage across matched policies and seeds in 2b.
 
@@ -363,6 +363,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3a.1 · Shared curve live | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
 | 3a.1b · Forecast in play | Train the director on Iris vs Echo outcomes and [board inputs](#director-board-inputs), withhold entire seeds and compare against a matched baseline | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
+| 3a.1c · Live | [Compare allocations](#counterfactual-allocation) before each eligible deal | Repeat the same starts with steering off. Test whether custom play still outperforms fixed lineups and whether prediction error changes after selection |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -399,7 +400,7 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 
 **2e wave budget.** A player noticed Rush could simply add HP and close the gap at the same time. Keep the adaptive allowance separate from the choice of attack. Every trial must spend exactly the same points. [The current prices](DISCOVERY.md#adaptive-director) and three mixes are experimental. Count affects kill income, armor applies per enemy and tick, and fixed movement fees buy a larger relative advantage at high HP. Measure those effects before assuming equal points imply equal difficulty. Test independently generated mixes in the lab against the same saved layouts. Preserve the discovery gate for runners and keep the breakdown optional.
 
-**2e runner playtest.** The player read the wave 3 unlock as a promise of runners and saw them on wave 4. With opening search, Normal seed 0 and Responsive produce four runners on wave three and eleven on wave four. Other seeds can unlock runners without sending any. Keep the unlock date in history, label the upcoming wave consistently and show the actual roster independently of discovery timing.
+**2e runner playtest.** The player read the wave 3 unlock as a promise of runners and saw them on wave 4. With opening search, Normal seed 0 and Responsive produce four runners on wave three and six on wave four. Other seeds can unlock runners without sending any. Keep the unlock date in history, label the upcoming wave consistently and show the actual roster independently of discovery timing.
 
 **2e readability playtest.** The player found constant reading got in the way of play. Keep the road, roster, build cards and launch control together on a phone. The player found the arrival dots beside Iris sufficient. Keep the road clear until launch and preserve the range preview while placing towers. Keep short labels for active rules, unlocks and warnings. Put explanations, budgets and trial results behind a tap. Show the drag cue only before the first build. When adding a mechanic, first ask what the player can see happen on the board. Test whether players can follow a wave without opening details and still find an explanation when they want one.
 
@@ -475,7 +476,7 @@ The neutral fit on seeds 0–5 chose the middle stepped curve. Iris won 10/16 on
 
 ### Director victory prediction
 
-**Shipped experiment.** The director estimates whether the core will fall by wave 20. It reports the probability for the chosen side. At wave 20 that result is known. After wave 20 it estimates the outcome over the next five waves, updating after every wave. This rolling horizon has no connection to how often growth or pressure changes. The estimate stays fixed until combat ends again. No budget, planner, reward or outcome reads it.
+**Shipped experiment.** The director estimates whether the core will fall by wave 20. It reports the probability for the chosen side. At wave 20 that result is known. After wave 20 it estimates the outcome over the next five waves, updating after every wave. This rolling horizon has no connection to how often growth or pressure changes. The estimate stays fixed until combat ends again. The allocator reads estimates from private simulations of the next wave.
 
 The first offline trainer fit 81 parameters in a ten-unit ReLU network from completed self-play matches. Its inputs were wave, surviving lives, difficulty, the completed attack's point budget, points relative to wave and distance to the checkpoint. It sees no future purchases or seeds. The compiler emits a piecewise linear sigmoid and stores the side-specific probability in recurrent state. The browser only formats that output. Wave scaling stops at 35, the last fully observed five-wave window. Later estimates are extrapolations.
 
@@ -517,3 +518,24 @@ Compare with the shipped director and a second fit using the same data, standard
 **Leave-one-out check.** Run the trainer with `--ablate` to refit with one signal masked at a time. Removing investment increased Brier error by .0070 early and .0133 late. Removing projected damage raised late error by .0118. Coverage was nearly redundant here, and omitting available gold slightly improved late results. These signals are correlated. Keep the full preselected model and test whether these associations survive opponents who save, reposition or specialize differently. Do not use these observations to force a target outcome.
 
 **Compiled replay against 141b2d2.** Across 256 matches and 5,149 waves, 112 held-out matches were replayed with the final weights. Orders by policy index, attack points, board signals and life totals matched wave by wave. On 1,840 forecasts before wave 20 the previous and new builds scored .23334 and .21126 (9.5% lower error). On 238 late forecasts they scored .19358 and .13028 (32.7% lower). On seeds 32–47 alone the reductions were 12.1% and 23.4%. The shipped comparison includes both extra training data and the four new observations.
+
+### Counterfactual allocation
+
+Let the forecast influence which opportunities appear. Keep the opening, shared resource curve, pressure updates, tower behavior, placement costs and player edits intact. A difficulty target expresses a preference across a population. Never schedule wins, penalize a streak or rewrite a published lineup.
+
+Before the deal, take each finalist from the existing search and test three allocations. The first uses the original proposal. The others enter the same roster generator on separate deterministic streams without consuming live randomness. They can vary count, gaps, speed and health concentration. Every roster must conserve the same point total. A private copy of the ordinary Echo policy shops until launch, plays the proposed wave and returns the resulting probability for the player's role. It approximates a response. The real defender remains free to play differently.
+
+For each formation the compiled selector minimizes distance to the 90/50/10/1 target, in whole percentage points. Give the original a two-point preference. It wins ties. Exclude immediate core destruction when another trial survives. If all three destroy the core, retain the original. Zero encodes a destroyed core internally, while 1–101 encode 0–100 percent. Reuse the selected stream for Iris's existing safety checks, purchases, the shown roster and Attacker cards. Edits remain under human control.
+
+Run this comparison when preparing waves 2–19 and 21–35. Simulating wave 20 would expose a resolved checkpoint. After wave 35 the rolling forecast extrapolates. Neither should direct play. The current estimate and the nine hypothetical estimates cover different starting states and can have different horizons.
+
+**Matched pilot.** Seeds 32–47, 20 waves, fresh profiles. Echo defended as a proxy player against Iris. In a second pilot on seeds 32–39, a fixed Attacker script cycled Spaced, Regular and Rush against Echo. Each comparison holds initial seed and difficulty fixed. Purchases, pressure and subsequent boards may diverge.
+
+| Difficulty | Defender survives, off → on | Scripted Attacker wins, off → on |
+| --- | ---: | ---: |
+| Easy | 10/16 → 15/16 | 8/8 → 8/8 |
+| Normal | 9/16 → 7/16 | 8/8 → 8/8 |
+| Hard | 7/16 → 4/16 | 5/8 → 2/8 |
+| Extreme | 3/16 → 1/16 | 5/8 → 1/8 |
+
+The selector replaced the original in 339 of 1,020 eligible played Defender lineups. The samples cannot resolve a 1% rate. The scripted attacker still sweeps Normal. Compare adaptive purchases and customized rosters with fixed play across more seeds. Recheck calibration on the selected distribution before extending the intervention to economic growth or other systems.

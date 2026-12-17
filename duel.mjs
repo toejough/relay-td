@@ -17,6 +17,14 @@ assert(model.seeds[Number(seed)] && Number.isInteger(+limit) && +limit>0)
 // scoring, discovery schedule, combat, and budget rules intact.
 const iris=Number(process.env.IRIS_CAP??4),echo=Number(process.env.ECHO_CAP??4)
 for(const width of [iris,echo])assert([1,2,3,4].includes(width))
+// Optional fixed input tape to compare offers from the human attacker's side.
+const cycle=process.env.LINEUPS==='cycle'
+const steering=process.env.DIRECTOR!=='0'
+if(!steering){
+ const branch=model.tokens.indexOf(model.alternatives[0][0])
+ const gate=model.searches.find(q=>q.branches.includes(branch)).enable[0]
+ model.rows[gate-model.tokens.length-model.keys.length]=[0]
+}
 const shopping=model.defender.shopping
 const survey=model.searches.find(q=>q.policy==='echo'&&!q.actions)
 assert.equal(survey.enable.length,model.attacks.length*shopping.policies.length)
@@ -27,12 +35,14 @@ for(const gate of shopping.enabled.slice(echo))shopping.rows[gate-shopping.offse
 for(const mode of settings.length?settings:model.modes){
  assert(model.modes.includes(mode))
  const f=createCell(model)
- f('reset');f(mode)
+ f('reset');if(cycle)f('assault');f(mode)
  let s=f(model.seeds[+seed])
- const lives=[],points=[],policies=[],defense=[],holdOdds=[]
+ const allocations=[],lives=[],points=[],policies=[],defense=[],holdOdds=[]
  for(let wave=1;wave<=+limit;wave++){
    if(s.pending)s=f('deal')
-   assert(s.formation && !s.pending)
+   assert((cycle||s.formation)&&!s.pending)
+   const k=cycle?(wave-1)%model.attacks.length:s.formation-1
+   allocations.push(s.allocationTrials?[s['allocation'+k],...model.alternatives[k].map(t=>s[t+'Odds']-1)]:null)
    points.push(s.budgetCount*s.budgetHP)
    const it=f.plan()
    let step
@@ -40,14 +50,15 @@ for(const mode of settings.length?settings:model.modes){
    const {orders,winner}=step.value
    assert(winner<echo)
    policies.push(winner)
+   if(cycle)f(model.attacks[k])
    for(const token of orders)assert.equal(f(token).paidOrder,1)
    s=f('launch')
    for(let j=0;j<150&&s.clock&&!s.lost;j++)s=f('step')
    assert(s.lost||s.pending)
    defense.push([s.roadCoverage,s.investment,s.cash,s.walkerDamage])
-   holdOdds.push(s.winOdds)
+   holdOdds.push(cycle?1000-s.winOdds:s.winOdds)
    lives.push(s.life)
    if(s.lost)break
  }
- console.log(JSON.stringify({economy,smooth,growth,limit:+limit,iris,echo,seed:+seed,mode,lives,points,policies,defense,holdOdds,lost:s.lost}))
+ console.log(JSON.stringify({cycle,steering,allocations,economy,smooth,growth,limit:+limit,iris,echo,seed:+seed,mode,lives,points,policies,defense,holdOdds,lost:s.lost}))
 }

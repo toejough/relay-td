@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
-import {schedule,liveGrowth} from './economy.mjs'
+import {schedule,liveGrowth,playerTargets} from './economy.mjs'
 export function compile(growth=liveGrowth,smooth=true){
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
@@ -34,6 +34,8 @@ const seeds=Array.from({length:64},(_,i)=>'seed'+i)
 const formations=['Spaced','Regular','Rush']
 const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave','assault']
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
+const alternatives=formations.map((_,k)=>Array.from({length:3},(_,j)=>'allocate'+k+'_'+j))
+const allocations=alternatives.flat()
 const surveys=Array.from({length:12},(_,i)=>'survey'+i)
 const attacks=formations.map(name=>'attack'+name)
 const positions=Array.from({length:16},(_,i)=>i)
@@ -48,8 +50,10 @@ const editor={
 }
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys]
-const keys=['seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore'+i),
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations]
+const keys=['allocationOdds','allocationTrials',
+ ...formations.map((_,k)=>'allocation'+k),...allocations.map(t=>t+'Result'),
+ ...allocations.map(t=>t+'Odds'),'seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore'+i),
  ...formations.map((_,i)=>'finalist'+i),'overBudget','shortGap','longGap','invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
  ...positions.flatMap(i=>['sprint'+i,'unitHP'+i,'canRun'+i,'delay'+i,'arrival'+i]),'furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
@@ -115,7 +119,8 @@ const opening=and(setup,no(out.invading),any(seed,and('seeded',any(...modes,...c
 out.seeded=any('seeded',seed)
 out.openingPlan=opening
 const surveying=any(...surveys)
-const sims=any(...tests,surveying)
+const allocating=any(...allocations)
+const sims=any(...tests,surveying,allocating)
 const present=slots.map((_,j)=>ge('h'+j,1))
 const priority=slots.map((_,i)=>i).sort((i,j)=>slots[j].pos-slots[i].pos)
 const onMap=routes.map((_,m)=>eq('route',m))
@@ -152,9 +157,9 @@ const planning=and('forecast','pending')
 const commit=and(dealt,planning)
 const experiments=tests.slice(14,29)
 const echoTrials=tests.slice(29)
-const echoProbe=any(...echoTrials,surveying)
+const echoProbe=any(...echoTrials,surveying,allocating)
 const hasHistory=r(0) // Profile readiness, written by the update circuit.
-const variant=formations.map((_,i)=>any(echoTrials[i],...experiments.slice(i*5,i*5+5),...surveys.slice(4*i,4*i+4)))
+const variant=formations.map((_,i)=>any(echoTrials[i],...alternatives[i],...experiments.slice(i*5,i*5+5),...surveys.slice(4*i,4*i+4)))
 const experiment=any(...variant)
 const response=Array.from({length:5},(_,j)=>any(...variant.map((_,i)=>experiments[i*5+j])))
 const afford=towers.map((t,k)=>and(money(t.cost[0]),k?seen(k+1):one))
@@ -196,6 +201,28 @@ const finalists=formations.map((_,k)=>{
  return pick(pick(key,best,planning),code(group),surveying)
 })
 out.searched=pick('searched',r(3,[and(screening,normal),3],[and(screening,hard),6],[and(screening,extreme),9]),commit)
+// Compare legal allocations within each finalist's budget. The predictor
+// scores the state after the shadow wave. Skip the resolved wave-20 label
+// and forecasts outside training support. The opening stays unchanged.
+const steer=and(planning,'seeded',ge('wave',1),no(eq('wave',19)),no(ge('wave',35)))
+const targetOdds=r(0,...[easy,normal,hard,extreme].map((flag,i)=>[flag,playerTargets[modes[i]]]))
+out.allocationTrials=pick('allocationTrials',gate(r(allocations.length),steer),commit)
+const selectedAllocation=alternatives.map((group,k)=>{
+ const scores=group.map((name,j)=>{
+   const result=name+'Result',odds=name+'Odds'
+   out[result]=zero
+   out[odds]=pick(odds,gate(result,steer),commit)
+   // Zero denotes a terminal trial. Prefer the original on close calls,
+   // and preserve it when no nonterminal alternative exists.
+   const diff=r(-1,result,n(targetOdds))
+   const reverse=r(1,targetOdds,n(result))
+   return gate(r(j?101:103,n(diff),n(reverse)),ge(result,1))
+ })
+ const key='allocation'+k
+ const best=gate(code(argmax(scores)),steer)
+ out[key]=pick(key,best,commit)
+ return pick(pick(key,best,planning),code(group),allocating)
+})
 const profiles=formations.map((_,k)=>{
  const [hold,prior,a,b,other]=experiments.slice(k*5,k*5+5).map((_,j)=>'result'+(14+k*5+j))
  const preferB=ge(r(0,b,n(a)),1)
@@ -440,8 +467,9 @@ const budget=sharedBudget()
 // entrant can hold all 50,400 points, hence the 65,536-unit state mux.
 // Private Iris orders reuse the original factors, including the HP
 // already spent on speed and spacing. A second pick cannot compound them.
-out.budgetCount=pick('budgetCount','count',commit)
-out.budgetHP=pick('budgetHP','maxHP',commit)
+const bindBudget=any(commit,allocating)
+out.budgetCount=pick('budgetCount','count',bindBudget)
+out.budgetHP=pick('budgetHP','maxHP',bindBudget)
 const editing=and(idle,no('pending'),any(...edits))
 const attack=and(idle,no('pending'),any(...attacks,...edits))
 const gapChoice=timing.map((current,k)=>pick(current,editor.gap[k],any(...editor.gap)))
@@ -483,6 +511,12 @@ const plans=spacing.map((gap,k)=>{
    variants.push(seed)
  }
  seed=r(0,...variants.map((x,i)=>gate(x,i?eq(candidate,i+1):no(ge(candidate,2)))))
+ // Alternative random streams enter the same constrained roster generator.
+ // Live RNG, total points and every manual edit remain independent of search.
+ const salt=selectedAllocation[k]
+ const secondSeed=roll(roll(roll(seed)))
+ const thirdSeed=roll(roll(roll(roll(secondSeed))))
+ seed=pick(pick(seed,secondSeed,eq(salt,2)),thirdSeed,eq(salt,3))
  const draw=threshold=>ge(seed=roll(seed),threshold)
  const mix=r(0,seed,[sniper,160],[splash,-180])
  const offset=r(-2,...[170,380,650,860].map(t=>ge(mix,t)))
@@ -704,6 +738,9 @@ const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enabl
  {action:ids.deal,branches:surveys.map(t=>ids[t]),enable:surveyEnable,
   begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,
   policy:'echo',results:surveys.map((_,i)=>ids['surveyScore'+i])},
+ {action:ids.deal,branches:allocations.map(t=>ids[t]),enable:allocations.map(()=>steer),
+  begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.allocationOdds,
+  policy:'echo',orders:128,results:allocations.map(t=>ids[t+'Result'])},
  {action:ids.deal,branches:experiments.map(t=>ids[t]),enable:sampleEnable,
   begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])},
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
@@ -735,7 +772,7 @@ function defenseSignals(){
 }
 defenseSignals()
 // Read-only director. Train on completed waves, then hold the estimate
-// through shopping and combat. No choice or budget consumes these rows.
+// through shopping and combat. Only private probes feed the selector.
 function director(){
  const {width,w}=JSON.parse(readFileSync(new URL('director.json',import.meta.url),'utf8'))
  const spent=r(0,...positions.map(j=>gate('budgetHP',ge('budgetCount',j+1))))
@@ -765,6 +802,10 @@ function director(){
  const breach=pick(gate(estimate,no(eq('wave',20))),r(1000),out.lost)
  const update=any(finish,out.lost)
  out.winOdds=pick('winOdds',pick(r(1000,n(breach)),breach,'invading'),update)
+ // Integer percent plus one keeps the argmax exact and reserves zero
+ // for a core destroyed during the simulated wave.
+ const percent=r(1,...Array.from({length:100},(_,i)=>no(r(1,n(r(-(10*i+5)*1048576,[out.winOdds,1048576]))))))
+ out.allocationOdds=gate(percent,no(out.lost))
  out.oddsWave=pick('oddsWave','wave',update)
  out.oddsHorizon=pick('oddsHorizon',horizon,update)
 }
@@ -930,7 +971,7 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,alternatives,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 return model
 }
