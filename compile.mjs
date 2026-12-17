@@ -1,6 +1,9 @@
 import {createHash} from 'node:crypto'
 import {writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
+import {pathToFileURL} from 'node:url'
+import {schedule} from './economy.mjs'
+export function compile(growth=null,smooth=false){
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
  ['Research','Each tower keeps its discoveries and has two upgrade slots.'],
@@ -420,7 +423,10 @@ out.furthest=gate(furthest,no(start))
 const clean=and(eq(wounds,0),no(ge(r(0,distance,['count',-18]),1)))
 const pressure=cap(r(0,'pressure',clean,[wounds,-2]),10)
 out.pressure=pick('pressure',pressure,clear)
-const tier=r(0,one,no(easy),hard,extreme)
+// Headless economy experiment. Both roles use the same headcount and
+// piecewise linear allowance. A stage changes marginal growth only.
+const lab=growth!==null
+const tier=lab?r(2):r(0,one,no(easy),hard,extreme)
 const slope=r(0,['wave',3],[gate('wave',no(easy)),2],[gate('wave',hard),2],gate('wave',extreme))
 // Ramp continuously after the twelfth wave. Settle the next forecast
 // before the player can spend.
@@ -431,7 +437,16 @@ const defenseBudget=cap(r(8,slope,[pressure,2],ramp),3600)
 // settings grant a larger allowance. All lineups still share one budget.
 const assaultBudget=cap(r(8,['wave',12],[gate('wave',easy),12],[gate('wave',normal),6],
  [gate('wave',hard),3],[r(-7,'wave'),28],[pressure,2]),3600)
-const budget=pick(defenseBudget,assaultBudget,'invading')
+function sharedBudget(){
+ const curve=schedule(growth,smooth)
+ const slopes=curve.slice(1).map((x,i)=>x-curve[i])
+ const terms=slopes.flatMap((rate,i)=>{
+   const change=rate-(slopes[i-1]??0)
+   return change?[[i?r(-i,'wave'):'wave',change]]:[]
+ })
+ return cap(r(8,...terms,[pressure,2]),3600)
+}
+const budget=lab?sharedBudget():pick(defenseBudget,assaultBudget,'invading')
 // Before deal, count and maxHP hold the common budget factors. A solo
 // entrant can hold all 50,400 points, hence the 65,536-unit state mux.
 // Private Iris orders reuse the original factors, including the HP
@@ -868,5 +883,11 @@ const display={
 }
 const model={schema:1,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
-writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
-console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')
+return model
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const model=compile()
+ writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
+ console.log(model.rows.length,'units',model.rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')
+}

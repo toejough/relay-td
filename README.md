@@ -70,3 +70,16 @@ IRIS_CAP=1 ECHO_CAP=1 node duel.mjs 0 20 Hard
 ```
 
 The default uses Defender rules with the full Attacker shopping search. Iris commits first. Echo sees that forecast, tests its purchases against three lineups and plays the winning orders against the committed wave. The alternate economy switches only the budget during live combat so Iris still plans every wave. Each cap (1–4) limits proposals per formation or shopping policies within the selected difficulty. The process temporarily zeros surplus gate rows in memory. Neither setting changes the browser build.
+
+### Shared economy experiment
+
+[balance.mjs](balance.mjs) runs a 160-match pilot. Iris commits first in every match. Compare three attack growth schedules and a smooth version of the middle schedule, all compiled in memory. Both roles use the same resource equation. Adaptive pressure still changes after each cleared wave. [DESIGN.md](DESIGN.md#competitive-equilibrium-and-player-difficulty) defines the 20-wave checkpoint and player targets.
+
+```sh
+node economy.test.mjs
+ECONOMY=shared GROWTH=8,16,24,32 SMOOTH=1 node duel.mjs 0 20 Normal
+JOBS=4 node balance.mjs > /tmp/relay-matches.jsonl
+node balance.mjs --report < /tmp/relay-matches.jsonl
+```
+
+The four integers are marginal HP factor increases for successive blocks of five cleared waves. [economy.mjs](economy.mjs) fits an optional per-wave quadratic with the same final and cumulative neutral allowance. The sweep fits stepped schedules on seeds 0–5 and checks them on 6–9. The neutral fit minimizes squared error from 50% across difficulties. The two role fits are independent diagnostics of how much assistance might be needed. Four validation matches per mode are too few to certify a win rate. The browser still uses the shipped economy.

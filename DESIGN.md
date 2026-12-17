@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** Iris designs the opening wave before the first tower purchase. Can a deeper search reward adaptation without overwhelming new players? Measure the effect of search depth on identical boards independently of the existing difficulty changes to discovery cadence, budget growth and opportunities.
+**Current experiment.** [Shared economy](#competitive-equilibrium-and-player-difficulty) in the headless lab. Find neutral Iris vs Echo terms before adding player assistance. Preserve the wave-one search and test deeper planning against the same starts.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -178,6 +178,29 @@ Keep pressure, discovery cadence and assistance independently tunable. Forecast 
 
 **Example.** Against tightly grouped regenerating runners, Easy might offer an area attack that suppresses healing and a site covering three bends. Normal might offer chain damage, range and slowing across several sites. Hard might offer storage, transfer and adjacency effects that work together if the player recognizes the combination. Never label the best move.
 
+### Competitive equilibrium and player difficulty
+
+**Decision.** Use one resource law in the competitive lab. Equal opportunity means comparable observations, action costs and computation, while spending can remain asymmetric. Iris buys units, durability, speed and timing. Echo buys sites, towers, upgrades, repairs or the option to save. Both should observe, propose, simulate, evaluate, retain useful combinations and revise their proposal weights. Run each against several historical opponents. Reverse who commits first to measure information advantage.
+
+Three independent controls matter.
+
+- **World complexity** sets available components, terrain, construction constraints and discovery cadence. Both sides inhabit the same world.
+- **Intelligence** allocates simulation steps, horizon, working memory and adaptation rate. A first sweep could try 4/8/16/32 simulations and horizons of 1/1/2/3 waves. Let policies trade breadth for depth under a fixed compute allowance. Count simulated ticks as well as candidate counts.
+- **Director assistance** controls previews, opportunity quality, economic help and recovery after errors. Disable it in competitive tests. Move Iris's deliberate mercy on Easy and at one life out of the competitive objective. Today's lab still includes that behavior.
+
+The existing rules encode designer preferences in weights. Examples include Iris concentrating HP against Splash, avoiding runners against Flak, and Echo prioritizing named upgrades, early coverage or rear reinforcement. Preserve these as a baseline population. Fix legality, resource conservation, combat physics, capacity and communication bounds, victory conditions and compute limits. Evolve how to spend, connect components, coordinate and plan. Test whether learned proposal weights discover counters without being told which named tower should counter which named enemy.
+
+| Difficulty | Target player wins | Desired Iris wins when player defends | Desired Iris wins when player attacks |
+| --- | ---: | ---: | ---: |
+| Easy | 90% | 10% | 90% |
+| Normal | 50% | 50% | 50% |
+| Hard | 25% | 75% | 25% |
+| Extreme | 10% | 90% | 10% |
+
+These are population goals across matches. Use wave 20 as the first lab checkpoint. A defender succeeds by surviving it, an attacker by destroying the core by then. The live game remains endless. Never compound these probabilities per stage or force a loss after a winning streak. One symmetric matchup produces complementary outcomes. Only Normal can give both roles their target in the same match. Establish neutral parity first, then measure assistance for each player role separately against matched opponents. Validate with human play before interpreting bot rates as player rates.
+
+**Cadence is an experiment.** Five waves was a convenient way to divide a 20-wave measurement window. It has no established gameplay significance. The lab compares changing marginal growth every five waves with smoothly increasing growth every wave. Match the opening, final allowance and cumulative points at zero pressure. The existing feedback still reacts to every cleared wave, so actual points can diverge. Monitor time of first damage, remaining lives, breach timing, adaptation advantage, and diversity. Any later online adjustment should use bounded changes for future uncommitted waves, retain the same published forecast, and protect the payoff for good play.
+
 ### Strategic difficulty starts on wave one
 
 Keep the first interaction simple. Give Iris the same formation vocabulary as the human attacker immediately. Discovery gates mechanics such as runners. It never gates the ability to design a lineup. On defense, every opening costs 40 points. Count, individual intervals, reinforcement position and HP split are available from the first decision. The opening has no knowledge of future placements. With local memory enabled, a prediction of an opening order comes from prior observations.
@@ -235,6 +258,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | E · Entity intelligence | When do memory, growth, communication and topology justify their cost? | 4a–c, 5a |
 | F · World generation | How do ecology, geography, placement, resources and objectives change viable strategies? | 2d, 4b–c, 5a–c |
 | G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d–e, 3a–b, 4a–c, 7 |
+| I · Competitive equilibrium | Can a shared economy reward skill on either side across seeds, opponents and commit orders? | 3a.1–5, 3b, 6 |
 | H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d–e and every playable milestone |
 
 ### Player model and adaptive director
@@ -337,6 +361,11 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Evaluate wave-one search depth and explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
 | 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
+| 3a.1 · Active lab | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
+| 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
+| 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
+| 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
+| 3a.5 | Make these duels part of the [playable lab](#playable-evolutionary-lab) | Pick opponents, watch, inspect shadow decisions, fork and take either side |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
 | 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
@@ -427,3 +456,18 @@ At 7eca469, [duel.mjs](duel.mjs) ran seeds 0–15 with fresh profiles for up to 
 Hold Hard rules and the Defender curve fixed. With one proposal per rhythm for Iris, expanding Echo from one to three shopping policies changed mean remaining lives from 2.81 to 2.25. Against three proposals per rhythm, the same expansion improved lives from 1.31 to 1.69. These are paired starts. Later pressure, income and unlocks can diverge. More one-wave search gives no guarantee of better long-run decisions.
 
 **Next experiment.** Separate the director's teaching goals from adversarial play. Use shared economic rules across roles, swap who commits first and give each side a measured simulation budget. Compare survival, time to breach, remaining lives and diversity across held-out seeds. Keep costs, legality and bounded simulation fixed. Let learned proposal weights spend attack points on individual units and timing, or gold on sites, upgrades and saving. Compare those proposals against the current hand-authored scores and check whether gains survive a change of opponent. Keep human pacing as a separate playtest question.
+
+### Shared economy pilot
+
+[balance.mjs](balance.mjs) ran 160 matches over 2,715 waves on seeds 0–9. Each scenario used the same fresh profiles, Iris-first initiative, unchanged discovery rules and equal resource formula for both roles. The four rates are increases in the HP multiplier per cleared wave in consecutive blocks of five. The smooth comparison uses a quadratic converted to integer weights. Both middle schedules give 40,040 total points at zero pressure and 5,264 on wave 20. Actual budgets respond to combat.
+
+| Schedule | Iris wins / 40 | Cores down by wave 10 | By wave 15 |
+| --- | ---: | ---: | ---: |
+| 6, 12, 18, 24 | 7 | 1 | 4 |
+| 8, 16, 24, 32 | 24 | 2 | 13 |
+| Smooth middle | 23 | 2 | 10 |
+| 10, 20, 30, 40 | 36 | 10 | 23 |
+
+Switching timing changed nine paired outcomes. Four went to Iris and five to Echo. Neither cadence has a demonstrated advantage. Prefer smooth growth for the next experiment to avoid arbitrary jumps. Keep every-wave feedback separate from the baseline.
+
+The neutral fit on seeds 0–5 chose the middle stepped curve. Iris won 10/16 on seeds 6–9. Fitting each role separately to 90/50/25/10 produced only 1/3/2/0 Defender wins and 3/1/2/1 Attacker wins out of four per difficulty on those check seeds. Both readouts use the same Iris-first matches. This small grid overfits. Keep it offline. Next, fit a continuous growth scale across more seeds, swap initiative, and compare independent opponents with assistance off before changing live economics.
