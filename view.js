@@ -270,27 +270,6 @@ function finishInput(t,before,byPilot){
  refresh()
 }
 let lastPanel
-function matches(i){
- return towers[s['kind'+i]-1].range>=Number($('range').value)&&s['power'+i]>=Number($('damage').value)
-}
-function compare(){
- const built=pads.map((_,i)=>i).filter(i=>s['t'+i])
- $('compare').hidden=!built.length
- if(!built.length)$('compare').open=false
- for(const id of ['range','damage']){
-   const el=$(id),old=Number(el.value)
-   const values=[...new Set(built.map(i=>id==='range'?towers[s['kind'+i]-1].range:s['power'+i]))].sort((a,b)=>a-b)
-   if(el.dataset.list!==values.join()){
-     el.dataset.list=values.join()
-     el.replaceChildren(new Option('Any','0'),...values.map(v=>new Option(v+'+',v)))
-     el.value=values.includes(old)?old:0
-   }
- }
- $('matches').textContent='Tower filters'+($('compare').open||$('range').value!=='0'||$('damage').value!=='0'?' · '+built.filter(matches).length+' of '+built.length:'')
-}
-$('compare').ontoggle=compare
-$('range').onchange=$('damage').onchange=()=>{compare();draw()}
-$('clear').onclick=()=>{$('range').value=$('damage').value=0;compare();draw()}
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
  $('levels').hidden=!!(s.wave||pads.some((_,i)=>s['t'+i]))
@@ -352,7 +331,6 @@ function refresh(){
  if(s.lost)$('banner').innerHTML='<b>Core offline</b>Reached wave '+number()+' · '+s.known+' discoveries'
  $('feedback').textContent=showMessage
  const signature=[focus,selected,s.cash,s.sealed,s.lost,s.seen0,s.seen2,s.seen3,s.seen5,s['t'+focus],s['branch'+focus],s['linked'+focus],s['sellable'+focus]].join('/')
- compare()
  if(signature!==lastPanel){panel();lastPanel=signature}
  if(focus>=0&&$('readout')){
    const cd=s['cd'+focus]
@@ -367,9 +345,13 @@ function panel(){
  if(focus<0){
    towers.forEach((t,k)=>{
      if(k&&!s['seen'+(k+1)])return
-     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+'g',t.damage+' dmg · '+t.range+' range · '+t.rate+' ticks',()=>{
+     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+'g',t.damage+' dmg · '+t.range+' range · '+t.rate+' ticks',e=>{
+       // Pointer release already handled taps, holds and drops.
+       if(e.detail)return
        selected=k;placed=-1;showMessage='';refresh()
-     },s.sealed)
+     })
+     b.title='Hold to see all '+t.name+' ranges'
+     b.oncontextmenu=e=>e.preventDefault()
      b.onpointerdown=e=>beginDrag(e,k)
      b.setAttribute('aria-pressed',String(selected===k))
    })
@@ -421,7 +403,7 @@ function drawRange(i){
   const k=drag?.type??((s['kind'+i]||selected+1)-1), ink=inks[k]
   const [x,y]=at(pads[i]),radius=towers[k].range*50
   c.save()
-  if(!drag){
+  if(!drag||drag.holding){
     const glow=c.createRadialGradient(x,y,0,x,y,radius)
     glow.addColorStop(0,ink+'05');glow.addColorStop(1,ink+'20')
     c.beginPath();c.arc(x,y,radius,0,2*Math.PI)
@@ -461,8 +443,14 @@ function draw(){
     const dx=path[i+1][0]-path[i][0]
     if(dx)label(...at(path[i]),dx<0?'‹':'›','#8096ad',24)
   }
-  const inspected=drag?preview():focus>=0?focus:hover>=0?hover:placed
-  if(inspected>=0&&(s['kind'+inspected]||s['buy'+inspected]))drawRange(inspected)
+  if(drag?.holding){
+    pads.forEach((_,i)=>{
+      if(s['kind'+i]===drag.type+1)drawRange(i)
+    })
+  }else if(!drag||drag.card===undefined||drag.moved){
+    const inspected=drag?preview():focus>=0?focus:hover>=0?hover:placed
+    if(inspected>=0&&(s['kind'+inspected]||s['buy'+inspected]))drawRange(inspected)
+  }
   pads.forEach((p,i)=>{
     const [x,y]=at(p),tier=s['t'+i],k=(s['kind'+i]||(drag?.type??selected)+1)-1
     if(!tier&&!s['buy'+i]){
@@ -473,7 +461,6 @@ function draw(){
       c.lineWidth=2;c.strokeStyle=gold;c.stroke()
       label(x+22,y-13,s['open'+i],gold,12)
     }
-    if(tier&&!matches(i))c.globalAlpha=.28
     if(focus===i||s['linked'+i])dot(x,y,23,'#62f4cd88')
     dot(x,y,19,tier?'#344a5e':hover===i?inks[k]:'#405c75')
     dot(x,y,17,'#152739')
@@ -544,7 +531,11 @@ function track(e){
  if(drag){
    drag.x=e.clientX
    drag.y=e.clientY
-   if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>6)drag.moved=true
+   if(!drag.moved&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>8){
+     clearTimeout(drag.timer)
+     drag.holding=false
+     drag.moved=true
+   }
  }
  hover=pick(e)
  canvas.style.cursor=drag?'grabbing':hover<0?'default':'pointer'
@@ -555,6 +546,15 @@ function beginDrag(e,card){
  if(auto)setAuto(false)
  canvas.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,start:pick(e),type:card??selected,card,x0:e.clientX,y0:e.clientY}
+ // Capture immediately so a drag never waits for the hold timer.
+ if(card!==undefined){
+   const press=drag
+   press.timer=setTimeout(()=>{
+     if(drag!==press||press.moved)return
+     press.holding=true
+     draw()
+   },350)
+ }
  ghost.firstChild.textContent=marks[drag.type]
  track(e)
 }
@@ -564,6 +564,7 @@ canvas.onpointermove=e=>{
 }
 canvas.onpointerleave=()=>{if(!drag){hover=-1;draw()}}
 function clearDrag(){
+ clearTimeout(drag.timer)
  drag=null
  ghost.hidden=true
  canvas.style.cursor=''
@@ -580,9 +581,10 @@ canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 window.addEventListener('blur',cancelDrag)
 canvas.onpointerup=e=>{
  if(drag?.id!==e.pointerId)return
- const i=pick(e),{start,type,card,moved}=drag
+ const i=pick(e),{start,type,card,moved,holding}=drag
  clearDrag()
  if(card!==undefined){
+   if(holding){draw();return}
    if(!s.lost&&!moved&&i<0){selected=card;placed=-1;showMessage='';refresh();return}
    if(!canDrop(i,type)){draw();return}
    selected=type

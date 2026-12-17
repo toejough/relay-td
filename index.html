@@ -42,10 +42,6 @@ main{padding:12px 0}h1{font-size:17px}header nav{gap:5px}small{font-size:10px}b{
 button{padding:10px;font-size:13px}footer{gap:6px}#status{font-size:11px}
 }
 #conditions{font-size:13px;color:#ffd378;line-height:1.4;margin:8px 0}
-#compare{font-size:13px;margin:8px 0}
-#compare summary{color:#9cd5e1}
-#compare label{display:grid;gap:4px}
-#compare .row{margin:8px 0}
 select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6px;padding:7px}
 #readout{font:600 14px/1.7 ui-monospace,monospace;color:#7cf2d2}
 #tools button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -158,11 +154,6 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
-<details hidden id="compare"><summary id="matches">Tower filters</summary>
-<div class="row"><label>Min. range<select id="range"></select></label><label>Min. damage<select id="damage"></select></label>
-<button id="clear">Clear</button></div>
-The ring refills between shots. Filters dim towers below either minimum. Basic and Sniper target the leader. Splash hits everyone in range.</details>
-
 <details id="memory">
 <summary id="memoryTitle">Local memory · Off</summary>
 <p>Learn from your builds and upgrades on this browser. Next run, the opponent can favor different discoveries and the apprentice can imitate your choices. Autoplay and replays never teach them.</p>
@@ -199,5 +190,5 @@ The ring refills between shots. Filters dim towers below either minimum. Basic a
 </dialog>
 
 </main>
-<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=29"></script>
+<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=31"></script>
 </html>

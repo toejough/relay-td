@@ -346,6 +346,8 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 
 **2e readability playtest.** The player found constant reading got in the way of play. Keep the road, roster, build cards and launch control together on a phone. The player found the arrival dots beside Iris sufficient. Keep the road clear until launch and preserve the range preview while placing towers. Keep short labels for active rules, unlocks and warnings. Put explanations, budgets and trial results behind a tap. Show the drag cue only before the first build. When adding a mechanic, first ask what the player can see happen on the board. Test whether players can follow a wave without opening details and still find an explanation when they want one.
 
+**Coverage gesture.** The filter panel was confusing. A stationary card hold reveals every matching tower’s radius and road coverage. Motion takes priority over the hold, including after the ranges appear. Keep tap selection, drag placement and cancellation immediate. Releasing a hold must never buy a tower.
+
 ## Keeping context across sessions
 
 When resuming, identify the next numbered milestone and relevant [parallel tracks](#parallel-research-tracks). When work lands, update both where needed and link the evidence or record the open question. When direction changes, record the decision, its reason, and what evidence would change it. Keep shipped behavior in [DISCOVERY.md](DISCOVERY.md), update this roadmap when priorities change, and keep [README.md](README.md) short. Preserve the distinction between a player request, an agreed principle and a proposed experiment. If code and intent diverge, describe both before deciding which to change.
