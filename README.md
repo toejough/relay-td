@@ -85,19 +85,18 @@ The four integers are marginal HP factor increases for successive blocks of five
 
 ### Train the director
 
-The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. To reproduce the current training set, run the live curve on 32 seeds across all four difficulties. The first ten seeds reuse the smooth pilot conditions.
+The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. Each row includes the model’s coverage, tower investment, cash and estimated walker damage at each wave end. The `holdOdds` series stores compiled Defender probabilities in per mille for future comparisons. To reproduce the training set, run all 64 seeds across all four difficulties.
 
 ```sh
-for seed in {0..9}; do
-  node duel.mjs "$seed" 20
+for seed in {0..63}; do
+  node duel.mjs "$seed" 40
 done > /tmp/director-games.jsonl
-for seed in {10..31}; do
-  node duel.mjs "$seed" 40 >> /tmp/director-games.jsonl
-done
 node train-director.mjs < /tmp/director-games.jsonl
 node compile.mjs
 node director.test.mjs
 node test.mjs
 ```
 
-Training replaces the director weights. Seeds 8–9, 16–19 and 26–31 are held out. The player win targets in [balance.mjs](balance.mjs) affect only the lab's choice of economic schedules.
+Training replaces the director weights. Seeds 8–9, 16–19 and 26–47 are held out. The trainer also fits a comparison model with the original inputs and the same initialization and batches. The report breaks out seeds 32–47, which were absent from the previous experiment. If the archive includes `old` (previous Defender win estimates in per mille), it scores those alongside both fits. The player win targets in [balance.mjs](balance.mjs) affect only the lab's choice of economic schedules.
+
+Add `--ablate` to the training command to measure how much error changes when each new input is left out in turn. The optional comparisons do not change which weights are exported.

@@ -29,7 +29,7 @@ for(const mode of settings.length?settings:model.modes){
  const f=createCell(model)
  f('reset');f(mode)
  let s=f(model.seeds[+seed])
- const lives=[],points=[],policies=[]
+ const lives=[],points=[],policies=[],defense=[],holdOdds=[]
  for(let wave=1;wave<=+limit;wave++){
    if(s.pending)s=f('deal')
    assert(s.formation && !s.pending)
@@ -44,8 +44,10 @@ for(const mode of settings.length?settings:model.modes){
    s=f('launch')
    for(let j=0;j<150&&s.clock&&!s.lost;j++)s=f('step')
    assert(s.lost||s.pending)
+   defense.push([s.roadCoverage,s.investment,s.cash,s.walkerDamage])
+   holdOdds.push(s.winOdds)
    lives.push(s.life)
    if(s.lost)break
  }
- console.log(JSON.stringify({economy,smooth,growth,limit:+limit,iris,echo,seed:+seed,mode,lives,points,policies,lost:s.lost}))
+ console.log(JSON.stringify({economy,smooth,growth,limit:+limit,iris,echo,seed:+seed,mode,lives,points,policies,defense,holdOdds,lost:s.lost}))
 }

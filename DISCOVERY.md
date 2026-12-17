@@ -6,7 +6,7 @@ Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time d
 
 After a wave, open **Director forecast** below the controls. Defender shows the chance of holding the core through wave 20. Attacker shows the chance of breaking it by then. Wave 20 records the outcome. Later waves look five waves ahead, refreshed after each battle. Shopping leaves the previous forecast in place.
 
-Treat this as a self-play experiment. The estimates are especially uncertain for human play and late attacks. They have no effect on the next wave.
+The forecast considers how much road the towers cover, gold invested in standing towers, available gold and potential damage along the route. Damage assumes one unarmored walker with no competition for shots. Treat this as a self-play experiment. The estimates are especially uncertain for human play and late attacks. They have no effect on the next wave.
 
 ## Attacker
 

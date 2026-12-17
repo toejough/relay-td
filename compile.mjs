@@ -60,7 +60,7 @@ const keys=['seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore
  ...discoveries.map((_,j)=>'seen'+j),
  ...Array.from({length:16},(_,j)=>['log'+j,'when'+j]).flat(),
  ...pads.flatMap((_,i)=>['kind','t','cd','fast','crowd','over','preferred',...upgradesByName.map(name=>'offer'+name),'impact','fork','pierce','flak','mint','refund','open','buy','price','linked','sellable','power','fastPower'].map(k=>k+i)),
- 'winOdds','oddsWave','oddsHorizon',
+ 'roadCoverage','investment','walkerDamage','winOdds','oddsWave','oddsHorizon',
  ...slots.flatMap((_,j)=>['h'+j,'shield'+j,'max'+j])]
 const coverage=routes.map(()=>pads.map(()=>towers.map(()=>[])))
 let rows=[]
@@ -709,6 +709,31 @@ const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enabl
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
   policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
   begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
+// Reuse combat's route masks. Count distinct covered positions once,
+// but sum each tower's exposure separately for a single walking target.
+// Damage is a rate estimate before armor, crowding and target competition.
+function defenseSignals(){
+ const invested=[],damage=[],reached=[]
+ const active=routes.map((_,m)=>eq(out.route,m))
+ const tiles=routes.map(path=>path.map(()=>[]))
+ pads.forEach((_,i)=>towers.forEach((tower,k)=>{
+   const owned=eq(out['kind'+i],k+1)
+   tower.cost.forEach((price,j)=>invested.push([and(owned,ge(out['t'+i],j+1)),price]))
+   routes.forEach((_,m)=>{
+     const positions=coverage[m][i][k]
+     if(!positions.length)return
+     const here=and(owned,active[m])
+     for(const pos of positions)tiles[m][pos].push(here)
+     damage.push([gate(out['power'+i],here),positions.length/tower.rate])
+   })
+ }))
+ for(const path of tiles)for(const sources of path)
+   if(sources.length)reached.push([any(...sources),1/path.length])
+ out.roadCoverage=r(0,...reached)
+ out.investment=r(0,...invested)
+ out.walkerDamage=r(0,...damage)
+}
+defenseSignals()
 // Read-only director. Train on completed waves, then hold the estimate
 // through shopping and combat. No choice or budget consumes these rows.
 function director(){
@@ -720,7 +745,8 @@ function director(){
  const late=ge('wave',21)
  const horizon=pick(r(20,n('wave')),r(5),late)
  const features=[[cap('wave',35),20],[out.life,6],['mode',3],
-   [spent,5000],[relative,200],[horizon,19]]
+   [spent,5000],[relative,200],[horizon,19],
+   [out.roadCoverage,1],[out.investment,1000],[out.cash,100],[out.walkerDamage,500]]
  const stride=features.length+1
  if(w.length!==stride*width+width+1)throw Error('Invalid director dimensions')
  const hidden=Array.from({length:width},(_,j)=>r(w[j*stride],
