@@ -869,3 +869,47 @@ console.log('Solo 50,400 HP, independent spacing and minimum HP checks passed')
  assert.equal(gaps.size,5)
  console.log('Wave one offers all 16 headcounts and all five intervals across seeds')
 }
+
+// Echo compares the same three attacks per enabled shopping policy.
+function shopping(mode,fields={}){
+ const f=createCell(model)
+ for(const token of ['reset','assault',mode,'seed0'])f(token)
+ const snap=f.snapshot()
+ for(const [key,value] of Object.entries(fields)){
+   assert.ok(model.keys.includes(key),key)
+   snap.state[model.keys.indexOf(key)]=value
+ }
+ f.restore(snap)
+ const before=f.snapshot(),weights=f.weights(),it=f.plan()
+ let step,n=0
+ while(!(step=it.next()).done){
+   assert.deepEqual(f.weights(),weights)
+   n++
+ }
+ assert.deepEqual(f.snapshot(),before)
+ const {plans,orders,winner,scores}=step.value
+ assert.equal(plans.length,modes.indexOf(mode)+1)
+ assert.equal(n,3*plans.length)
+ assert.equal(winner,scores.indexOf(Math.max(...scores)))
+ assert.deepEqual(orders,plans[winner])
+ for(const token of model.attacks){
+   f.restore(before)
+   f(token)
+   for(const order of orders)assert.equal(f(order).paidOrder,1,order)
+ }
+ return step.value
+}
+const openers=modes.map(mode=>shopping(mode))
+assert.notDeepEqual(openers[0].orders,openers[1].orders)
+function shoppingBoard(cash,hp,rng){
+ const fields={cash,life:6,wave:4,budgetCount:8,count:8,maxHP:hp,budgetHP:hp,rng,seen0:1}
+ for(const i of [9,14])Object.assign(fields,{['kind'+i]:1,['t'+i]:1,['buy'+i]:0,['offerImpact'+i]:1,['price'+i]:60})
+ return fields
+}
+assert.deepEqual(shopping('Extreme',shoppingBoard(60,20,11)).orders,['Impact9'])
+for(const [cash,hp,rng,k] of [[85,50,172,1],[110,80,448,2],[100,65,310,3]]){
+ const board={...shoppingBoard(cash,hp,rng),seen1:1,seen2:1,seen3:1,offerFlak9:1,offerFlak14:1}
+ const {winner,scores}=shopping('Extreme',board)
+ assert.equal(winner,k)
+ assert.ok(scores[k]>Math.max(...scores.slice(0,k))+300)
+}

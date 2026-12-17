@@ -175,7 +175,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 .roleHelp,#lab .roleHelp{font:700 16px system-ui;display:inline-grid;place-items:center;padding:0;width:32px;height:32px;flex:none;border-radius:50%;color:#bdefff}
 #director>.roleHelp{position:absolute;right:6px;top:6px}
 #opponent{display:none;align-items:center;justify-content:space-between;margin:6px 0;gap:6px;font-size:13px;color:#e1ceff}
-.offense #opponent{display:flex}
+.offense #opponent{display:flex;flex-wrap:wrap}
+#echoPlan{margin:0 0 0 auto;font-size:13px}
+#echoPlan summary{padding:6px}
+#planOrders{display:none;width:100%;font-size:12px;color:#d4e6fa}
+#echoPlan[open]~#planOrders{display:block}
 .offense :is(#director,#pilot),.playingTimeline #roles{display:none}
 .offense #banner b{color:#66f4cd}
 .offense canvas{border-color:#9476be}
@@ -192,7 +196,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">GOLD</small><b id="cash"></b></nav></header>
 <nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button></nav>
-<div id="opponent"><strong>Break Echo’s core</strong><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button></div>
+<div id="opponent"><strong>Break Echo’s core</strong><details id="echoPlan"><summary id="planCount"></summary></details><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button><span id="planOrders"></span></div>
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
 
@@ -271,8 +275,8 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <dialog id="rolesHelp" aria-labelledby="helpTitle">
  <div class="row"><h2 id="helpTitle">Who’s playing?</h2><button id="closeRoles">Close</button></div>
  <p><strong>Iris · Attacker</strong><br>When you defend, Iris tests formations against your towers and chooses how to spend the wave budget. When you attack, you make that choice.</p>
- <p><strong>Echo · Defender</strong><br>Builds and upgrades towers. Echo plays against you in Attacker mode and takes over your towers during Autoplay.</p>
+ <p><strong>Echo · Defender</strong><br>When you attack, Echo tests more tower placements and upgrades on higher difficulties. The defense locks before you choose your lineup. Tap the plan count to see what Echo bought. Echo can also defend for you during Autoplay.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=29"></script><script src="cell.js?v=23"></script><script src="view.js?v=40"></script>
+<script src="weights.js?v=30"></script><script src="cell.js?v=24"></script><script src="view.js?v=41"></script>
 </html>

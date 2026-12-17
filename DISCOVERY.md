@@ -4,6 +4,8 @@ Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time d
 
 ## Attacker
 
+From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same gold and faces all three preset attacks in simulation. Tap the plan count to see what Echo bought. Try changing your count or gaps to exploit that defense. Echo has already committed.
+
 Break the core in as few waves as possible. Echo, the neural defender, builds before you pick a formation. Check the towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
 
 The opening wave has 40 points. Easier settings increase subsequent attack allowances faster. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.

@@ -385,6 +385,12 @@ Finish at the first clear or loss. Verify the new recording against its ending s
 
 ### Two playable sides
 
+**Echo on defense in Attacker mode.** Give Echo the same legal purchases from wave one at every difficulty. Scale how many ways it considers spending the gold. Easy uses its usual profile-informed policy. Normal also tries early coverage and upgrades. Hard adds wider coverage and extra builds. Extreme adds reinforcement near the exit and specialist upgrades. Each policy shops until it would launch. Policies can agree, especially when gold is scarce.
+
+Run each order sequence on private copies against all three preset attacks, for 3/6/9/12 trials. The compiled selector rewards surviving the worst attack first, then weighs total core health and the weakest progress score. Earlier policies win ties. The compiler encodes purchase preferences, search width and ranking in weights. The runtime advances copies and restores writable weights before yielding. Commit one sequence across all previews before the player chooses or edits. A custom attack can exploit a blind spot. Never rerun shopping in response to edits.
+
+Check deeper search on matched boards with identical gold and unlocks. Its best score should never decrease as policies are added. That guarantee applies only to the three simulated lineups on that board. Measure actual win rates separately. Preserve Defender Autoplay and recorded defenses as independent comparisons.
+
 The player wanted to start on offense without having to build a defense first. Lead with the roles. Keep **?** available wherever Iris or Echo is named. Use a shared explanation in the Observatory. Each side gets a separate recurrent cell, so switching can preserve both runs. Only human defense orders teach the local profile.
 
 Echo shops against the initial forecast and commits before the human selects an attack. Keep its purchases fixed while the player experiments. The same compiled allocator powers live attacks and recorded alternatives. The attack mode flag changes budget growth in the weights. Difficulty still sets discovery pace. On offense, easier settings also grant more points at a given wave and pressure.

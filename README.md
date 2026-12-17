@@ -4,7 +4,7 @@ Relay is a two-sided tower defense game whose rules run inside a small recurrent
 
 Choose **Defender** or **Attacker** at the top. Switching roles pauses the other board until you return. Tap **?** to meet Iris, the attacker, and Echo, the defender.
 
-**Attacker** — Break Echo’s core in as few waves as possible. Inspect the towers, choose a lineup or **Customize** it, then press **Send**. Choose **Solo · all HP** for a single heavy attacker, or send up to 16 and [set the gaps between them](DISCOVERY.md#custom-attackers). Each wave gives you a new point budget and Echo another chance to build.
+**Attacker** — Break Echo’s core in as few waves as possible. Inspect the towers, choose a lineup or **Customize** it, then press **Send**. Choose **Solo · all HP** for a single heavy attacker, or send up to 16 and [set the gaps between them](DISCOVERY.md#custom-attackers). Each wave gives you a new point budget and Echo another chance to build. Higher difficulties let Echo compare more placements and upgrades before you choose.
 
 **Defender** — Survive Iris’s waves for as long as possible. Drag the Basic tower card onto a **+** to preview its range. Release to build, or release on red to cancel. Hold a card still to see the firing ranges of all towers of that type. Start a wave and watch what gets through. Each tower keeps the upgrades it discovers in combat. Choose how to spend its two slots. Difficulty controls how quickly new mechanics appear.
 

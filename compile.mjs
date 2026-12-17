@@ -733,6 +733,12 @@ function compileDefender(){
    gate(preference[5+pads.length+j*7+k],flag))))
  // Opening sites decay only when the player chooses another opening.
  const opening=pads.map((_,i)=>gate(preference[5+pads.length+context.length*7+i],context[0]))
+ // In the Attacker run, propose complete alternative shopping lists.
+ // All heads share the same purchase masks and the original Echo remains
+ // a candidate at every depth. Alternative scores see only public inputs.
+ const zeroScore=r(0)
+ const near=pads.map(([x,y],i)=>r(0,...pads.flatMap(([a,b],j)=>
+   j!==i&&Math.abs(a-x)+Math.abs(b-y)<=3?[ge('t'+j,1)]:[])))
  function offer(token,legal,score,...bonuses){
    const match=/^([A-Za-z]+)(\d+)$/.exec(token)
    const type=match?Math.min(4,orderNames.indexOf(match[1])):token==='launch'?5:6
@@ -740,7 +746,19 @@ function compileDefender(){
    const personal=match?[[preference[type],9],[preference[5+Number(match[2])],16],[opening[Number(match[2])],20]]:[]
    if(type===4)personal.push([preference[specialtyOffset+upgradesByName.indexOf(match[1])-1],12])
    const echo=r(0,prior,...personal,[conditional[type],type===5?9:4])
+   const i=match?Number(match[2]):0
+   const build=match&&type<3,upgrade=match&&type>=3
+   const front=build?r(0,...routesNow.map((on,m)=>[on,coverage[m][i][type].filter(p=>p<16).length])):zeroScore
+   const rear=build?r(0,...routesNow.map((on,m)=>[on,coverage[m][i][type].filter(p=>p>=routes[m].length-16).length])):zeroScore
+   const support=match?and('seen4',ge(near[i],1)):zeroScore
+   const specialist=match?({Impact:14,Fork:6,Flak:12,Piercing:5}[match[1]]||0):0
+   const early=r(upgrade?70:0,prior,[front,9])
+   const spread=r(build?25:0,prior,build?[near[i],-9]:zeroScore,
+     [support,12],type===2?[rush,30]:zeroScore)
+   const reinforce=r(upgrade?105+specialist:0,prior,[support,32],
+     [rear,9],match?.[1]==='Flak'?['runners',7]:zeroScore)
    candidates.push({action:r(ids[token]),legal,steady:gate(score,legal),echo:gate(echo,legal),
+     early:gate(early,legal),spread:gate(spread,legal),reinforce:gate(reinforce,legal),
      responsive:gate(prior,legal)})
  }
  const armored=eq('event',9),pack=eq('event',13),rush=ge('count',8)
@@ -767,7 +785,7 @@ function compileDefender(){
  })
  // A linear-size tournament. Ties favor the first legal token.
  const decisions={}
- for(const name of ['steady','responsive','echo']){
+ for(const name of ['steady','responsive','echo','early','spread','reinforce']){
    let best=r(0),choice=r(0)
    for(const option of candidates){
      const better=ge(r(0,option[name],n(best)),1)
@@ -781,6 +799,33 @@ function compileDefender(){
  return graph
 }
 const defender=compileDefender()
+
+// Tournament for live Attacker games. Compare the same three threats
+// across plans. Worst surviving life total dominates, then total lives,
+// then transit through the weakest defense. Exact ties keep Echo first.
+function compileShopping(){
+ const saved=rows
+ rows=[]
+ const policies=['echo','early','spread','reinforce']
+ const inputs=policies.map(()=>attacks.map(()=>({life:r(0),projection:r(0)})))
+ const offset=base+rows.length
+ const enabled=policies.map((_,k)=>ge('mode',k))
+ const min=(a,b)=>r(0,a,n(r(0,a,n(b))))
+ const scores=inputs.map((outcomes,k)=>{
+   const lives=outcomes.map(o=>o.life)
+   const worst=outcomes.map(o=>o.projection).reduce(min)
+   return gate(r(1,[lives.reduce(min),6400],...lives.map(i=>[i,300]),worst),enabled[k])
+ })
+ const winner=code(argmax(scores))
+ const graph={policies,enabled,scores,winner,offset,rows:rows.slice(offset-base),
+   trials:inputs.map(group=>group.map(({life,projection},j)=>({
+     action:ids[attacks[j]],read:[[ids.life,life],[ids.projection,projection]]
+   }))),
+   begin:ids.launch,advance:ids.step,running:ids.clock,terminal:ids.lost,limit:150,maxOrders:128}
+ rows=saved
+ return graph
+}
+defender.shopping=compileShopping()
 // A bounded online update circuit. Each accepted human purchase reinforces
 // its class and location. Other preferences decay as new evidence arrives.
 function compileLearning(){

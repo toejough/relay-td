@@ -808,8 +808,7 @@ $('defender').onclick=()=>switchRole(false)
 function newAttack(mode){
  const cell=createCell(model,observeShots)
  cell.loadProfile(personal)
- const echo=createDefender(model,'echo',personal)
- liveAttack={cell,echo}
+ liveAttack={cell}
  paused=false
  focus=placed=hover=-1
  phase=selected=0
@@ -821,19 +820,26 @@ function newAttack(mode){
  cell(modes[mode])
  prepareAttack(cell(model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]))
 }
-function prepareAttack(initial,before){
- const run=liveAttack,{cell,echo}=run
- // Echo commits its ordinary neural shopping orders once. Each lineup
- // starts from that same defense, even if the player edits it repeatedly.
- const base=cell.snapshot(),orders=[]
- let state=initial
- for(let i=0;i<128;i++){
-   const order=echo(state)
-   if(order==='launch')break
-   if(!order||i===127)throw Error('Invalid defense plan')
-   state=cell(order)
-   orders.push(order)
+// The same private search runs synchronously for setup and in stages
+// between waves. Only the chosen orders reach the playable boards.
+function* nextAttack(cell){
+ const initial=yield* cell.stages('deal')
+ const plan=yield* cell.plan()
+ return {initial,plan}
+}
+function prepareAttack(initial,before,plan){
+ const run=liveAttack,{cell}=run
+ if(!plan){
+   const it=cell.plan()
+   let step
+   do{step=it.next()}while(!step.done)
+   plan=step.value
  }
+ const {orders,plans}=plan
+ $('echoPlan').open=false
+ $('planCount').textContent=plans.length+(plans.length===1?' plan':' plans')
+ $('planOrders').textContent=orders.length?orders.map(describeOrder).join('  ·  '):'No purchases'
+ const base=cell.snapshot()
  const options=model.attacks.map(action=>{
    cell.restore(base)
    const v=cell(action)
@@ -876,7 +882,7 @@ function attackInput(t,paint){
  s=cell(t)
  if(s.pending){
    if(!paint)return prepareAttack(cell('deal'),before)
-   planning={before,it:cell.stages('deal')}
+   planning={before,it:nextAttack(cell)}
    document.querySelector('main').inert=true
    return
  }
@@ -924,7 +930,7 @@ function frame(now){
      const {before}=planning
      planning=null
      document.querySelector('main').inert=false
-     if(liveAttack)prepareAttack(result.value,before)
+     if(liveAttack)prepareAttack(result.value.initial,before,result.value.plan)
      else{
        s=result.value
        finishInput('step',before,false)

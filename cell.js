@@ -86,6 +86,53 @@ globalThis.createCell = (model,observe=()=>{})=>{
     }
     return action
   }
+  // Run model-defined policies on private state, then replay each order
+  // sequence against the same branches. Only the compiled selector ranks
+  // outcomes. Restore writable rows before yielding to the browser.
+  infer.plan=function* (){
+    const graph=model.defender.shopping
+    const x=new Float32Array(graph.offset+graph.rows.length)
+    x.set(v.subarray(0,base))
+    evaluateRows(graph.rows,x,graph.offset)
+    const copy=new Float32Array(v.length),plans=[]
+    function restore(){
+      copy.set(v.subarray(0,base))
+      sync(copy)
+    }
+    for(const [k,policy] of graph.policies.entries()){
+      if(!x[graph.enabled[k]])continue
+      const decide=createDefender(model,policy,memory)
+      const orders=[]
+      try{
+        restore()
+        for(;;){
+          const state=Object.fromEntries(keys.map((key,i)=>[key,copy[tokens.length+i]]))
+          const t=tokens.indexOf(decide(state))
+          if(t===graph.begin)break
+          if(t<0||orders.length>=graph.maxOrders)throw Error('Invalid plan')
+          orders.push(t)
+          forward(copy,t)
+        }
+      }finally{sync(v)}
+      plans[k]=orders.map(t=>tokens[t])
+      for(const trial of graph.trials[k]){
+        try{
+          restore()
+          forward(copy,trial.action)
+          for(const t of orders)forward(copy,t)
+          forward(copy,graph.begin)
+          for(let i=0;i<graph.limit&&copy[graph.running]&&!copy[graph.terminal];i++)
+            forward(copy,graph.advance)
+          if(copy[graph.running]&&!copy[graph.terminal])throw Error('Incomplete planning trial')
+          for(const [from,to] of trial.read)x[to]=copy[from]
+        }finally{sync(v)}
+        yield trial.action
+      }
+    }
+    evaluateRows(graph.rows,x,graph.offset)
+    const winner=x[graph.winner]-1
+    return {orders:plans[winner],winner,plans,scores:plans.map((_,i)=>x[graph.scores[i]])}
+  }
   // Read-only probes for the Observatory. Never resolve or commit a search.
   infer.examine=(branches,trace)=>{
     const copy=new Float32Array(v.length)
