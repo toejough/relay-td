@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Shared economy](#competitive-equilibrium-and-player-difficulty) in the headless lab. Find neutral Iris vs Echo terms before adding player assistance. Preserve the wave-one search and test deeper planning against the same starts.
+**Current experiment.** [Victory prediction](#director-victory-prediction) after each wave. Keep it observational. Compare against economy-specific baselines before allowing forecasts to influence resource allocation. The [shared economy](#competitive-equilibrium-and-player-difficulty) remains in the headless lab.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -194,8 +194,8 @@ The existing rules encode designer preferences in weights. Examples include Iris
 | --- | ---: | ---: | ---: |
 | Easy | 90% | 10% | 90% |
 | Normal | 50% | 50% | 50% |
-| Hard | 25% | 75% | 25% |
-| Extreme | 10% | 90% | 10% |
+| Hard | 10% | 90% | 10% |
+| Extreme | 1% | 99% | 1% |
 
 These are population goals across matches. Use wave 20 as the first lab checkpoint. A defender succeeds by surviving it, an attacker by destroying the core by then. The live game remains endless. Never compound these probabilities per stage or force a loss after a winning streak. One symmetric matchup produces complementary outcomes. Only Normal can give both roles their target in the same match. Establish neutral parity first, then measure assistance for each player role separately against matched opponents. Validate with human play before interpreting bot rates as player rates.
 
@@ -362,6 +362,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2e · Playtest | Evaluate wave-one search depth and explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
 | 3a · Attacker and Defender playable | Test role switching, attack pacing and paired lineups, then prototype [Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3a.1 · Active lab | Fit a [shared economy](#competitive-equilibrium-and-player-difficulty) through paired self-play | Compare smooth and stepped growth, reserve unseen seeds, then check role-specific targets against human play |
+| 3a.1b · Forecast in play | Train the director on Iris vs Echo outcomes, withhold entire seeds and compare against role-specific predictions | Improve calibration on unseen opponents, budgets and human runs before coupling it to pressure |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -470,4 +471,22 @@ Hold Hard rules and the Defender curve fixed. With one proposal per rhythm for I
 
 Switching timing changed nine paired outcomes. Four went to Iris and five to Echo. Neither cadence has a demonstrated advantage. Prefer smooth growth for the next experiment to avoid arbitrary jumps. Keep every-wave feedback separate from the baseline.
 
-The neutral fit on seeds 0–5 chose the middle stepped curve. Iris won 10/16 on seeds 6–9. Fitting each role separately to 90/50/25/10 produced only 1/3/2/0 Defender wins and 3/1/2/1 Attacker wins out of four per difficulty on those check seeds. Both readouts use the same Iris-first matches. This small grid overfits. Keep it offline. Next, fit a continuous growth scale across more seeds, swap initiative, and compare independent opponents with assistance off before changing live economics.
+The neutral fit on seeds 0–5 chose the middle stepped curve. Iris won 10/16 on seeds 6–9. Fitting each role separately to the former 90/50/25/10 targets produced only 1/3/2/0 Defender wins and 3/1/2/1 Attacker wins out of four per difficulty on those check seeds. Both readouts use the same Iris-first matches. This small grid overfits. Keep it offline. Next, fit a continuous growth scale across more seeds, swap initiative, and compare independent opponents with assistance off before changing live economics.
+
+### Director victory prediction
+
+**Shipped experiment.** The director estimates whether the core will fall by wave 20. It reports the probability for the chosen side. At wave 20 that result is known. After wave 20 it estimates the outcome over the next five waves, updating after every wave. This rolling horizon has no connection to how often growth or pressure changes. The estimate stays fixed until combat ends again. No budget, planner, reward or outcome reads it.
+
+The offline trainer fits 81 parameters in a ten-unit ReLU network from completed self-play matches. Inputs are wave, surviving lives, difficulty, the completed attack's point budget, points relative to wave and distance to the checkpoint. It sees no future purchases or seeds. The compiler emits a piecewise linear sigmoid and stores the side-specific probability in recurrent state. The browser only formats that output. Wave scaling stops at 35, the last fully observed five-wave window. Later estimates are extrapolations.
+
+**Validation.** 288 matches across 32 seeds, 200 training matches and 88 held out. All variants of each seed stay together. Seeds 28–31 extended late validation after the initial test on 26–27. The fitted weights stayed unchanged. Each eligible completed wave is one observation. Repeated observations within a match are correlated. The table reports mean squared probability error (Brier score, lower is better) against the training frequency for the same group.
+
+| Checkpoint and economy | Test waves | Director | Constant |
+| --- | ---: | ---: | ---: |
+| Wave 20, pooled | 1420 | .121 | .209 |
+| Wave 20, shared | 530 | .198 | .258 |
+| Wave 20, Defender | 758 | .076 | .046 |
+| Wave 20, Attacker | 132 | .068 | .000 |
+| Next five after 20, Defender only | 340 | .084 | .085 |
+
+A pooled improvement can hide worse estimates in the shipped economies. All Attacker-economy test matches ended in a breach. No late Attacker examples were available. The reference opponent commits first as Iris in both economic settings. No human matches trained this model. Before using the forecast to steer difficulty, test richer board observations, initiative and opponent diversity. Evaluate reliability by probability band, economy and wave against fresh opponents. Keep the 90/50/10/1 player targets separate from outcome labels. A target must never be an input telling the predictor what to report.

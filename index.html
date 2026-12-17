@@ -234,6 +234,11 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
+<details id="odds" hidden><summary>Director forecast</summary>
+ <strong id="oddsValue"></strong>
+ <div id="oddsNote"></div>
+ <small>Experimental estimate from computer matches. It has not been calibrated on human play and never changes the wave.</small>
+</details>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 
 <dialog id="lab" aria-labelledby="labTitle"><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button>
@@ -278,5 +283,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
  <p><strong>Echo · Defender</strong><br>When you attack, Echo tests more tower placements and upgrades on higher difficulties. The defense locks before you choose your lineup. Tap the plan count to see what Echo bought. Echo can also defend for you during Autoplay.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=30"></script><script src="cell.js?v=24"></script><script src="view.js?v=41"></script>
+<script src="weights.js?v=31"></script><script src="cell.js?v=24"></script><script src="view.js?v=42"></script>
 </html>

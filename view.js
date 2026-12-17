@@ -318,7 +318,22 @@ function updateBoard(t,before){
 const cardOrder=[branches[0],branches[4],...branches.slice(1,4)]
 const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
+function refreshOdds(){
+ const panel=$('odds')
+ panel.hidden=!!timelineRun||!s.oddsWave
+ if(panel.hidden)return
+ const goal=liveAttack?'break the core':'hold the core'
+ const completed=number()-(s.clock&&!s.lost?1:0)
+ const target='wave '+(completed+s.oddsHorizon)
+ const chance=s.winOdds/10
+ const label=chance>99&&chance<100?'>99':chance>0&&chance<1?'<1':Math.round(chance)
+ $('oddsValue').textContent=s.lost?(liveAttack?'Core destroyed':'Core lost'):
+   s.oddsHorizon?label+'% to '+goal+(liveAttack?' by ':' through ')+target:
+   (liveAttack?'Core still standing after wave 20':'Wave 20 survived')
+ $('oddsNote').textContent='After wave '+completed+(s.oddsWave>35?' · Beyond training range':s.oddsWave>20?' · Experimental':'')
+}
 function refresh(){
+ refreshOdds()
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
  $('levels').hidden=liveAttack?!!(s.wave||s.clock||liveAttack.editing):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
  $('tuning').hidden=!!liveAttack||$('levels').hidden

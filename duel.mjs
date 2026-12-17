@@ -56,5 +56,5 @@ for(const mode of settings.length?settings:model.modes){
    lives.push(s.life)
    if(s.lost)break
  }
- console.log(JSON.stringify({economy,smooth,growth,iris,echo,seed:+seed,mode,lives,points,policies,lost:s.lost}))
+ console.log(JSON.stringify({economy,smooth,growth,limit:+limit,iris,echo,seed:+seed,mode,lives,points,policies,lost:s.lost}))
 }

@@ -83,3 +83,24 @@ node balance.mjs --report < /tmp/relay-matches.jsonl
 ```
 
 The four integers are marginal HP factor increases for successive blocks of five cleared waves. [economy.mjs](economy.mjs) fits an optional per-wave quadratic with the same final and cumulative neutral allowance. The sweep fits stepped schedules on seeds 0–5 and checks them on 6–9. The neutral fit minimizes squared error from 50% across difficulties. The two role fits are independent diagnostics of how much assistance might be needed. Four validation matches per mode are too few to certify a win rate. The browser still uses the shipped economy.
+
+### Train the director
+
+The optional [victory forecast](DESIGN.md#director-victory-prediction) uses [director.json](director.json) inside the compiled game. The trainer accepts one complete duel per line. To reproduce this experiment, start with the 160 matches from the shared economy sweep above and add both shipped budget curves and longer Defender matches.
+
+```sh
+cp /tmp/relay-matches.jsonl /tmp/director-games.jsonl
+for seed in {10..19}; do
+  ECONOMY=defender node duel.mjs "$seed" 20 >> /tmp/director-games.jsonl
+  ECONOMY=attacker node duel.mjs "$seed" 20 >> /tmp/director-games.jsonl
+done
+for seed in {20..31}; do
+  node duel.mjs "$seed" 40 >> /tmp/director-games.jsonl
+done
+node train-director.mjs < /tmp/director-games.jsonl
+node compile.mjs
+node director.test.mjs
+node test.mjs
+```
+
+Training replaces the director weights. Seeds 8–9, 16–19 and 26–31 are held out. The player win targets in [balance.mjs](balance.mjs) affect only the lab's choice of economic schedules.

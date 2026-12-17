@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
 import {schedule} from './economy.mjs'
@@ -60,6 +60,7 @@ const keys=['seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore
  ...discoveries.map((_,j)=>'seen'+j),
  ...Array.from({length:16},(_,j)=>['log'+j,'when'+j]).flat(),
  ...pads.flatMap((_,i)=>['kind','t','cd','fast','crowd','over','preferred',...upgradesByName.map(name=>'offer'+name),'impact','fork','pierce','flak','mint','refund','open','buy','price','linked','sellable','power','fastPower'].map(k=>k+i)),
+ 'winOdds','oddsWave','oddsHorizon',
  ...slots.flatMap((_,j)=>['h'+j,'shield'+j,'max'+j])]
 const coverage=routes.map(()=>pads.map(()=>towers.map(()=>[])))
 let rows=[]
@@ -720,6 +721,40 @@ const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enabl
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
   policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
   begin:ids.launch,advance:ids.step,limit:150,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
+// Read-only director. Train on completed waves, then hold the estimate
+// through shopping and combat. No choice or budget consumes these rows.
+function director(){
+ const {width,w}=JSON.parse(readFileSync(new URL('director.json',import.meta.url),'utf8'))
+ const spent=r(0,...positions.map(j=>gate('budgetHP',ge('budgetCount',j+1))))
+ // Reciprocal of the wave scale, held constant beyond training support.
+ const relative=r(0,[spent,1/5],...Array.from({length:34},(_,j)=>
+   [gate(spent,ge('wave',j+2)),1/(j+6)-1/(j+5)]))
+ const late=ge('wave',21)
+ const horizon=pick(r(20,n('wave')),r(5),late)
+ const features=[[cap('wave',35),20],[out.life,6],['mode',3],
+   [spent,5000],[relative,200],[horizon,19]]
+ const stride=features.length+1
+ if(w.length!==stride*width+width+1)throw Error('Invalid director dimensions')
+ const hidden=Array.from({length:width},(_,j)=>r(w[j*stride],
+   ...features.map(([x,scale],k)=>[x,w[j*stride+1+k]/scale])))
+ // Piecewise linear sigmoid in per mille. Rectify the shifted logit.
+ const z=r(6+w.at(-1),...hidden.map((x,j)=>[x,w[stride*width+j]]))
+ const sigmoid=i=>1000/(1+Math.exp(6-i/4))
+ let previous=0
+ const hinges=[]
+ for(let i=0;i<=48;i++){
+   const slope=i===48?0:4*(sigmoid(i+1)-sigmoid(i))
+   hinges.push([r(-i/4,z),slope-previous])
+   previous=slope
+ }
+ const estimate=r(sigmoid(0),...hinges)
+ const breach=pick(gate(estimate,no(eq('wave',20))),r(1000),out.lost)
+ const update=any(finish,out.lost)
+ out.winOdds=pick('winOdds',pick(r(1000,n(breach)),breach,'invading'),update)
+ out.oddsWave=pick('oddsWave','wave',update)
+ out.oddsHorizon=pick('oddsHorizon',horizon,update)
+}
+director()
 const initial={unitHP0:10,unitHP1:10,unitHP2:10,unitHP3:10,minHP:10,peakHP:10,budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 for(const j of positions){
  initial['delay'+j]=j>0&&j<4?3:0

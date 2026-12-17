@@ -2,6 +2,12 @@
 
 Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
 
+## Director forecast
+
+After a wave, open **Director forecast** below the controls. Defender shows the chance of holding the core through wave 20. Attacker shows the chance of breaking it by then. Wave 20 records the outcome. Later waves look five waves ahead, refreshed after each battle. Shopping leaves the previous forecast in place.
+
+Treat this as a self-play experiment. The estimates are especially uncertain for human play and late attacks. They have no effect on the next wave.
+
 ## Attacker
 
 From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same gold and faces all three preset attacks in simulation. Tap the plan count to see what Echo bought. Try changing your count or gaps to exploit that defense. Echo has already committed.
