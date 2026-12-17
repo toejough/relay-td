@@ -4,9 +4,9 @@ Relay is an endless tower defense game whose rules run inside a small recurrent 
 
 Drag the Basic tower card onto a **+** to preview its range. Release to build, or release on red to cancel. Hold a card still to see the firing ranges of all towers of that type. Start a wave and watch what gets through. Towers earn upgrade options from their combat history. Difficulty controls how quickly new mechanics appear.
 
-Try **Autoplay** to let a second neural network build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Replays leave the live board untouched.
+Try **Autoplay · Echo** to let a neural defender build defenses and launch waves. Tap **Take over** or touch the board to resume control. After a wave, open the [Observatory](DISCOVERY.md#observatory) to compare neural strategies, a scripted shadow or a change to one purchase. Replays leave the live board untouched.
 
-Optional [Local memory](DISCOVERY.md#local-memory) lets an opponent and an apprentice remember your choices across runs on this browser. Start a profile, play a wave, then restart the same seed and let Apprentice try your opening.
+[Iris and Echo share a player model](DISCOVERY.md#local-memory). Echo predicts your next order and Iris tests it against each possible formation. Human choices teach both immediately. Autoplay and replays never train them. Memory is local to this browser and enabled by default for new players. Open **Observatory → Iris & Echo** to see prediction accuracy, fork a profile, turn memory off or forget it.
 
 Meet [Iris, the director](DISCOVERY.md#adaptive-director), after the opening wave. After every clear, Iris tests three formations against your layout and locks one in before you shop. Each formation spends the same wave budget on health, headcount, double-speed runners and arrival timing. Tap Iris to see the trade-offs and how many enemies got through. The dots beside Iris show arrival spacing and mark runners with coral diamonds. After any wave, tap **Observatory** to replay three alternatives. The cards distinguish recorded trials from later what-if simulations.
 

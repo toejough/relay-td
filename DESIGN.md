@@ -21,16 +21,16 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 ## What exists today
 
-Discovery runs a compiled recurrent game network and a separate feed-forward ReLU defender with Steady, Responsive and Apprentice outputs. A small compiled update graph records local preferences when enabled. [board.mjs](board.mjs) defines the three current tower types and movement lanes. [compile.mjs](compile.mjs) encodes gameplay, including a finite upgrade catalog, seeded discoveries, tower histories, performance pressure and planning requests. [cell.js](cell.js) runs inference, writes designated coefficients and evaluates model-requested trials on copies. [view.js](view.js) handles interaction and display.
+Discovery runs a compiled recurrent game network and a separate feed-forward ReLU defender with Steady, Responsive and Echo outputs. A shared player model learns locally from human orders by default. [board.mjs](board.mjs) defines the three current tower types and movement lanes. [compile.mjs](compile.mjs) encodes gameplay, including a finite upgrade catalog, seeded discoveries, tower histories, performance pressure and planning requests. [cell.js](cell.js) runs inference, writes designated coefficients and evaluates model-requested trials on copies. [view.js](view.js) handles interaction and display.
 
-The model estimates familiarity from actions and outcomes. A clean wave alone cannot tell us whether the player understood the threat. After every clear, Iris compares formations, holding the board and single purchases using the last built tower type as a simple strategy proxy. In-run weight changes reset with the match. Seeded tests exist. General opponent evolution, portable match recordings, general component synthesis and autonomous evolution remain open work.
+The model estimates familiarity from actions and outcomes. A clean wave alone cannot tell us whether the player understood the threat. After every clear, Iris compares formations on the unchanged layout, with sampled purchases and, after learning begins, with Echo’s predicted next order. Match-specific combat weights reset with the match. The player model persists. Seeded tests exist. General opponent evolution, portable match recordings, general component synthesis and autonomous evolution remain open work.
 
 ## Target architecture
 
 Four roles guide the experience. A fifth, the neural defender, can play it. Within the simulation, individual towers and enemies could also make local decisions. These can be identifiable circuits within one network. The player model estimates what a human tends to do. A defender produces an actual sequence of legal actions. Keep those responsibilities independently testable.
 
 ```text
- Human decisions --> Player model
+ Human decisions --> Player model ----> Echo ----> Autoplay or private trial
                        /       \
              Enemy generator   Tool generator
                        \       /
@@ -68,7 +68,7 @@ Start with one quiet observer. At a planning decision, record the defender's pro
 | Continuation | Freeze the player's estimated preferences before a new threat appears. Keep buying in that style while respecting legal moves. Until imitation works, label a fixed policy as a proxy. |
 | Adaptive | Give the same policy access to the new visible evidence. Keep its actions, resources and computation budget matched to the baseline. |
 | Specialist | Try thrift, concentrated fire, distributed coverage or experimental synergies to explore other viable responses. |
-| Apprentice | With opt-in local history, learn a player's style and test whether it predicts choices on unseen runs. Keep this lineage separate from the opponent. |
+| Echo | Predict a human order from shared local history. Compare accuracy with Responsive on the same observations, then test transfer on unseen runs. |
 
 **First comparison.** Save the state before shopping, including the committed threat, offers, resources, clock, random streams and writable weights. Replay the human and the continuation policy through the same wave. Give both the same information and opportunities to act. Record lives lost, leaks, spending and remaining resources. Keep the threat and external random events matched even when action counts differ. Separate longer experiments in which the opponent is allowed to respond.
 
@@ -85,7 +85,7 @@ For example, from six lives, a human finishing with four while continuation lose
 | Human / shadow | The human controls the live board. Optional defenders run privately. |
 | Autoplay / takeover | A neural defender plays. Human input takes priority at a recorded decision boundary. Hand control back without resetting the world. |
 | Spectator / fork | Watch attacker, defender and director interact. Pause, step, rewind via replay, branch and compare. Later try taking the attacker's side within its original budget. |
-| Apprentice | Play against or alongside a local strategic descendant trained on your decisions. |
+| Echo | Play against or alongside a local strategic descendant trained on your decisions. |
 
 Use the same simulation and recording format for headless runs and interactive play. Keep independent lineages for attackers seeking weaknesses, defenders seeking robust strategies and directors seeking understandable challenges. Preserve diverse strategies and revealing failures alongside winners. Later add geographers and technology generators. Save the paired competitors, director, seed, generation, ancestry and model versions so a friend can replay or fork the encounter.
 
@@ -222,9 +222,15 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 ### Player model and adaptive director
 
-Start with an observation record before inferring preferences. For each decision, preserve the visible forecast, unlocked and affordable tools, valid sites, cash, time available, previous strategy, chosen action or wait, and outcome. Track exposure and response latency. A player who never had a realistic opportunity to relocate supplies little evidence about willingness to relocate. Validate predictions against later choices. Keep uncertainty visible and inferred preferences separate from demonstrated effectiveness.
+**One memory, two uses.** The player wanted Autoplay to benefit from the same observations that help Iris adapt. Echo acts on a predicted order. Iris tests that prediction against alternatives before committing a wave. Keep technical controls in the Observatory. Default to one history across difficulties on this device. Preserve opt-out, reset, forks and earlier profiles.
 
-In 2d, connect these estimates to the [director experiment](#a-testable-director-experiment). Compare pairs of threats and opportunity sets against continuing and responsive policies. Inspect whether multiple affordable responses work. Commit before shopping. Retain a safe fallback and log why candidates were rejected. Begin with measurements in replay before allowing the director to change future offers.
+**Implemented.** The update circuit reinforces action and site preferences and decays competing evidence. Opening sites update separately. Ten visible features cover an empty board, gold, low lives, runners, Armor, Pack, high count and the three formation identities. Each feature has seven action preferences for three tower classes, two upgrade choices, repair and launch. These bounded weights adjust Responsive’s legal action scores. The [learning rules and controls](DISCOVERY.md#local-memory) describe what persists. The model predicts choices, without assigning the player a personality or a skill rating.
+
+**Observation boundary.** Score exact planning orders against a fresh Responsive control before updating on the human order. Forced launches carry no evidence. Invalid orders, sales, Echo, replay and private trials cannot train the live profile. Record lesson positions in the in-memory tape. Reconstruct the original privately in order. Forked defenders start from the wave’s initial memory and never see later human lessons.
+
+**Director boundary.** On a private board for each candidate, Echo sees the legal offers and forecast and chooses one move. Launch after that move and measure survival. A bounded rating bonus favors pressure the predicted response survives, or full containment under gentle settings. Preserve the original safety test, legal budget, fallback and commit before shopping. The full shopping simulation remains a separate Observatory comparison. One prediction is a limited proxy for what a person will actually do.
+
+**Next research.** Can a small local network predict human moves better than a strong fresh policy on later runs? Measure exact action and site accuracy by opportunity, difficulty, session and sample size. Separate cheap forced choices from meaningful decisions. Compare shared and difficulty-specific histories, full shopping rollouts and a frozen control. Explore bend and overlap preferences, saving and risk, adaptation latency, reliance on specific synergies and changes of strategy. Learn representations from play before claiming those properties are understood. A person who had no viable relocation opportunity gives little evidence about willingness to relocate. Future lab work can fork earlier Echo versions and practice against them privately. Keep simulated training separate from observed human history.
 
 Vary one difficulty dimension at a time on matched encounters. Hold tower behavior fixed.
 
@@ -308,7 +314,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 1.5d · Benchmark | Test packed weights, batched worlds, integer arithmetic and WebAssembly SIMD against the JavaScript reference | Compare artifact size, peak memory, mobile frame delays and trials per second on the first shadow workload. Require exact replay parity and verified numeric bounds before adopting integer kernels |
 | 2a · Scripted baseline | Record choices and opportunities, fork a continuation shadow and inspect the first divergence in the Observatory | Reproduce the original exactly. Change one purchase on the fork. Confirm the live match is identical with the observer enabled or disabled |
 | 2b · Implemented | Construct a neural defender, add matched shadows and human takeover | The same policy can propose, play and relinquish control. Replay a handoff without a duplicated action. Compare adaptation on held-out seeds |
-| 2c · Next experiment | Add optional persistent opponents and experiment with apprentice defenders | Snapshot starting weights, reset or fork independently, and compare learned lineages against fresh controls |
+| 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
 | 3a · Next experiment | Make one lab match playable as Architect, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Watch, pause, inspect, take over and save a fork. Replay both branches with the same engine used for live play |
@@ -324,7 +330,9 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 
 **2b evidence.** In the initial [comparison](compare.mjs), both neural policies survived 32 waves on seeds 19 and 43 in all four modes. Responsive ended Hard seed 19 with four lives. Every other run ended with six. On the same 32 planning snapshots from that Responsive run the policies chose different order sequences 14 times. Only wave 4 differed in lives. Responsive spent 60 gold and kept four lives. Steady spent 100 and kept six. This diagnostic uses a selected failure case. It gives no evidence yet that responsiveness reliably improves survival. Keep a separate untouched seed set for future tuning.
 
-**2c evidence.** A scripted test reinforces Basic at C3 three times. On Hard seed 0 the fresh and learned opponents agree on the first two discoveries. The third changes from Splash to Armor. The apprentice chooses C3 on a fresh board. This establishes that the biases affect behavior and can be reset. It does not show generalization, better challenge or human enjoyment. Compare exact predictions against Steady on later human purchases. In 2d distinguish forced choices from preference and evaluate difficulty separately from imitation.
+**2c shared prediction evidence.** On Hard seed 3 after Basic at A1, three synthetic observations at C3 led to Rush, while three at A6 led to Regular from the same planning state. Both profiles used the same tower type and discovery biases. Replaying the predicted order reproduced the trial score. A separate controlled fixture changes only the formation and predicts Basic for Spaced and Splash for Rush after paired examples. These are regression tests. Human prediction quality and fairness remain open.
+
+**2c earlier evidence.** A scripted test reinforces Basic at C3 three times. On Hard seed 0 the fresh and learned opponents agree on the first two discoveries. The third changes from Splash to Armor. The apprentice chooses C3 on a fresh board. This establishes that the biases affect behavior and can be reset. It does not show generalization, better challenge or human enjoyment. Compare exact predictions against Steady on later human purchases. In 2d distinguish forced choices from preference and evaluate difficulty separately from imitation.
 
 **2d evidence before every-wave planning.** [The director comparison](compare.mjs) ran Hard through wave 12 on seeds 19 and 43. The first scoring rule chose Rush on all 14 decisions. A bounded preference for variety changed that to eight Rush and six Regular. All 14 had at least two surviving purchase paths. Gentler pressure produced 13 Spaced and one Rush. Guided sites alone preserved the default formation counts. Extra practice reduced the number of decisions to six. Responsive minus Steady summed to zero lives on the matched default boards, with unequal spending in eight cases. These are tuning examples. Survival can saturate, and several sites can represent the same strategy. Test on new seeds and ask players whether a real choice was visible before making claims about adaptation or fairness.
 

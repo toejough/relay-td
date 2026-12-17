@@ -139,8 +139,6 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
   <div id="evidence"></div><p id="trialNote"></p>
   <p>Each HP costs 1 point. Double speed costs 3 extra per runner. A 2-tick gap costs 1 extra per enemy.</p>
   <p id="trackRecord"></p>
-  <div id="traitBars"></div>
-  <p id="memoryLink"></p>
  </details>
 </section>
 <details id="rules" hidden>
@@ -154,19 +152,19 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
-<details id="memory">
-<summary id="memoryTitle">Local memory · Off</summary>
-<p>Learn from your builds and upgrades on this browser. Next run, the opponent can favor different discoveries and the apprentice can imitate your choices. Autoplay and replays never teach them.</p>
-<div class="row"><select id="slot" aria-label="Memory profile"><option value="">Off · Fresh</option><option>A</option><option>B</option></select><button id="rematch">Restart same seed</button></div>
-<aside id="stats"></aside><p id="profileStats"></p>
-<div class="row"><button id="forkMemory">Fork</button><button id="eraseMemory">Forget</button></div>
-<p id="memoryNotice" role="status"></p>
-<label>Autoplay <select id="pilotType"><option value="responsive">Responsive</option><option value="apprentice">Apprentice</option></select></label>
-</details>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
 
 <dialog id="lab" aria-labelledby="labTitle">
   <div class="row"><h2 id="labTitle">Observatory</h2><select id="historyWave" aria-label="Recorded wave"></select><button id="closeLab">Close</button></div>
+<details id="memory">
+<summary id="memoryTitle">Iris &amp; Echo</summary>
+<p>Echo learns your orders on this device. Iris tests Echo’s next move. Autoplay and replays never teach them.</p>
+<div class="row"><select id="slot" aria-label="Memory profile"><option value="">Off · Fresh</option><option>A</option><option>B</option></select><button id="rematch">Apply &amp; restart</button></div>
+<p id="accuracy"></p><p id="profileStats"></p><div id="traitBars"></div>
+<div class="row"><button id="forkMemory">Fork</button><button id="eraseMemory">Forget</button></div>
+<p id="memoryNotice" role="status"></p>
+<aside id="stats"></aside>
+</details>
   <p id="labInfo"></p>
   <div id="labBody" hidden>
     <section id="futurePanel" hidden>
@@ -190,5 +188,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </dialog>
 
 </main>
-<script src="weights.js?v=22"></script><script src="cell.js?v=18"></script><script src="view.js?v=31"></script>
+<script src="weights.js?v=23"></script><script src="cell.js?v=19"></script><script src="view.js?v=32"></script>
 </html>

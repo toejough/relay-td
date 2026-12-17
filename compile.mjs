@@ -28,13 +28,13 @@ const branches=[
 const seeds=Array.from({length:64},(_,i)=>'seed'+i)
 const formations=['Spaced','Regular','Rush']
 const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
-const tests=Array.from({length:29},(_,i)=>'trial'+i)
+const tests=Array.from({length:32},(_,i)=>'trial'+i)
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
   ...pads.flatMap((_,i)=>[...towers.map(t=>t.name+i),'sell'+i,'A'+i,'B'+i])]
-const keys=['previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
+const keys=['paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
- ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k]),
+ ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k,'echoAction'+k,'echoScore'+k,'prediction'+k]),
  'mode','wave','units','thousands','millions','clock','rng','life','cash','lost','warn','interval','event','pending','notice','known','logWave','route','pressure','wounds','practice','familiar','pace','maxHP','count','bonusHP','runners','speedCost','gapCost','sealed','score','moves','limit','ready','intent','signal','forecast',
  ...tests.map((_,j)=>'result'+j),
  ...discoveries.map((_,j)=>'seen'+j),
@@ -122,8 +122,11 @@ const dealt=and(idle,'deal','pending')
 // The final response tries a different affordable chassis when possible.
 const planning=and('forecast','pending')
 const commit=and(dealt,planning)
-const experiments=tests.slice(14)
-const variant=formations.map((_,i)=>any(...experiments.slice(i*5,i*5+5)))
+const experiments=tests.slice(14,29)
+const echoTrials=tests.slice(29)
+const echoProbe=any(...echoTrials)
+const hasHistory=r(0) // Profile readiness, written by the update circuit.
+const variant=formations.map((_,i)=>any(echoTrials[i],...experiments.slice(i*5,i*5+5)))
 const experiment=any(...variant)
 const response=Array.from({length:5},(_,j)=>any(...variant.map((_,i)=>experiments[i*5+j])))
 const afford=towers.map((t,k)=>and(money(t.cost[0]),k?seen(k+1):one))
@@ -139,7 +142,7 @@ const responses=sites.map((site,j)=>and(response[j+1],enabled[j]))
 const places=sites.map((site,j)=>gate(site,responses[j]))
 const destination=r(0,...places)
 const chassis=r(0,...types.map((kind,j)=>gate(kind,responses[j])))
-const placedTypes=[]
+const placedTypes=[],purchases=[]
 const sampleEnable=experiments.map((_,j)=>and(planning,j%5?enabled[j%5-1]:one))
 const profiles=formations.map((_,k)=>{
  const [hold,prior,a,b,other]=experiments.slice(k*5,k*5+5).map((_,j)=>'result'+(14+k*5+j))
@@ -167,14 +170,21 @@ const profiles=formations.map((_,k)=>{
  // Reward a breach of one or two lives against this exact layout.
  const deficit=r(0,['life',1000],n(hold))
  const pressureFit=and(no(mild),survives,ge(r(1,['life',1000],n(hold)),1),no(ge(deficit,2000)))
- const value=gate(r(1,margin,[pressureFit,6],[preferred,4],[novelty,5],[gate(heldLives,mild),24],
+ // Echo tests one anticipated order. Its result only ranks candidates
+ // that already passed the independent safety and purchase checks.
+ const echo='result'+(29+k)
+ const echoLives=r(0,...Array.from({length:6},(_,j)=>ge(echo,1001+j*1000)))
+ const loss=r(0,'life',n(echoLives))
+ const close=and(ge(echo,1),ge(loss,1),no(ge(loss,3)))
+ const echoFit=and(ge(hasHistory,1),pick(close,eq(loss,0),mild))
+ const value=gate(r(1,margin,[echoFit,5],[pressureFit,6],[preferred,4],[novelty,5],[gate(heldLives,mild),24],
    k===1?hard:zero),safe)
  return {preferB,safe,value,paths}
 })
 const noSafe=no(any(...profiles.map(p=>p.safe)))
 const winning=argmax(profiles.map(p=>p.value))
 const choice=code(winning) // All zero ties fall back to the slowest formation.
-const second=any(...profiles.map((p,k)=>and(winning[k],p.preferB)))
+const second=any(...profiles.map((p,k)=>and(pick(winning[k],echoTrials[k],echoProbe),p.preferB)))
 const selected=pool.map((_,k)=>pick(offers[2*k],offers[2*k+1],
  pick(ge(r(0,'result'+(2*k+1),n('result'+(2*k))),1),k===1?second:zero,planning)))
 tests.forEach((_,j)=>out['result'+j]=zero)
@@ -246,6 +256,7 @@ pads.forEach(([a,b],i)=>{
    }
  })
  const buy=any(...built),up=any(...upgrades)
+ purchases.push(buy,up)
  actions.push(buy,up,sell)
  const resetIfSold=x=>gate(x,no(sell))
  out[tier]=resetIfSold(r(0,tier,buy,up))
@@ -337,6 +348,7 @@ for(const key of ['units','thousands','millions']){
  out[key]=r(0,value,[carry,-1000])
 }
 const income=r(0,...kills)
+out.paidOrder=any(repair,...purchases)
 out.cash=cap(r(0,'cash',...costs,...earn,[income,7],[gate(income,event(13)),7],[finish,12]),3000)
 out.life=r(0,'life',repair,...battleLoss.map(n))
 out.lost=eq(out.life,0)
@@ -384,6 +396,9 @@ profiles.forEach((p,k)=>{
  memo('rating'+k,p.value)
  memo('paths'+k,p.paths)
  memo('hp'+k,plans[k].maxHP)
+ memo('echoScore'+k,'result'+(29+k))
+ memo('echoAction'+k,'prediction'+k)
+ out['prediction'+k]=zero
 })
 experiments.forEach((_,j)=>memo('trialScore'+j,'result'+(14+j)))
 sites.forEach((site,j)=>memo('response'+j,gate(r(0,site,[types[j],100]),enabled[j])))
@@ -470,7 +485,7 @@ pads.forEach(([a,b],i)=>{
  const key=k=>k+i
  const group=i%6
  const lifetime=r(1,[normal,2])
- const grant=and(dealt,out.limit,eq(selected[group],i+1),any(no(extreme),group<3?one:zero))
+ const grant=and(any(dealt,echoProbe),out.limit,eq(selected[group],i+1),any(no(extreme),group<3?one:zero))
  const aged=r(0,key('open'),n(clear))
  out[key('open')]=pick(aged,lifetime,grant)
  out[key('buy')]=and(out.ready,eq(out[key('t')],0),any(no(out.limit),ge(out[key('open')],1)))
@@ -488,24 +503,40 @@ const trialEnable=and('pending',guided,'limit',no(directing))
 const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enable:tests.slice(0,14).map((_,j)=>j<12?trialEnable:zero),
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.score,results:tests.slice(0,14).map((_,j)=>ids['result'+j])},
  {action:ids.deal,branches:experiments.map(t=>ids[t]),enable:sampleEnable,
-  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])}]
+  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:experiments.map((_,j)=>ids['result'+(14+j)])},
+ {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
+  policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
+  begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
 const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 // Compile a second feed-forward graph using the same state addresses.
 // Only public board information enters the graph. No seed, future rules,
 // planning scores, other players' actions or private trial outcomes.
+// Shared feature order for the predictor and the online update circuit.
+// Only signals available at the time of a human decision are eligible.
+function playerContext(){
+ return [no(any(...pads.map((_,i)=>'t'+i))),ge('cash',100),no(ge('life',3)),ge('runners',1),
+   eq('event',9),eq('event',13),ge('count',9),...formations.map((_,k)=>eq('formation',k+1))]
+}
 function compileDefender(){
  const gameRows=rows
  rows=[]
  const routesNow=routes.map((_,i)=>eq('route',i))
  const candidates=[]
- const preference=Array.from({length:5+pads.length},()=>r(0))
+ const context=playerContext()
+ const preference=Array.from({length:5+pads.length*2+context.length*7},()=>r(0))
+ const conditional=Array.from({length:7},(_,k)=>r(0,...context.map((flag,j)=>
+   gate(preference[5+pads.length+j*7+k],flag))))
+ // Opening sites decay only when the player chooses another opening.
+ const opening=pads.map((_,i)=>gate(preference[5+pads.length+context.length*7+i],context[0]))
  function offer(token,legal,score,...bonuses){
    const match=/^(Basic|Sniper|Splash|A|B)(\d+)$/.exec(token)
-   const type=match&&[...towers.map(t=>t.name),'A','B'].indexOf(match[1])
-   const imitate=match? r(0,score,[preference[type],9],[preference[5+Number(match[2])],16]):score
-   candidates.push({action:r(ids[token]),steady:gate(score,legal),apprentice:gate(imitate,legal),
-     responsive:gate(r(0,score,...bonuses),legal)})
+   const type=match?[...towers.map(t=>t.name),'A','B'].indexOf(match[1]):token==='launch'?5:6
+   const prior=r(0,score,...bonuses)
+   const personal=match?[[preference[type],9],[preference[5+Number(match[2])],16],[opening[Number(match[2])],20]]:[]
+   const echo=r(0,prior,...personal,[conditional[type],type===5?9:4])
+   candidates.push({action:r(ids[token]),legal,steady:gate(score,legal),echo:gate(echo,legal),
+     responsive:gate(prior,legal)})
  }
  const armored=eq('event',9),pack=eq('event',13),rush=ge('count',8)
  const planning=and('ready',eq('clock',0),no('lost'))
@@ -529,7 +560,7 @@ function compileDefender(){
  })
  // A linear-size tournament. Ties favor the first legal token.
  const decisions={}
- for(const name of ['steady','responsive','apprentice']){
+ for(const name of ['steady','responsive','echo']){
    let best=r(0),choice=r(0)
    for(const option of candidates){
      const better=ge(r(0,option[name],n(best)),1)
@@ -538,7 +569,7 @@ function compileDefender(){
    }
    decisions[name]=choice
  }
- const graph={rows,decisions,bias:preference.map(x=>x-base)}
+ const graph={rows,decisions,choice:any(...candidates.slice(1).map(c=>c.legal)),bias:preference.map(x=>x-base)}
  rows=gameRows
  return graph
 }
@@ -559,12 +590,18 @@ function compileLearning(){
    bias.push(prior-base)
    return cap(r(0,prior,[signal,gain+1],n(enabled)),6)
  }
+ const classes=[...types,'launch','repair']
+ const observed=any(...classes)
+ const context=playerContext()
  const outputs=[
    ...types.slice(0,3).map(signal=>learn(signal,build,2)),
    ...types.map(signal=>learn(signal,update,2)),
-   ...sites.map(signal=>learn(signal,update,4))
+   ...sites.map(signal=>learn(signal,update,4)),
+   ...context.flatMap(flag=>classes.map(signal=>learn(and(flag,signal),and(flag,observed),2))),
+   ...sites.map(site=>learn(and(context[0],site),and(context[0],update),3)),
+   learn(observed,observed,1)
  ]
- const graph={rows,bias,outputs,limit:6,opponent:counterBias.map(x=>x-base)}
+ const graph={rows,bias,outputs,limit:6,trained:hasHistory-base,opponent:counterBias.map(x=>x-base)}
  rows=gameRows
  return graph
 }

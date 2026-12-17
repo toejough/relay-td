@@ -17,13 +17,14 @@ function checkProfile(model,values){
 function writeBias(bank,rows,values,offset=0){
   rows.forEach((i,j)=>{bank[i]=[values[offset+j]]})
 }
-globalThis.learnProfile=(model,values,action)=>{
+globalThis.learnProfile=(model,values,action,state)=>{
   checkProfile(model,values)
   const {tokens,keys,learning}=model
   const bank=learning.rows.slice(),base=tokens.length+keys.length
   const x=new Float32Array(base+bank.length)
   const index=tokens.indexOf(action)
   if(index<0)throw Error('Unknown observation')
+  if(state)keys.forEach((key,i)=>{x[tokens.length+i]=state[key]})
   x[index]=1
   writeBias(bank,learning.bias,values)
   evaluateRows(bank,x,base)
@@ -39,11 +40,13 @@ globalThis.createDefender=(model,policy='responsive',values=blankProfile(model))
   if(!Number.isInteger(index))throw Error('Unknown policy')
   const base=tokens.length+keys.length
   const x=new Float32Array(base+defender.rows.length)
-  return state=>{
+  function decide(state){
     for(let i=0;i<keys.length;i++)x[tokens.length+i]=state[keys[i]]
     evaluateRows(bank,x,base)
+    decide.hasChoice=!!x[defender.choice]
     return x[index]?tokens[x[index]]:null
   }
+  return decide
 }
 
 // Sparse recurrent inference. Each instance owns its writable rows.
@@ -67,12 +70,21 @@ globalThis.createCell = (model,observe=()=>{})=>{
     copy.set(v.subarray(0,base))
     sync(copy)
     forward(copy,branch)
+    let action=search.begin
+    if(search.policy){
+      const policy=createDefender(model,search.policy,memory)
+      const order=policy(Object.fromEntries(keys.map((key,i)=>[key,copy[tokens.length+i]])))
+      action=tokens.indexOf(order)
+      if(action<0)throw Error('Missing trial decision')
+      if(action!==search.begin)forward(copy,action)
+    }
     forward(copy,search.begin)
     const observeTrial=trace?.(branch,copy)
     for(let n=0;n<search.limit&&copy[search.running];n++){
       forward(copy,search.advance)
       observeTrial?.(copy)
     }
+    return action
   }
   // Read-only probes for the Observatory. Never resolve or commit a search.
   infer.examine=(branches,trace)=>{
@@ -103,7 +115,8 @@ globalThis.createCell = (model,observe=()=>{})=>{
       const copy=new Float32Array(v.length)
       for(const [j,branch] of search.branches.entries()){
         if(!probe[search.enable[j]])continue
-        rollout(copy,search,branch,trace)
+        const action=rollout(copy,search,branch,trace)
+        if(search.actions)v[search.actions[j]]=action
         v[search.results[j]]=copy[search.value]
         infer.trials.push({branch,score:copy[search.value]})
         sync(v)
@@ -130,6 +143,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
     checkProfile(model,values)
     memory=values.slice()
     writeBias(bank,model.learning.opponent,memory)
+    bank[model.learning.trained]=[memory.at(-1)]
   }
   infer.weights=()=>writes.map(({row,column})=>bank[row][column])
   // Only recurrent state crosses an inference boundary. Writable coefficients
@@ -161,7 +175,7 @@ globalThis.createReplay=(model,live)=>{
   function transfer(controller){
     if(current)current.transfers.push({at:current.inputs.length,controller})
   }
-  function record(token,before,after,controller='human',futures){
+  function record(token,before,after,controller='human',futures,lesson=false){
     if(token==='reset'){
       records.length=0
       current=previous=seed=null
@@ -173,6 +187,7 @@ globalThis.createReplay=(model,live)=>{
       current={start:live.snapshot(),inputs:[],previous,seed,transfers:[{at:0,controller}]}
       return
     }
+    if(lesson)(current.lessons??=[]).push(current.inputs.length)
     current.inputs.push(token)
     if(placement(token)&&after.cash<before.cash)previous=token
     if(token==='step'&&(after.lost||!after.clock)){
@@ -208,10 +223,11 @@ globalThis.createReplay=(model,live)=>{
     let tick=0,spent=0
     const proxy=edit==='shadow'
     const proposed=proxy&&continuation(state,tape.previous)
-    function apply(action){
+    function apply(action,lesson=false){
       const before=state
       if(action){
         state=cell(action)
+        if(lesson)cell.loadProfile(learnProfile(model,cell.snapshot().memory,action,before))
         if(state.pending)state=cell('deal')
       }
       if(action==='step')tick++
@@ -232,9 +248,9 @@ globalThis.createReplay=(model,live)=>{
         if(state.lost||(tick&&!state.clock))break
         if(input==='step'||input==='launch'){
           if(proxy&&i===0&&proposed)apply(proposed)
-          apply(input)
+          apply(input,!edit&&tape.lessons?.includes(i))
         }else if(proxy)apply(i===0?proposed:null)
-        else apply(edit?.index===i?edit.action:input)
+        else apply(edit?.index===i?edit.action:input,!edit&&tape.lessons?.includes(i))
       }
     }
     // A changed defense may need additional pulses to finish the same wave.

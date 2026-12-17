@@ -15,10 +15,11 @@ const predict=createCell(model,v=>{
  if(token==='step')beams=shots.filter(([,,j])=>v[j])
 })
 const archive=createReplay(model,predict)
-let decide=createDefender(model)
+let decide
+const baseline=createDefender(model,'responsive')
 const memoryKey='relay:profiles:v1'
-const emptySlot=()=>({weights:blankProfile(model),orders:0})
-let profiles={A:emptySlot(),B:emptySlot()},active='',runSeed,frozen
+const emptySlot=()=>({weights:blankProfile(model),orders:0,scored:0,hits:0,control:0})
+let profiles={A:emptySlot(),B:emptySlot()},active='A',runSeed,personal
 function notifyMemory(message){$('memoryNotice').textContent=message}
 function saveProfiles(){
  try{
@@ -30,42 +31,53 @@ try{
  if(stored){
    for(const key of ['A','B']){
      const saved=stored.profiles[key]
+     // Preserve the original discovery, action and site biases.
+     if(saved.weights.length===38){
+       const migrated=blankProfile(model)
+       saved.weights.forEach((v,i)=>{migrated[i]=v})
+       migrated[migrated.length-1]=Number(saved.orders>0)
+       saved.weights=migrated
+     }
      checkProfile(model,saved.weights)
+     for(const metric of ['scored','hits','control']){
+       saved[metric]??=0
+       if(!Number.isSafeInteger(saved[metric])||saved[metric]<0)throw Error()
+     }
      if(!Number.isSafeInteger(saved.orders)||saved.orders<0)throw Error()
    }
    profiles={A:stored.profiles.A,B:stored.profiles.B}
-   if(['A','B'].includes(stored.active))active=stored.active
+   active=['A','B'].includes(stored.active)?stored.active:''
  }
 }catch{notifyMemory('Local memory unavailable or invalid. Starting fresh.')}
 function renderMemory(){
  const key=$('slot').value,slot=profiles[key]
- $('memoryTitle').textContent='Local memory · '+(active?'Profile '+active:'Off')
- $('profileStats').textContent=slot?
-   slot.orders+' human orders · Opponent weights '+slot.weights.slice(0,3).join(' / ')+
-   ' (Armor, Menders, Phase) · '+slot.weights.slice(3).filter(Boolean).length+' active apprentice weights':
-   'Fresh runs use the original model and save no new observations.'
+ $('memoryTitle').textContent=active?'Iris & Echo · '+profiles[active].orders+' observations':'Iris & Echo · Memory off'
+ $('profileStats').textContent=slot?'Profile '+key+' · Discovery preferences':'Fresh defender. No orders saved.'
+ $('traitBars').innerHTML=slot?['Armor','Menders','Phase'].map((name,i)=>
+   '<span>'+name+'</span><meter min="0" max="6" value="'+slot.weights[i]+'"></meter><span>'+slot.weights[i]+'/6</span>').join(''):''
+ $('accuracy').textContent=slot?.scored?'Next move · Echo '+slot.hits+'/'+slot.scored+' correct · Fresh '+slot.control+'/'+slot.scored+' correct. Scored before learning.':''
  $('forkMemory').hidden=$('eraseMemory').hidden=!slot
  $('forkMemory').textContent='Fork '+key+' to '+(key==='A'?'B':'A')
  $('eraseMemory').textContent='Forget '+key
- $('pilotType').disabled= !active||auto
 }
 $('slot').value=active
 $('slot').onchange=()=>{
  renderMemory()
- notifyMemory('Restart same seed to use this selection. Current run unchanged.')
+ notifyMemory('Apply to restart with this selection.')
 }
 $('rematch').onclick=()=>{
  if((s.wave||s.cash!==100)&&!confirm('Restart on the same seed? Current play and replays will be cleared.'))return
  active=$('slot').value
  notifyMemory('')
  saveProfiles()
+ $('lab').close()
  restart(runSeed)
 }
 $('forkMemory').onclick=()=>{
  const key=$('slot').value,target=key==='A'?'B':'A'
  if(target===active){notifyMemory('Switch away from the destination profile before replacing it.');return}
  if(profiles[target].orders&&!confirm('Replace profile '+target+' with a copy of '+key+'?'))return
- profiles[target]={orders:profiles[key].orders,weights:profiles[key].weights.slice()}
+ profiles[target]={...profiles[key],weights:profiles[key].weights.slice()}
  notifyMemory('Copied to '+target+'. Select it and restart to play the fork.')
  saveProfiles()
 }
@@ -76,24 +88,26 @@ $('eraseMemory').onclick=()=>{
  notifyMemory('')
  if(key===active){
    active=''
+   $('lab').close()
    restart(runSeed)
  }
  saveProfiles()
  renderMemory()
 }
-function selectPilot(){
- decide=createDefender(model,$('pilotType').value,frozen)
+function useMemory(){
+ personal=active?profiles[active].weights:blankProfile(model)
+ predict.loadProfile(personal)
+ decide=createDefender(model,'echo',personal)
 }
-$('pilotType').onchange=selectPilot
 let auto=false,nextOrder=0
 function setAuto(value){
- if(auto!==value)archive.transfer(value?$('pilotType').value:'human')
+ if(auto!==value)archive.transfer(value?'echo':'human')
  auto=value
  renderMemory()
  nextOrder=performance.now()+750
- $('auto').textContent=auto?'Take over':'Autoplay'
+ $('auto').textContent=auto?'Take over':'Autoplay · Echo'
  $('auto').setAttribute('aria-pressed',String(auto))
- $('pilotStatus').textContent=auto?'Tap board to take over':''
+ $('pilotStatus').textContent=auto?'Echo':''
 }
 $('auto').onclick=()=>setAuto(!auto)
 const number=()=>s.millions*1e6+s.thousands*1e3+s.units
@@ -208,9 +222,7 @@ function showDirector(completed,count){
  }).join('')
  $('trialNote').textContent='Lives lost with no purchases · '+count+' trials including builds.'
  $('trackRecord').textContent='This run · '+model.formations.map((name,i)=>name+' '+decisions[i]).join(' · ')
- $('traitBars').innerHTML=active?['Armor','Menders','Phase'].map((name,i)=>
-   '<span>'+name+'</span><meter min="0" max="6" value="'+frozen[i]+'"></meter><span>'+frozen[i]+'/6</span>').join(''):''
- $('memoryLink').textContent=active?'Profile '+active+' · Starting discovery biases. Your new purchases affect the next run.':'Local memory is off. Iris starts fresh each run.'
+
 }
 
 let trialCount=0
@@ -233,14 +245,28 @@ function send(t,byPilot=false,paint=false){
  finishInput(t,before,byPilot)
 }
 function finishInput(t,before,byPilot){
- if(active&&!byPilot&&before&&s.cash<before.cash&&/^(Basic|Sniper|Splash|A|B)\d+$/.test(t)){
+ // Only accepted human orders become lessons. Score before writing.
+ const paid=s.paidOrder
+ const launched=t==='launch'&&before&&!before.clock&&s.clock
+ let lesson=false
+ if(active&&!byPilot&&before&&(paid||launched)){
    const slot=profiles[active]
-   slot.weights=learnProfile(model,slot.weights,t)
-   slot.orders++
-   saveProfiles()
-   renderMemory()
+   const guess=decide(before)
+   lesson=!!paid||decide.hasChoice
+   if(lesson){
+     if(!before.clock&&decide.hasChoice){
+       slot.scored++
+       slot.hits+=Number(guess===t)
+       slot.control+=Number(baseline(before)===t)
+     }
+     slot.weights=learnProfile(model,personal,t,before)
+     slot.orders++
+     useMemory()
+     saveProfiles()
+     renderMemory()
+   }
  }
- const completed=archive.record(t,before,s,auto?$('pilotType').value:'human',s.formation?movies:null)
+ const completed=archive.record(t,before,s,auto?'echo':'human',s.formation?movies:null,lesson)
  if(t==='reset'){decisions.fill(0);movies=[];trialCount=0}
  if(completed)trialCount=predict.trials.length
  if(completed||t==='reset')$('rules').open=false
@@ -249,12 +275,12 @@ function finishInput(t,before,byPilot){
  if(s.lost&&auto)setAuto(false)
  if(completed&&auto){
    nextOrder=performance.now()+2200
-   $('pilotStatus').textContent='Wave complete · Shopping soon'
+   $('pilotStatus').textContent='Echo · Planning'
  }
  const available=archive.records.length&&(!s.clock||s.lost)
- $('observe').disabled=!available
+ $('observe').disabled=!!s.clock&&!s.lost
  $('observe').textContent=available?'▷ Observatory':'Observatory'
- $('observe').title=available?'Replay and compare wave '+number():'Finish a wave to replay'
+ $('observe').title=available?'Replay and compare wave '+number():'Iris and Echo memory'
  if(t==='reset'||t==='launch')placed=-1
  else if(before&&t!=='step'){
    const built=pads.findIndex((_,i)=>!before['t'+i]&&s['t'+i])
@@ -603,10 +629,7 @@ canvas.onpointerup=e=>{
 }
 function restart(seed){
  runSeed=typeof seed==='string'?seed:model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]
- frozen=active?profiles[active].weights.slice():blankProfile(model)
- predict.loadProfile(frozen)
- if(!active)$('pilotType').value='responsive'
- selectPilot()
+ useMemory()
  $('slot').value=active
  setAuto(false)
  cancelDrag()
@@ -648,8 +671,8 @@ function frame(now){
      last=now
      send(action,true)
      nextOrder=now+850
-     $('pilotStatus').textContent=action==='launch'?'Neural defender · Watching the wave':
-       'Neural defender · '+caption
+     $('pilotStatus').textContent=action==='launch'?'Echo · Watching':
+       'Echo · '+caption
    }else setAuto(false)
  }
  if(!paused&&s.clock&&!s.lost&&!document.hidden){
@@ -725,7 +748,7 @@ function setupObservatory(){
    const frame=human[i]||other[i]
    $('position').textContent='Tick '+frame.tick+' · '+i+'/'+timeline.max
  }
- const labels={...Object.fromEntries(model.formations.map((name,k)=>['trial'+k,name])),apprentice:'Apprentice',shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
+ const labels={...Object.fromEntries(model.formations.map((name,k)=>['trial'+k,name])),echo:'Echo',shadow:'Shadow',responsive:'Responsive',steady:'Steady'}
  function compareReplay(){
    stop()
    const shadow=!!labels[policy.value]
@@ -757,10 +780,10 @@ function setupObservatory(){
    $('diverge').disabled=difference<0
    $('assumption').textContent=trial>=0?
      'Your recorded wave vs '+model.formations[trial]+' with your starting towers and no new purchases.':
-     policy.value==='apprentice'?
-     'Uses this run’s starting preferences for sites, towers and upgrades. Compare with Steady for the same policy without memory.':
+     policy.value==='echo'?
+     'Echo uses memory from the start of this wave. Responsive is the fresh baseline.':
      policy.value==='responsive'?
-     'Autoplay policy · Adjusts priorities using visible wave conditions and available upgrades.':
+     'Fresh defender · Adjusts priorities using visible wave conditions and available upgrades.':
      policy.value==='steady'?'Same moves, fixed priorities. Neural defenders shop before launch only.':shadow?
      'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or gold it holds the board.':
      'Only this order changes. Later orders are retried at the same tick and may become invalid.'
@@ -841,12 +864,16 @@ function setupObservatory(){
      const outcomes=model.formations.map((_,k)=>lives(v['trialScore'+(k*5+j+1)]))
      rows.push([false,tower.name+' '+cellName(i)+(v['buy'+i]?'':' *'),...outcomes])
    }
+   const prediction=v.echoAction0?'<p>Echo’s predicted order and lives left</p>'+
+     table(['Formation','Order','Lives'],model.formations.map((name,k)=>[
+       v.formation===k+1,name,describeOrder(model.tokens[v['echoAction'+k]],v),lives(v['echoScore'+k])
+     ])):''
    const note=v.fallback?'No candidate passed the safety check. Spaced was the fallback.':
      'Selected '+model.formations[v.formation-1]+' before shopping. Higher ratings favor viable responses and the chosen pressure.'
    $('trialBody').innerHTML='<p>'+note+'</p>'+table(head,matrix)+
      '<p>Hold shows lives left without spending. Paths counts surviving purchase options, counting competing sites once. Zero rating means rejected.</p>'+
-     (rows.length?table(['Purchase',...model.formations],rows)+'<p>Lives left after one purchase. * Alternative site withheld on the committed board. These samples do not guarantee survival.</p>':
-     '<p>No sampled purchase was affordable and available.</p>')
+     (rows.length?table(['Purchase',...model.formations],rows)+'<p>Lives left after one order. * Alternative site withheld on the committed board. These samples do not guarantee survival.</p>':
+     '<p>No sampled purchase was affordable and available.</p>')+prediction
  }
  let recorded
  function loadWave(){
@@ -857,25 +884,27 @@ function setupObservatory(){
    $('labInfo').textContent=modes[first.mode]+' · '+pointsFor(first)+' pts · '+first.count+' enemies · '+hpRange(first)+' HP · Start '+first.life+' lives / '+first.cash+'g'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
-   if(active)policy.add(new Option('Neural · Apprentice','apprentice'))
+   policy.add(new Option('Echo · Your player model','echo'))
    showFutures(first)
    inspectDirector(first)
    $('choices').replaceChildren()
-   if(active){
-     const trained=createDefender(model,'apprentice',tape.start.memory)
-     const fresh=createDefender(model,'steady')
-     let count=0,hits=0,control=0,owner
-     tape.inputs.forEach((token,i)=>{
-       for(const transfer of tape.transfers)if(transfer.at===i)owner=transfer.controller
-       const v=recorded[i].state
-       if(owner!=='human'||v.clock||!options(v).includes(token))return
-       count++
-       if(trained(v)===token)hits++
-       if(fresh(v)===token)control++
-     })
-     const summary=document.createElement('p')
-     summary.textContent=count?'Exact planning purchases predicted · Apprentice '+hits+'/'+count+' · Fresh '+control+'/'+count:'No human planning purchases to score.'
-     $('choices').append(summary)
+   let weights=tape.start.memory
+   const comparisons=[]
+   for(const i of tape.lessons||[]){
+     const v=recorded[i].state,t=tape.inputs[i]
+     const echo=createDefender(model,'echo',weights)
+     const guess=echo(v)
+     if(!v.clock&&echo.hasChoice){
+       const actual=describeOrder(t,v)
+       comparisons.push(actual+' · Echo '+(guess===t?'✓':describeOrder(guess,v))+
+         ' · Fresh '+(baseline(v)===t?'✓':describeOrder(baseline(v),v)))
+     }
+     weights=learnProfile(model,weights,t,v)
+   }
+   for(const text of comparisons){
+     const line=document.createElement('p')
+     line.textContent=text
+     $('choices').append(line)
    }
    const note=document.createElement('p')
    note.textContent=tape.previous?'Previous build · '+describeOrder(tape.previous,first):'No earlier build in this run.'
@@ -909,8 +938,11 @@ function setupObservatory(){
      const read=k=>v[model.keys.indexOf(k)]
      history.add(new Option('Wave '+(1+read('millions')*1e6+read('thousands')*1e3+read('units'))+(r.futures?' · Iris trials':''),i))
    })
+   history.hidden=!archive.records.length
+   $('labInfo').hidden=history.hidden
+   $('memory').open=history.hidden
    lab.showModal()
-   loadWave()
+   if(!history.hidden)loadWave()
    lab.scrollTop=0
  }
  $('historyWave').onchange=loadWave

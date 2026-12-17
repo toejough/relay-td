@@ -4,21 +4,21 @@ Open index.html. Choose a pace, then drag the Basic card to a plus to preview ra
 
 ## Neural autoplay
 
-Press **Autoplay** to give control to Responsive. It shops between waves and launches them. Tap **Take over**, interact with the board or start a purchase yourself to regain control. A wave in progress keeps running. Pause still stops the clock. Re-enable autoplay whenever you like. Opening the Observatory between waves returns control to you.
+Press **Autoplay · Echo** to hand over between-wave shopping and launching. Press **Take over**, interact with the board or make a purchase to resume control. Opening the Observatory returns control too. Replay an Echo wave against Responsive to compare the learned policy with its starting point.
 
-The defender is a separate hand-programmed ReLU graph. Responsive and Steady choose among building, upgrading, repairing and launching. Steady prioritizes coverage and upgrade opportunities. Responsive adds bonuses for visible conditions including armor, enemy counts and low lives. Both use the same resources and legal actions as the human. They do not sell or shop during combat. Neither uses profile data. The optional Apprentice output uses the preferences described below.
+The defender is a compiled ReLU network. Steady prioritizes coverage and upgrades. Responsive also reacts to visible conditions such as armor, enemy count and low lives. Echo starts with Responsive and adds personal preferences. All three can build, upgrade, repair and launch. They cannot sell or shop during combat.
 
 ## Local memory
 
-Memory starts off. Open **Local memory**, select **A** and press **Restart same seed** to opt in. Selection takes effect at restart. Reset starts another seed with the active profile. Both restart actions clear the live board and replay history.
+New browsers start with profile A shared across difficulties. Existing A and B preferences and an explicit Off selection carry forward. Reset keeps the active profile. Open **Observatory → Iris & Echo** before the first wave or between waves.
 
-1. Make a few manual purchases. The panel shows the profile being prepared for your next run. The current match uses frozen starting weights.
-2. Restart the same seed. Choose **Apprentice** as the autoplay policy or compare it privately in the Observatory. Its control is Steady, which uses the same scoring without imitation weights. Under Decisions and opportunities, compare how often each predicted your exact tower or upgrade and site before launch.
-3. **Fork A to B** makes an independent copy of both sets of weights. Switch to B and restart to train it separately. Select **Off · Fresh** and restart to compare with no memory. **Forget** clears the selected profile and restarts if it is active.
+- **Next move** compares Echo and fresh Responsive against the same human choices. Each gets one guess before learning. A correct purchase needs the exact action and site. Voluntary launches count. Forced launches and combat purchases are excluded from accuracy.
+- **Apply & restart** switches profiles or selects **Off · Fresh** on the same seed. **Fork** copies a profile including scores. **Forget** deletes the selected profile’s learning and scores. Forgetting the active profile also clears this game and turns memory off.
+- **Decisions and opportunities** shows each scored choice for the selected wave. **Director · Compare formations** shows Echo’s predicted first order and remaining lives for each trial after learning begins. The separate Echo replay plays the whole shopping phase.
 
-The compiler emits a small learning circuit. Accepted human builds and upgrades reinforce the chosen action class and site and decay alternatives. Builds also reinforce three separate opponent biases. Basic favors Armor, Sniper favors Menders and Splash favors Phase when eligible. Each coefficient is capped at six. The director still enforces discovery slots and prerequisites. No attack damage, health, money or tower stats carry over. These are experimental associations. Even a forced Basic purchase counts, so treat them as recent behavior, not a reliable estimate of intent.
+Only accepted human purchases, upgrades, repairs and voluntary launches update the profile. Combat purchases contribute preferences. Rejected actions, selling, forced launches, Autoplay and private trials do not. Each update is available for the next decision. Profiles store 139 integer coefficients bounded from zero to six plus aggregate counts. These cover recent tower and site preferences, opening placement, context-dependent actions, a learning indicator and three discovery biases. Basic favors Armor, Sniper favors Menders and Splash favors Phase when eligible. No stats, resources or tower damage carry over.
 
-Only the selected slot, two order counts and 38 bounded coefficients per profile are saved in browser storage. No input log is uploaded or saved across reloads. Public and tailnet sites use separate storage. Autoplay, invalid orders, repairs, sales and replays never train profiles. If storage is unavailable, changes last only for this page session.
+Memory stays in this browser’s local storage. Public and tailnet origins have separate profiles. No input history is uploaded or saved across reloads. With storage unavailable, changes last until reload.
 
 ## Observatory
 
@@ -30,7 +30,7 @@ The continuation shadow is a scripted comparison. It tries one purchase near the
 
 Select a purchase instead to skip or replace it. The fork retries later orders at the same input positions, so a later purchase may be blocked. Both sides begin with identical resources. Check final spending before interpreting the difference in lives. A single wave tests a decision and cannot establish player skill.
 
-History stays in memory for the last eight completed waves. Reset or reload clears it. A recording contains the starting and ending recurrent state (including random state and the sources of all writable coefficients), model hash, schema, frozen profile, seed, previous build and ordered inputs. Clock pulses preserve timing within the simulation. The replay engine reconstructs automatic planning calls and checks the original final state before comparison. Replays run on demand in private cells. No result feeds into live difficulty.
+History stays in memory for the last eight completed waves. Reset or reload clears it. A recording contains the starting and ending recurrent state (including random state and the sources of all writable coefficients), model hash, schema, starting profile, human update positions, seed, previous build and ordered inputs. Clock pulses preserve timing within the simulation. The original replay reconstructs each weight update from the preceding board in isolation. Alternatives use the starting profile throughout. The replay engine reconstructs automatic planning calls and checks the original final state before comparison. Replays run on demand in private cells. No result feeds into live difficulty.
 
 ## How it runs
 
@@ -55,7 +55,7 @@ After **any** completed wave, tap **Observatory**. The three cards show arrival 
 
 Open **Settings** before the first build. Change pressure, site assistance and discovery cadence separately. Gentle pressure prioritizes keeping more lives without another purchase, with a preference for Spaced in close decisions. Guided sites favor useful positions when sites rotate. The default uses guidance on Easy and Normal and a seeded draw on Hard and Extreme. Easy always keeps its sites. An extra practice wave lengthens the interval by one wave except in Extreme, which keeps its mid-wave warning. The settings persist through resets on this page.
 
-The model tests up to 15 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression, difficulty and recent performance set one point budget before Iris runs any trials. The panel shows how it changed since the last wave. Tap **Iris** to see how the alternatives spend exactly that amount.
+The model tests up to 18 copies of the board after each clear, even during extra practice. Discovery timing is independent. Wave progression, difficulty and recent performance set one point budget before Iris runs any trials. The panel shows how it changed since the last wave. Tap **Iris** to see how the alternatives spend exactly that amount.
 
 | Formation | Gap | Count vs Regular | Double-speed slots after Runners unlock |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ The baseline count caps at 14, allowing up to 16 attackers. The baseline HP fact
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
 
-A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, a formation earns six extra rating points if it takes one or two lives from the unchanged layout while leaving the core intact. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Trials do not search combinations, upgrades or mid-wave purchases.
+A candidate passes if the unchanged board survives or at least two sampled purchases survive. Outside Easy, gentle pressure and the last life, a formation earns six extra rating points if it takes one or two lives from the unchanged layout while leaving the core intact. Ratings also favor alternative responses, a gain from changing placement, the pressure setting and some variety. A life dominates the score, with shorter enemy travel breaking ties. If every formation fails the check, the model commits Spaced. This fallback can still lose. Once the profile has observations, Iris also runs one Echo trial per formation. Echo gets that candidate’s visible roster and legal sites, predicts one order and then the trial launches. A survivable loss of one or two earns five rating points. On Easy, gentle pressure or the last life, preserving all lives earns the bonus instead. This bonus cannot qualify a rejected candidate. Echo can predict an upgrade, repair or immediate launch. Trials never search purchase combinations or mid-wave purchases.
 
 The forecast shows the committed formation and timing before shopping. Inspect **Observatory → Director · Compare formations** after a directed wave. Hold and purchase rows show projected remaining lives. Paths counts viable sampled purchases, counting competing sites once. A withheld site is marked with an asterisk. The table omits travel penalties, so identical life totals can have different ratings.
 

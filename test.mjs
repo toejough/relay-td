@@ -295,8 +295,8 @@ for(const [site,choice] of [[12,2],[14,1]]){
  assert.deepEqual(learnProfile(model,learned,'step'),learned)
  assert.throws(()=>createCell(model).loadProfile(learned.map(()=>7)),/Invalid/)
  const start=createCell(model)('reset')
- assert.equal(createDefender(model,'apprentice',learned)(start),'Basic12')
- assert.equal(createDefender(model,'apprentice',fresh)(start),createDefender(model,'steady')(start))
+ assert.equal(createDefender(model,'echo',learned)(start),'Basic12')
+ assert.equal(createDefender(model,'echo',fresh)(start),createDefender(model,'responsive')(start))
  assert.equal(createDefender(model,'responsive',learned)(start),createDefender(model)(start))
  function trace(values){
    const f=createCell(model),archive=createReplay(model,f)
@@ -325,7 +325,7 @@ for(const [site,choice] of [[12,2],[14,1]]){
  assert.deepEqual(trace(fresh),[1,2,4])
  assert.deepEqual(trace(learned),[1,2,9])
  assert.deepEqual(trace(blankProfile(model)),[1,2,4])
- console.log('Fresh and learned discoveries, apprentice imitation and snapshot isolation passed')
+ console.log('Fresh and learned discoveries, Echo imitation and snapshot isolation passed')
 }
 
 // Measure the actual entrants, including uneven HP splits, runner unlocks
@@ -459,3 +459,79 @@ for(const mode of [0,1,2,3]){
  assert.equal(v.known,0)
 }
 console.log('Director counterfactual parity, eligibility, fallback, controls and commitment passed')
+
+// Same planning snapshot, same discovery biases, only the remembered site
+// differs. Re-run the committed prediction manually to verify trial parity.
+{
+ const game=createCell(model)
+ const opening=game('reset')
+ for(const t of ['Hard','seed3','Basic0','launch'])game(t)
+ let v
+ do{v=game('step')}while(v.clock)
+ const saved=game.snapshot()
+ for(const [site,expected] of [[12,3],[25,2]]){
+   let memory=blankProfile(model)
+   for(let i=0;i<3;i++)memory=learnProfile(model,memory,'Basic'+site,opening)
+   game.restore(saved)
+   game.loadProfile(memory)
+   const s=game('deal')
+   assert.equal(s.formation,expected)
+   assert.ok(game.trials.length>=15)
+   for(let i=0;i<3;i++)assert.equal(model.tokens[s['echoAction'+i]],'Basic'+site)
+   const action=createDefender(model,'echo',memory)(s)
+   assert.equal(action,'Basic'+site)
+   assert.equal(game(action).paidOrder,1)
+   assert.equal(game(action).paidOrder,0)
+   let end=game('launch')
+   while(end.clock&&!end.lost)end=game('step')
+   assert.equal(end.projection,s['echoScore'+(expected-1)])
+   assert.deepEqual(game.snapshot().memory,memory)
+ }
+ console.log('Same Hard board, remembered C3 selects Rush, A6 selects Regular. Echo trial parity passed')
+}
+
+// A replay reproduces human updates in input order. Private Echo orders
+// cannot teach the real profile or use lessons from later in the wave.
+{
+ const f=createCell(model),archive=createReplay(model,f)
+ let state,weights=blankProfile(model)
+ function issue(t,lesson=false){
+   const before=state
+   state=f(t)
+   if(lesson){
+     assert.equal(state.paidOrder,1)
+     weights=learnProfile(model,weights,t,before)
+     f.loadProfile(weights)
+   }
+   if(state.pending)state=f('deal')
+   archive.record(t,before,state,'human',null,lesson)
+ }
+ issue('reset');issue('Normal');issue('seed0')
+ issue('Basic12',true);issue('launch');issue('Basic7',true)
+ while(state.clock&&!state.lost)issue('step')
+ const tape=archive.records[0],end=f.snapshot()
+ assert.deepEqual(tape.lessons,[0,2])
+ assert.deepEqual(archive.replay(tape).at(-1).state,state)
+ assert.equal(archive.replay(tape,'echo')[1].action,'Basic9')
+ assert.equal(createDefender(model,'echo',weights)(createCell(model)('reset')),'Basic12')
+ assert.deepEqual(f.snapshot(),end)
+ console.log('Human lesson replay, persistent opening and private Echo isolation passed')
+}
+
+// Control every input except the forecast. Matching the last action
+// alone cannot reproduce these two different predictions.
+{
+ const board={...createCell(model)('reset'),wave:5,t1:1,kind1:1,buy1:0,seen2:1,seen3:1,cash:100}
+ const spaced={...board,formation:1},rush={...board,formation:3}
+ const fresh=createDefender(model,'responsive')
+ assert.equal(fresh(spaced),fresh(rush))
+ let weights=learnProfile(model,blankProfile(model),'Basic9',spaced)
+ weights=learnProfile(model,weights,'Splash9',rush)
+ const echo=createDefender(model,'echo',weights)
+ assert.equal(echo(spaced),'Basic9')
+ assert.equal(echo(rush),'Splash9')
+ assert.notEqual(echo({...rush,buy9:0}),'Splash9')
+ assert.equal(echo({...rush,cash:0}),'launch')
+ assert.equal(echo.hasChoice,false)
+ console.log('Context-dependent prediction and legal action masking passed')
+}
