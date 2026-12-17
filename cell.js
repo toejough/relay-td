@@ -241,7 +241,7 @@ globalThis.createReplay=(model,live)=>{
       get state(){return state},
       send(action){
         if(branch.end)throw Error('Timeline finished')
-        if(['reset','deal',...model.modes,...model.controls,...model.seeds].includes(action))
+        if(['reset','deal',...model.attacks,...model.modes,...model.controls,...model.seeds].includes(action))
           throw Error('Cannot change timeline setup')
         state=advance(cell,state,action,false)
         branch.inputs.push(action)
@@ -249,6 +249,33 @@ globalThis.createReplay=(model,live)=>{
           branch.end=cell.snapshot()
           return branch
         }
+      }
+    }
+  }
+
+  // Reissue the recorded defense at the same input boundaries. A longer
+  // attack runs on without extra orders, a shorter one ends immediately.
+  function attack(tape,k,observe){
+    if(!Number.isInteger(k)||!model.attacks[k])throw RangeError('Unknown formation')
+    const cell=createCell(model)
+    cell.restore(tape.start)
+    cell(model.attacks[k])
+    let cursor=tape.inputs.indexOf('launch')
+    if(cursor<0)throw Error('Missing launch')
+    const player=fork({...tape,start:cell.snapshot(),lessons:[]},cursor,observe)
+    return {
+      get state(){return player.state},
+      send(action){
+        if(action==='launch'&&cursor===tape.inputs.indexOf('launch')){
+          cursor++
+          return player.send(action)
+        }
+        if(action!=='step'||!player.state.clock)throw Error('Recorded defense only')
+        while(cursor<tape.inputs.length&&tape.inputs[cursor]!=='step')
+          player.send(tape.inputs[cursor++])
+        cursor++
+        const result=player.send('step')
+        if(result)return {...result,attack:k,transfers:tape.transfers.filter(t=>t.at<result.inputs.length)}
       }
     }
   }
@@ -293,5 +320,5 @@ globalThis.createReplay=(model,live)=>{
       throw Error('Replay failed to match recorded state')
     return frames
   }
-  return {record,records,replay,transfer,fork}
+  return {record,records,replay,transfer,fork,attack}
 }

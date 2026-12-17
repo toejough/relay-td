@@ -436,6 +436,14 @@ for(const mode of [0,1,2,3]){
  const saved=f.snapshot(),s=f('deal')
  assert.ok(s.formation>=1&&s.formation<=3)
  assert.equal(s.cash,130)
+ const iris=createCell(model)
+ iris.restore(f.snapshot())
+ for(const action of [...model.attacks,...model.attacks]){
+   const v=iris(action)
+   assert.equal(v.count*v.maxHP+v.bonusHP+v.speedCost+v.gapCost,8*38)
+   assert.equal(v.maxHP,s['hp'+model.attacks.indexOf(action)])
+   assert.equal(v.t12,s.t12)
+ }
  assert.equal(s.maxHP,s['hp'+(s.formation-1)])
  assert.equal(s.count*s.maxHP+s.bonusHP+s.speedCost+s.gapCost,8*38)
  assert.equal(f.trials.length,s.response2?15:12)
@@ -569,6 +577,24 @@ console.log('Director counterfactual parity, eligibility, fallback, controls and
    if(at===4)assert.deepEqual(result.end,end)
    else assert.notDeepEqual(result.end,end)
    assert.throws(()=>player.send('step'))
+ }
+ for(const k of [0,1,2]){
+   const attacker=archive.attack(tape,k)
+   const v=attacker.state
+   assert.equal(v.formation,k+1)
+   assert.equal(v.count*v.maxHP+v.bonusHP+v.speedCost+v.gapCost,40)
+   assert.equal(v.t12,1)
+   assert.throws(()=>attacker.send('Basic7'))
+   attacker.send('launch')
+   let result
+   while(!result)result=attacker.send('step')
+   assert.deepEqual(result.inputs.slice(0,4),['Basic12','launch','Basic7','step'])
+   assert.deepEqual(archive.replay(result).at(-1).state,attacker.state)
+   assert.ok(attacker.state.furthest>0)
+   if(k===1){
+     assert.equal(attacker.state.life,state.life)
+     assert.equal(attacker.state.furthest,state.furthest)
+   }
  }
  assert.deepEqual(archive.records,[tape])
  assert.equal(createDefender(model,'echo',weights)(createCell(model)('reset')),'Basic12')

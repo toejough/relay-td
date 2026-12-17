@@ -31,9 +31,10 @@ const seeds=Array.from({length:64},(_,i)=>'seed'+i)
 const formations=['Spaced','Regular','Rush']
 const controls=['gentle','guidedSites','randomSites','standardSites','practiceWave']
 const tests=Array.from({length:32},(_,i)=>'trial'+i)
+const attacks=formations.map(name=>'attack'+name)
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i])]
-const keys=['paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks]
+const keys=['furthest','budgetCount','budgetHP','paidOrder','previousFormation','lastType','formation','fallback','projection','gentleMode','assistance','slower',
  ...Array.from({length:15},(_,j)=>'trialScore'+j),
  ...Array.from({length:4},(_,j)=>'response'+j),
  ...formations.flatMap((_,k)=>['rating'+k,'paths'+k,'hp'+k,'echoAction'+k,'echoScore'+k,'prediction'+k]),
@@ -363,6 +364,14 @@ const wounds=r(0,'wounds',...battleLoss)
 out.wounds=gate(wounds,no(finish))
 const distance=cap(r(0,'pace',...progress),1600)
 out.pace=gate(distance,no(finish))
+// Track the leading occupied road cell, including the last one before
+// a kill. Keep it through the next deal for the lab's paired comparison.
+let furthest='furthest'
+for(const [i,{pos}] of slots.entries()){
+ const ahead=r(pos+1,n(furthest))
+ furthest=r(0,furthest,gate(ahead,present[i]))
+}
+out.furthest=gate(furthest,no(start))
 const clean=and(eq(wounds,0),no(ge(r(0,distance,['count',-18]),1)))
 const pressure=cap(r(0,'pressure',clean,[wounds,-2]),10)
 out.pressure=pick('pressure',pressure,clear)
@@ -375,10 +384,17 @@ const ramp=r(0,[late,5],[gate(late,no(easy)),4],[gate(late,hard),3])
 const budget=cap(r(8,slope,[pressure,2],ramp),3600)
 // Before deal, count and maxHP hold the common budget factors. Never
 // gate the product (up to 50,400) through the 8,192-unit state mux.
-const points=r(0,...Array.from({length:16},(_,j)=>gate('maxHP',ge('count',j+1))))
+// Private Iris orders reuse the original factors, including the HP
+// already spent on speed and spacing. A second pick cannot compound them.
+out.budgetCount=pick('budgetCount','count',commit)
+out.budgetHP=pick('budgetHP','maxHP',commit)
+const attack=and(idle,no('pending'),any(...attacks))
+const baseCount=pick('count','budgetCount',attack)
+const baseHP=pick('maxHP','budgetHP',attack)
+const points=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
 const runnerReady=any(seen(1),and(extreme,eq('intent',2)))
 const plans=spacing.map((gap,k)=>{
- const size=cap(r([-2,0,2][k],'count'),16)
+ const size=cap(r([-2,0,2][k],baseCount),16)
  const runners=gate(r(0,...spawnAt.flatMap((_,j)=>runnerSlot(k,j)?[ge(size,j+1)]:[])),runnerReady)
  const speedCost=r(0,[runners,3])
  const gapCost=gap===2?size:zero
@@ -396,7 +412,7 @@ const plans=spacing.map((gap,k)=>{
 const memo=(key,x)=>{out[key]=gate(pick(key,x,commit),no(clear))}
 memo('formation',choice)
 out.previousFormation=pick('previousFormation',choice,commit)
-out.formation=pick(out.formation,code(variant),experiment)
+out.formation=pick(pick(out.formation,code(variant),experiment),code(attacks),attack)
 memo('fallback',noSafe)
 profiles.forEach((p,k)=>{
  memo('rating'+k,p.value)
@@ -412,7 +428,8 @@ const headcount=cap(r(3,tier,clampWave('wave'),ge(pressure,6)),14)
 for(const key of Object.keys(plans[0])){
  const select=mask=>r(0,...plans.map((plan,k)=>gate(plan[key],mask[k])))
  const next=key==='count'?headcount:key==='maxHP'?budget:zero
- out[key]=pick(pick(pick(key,next,clear),select(winning),commit),select(variant),experiment)
+ const scheduled=pick(pick(pick(key,next,clear),select(winning),commit),select(variant),experiment)
+ out[key]=pick(scheduled,select(attacks),attack)
 }
 // A surviving life dominates all transit penalties. Zero means defeat.
 out.projection=gate(r(1,[out.life,1000],r(999,n(distance))),and(finish,no(out.lost)))
@@ -513,7 +530,7 @@ const searches=[{action:ids.deal,branches:tests.slice(0,14).map(t=>ids[t]),enabl
  {action:ids.deal,branches:echoTrials.map(t=>ids[t]),enable:echoTrials.map(()=>and(planning,ge(hasHistory,1))),
   policy:'echo',actions:echoTrials.map((_,k)=>ids['prediction'+k]),
   begin:ids.launch,advance:ids.step,limit:130,running:ids.clock,value:ids.projection,results:echoTrials.map((_,k)=>ids['result'+(29+k)])}]
-const initial={life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
+const initial={budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 const outputs=keys.map(k=>r(0,out[k],n(gate(out[k],'reset')),['reset',initial[k]??(k.startsWith('buy')?1:0)]))
 // Compile a second feed-forward graph using the same state addresses.
 // Only public board information enters the graph. No seed, future rules,
@@ -624,7 +641,7 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,display,formations,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,display,formations,attacks,spacing,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
 console.log(rows.length,'units',rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')

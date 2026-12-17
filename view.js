@@ -236,6 +236,7 @@ function send(t,byPilot=false,paint=false){
  token=t
  const before=s
  if(timelineRun){
+   if(timelineRun.attacking&&t!=='launch'&&t!=='step')return
    const completed=timelineRun.player.send(t)
    s=timelineRun.player.state
    if(completed)return timelineRun.finish(completed)
@@ -327,6 +328,10 @@ function refresh(){
  $('life').textContent=s.life
  $('cash').textContent=s.cash
  $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+displayedWave()
+ if(timelineRun?.attacking){
+   if(!s.clock)$('play').textContent='Send '+model.formations[s.formation-1]
+   for(const button of $('attackOptions').children)button.disabled=!!s.clock
+ }
  $('repair').hidden=!s.seen7||s.clock||s.lost||s.life===6
  $('repair').disabled=s.cash<120
  $('repair').textContent='+1 life · 120g'
@@ -495,6 +500,7 @@ function draw(){
   }
   pads.forEach((p,i)=>{
     const [x,y]=at(p),tier=s['t'+i],k=(s['kind'+i]||(drag?.type??selected)+1)-1
+    if(!tier&&timelineRun?.attacking)return
     if(!tier&&!s['buy'+i]){
       dot(x,y,12,'#28384a');label(x,y,'×','#879db2',16);return
     }
@@ -588,7 +594,7 @@ function track(e){
  draw()
 }
 function beginDrag(e,card){
- if(!e.isPrimary||e.button!==0||s.lost)return
+ if(timelineRun?.attacking||!e.isPrimary||e.button!==0||s.lost)return
  // A missed release must never block all subsequent primary taps.
  if(drag)cancelDrag()
  if(auto)setAuto(false)
@@ -610,6 +616,7 @@ function beginDrag(e,card){
 canvas.onpointerdown=e=>beginDrag(e)
 // A tap can finish on its button if pointer capture never took effect.
 window.addEventListener('pointermove',e=>{
+ if(timelineRun?.attacking)return
  if(drag?drag.id===e.pointerId:e.target===canvas&&e.isPrimary&&e.pointerType!=='touch')track(e)
 },true)
 canvas.onpointerleave=()=>{if(!drag){hover=-1;draw()}}
@@ -805,9 +812,14 @@ function setupObservatory(){
      else if(human[i].action==='step'&&other[i].action!=='step')wait(human,i)
    }
    difference=human.findIndex((f,i)=>f.action!==other[i]?.action)
+   const attacking=saved?.attack!==undefined
+   $('againIris').hidden=!attacking
+   if(attacking&&saved.attack+1!==(recorded[0].state.formation||2))difference=0
    if(trial>=0&&trial+1!==(recorded[0].state.formation||2))difference=1
    $('diverge').disabled=difference<0
-   $('assumption').textContent=saved?
+   $('assumption').textContent=attacking?
+     'Same budget · Recorded orders retried at the same ticks':
+     saved?
      (saved.forkAt?'Took over after input '+saved.forkAt:'Played from the start')+' · Same formation.':
      trial>=0?
      'Your recorded wave vs '+model.formations[trial]+' with your starting towers and no new purchases.':
@@ -822,7 +834,12 @@ function setupObservatory(){
    timeline.value=timeline.max
    const a=human.at(-1),b=other.at(-1),delta=a.state.life-b.state.life
    const change=n=>n>0?'+'+n:String(n)
-   $('result').textContent=saved?
+   $('result').textContent=attacking?
+     model.formations[saved.attack]+' · '+(delta?Math.abs(delta)+(delta>0?' more':' fewer')+' core HP taken':
+       a.state.life===human[launch(human)].state.life&&a.state.furthest!==b.state.furthest?
+       (b.state.furthest>a.state.furthest?'Farther':'Shorter')+' · Tile '+b.state.furthest+' vs '+a.state.furthest:
+       'Tied the recording'):
+     saved?
      labels[policy.value]+' vs recorded · '+change(-delta)+' lives · '+change(b.spent-a.spent)+'g spent':
      'Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
      'Recorded wave ended with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
@@ -966,16 +983,40 @@ function setupObservatory(){
    selectOrder()
    $('labBody').hidden=false
  }
- function takeOver(at){
+ function takeOver(at,attackIndex){
+   const attacking=attackIndex!==undefined
+   const scheduled=(recorded[0].state.formation||2)-1
+   const alternatives=films
+   const original=recorded.at(-1).state
+   const originalLife=original.life
+   const breached=originalLife<recorded[recorded.findIndex(f=>f.action==='launch')].state.life
    stop()
    const source=tape,index=Number($('historyWave').value)
    const saved={s,focus,placed,selected,paused,speed,phase,beams,showMessage,token,
      shots:firedAt.slice(),rules:$('rules').open,scroll:scrollY}
    lab.close()
+   function showAttacks(){
+     $('attackPanel').hidden=false
+     $('attackGoal').textContent='Beat '+model.formations[scheduled]+' · '+(breached?'Leave less than '+originalLife+' core HP':'Get past tile '+original.furthest)
+     if(!originalLife)$('attackGoal').textContent='Match '+model.formations[scheduled]+' · Break the core'
+     const options=$('attackOptions')
+     options.replaceChildren()
+     alternatives.forEach(({frames,arrivals},k)=>{
+       const v=frames[0].state
+       const button=document.createElement('button')
+       button.setAttribute('aria-pressed',String(k===attackIndex))
+       button.innerHTML=model.formations[k]+'<svg viewBox="0 0 112 14" aria-hidden="true">'+
+         arrivals.slice(0,6).map((a,j)=>'<circle cx="'+(6+j*model.spacing[k]*5)+'" cy="7" r="4" fill="'+(a.lane?coral:gold)+'"/>').join('')+
+         '</svg><span>'+formationStats(v,k)+'</span>'
+       button.onclick=()=>{attackIndex=k;start()}
+       options.append(button)
+     })
+     $('attackSpend').textContent=pointsFor(s)+' pts · '+totalHP(s)+' HP + '+s.speedCost+' speed + '+s.gapCost+' spacing'
+   }
    function start(){
      cancelDrag()
-     const player=archive.fork(source,at,observeShots)
-     timelineRun={player,finish}
+     const player=attacking?archive.attack(source,attackIndex,observeShots):archive.fork(source,at,observeShots)
+     timelineRun={player,finish,attacking}
      s=player.state
      path=routes[s.route]
      paused=!!s.clock
@@ -986,7 +1027,11 @@ function setupObservatory(){
      lastPanel=showMessage=''
      $('rules').open=false
      $('sandbox').hidden=false
-     $('branchName').textContent='Timeline · Wave '+displayedWave()
+     $('branchName').textContent=(attacking?'Iris':'Timeline')+' · Wave '+displayedWave()
+     if(attacking){
+       document.body.classList.add('attacking')
+       showAttacks()
+     }
      document.body.classList.add('playingTimeline')
      refresh()
      scrollTo(0,0)
@@ -1002,15 +1047,18 @@ function setupObservatory(){
      $('speed').textContent=speed+'×'
      $('rules').open=saved.rules
      $('sandbox').hidden=true
-     document.body.classList.remove('playingTimeline')
+     document.body.classList.remove('playingTimeline','attacking')
+     $('attackPanel').hidden=true
+     $('attackOptions').replaceChildren()
      $('retry').onclick=$('exitBranch').onclick=null
      refresh()
      scrollTo(0,saved.scroll)
      let key
      if(result){
        const list=branchesByWave.get(source)||new Map()
-       key='timeline'+(list.size+1)
-       labels[key]='Timeline '+(list.size+1)
+       const number=1+[...list.values()].filter(v=>v.attack===undefined).length
+       key=attacking?'attack'+attackIndex:'timeline'+number
+       labels[key]=attacking?'Your attack · '+model.formations[attackIndex]:'Timeline '+number
        list.set(key,result)
        branchesByWave.set(source,list)
      }
@@ -1021,6 +1069,7 @@ function setupObservatory(){
    $('exitBranch').onclick=()=>finish()
    start()
  }
+ $('tryIris').onclick=$('againIris').onclick=()=>takeOver(0,(recorded[0].state.formation||2)-1)
  $('tryWave').onclick=()=>takeOver(0)
  $('takeHere').onclick=()=>takeOver(human[Number(timeline.value)].sourceIndex)
  $('observe').onclick=()=>openLab()

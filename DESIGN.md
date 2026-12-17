@@ -6,7 +6,7 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Playable timelines](DISCOVERY.md#observatory) let the player intervene in one recorded wave. Can players spot a costly decision, try a different defense against the same formation and understand the outcome without being told the best move?
+**Current experiment.** [Playable timelines and Iris](DISCOVERY.md#observatory) let a person replay either side of one recorded wave. Can players read the defense and improve the attack using the same points? Test whether the visual spacing, runner count and HP trade make the decision clear.
 
 **For a fresh session** read the commitments below, [what ships today](DISCOVERY.md), the [parallel research tracks](#parallel-research-tracks) and the [roadmap](#roadmap). The commitments record player feedback. The architecture is a direction. The sampling formula, examples and milestone order are proposals to test. A design example is never evidence that a feature shipped.
 
@@ -261,7 +261,7 @@ Build a read-only inspector with replay. Let each new circuit expose its inputs,
 
 ### Playable roles and evolutionary objectives
 
-In the lab, try three human roles on the same encounter. **Architect** places and connects defenses. **Swarm** allocates an attack budget across units, formations and collective abilities. **Director** sets the challenge, available technologies, terrain and evolutionary constraints before play. Preserve the same legality checks for people and policies. Save human-created strategies as challengers for future populations. These are proposed lab controls, with ordinary Discovery remaining the tower defense game.
+In the lab, try three human roles on the same encounter. **Architect** places and connects defenses. **Swarm** allocates an attack budget across units, formations and collective abilities. **Director** sets the challenge, available technologies, terrain and evolutionary constraints before play. Preserve the same legality checks for people and policies. Save human-created strategies as challengers for future populations. Architect and the formation choice within Swarm are playable. The broader controls remain proposals.
 
 | Population | Selection question |
 | --- | --- |
@@ -319,7 +319,7 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 2c · Playtest | Share a persistent [player model](#player-model-and-adaptive-director) between Iris and Echo | Score predictions before updates, compare against fresh Responsive, verify takeover, isolation, reset and forks |
 | 2d · Playtest | Connect the player model to the [adaptive director](#player-model-and-adaptive-director) | Vary pressure, assistance and cadence independently. Compare adaptation advantage, response diversity and human fairness reports. Inspect committed offers and fallback cases |
 | 2e · Playtest | Explain the chosen formation and active rules. Show arrival spacing beside Iris and distinguish recorded trials from what-if cards | Compare stepped and headless inference. Ask players what changed before shopping, then whether the rejected futures clarify the decision |
-| 3a · Architect playable | Test one-wave takeovers, then prototype [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
+| 3a · Architect and Iris playable | Test both sides of a wave, then expand [Swarm and Director](#playable-roles-and-evolutionary-objectives) | Replay and compare both branches in the live engine. Extend session history to durable parent-linked experiments before accepting overnight discoveries |
 | 3b | Compare evolutionary objectives and quality-diversity archives in a gallery of discoveries | Check generalization and archive diversity. Open a headless result at a decisive moment. Reproduce it, intervene on one circuit and compare with its control |
 | 4a · Lab | Give towers and enemies private [local circuits](#placement-as-neural-network-design) and budget intelligence against physical upgrades | Isolate reactive decisions, memory, growth and plasticity in matched forks. Verify entity memory follows movement and never leaks across lives |
 | 4b · Lab | Let placement and formations wire collective brains. Test enemy ecology through scouting, shelter and coordinated spacing | Compare silent, communicating, shared-memory and fused groups. Demonstrate a reproducible bridge effect at fixed coverage and cost |
@@ -365,6 +365,12 @@ Use [compare.mjs](compare.mjs) as a baseline. Its purchase policies have differe
 A timeline asks what would have happened if the player had acted differently against Iris’s committed formation. Start from the original wave snapshot, reconstruct orders and human learning through the selected frame in a private cell, then hand control to the player. Comparison boards insert waits to align orders. Always use the recorded input position underneath those waits. Every new order runs through the existing model. Keep the live cell, its history and both shared memory profiles out of the experiment.
 
 Finish at the first clear or loss. Verify the new recording against its ending snapshot and show changes in lives and gold spent. No overall score or recommended purchase. An expensive rescue and a cheaper hold answer different questions. Attempts belong to the original wave for its lifetime in the eight-wave session history. Branching from another attempt, continuing through later waves and exporting lineages remain open work.
+
+### Play as Iris
+
+Offer the same three formations that Iris evaluates. The compiled model retains the two original budget factors at commitment and reuses the shared allocation circuit on a private snapshot. Hold the recorded sites and defense orders fixed so the player can attribute a change in outcome to the attack. The human sees the recorded purchases before choosing, so this is a hindsight puzzle. Iris had to predict those purchases. Avoid claiming this measures who is smarter.
+
+The defense can win every trial. When neither attack breaches, show the farthest occupied tile from the network as a second comparison. Test whether players can predict which tower stopped the leading enemy. The next Swarm experiment could vary runner placement under the same budget. Keep any new controls available to the neural opponent too.
 
 ## Keeping context across sessions
 

@@ -74,6 +74,18 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #sandbox button{padding:8px 12px}
 .playingTimeline :is(#director,#pilot,#reset){display:none}
 .playingTimeline canvas{outline:2px solid #ba95ff}
+.attacking :is(#panel,#repair,#expiry){display:none}
+.attacking canvas{touch-action:pan-y}
+#attackOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#attackOptions button{padding:9px 2px;font-size:13px;line-height:1.55}
+#attackOptions button:disabled{opacity:.65}
+#attackOptions button[aria-pressed=true]{opacity:1}
+#attackOptions span{display:block;font-size:11px;font-weight:400}
+#attackOptions svg{width:100%;max-width:150px;display:block;margin:5px auto}
+#attackPanel{padding-top:12px}
+#attackGoal,#attackSpend{font-size:13px;text-align:center;color:#dcc4ff}
+#attackSpend{color:#ffda78;margin-bottom:10px}
+#tryIris,#againIris{color:#e4d4ff;border-color:#bb96ff;background:#33294d}
 #tryWave{background:#68efd0;color:#092232}
 #timeline{width:100%;accent-color:#68efd0;margin:14px 0}
 #lab button{padding:9px 11px}
@@ -158,6 +170,10 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <div id="scene"><canvas width="1700" height="1100" aria-label="Tower defense board. Drag between plus signs to preview range. Release on a plus to build."></canvas><div id="banner" hidden></div></div>
 <div id="feedback" role="status"></div>
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
+<section id="attackPanel" hidden>
+ <div id="attackGoal"></div><div id="attackOptions"></div>
+ <div id="attackSpend"></div>
+</section>
 <footer><nav><button id="reset">Reset</button><button id="speed">1×</button><button id="repair" hidden></button></nav><button id="play"></button></footer>
 <div id="pilot"><button id="auto" aria-pressed="false">Autoplay</button><small id="pilotStatus" aria-live="polite"></small><button id="observe" disabled>Observatory</button></div>
 <details id="journal" hidden><summary>Discovery log</summary><ol id="log"></ol></details>
@@ -175,7 +191,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </details>
   <p id="labInfo"></p>
   <div id="labBody" hidden>
-    <div class="row"><button id="tryWave">Play this wave</button><small>Separate timeline · No learning</small></div>
+    <div class="row"><button id="tryWave">Play this wave</button><button id="tryIris">Play as Iris</button></div>
     <section id="futurePanel" hidden>
       <strong id="futuresTitle">Director trials · No purchases</strong>
       <p id="formationSource"></p>
@@ -190,7 +206,7 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
     <input id="timeline" type="range" min="0" aria-label="Replay position">
     <div class="row"><button id="watch">Replay</button><button id="diverge">First difference</button><small id="position"></small></div>
     <button id="takeHere">Take over recorded wave here</button>
-    <p id="result"></p>
+    <p id="result"></p><button id="againIris" hidden>Try another attack</button>
     <details id="trials" hidden><summary>Director · Compare formations</summary><div id="trialBody"></div></details>
     <details><summary>Decisions and opportunities</summary><div id="choices"></div></details>
     <small>Private replay · Last eight waves · Reset or reload clears history</small>
@@ -198,5 +214,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 </dialog>
 
 </main>
-<script src="weights.js?v=24"></script><script src="cell.js?v=20"></script><script src="view.js?v=35"></script>
+<script src="weights.js?v=25"></script><script src="cell.js?v=21"></script><script src="view.js?v=36"></script>
 </html>
