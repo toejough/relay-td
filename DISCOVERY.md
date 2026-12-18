@@ -77,7 +77,7 @@ To try a fast observer, start from **Mobile**, remove all three Weapon levels an
 
 ### Reading the field
 
-Each of the 96 tiles sharing an edge with the road can hold a tower. Both starting positions stay clear. Tap a site or road point to read the key under the map.
+Each of the 104 tiles sharing an edge or corner with the road can hold a tower. Both starting positions stay clear. Tap a site or road point to read the key under the map.
 
 - **+ Target** means the current builder can take an order there. A dim + in fog is still a target. Its occupant is unknown.
 - **Teal sight** shows what any friendly unit sees now. A disconnected unit still sees and fights locally.

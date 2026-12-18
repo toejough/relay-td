@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="876cddca2ba216c9617db3738b5675a0af2e286493b8e18e1b7a97c2a4cd20c5"
+   graph.hash="82ca50d396b052ca6a8761decc8692db9dfc4cae15d3491494366d4c2c2eacd3"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1099,12 +1099,12 @@ return model
  if(!Number.isInteger(maintenance)||maintenance<0||maintenance>16||!Number.isInteger(fleetSize)||fleetSize<1)throw Error('Invalid economy or initial width')
  const path=routes[0],width=path.length
  // A half-turn exchanges seats and reverses every index.
- // Only edge neighbors of the road can be built on. Generate once in
+ // All edge and corner neighbors are potential sites. Generate in
  // row order, so a half-turn maps each pad to its reverse index.
  const sites=layout??[]
  if(!layout)for(let y=1;y<=9;y++)for(let x=0;x<=16;x++){
    if(path.some(([u,v])=>x===u&&y===v))continue
-   if(path.some(([u,v])=>Math.abs(u-x)+Math.abs(v-y)===1))sites.push([x,y])
+   if(path.some(([u,v])=>Math.max(Math.abs(u-x),Math.abs(v-y))===1))sites.push([x,y])
  }
  const route=path,positions=route.map((_,i)=>i)
  // An edge pad is not a home base. Only layouts with an actual
@@ -1950,7 +1950,7 @@ return model
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="94624fb17d549f9a7b3b22ac5a5be21dc23b0164497793e3852f8121a6e71dec"
+ graph.hash="7960bdcef73f01c62271423a767994949dfd2b18be41fc4ea60ebe1d4e2b93cf"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

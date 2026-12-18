@@ -33,12 +33,12 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
  if(!Number.isInteger(maintenance)||maintenance<0||maintenance>16||!Number.isInteger(fleetSize)||fleetSize<1)throw Error('Invalid economy or initial width')
  const path=routes[0],width=path.length
  // A half-turn exchanges seats and reverses every index.
- // Only edge neighbors of the road can be built on. Generate once in
+ // All edge and corner neighbors are potential sites. Generate in
  // row order, so a half-turn maps each pad to its reverse index.
  const sites=layout??[]
  if(!layout)for(let y=1;y<=9;y++)for(let x=0;x<=16;x++){
    if(path.some(([u,v])=>x===u&&y===v))continue
-   if(path.some(([u,v])=>Math.abs(u-x)+Math.abs(v-y)===1))sites.push([x,y])
+   if(path.some(([u,v])=>Math.max(Math.abs(u-x),Math.abs(v-y))===1))sites.push([x,y])
  }
  const route=path,positions=route.map((_,i)=>i)
  // An edge pad is not a home base. Only layouts with an actual

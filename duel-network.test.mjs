@@ -10,8 +10,9 @@ const layout=[model.routes[0][0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14
 const g=compileDuel({layout})
 {
  const path=model.routes[0],all=new Set(path.map(String)),adjacent=new Set()
- for(const [x,y] of path)for(const pt of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])
-   if(!all.has(String(pt)))adjacent.add(String(pt))
+ for(const [x,y] of path)for(let u=x-1;u<=x+1;u++)for(let v=y-1;v<=y+1;v++){
+   if(!all.has(String([u,v])))adjacent.add(String([u,v]))
+ }
  assert.deepEqual(new Set(live.sites.map(String)),adjacent)
  assert.equal(live.sites.length,adjacent.size)
  const f=createCell(live)
@@ -27,6 +28,29 @@ const g=compileDuel({layout})
      assert.equal(s[p+'inView'+i],Number(d<=3))
      assert.equal(s[p+'radioReach'+i],Number(d<=2))
    }
+ }
+ // Exterior corners have no edge neighbor. Both seats must reach
+ // the actual turn, then construct from there and remain on station.
+ for(const [x,y,u,v] of [[16,1,15,2],[16,6,15,5],[0,4,1,5],[0,9,1,8]]){
+   const site=find(x,y),at=path.findIndex(([a,b])=>a===u&&b===v)
+   for(const p of [0,1])assert.equal(live.approaches[p][site],at)
+ }
+ const corner=createCell(live)
+ corner('reset')
+ const left=find(16,1),right=find(0,9)
+ corner(['0:build'+left,'1:build'+right])
+ corner(['0:wait','1:wait'])
+ const first=live.mobile[0]
+ for(let tick=0;tick<100&&corner.state().clock;tick++){
+   const prior=corner.state(),after=corner('tick')
+   for(const [p,j] of [left,right].entries()){
+     if(after[p+'hp'+j])assert.equal(prior[p+'pos'+first],live.approaches[p][j]+1)
+   }
+ }
+ assert.equal(corner.state().round,2)
+ for(const [p,j] of [left,right].entries()){
+   assert.equal(corner.state()[p+'hp'+j],18)
+   assert.equal(corner.state()[p+'pos'+first],live.approaches[p][j]+1)
  }
  const remote=find(8,4),near=find(2,3),i=live.mobile[0]
  assert.equal(s['0roadSight3'],1)
