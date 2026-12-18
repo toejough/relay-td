@@ -941,7 +941,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').textContent=speed+'×'}
 restart()
 // One order per animation boundary. No queued action survives a takeover.
 function frame(now){
- if(document.body.classList.contains("duelling")){last=now;requestAnimationFrame(frame);return}
+ if(document.body.matches(".duelling,.frontiering")){last=now;requestAnimationFrame(frame);return}
  if(planning){
    const result=planning.it.next()
    if(result.done){
@@ -1606,7 +1606,7 @@ setupObservatory()
    scrollTo(0,0)
  }
  $('duelMode').onclick=()=>switchDuel(true)
- for(const id of ['attacker','defender'])$(id).addEventListener('click',()=>switchDuel(false),true)
+ for(const id of ['attacker','defender','frontMode'])$(id).addEventListener('click',()=>switchDuel(false),true)
  $('duelGuide').onclick=()=>$('fieldGuide').showModal()
  $('closeGuide').onclick=()=>$('fieldGuide').close()
  $('duelReset').onclick=fresh
@@ -2103,6 +2103,252 @@ setupObservatory()
        text(hp,x,y,ink,hp>99?13:16)
        if(!world.ended&&!rival&&read('back',i))text('↩',x,y-24,amber,21)
      }
+   }
+ }
+})()
+
+// Frontier is lazy. No extra simulation or graph allocation in the other modes.
+;(()=>{
+ const board=$('frBoard'),ctx=board.getContext('2d')
+ let f,g,s,prior,active=false,watch=false,anim=0,timer=0
+ const names={armor:'Armor',drive:'Movement',gun:'Weapon',vision:'Vision',production:'Production',mining:'Mining',construction:'Construction'}
+ const details={armor:'4 extra HP',drive:'2 or 3 spaces',gun:'Damage per shot',vision:'Extra sight',production:'Build mobiles here',mining:'Work nearby gold',construction:'Build stationary units'}
+ const set=(id,v)=>$(id).textContent=v
+ const coord=(x,y)=>String.fromCharCode(65+x)+(y+1)
+ const read=(k,i=s.selected,v=s)=>v['0'+k+i]
+ const spot=i=>coord(read('x',i),read('y',i))
+ const order=i=>read('make',i)?'Build · '+read('cost',i)+' ⚡':read('cost',i)?'→ '+coord(read('destX',i),read('destY',i))+' · '+read('cost',i)+' ⚡':''
+ const live=()=>g.slots.filter(i=>read('hp',i))
+ function stop(){
+   clearTimeout(timer)
+   cancelAnimationFrame(anim)
+   timer=anim=0
+   watch=false
+   $('frAuto').setAttribute('aria-pressed','false')
+   set('frAuto','Watch self-play')
+ }
+ function leave(){
+   if(!active)return
+   stop()
+   active=false
+   document.body.classList.remove('frontiering')
+   $('frontierGame').hidden=true
+   $('frontMode').setAttribute('aria-pressed','false')
+   $('defender').setAttribute('aria-pressed',String(!liveAttack))
+   $('attacker').setAttribute('aria-pressed',String(!!liveAttack))
+ }
+ for(const id of ['attacker','defender','duelMode'])$(id).addEventListener('click',leave,true)
+ $('frontMode').onclick=()=>{
+   if(active||planning||timelineRun)return
+   if(auto)setAuto(false)
+   cancelDrag()
+   active=true
+   document.body.classList.add('frontiering')
+   $('frontierGame').hidden=false
+   for(const id of ['attacker','defender','duelMode','frontMode'])$(id).setAttribute('aria-pressed',String(id==='frontMode'))
+   if(!s)fresh()
+   else render()
+   scrollTo(0,0)
+ }
+ function fresh(){
+   stop()
+   prior=null
+   f=createCell(compileFrontier())
+   g=f.graph
+   s=f(g.starts[crypto.getRandomValues(new Uint32Array(1))[0]%g.starts.length])
+   $('frDesign').open=false
+   if(!$('frParts').children.length)for(const [j,k] of g.traits.entries()){
+     const row=document.createElement('div')
+     row.innerHTML='<label>'+names[k]+' · '+g.prices[j]+'<small>'+details[k]+'</small></label><button aria-label="Reduce '+names[k]+'">−</button><b></b><button aria-label="Increase '+names[k]+'">+</button>'
+     row.children[1].onclick=()=>input('less'+k)
+     row.children[3].onclick=()=>input('more'+k)
+     $('frParts').append(row)
+   }
+   render()
+ }
+ function input(token){
+   if(anim||watch||s.ended)return
+   s=f(token)
+   render()
+ }
+ function advance(){
+   if(!active||anim||s.ended)return
+   if(document.hidden||$('frGuide').open){
+     if(watch)timer=setTimeout(advance,350)
+     return
+   }
+   prior=s
+   s=f(watch?'auto':'resolve')
+   g=f.graph
+   const start=performance.now()
+   function frame(now){
+     const progress=Math.min(1,(now-start)/960)
+     paint(progress)
+     if(progress<1){anim=requestAnimationFrame(frame);return}
+     anim=0
+     if(s.ended)stop()
+     render()
+     if(watch)timer=setTimeout(advance,500)
+   }
+   anim=requestAnimationFrame(frame)
+   render()
+ }
+ $('frBuild').onclick=()=>input('build')
+ $('frUndo').onclick=()=>input('cancel')
+ $('frGo').onclick=advance
+ $('frReset').onclick=fresh
+ $('frAuto').onclick=()=>{
+   if(watch){stop();render();return}
+   if(anim||s.ended)return
+   watch=true
+   $('frAuto').setAttribute('aria-pressed','true')
+   set('frAuto','Take over')
+   advance()
+ }
+ $('frHelp').onclick=()=>$('frGuide').showModal()
+ $('frClose').onclick=()=>$('frGuide').close()
+ board.onclick=e=>{
+   if(!s||watch||anim||s.ended)return
+   const box=board.getBoundingClientRect()
+   const x=Math.floor((e.clientX-box.left)*g.width/box.width),y=Math.floor((e.clientY-box.top)*g.height/box.height)
+   if(x<0||x>=g.width||y<0||y>=g.height)return
+   const tile=x+g.width*y
+   if(s['move'+tile])return input('to'+tile)
+   const ids=live().filter(i=>read('x',i)===x&&read('y',i)===y)
+   if(ids.length)return input('choose'+ids[(ids.indexOf(s.selected)+1)%ids.length])
+   const contacts=g.slots.filter(i=>s['contact'+i]&&s['ex'+i]===x&&s['ey'+i]===y)
+   set('frMessage',contacts.length?coord(x,y)+' · Rival · '+contacts.map(i=>s['enemyHP'+i]+' HP / '+s['enemyGun'+i]+' dmg').join(' · '):
+     'Select a unit card, then tap a mint dot to move.')
+ }
+ function render(){
+   const locked=!!(watch||anim||s.ended),i=s.selected
+   const result=s.draw?'Draw':s.win?'Victory':'Defeat'
+   set('frPhase',anim?'Resolving…':s.ended?result+' · Round '+(s.round-1):'Frontier · Round '+s.round)
+   set('frBudget',s.available+' ⚡ available')
+   set('frCount',s['0count']+' yours')
+   set('frEnemy',g.slots.filter(j=>s['contact'+j]).length+' seen')
+   set('frYield',s['0income']?'+'+s['0income']+' income · '+s['0harvest']+' mined':'♦ Gold deposits')
+   $('frOrders').hidden=!!s.ended
+   $('frAuto').disabled=!!(s.ended||anim&&!watch)
+   set('frMessage',s.ended?(s.draw?'Both forces were destroyed.':s.win?'You eliminated every rival unit.':'Your last unit fell.') :
+     watch?'Iris · teal vs Echo · coral':anim?'Moving, building and exchanging fire…':
+     order(i)?'Unit '+(i+1)+' · '+order(i)+' · Resolve to commit.':
+     read('drive')?'Tap a mint dot to move. Numbers show energy cost.':read('gun')?'Stationary · Fires automatically in range.':'Stationary · Unarmed')
+   const roster=$('frRoster'),offset=roster.scrollLeft
+   roster.replaceChildren()
+   for(const j of live()){
+     const b=document.createElement('button')
+     b.setAttribute('aria-pressed',String(i===j))
+     b.disabled=locked
+     b.innerHTML='#'+(j+1)+' · '+spot(j)+' · '+read('hp',j)+' HP<span>'+(order(j)||[read('drive',j)?'Mobile':'Stationary',read('gun',j)+' dmg'].join(' · '))+'</span>'
+     b.onclick=()=>input('choose'+j)
+     roster.append(b)
+   }
+   roster.scrollLeft=offset
+   set('frUnit','Unit '+(i+1)+' · '+spot(i))
+   set('frStats',[read('gun')+' dmg',...g.traits.slice(4).filter(k=>read(k)).map(k=>names[k])].join(' · '))
+   $('frUndo').disabled=locked||!read('cost')
+   $('frBuild').disabled=locked||!s.canBuild
+   $('frGo').disabled=locked
+   set('frBuild','Build here · '+s.price+' ⚡')
+   if(!s.canBuild&&!anim){
+     const hint=document.createElement('span')
+     hint.textContent=!read(s.draftdrive?'production':'construction')?(s.draftdrive?'Needs Production':'Needs Construction'):'Need energy'
+     $('frBuild').append(hint)
+   }
+   const kind=s.draftdrive?'Mobile':'Stationary'
+   set('frTitle','Design · '+kind+' · '+s.draftgun+' dmg')
+   set('frPoints',s.free+' / '+g.budget+' points left')
+   set('frNeeds',(s.draftdrive?'Mobile builds need Production.':'Stationary builds need Construction.')+' Edits apply to your next build.')
+   g.traits.forEach((k,j)=>{
+     const row=$('frParts').children[j].children
+     row[1].disabled=locked||!s['minus'+k]
+     row[2].textContent=s['draft'+k]
+     row[3].disabled=locked||!s['plus'+k]
+   })
+   if(!anim)paint(1)
+ }
+ function paint(t){
+   const m='#76f3d1',red='#ff8f80',gold='#ffcf73'
+   const point=(x,y)=>[40+80*x,40+80*y]
+   const circle=(x,y,r,fill,stroke,w=2)=>{
+     ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI)
+     if(fill){ctx.fillStyle=fill;ctx.fill()}
+     if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}
+   }
+   const text=(x,y,v,color,size=24)=>{
+     ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+     ctx.fillStyle=color;ctx.fillText(v,x,y)
+   }
+   const line=(a,b,color,w)=>{
+     ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()
+   }
+   const moving=t<1&&prior,blend=Math.min(1,t/0.56)
+   ctx.fillStyle='#091727';ctx.fillRect(0,0,1040,720)
+   for(const j of g.tiles){
+     const [x,y]=point(j%g.width,Math.floor(j/g.width)),lit=s['light'+j]
+     ctx.fillStyle=lit?'#13313c':'#0d2032';ctx.fillRect(x-39,y-39,78,78)
+     circle(x,y,2,lit?'#487882':'#284055')
+   }
+   for(const tile of g.mines){
+     const [x,y]=point(...tile)
+     circle(x,y,28,'#ffbe4b13','#f1b96069')
+     text(x,y,'♦',gold,42)
+   }
+   if(!moving&&!watch&&!s.ended){
+     if(s.round===1){
+       const [x,y]=point(g.width-2,4)
+       circle(x,y,26,null,'#ff8f80b0',3)
+       text(x,y-51,'RIVAL START',red,21)
+       text(x,y,'?',red,32)
+     }
+     const i=s.selected,a=point(read('x'),read('y'))
+     if(read('gun'))circle(...a,240,'#77edce06','#71efc052',3)
+     for(const j of g.tiles)if(s['move'+j]){
+       const b=point(j%g.width,Math.floor(j/g.width))
+       circle(...b,19,'#1b4c51','#75ebc88e')
+       text(...b,s['move'+j],m,26)
+     }
+     for(const j of live())if(read('cost',j)){
+       const start=point(read('x',j),read('y',j))
+       if(read('make',j))text(start[0]+26,start[1]-27,'+',gold,30)
+       else{
+         const end=point(read('destX',j),read('destY',j))
+         line(start,end,j===i?m:'#75ebc888',4)
+         circle(...end,19,'#154644',m,3)
+         text(...end,j+1,m)
+       }
+     }
+   }
+   const positions=[{},{}],groups=new Map()
+   for(const enemy of [0,1])for(const j of g.slots){
+     const pos=v=>enemy?point(v['ex'+j],v['ey'+j]):point(read('x',j,v),read('y',j,v))
+     const hp=v=>enemy?v['enemyHP'+j]:read('hp',j,v)
+     const old=moving&&hp(prior),now=hp(s)
+     if(!now&&(!old||t>.8))continue
+     const a=old?pos(prior):pos(s),b=now?pos(s):a
+     const xy=a.map((v,k)=>v+(b[k]-v)*blend)
+     positions[enemy][j]=xy
+     const key=xy.map(Math.round).join(',')
+     if(!groups.has(key))groups.set(key,[[],[]])
+     groups.get(key)[enemy].push({xy,j,hp:moving&&old&&t<.75?old:now})
+   }
+   for(const group of groups.values())for(const [enemy,units] of group.entries()){
+     if(!units.length)continue
+     const color=enemy?red:m
+     const [x,y]=units[0].xy
+     const offset=group[1-enemy].length?(enemy?18:-18):0
+     const r=offset?18:25
+     if(!enemy&&units.some(u=>u.j===s.selected)&&!watch)circle(x+offset,y,r+7,null,'#e0fff9',3)
+     circle(x+offset,y,r,enemy?'#602e39':'#125350',color,3)
+     text(x+offset,y,units.reduce((n,u)=>n+u.hp,0),color,offset?18:24)
+     if(units.length>1)text(x+offset,y+33,'×'+units.length,'#e2ecf6',20)
+     if(g.mines.some(([u,v])=>x===40+u*80&&y===40+v*80))text(x+28,y-25,'♦',gold)
+   }
+   if(moving&&t>.55&&t<.8)for(const side of [0,1])for(const j of g.slots){
+     const to=s[(side?'incoming':'0shot')+j]-1
+     const a=positions[side][j],b=positions[1-side][to]
+     if(a&&b){line(a,b,side?red:m,5);circle(...b,28,null,side?red:m,4)}
    }
  }
 })()

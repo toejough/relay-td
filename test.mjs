@@ -1,3 +1,4 @@
+import './frontier.test.mjs'
 import {play} from './play.mjs'
 import assert from 'node:assert/strict'
 const {pads,modes}=model

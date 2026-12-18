@@ -6,6 +6,16 @@
 
 **Important revision for future agents.** In Duel, secrecy follows from sensing and communication. The earlier blanket ban on seeing preparations applies only to the legacy roles. A starting tower senses three spaces. Extend observation through upgrades, by building a connected lookout network, or by sending a scout that remembers a remote observation and brings it back. Nearby players can see one another preparing. Never expose an unobserved order to a player policy, UI, animation, affordability check or planning oracle. Public rules and victory are common knowledge. Distinguish direct sight, last reports and unknown space. See [Duel research](#duel-research) and [Duel milestones](#duel-milestones) before continuing.
 
+## Frontier
+
+**Research question.** Can a few physical and computational principles create a changing economy and a battlefield where the player discovers tower defense as one viable strategy? Preserve Duel and both one-sided modes as playable baselines. Frontier is a separate experiment. Its rules, legal orders, costs, policies, sight and combat must run as recurrent neural inference. The canvas presents observations and translates gestures into tokens. Human and self-play matches use the same graph.
+
+**One body.** Each side starts with one identical mobile factory. Its loss is survivable if another entity lives. An emplacement is a unit with zero Movement. Scouts, tanks, artillery, mining colonies, relay computers, engineers, raiders and colony ships are hypotheses about combinations players might discover. Never give them class-specific powers. A remote purchase requires getting a capable unit there first. Construction places a stationary entity at the builder. Production launches a mobile entity there. Moving consumes energy. Extraction depends on location, observation on sensors and coordination on communication. Keep Euclidean geometry, fog and readable range feedback.
+
+**Pace and autonomy.** Plan at leisure and resolve together. Start with moving to a point and fabricating locally, then explore intentions such as exploring a region, guarding a position, following a friendly unit, gathering, engaging and retreating when damaged. Evaluate local neural controllers with explicit sensor and message budgets. Test whether extra neurons enable route finding, spacing, flanking and retreat. Can a stationary computer lend targeting capacity over radio? Cut that link in an otherwise identical replay to test the effect.
+
+**Geography and discovery.** Start open. Introduce obstacles, sensory occlusion and terrain costs gradually. Compare the routes players defend against resource placement, resupply, risk and relay coverage. Try roads that improve with repeated travel. Preserve legibility by showing what causes traffic. Use seeded mirrored self-play, instrument decisions and inspect replays before attributing novel behavior to evolution. Treat generated designs, emergent tactics and learned policies as distinct claims.
+
 ## Duel research
 
 ### One entity, one price list
@@ -574,6 +584,8 @@ Other probes include consecutive hits building momentum, idle cycles charging bu
 
 ## Parallel research tracks
 
+[Frontier](#frontier) tests whether local industry and unconstrained geography produce defensible routes. Follow the [Frontier milestones](#frontier-milestones) alongside the existing baselines.
+
 The [roadmap](#roadmap) orders the work. These tracks preserve the questions that span multiple releases. A milestone can advance several tracks. The phase references below are planned checkpoints, not claims of completion.
 
 | Track | Question to keep asking | Checkpoints |
@@ -675,6 +687,18 @@ At each playable milestone, save the build, seed, relevant decision and what the
 Keep simulation results and human findings side by side. A positive adaptation advantage can coexist with an unreadable encounter. Investigate that disagreement before increasing pressure.
 
 ## Roadmap
+
+### Frontier milestones
+
+| Phase | Focus | Evidence to collect |
+|---|---|---|
+| F1 | Open arena, one entity schema, identical mobile factories, local construction and production | Prove origin, energy, elimination, replay and seat symmetry |
+| F2 | Movement intentions, navigation, obstacles and fog | Check blind plans and test paths under partial observation |
+| F3 | Physical extraction and logistics | Compare mobile and settled supply, denial and transport costs |
+| F4 | Local neural controllers, shared computation and radio | Compare identical encounters with communication muted |
+| F5 | Evolve policies and price parts in self-play | Held-out seeds, intervention tests and human playtests |
+| F6 | Generated terrain and evolving routes | Measure corridor formation and counterplay across maps |
+
 
 ### Duel prototype evidence
 

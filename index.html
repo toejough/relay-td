@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=53"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=62"></script>
+<script defer src="weights.js?v=54"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=63"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -275,11 +275,38 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #fieldGuide{max-width:min(92vw,480px);max-height:86vh;line-height:1.5}
 #fieldGuide b{color:#72ebd1}
 @media(max-width:460px){.arenaActions button{font-size:13px}.arenaBox{padding:10px}#duelGame .arenaScore{font-size:12px}}
+body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header nav{display:none!important}
+#roles button{min-width:0;padding:10px 3px;font-size:clamp(12px,3.35vw,14px)}
+#frontierGame{margin-top:18px}
+#frontierGame .row{flex-wrap:nowrap;gap:6px}
+#frontierGame #frHelp{padding:6px 11px;border-radius:50%}
+#frBudget,#frYield{color:#ffd479}
+#frScore{margin:8px 0;font-size:12px;color:#79efdb}
+#frEnemy{color:#ff9788}
+#frBoard{touch-action:manipulation;background:#0b1725}
+#frRoster{display:flex;gap:6px;overflow-x:auto;padding:2px 0 5px}
+#frRoster button{text-align:left;flex-shrink:0;font-size:13px;padding:7px 10px}
+#frRoster button span{font-size:12px}
+#frMessage,#frNeeds,#frStats{font:13px/1.5 system-ui;color:#bdd1e1;margin:9px 0}
+#frMessage{color:#90f5dd;min-height:20px}
+#frOrders{margin-top:6px}
+#frUndo{padding:6px 10px;font-size:12px}
+#frActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#frActions button{padding:10px 4px}
+#frGo{background:#74edce;color:#09322c}
+#frTitle{cursor:pointer;color:#99e6db;margin:14px 0 6px;font-weight:600;font-size:14px}
+#frParts>div{display:grid;grid-template-columns:1fr 40px 24px 40px;gap:6px;align-items:center;margin-top:7px;font-size:14px}
+#frParts small{display:block;color:#adc1d4;font:12px system-ui}
+#frParts b{text-align:center;color:#7bfade}
+#frParts button{padding:9px 0}
+#frGuide{width:min(92vw,430px);background:#0c1e30;color:#d2e3ee;border:1px solid #446078;border-radius:15px;line-height:1.45}
+#frGuide b{color:#82efd9}
+#frGuide::backdrop{background:#010812bd}
 </style>
 <p role="status" id="loading" style="text-align:center;color:#66f4cd">◈ RELAY · Loading…</p>
 <main inert>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
-<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button></nav>
+<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button><button id="frontMode" aria-pressed="false">Frontier</button></nav>
 
 
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
@@ -412,6 +439,32 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><b>Settings</b> change before your first purchase each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
  <p><b>Gold diamonds</b> mark mines. Bring a linked unit with Mining within one space. Each deposit pays once per side per round and turns teal when worked. Construction opens sites within two spaces. Returning units can build and produce at home.</p>
  <p>Earn energy each round up to storage capacity. Buy upgrades until you reach their caps. Losing both armies at once is a draw.</p>
+ </dialog>
+</section>
+<section id="frontierGame" hidden>
+ <div class="row"><strong id="frPhase"></strong><div><span id="frBudget"></span> <button id="frHelp" aria-label="How to play Frontier">?</button></div></div>
+ <div class="row" id="frScore"><span id="frCount"></span><span id="frYield"></span><span id="frEnemy"></span></div>
+ <canvas id="frBoard" width="1040" height="720" aria-label="Frontier. Tap a mint destination to plan a move. Tap a unit to inspect it."></canvas>
+ <div id="frMessage" role="status"></div>
+ <div id="frRoster" aria-label="Your units"></div>
+ <div class="arenaBox" id="frOrders">
+  <div class="row"><strong id="frUnit"></strong><button id="frUndo">Clear order</button></div>
+  <div id="frStats"></div>
+  <div id="frActions"><button id="frBuild">Build here</button><button id="frGo">Resolve round</button></div>
+  <details id="frDesign"><summary id="frTitle"></summary>
+   <div class="row"><b id="frPoints"></b><small>Zero movement stays put</small></div>
+   <div id="frParts"></div>
+   <div id="frNeeds"></div>
+  </details>
+ </div>
+ <footer><button id="frReset">Restart</button><button id="frAuto" aria-pressed="false">Watch self-play</button></footer>
+ <dialog id="frGuide"><div class="row"><strong>Frontier · Experiment</strong><button id="frClose">Close</button></div>
+  <p>Destroy all rival units. Both sides begin with one mobile factory. Your starting location is public.</p>
+  <p><b>Plan.</b> Pick a unit below the map. Tap a mint dot to move or build on its current tile. One order per unit. Change orders freely until you resolve. All orders happen together.</p>
+  <p><b>Build locally.</b> Production makes mobile units. Construction makes stationary ones. Move first to build somewhere new next round. Stacks share a tile, but every unit has its own card.</p>
+  <p><b>Fight.</b> Everyone with a weapon automatically shoots within three spaces after moving. New units can be hit but wait a round to fire. Dark tiles hide enemies.</p>
+  <p><b>Energy.</b> Gain 5 per round, plus 4 per gold deposit within one space of a surviving miner. Store up to 64. Mines pay once per side. Unspent energy carries over.</p>
+  <p>Watch self-play hands your side to Iris against Echo. Tap again to take over.</p>
  </dialog>
 </section>
 </main>
