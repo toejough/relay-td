@@ -183,9 +183,11 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #closeSite{font-size:12px;padding:6px 10px}
 #duelGame .arenaHeading{font-size:14px;gap:6px;margin-bottom:12px}
 .arenaHeading button,#duelGame footer nav button{font-size:12px;padding:8px 10px}
-#pips{display:flex;gap:4px;margin-right:auto}
-#pips i{width:10px;height:6px;border-radius:4px;background:#314759}
-#pips .lit{background:#66f4cd}
+#unitQueue,#launchSites{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;font-size:12px;color:#b9cfdf}
+#unitQueue .queued{background:#102032;border:1px solid #34586b;border-radius:8px;font:12px/1.45 system-ui;color:#c3d7e9;padding:5px 8px}
+#unitQueue .queued b{display:block;color:#74fadd}
+#launchSites button{font:600 13px system-ui;padding:8px 11px}
+#launchSites button[aria-pressed=true]{background:#154444;color:#7ff8de;border-color:#74fadd}
 #duelGame .arenaScore{font:600 13px system-ui;color:#74fadd;margin-bottom:8px}
 #duelGame .ember{color:var(--rival)}
 #duelPower{color:#ffda78}
@@ -338,7 +340,7 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 </dialog>
 
 <section id="duelGame" hidden>
- <div class="row arenaHeading"><strong id="duelPhase"></strong><div id="pips"></div><button id="duelGuide">How to play</button></div>
+ <div class="row arenaHeading"><strong id="duelPhase"></strong><button id="duelGuide">How to play</button></div>
  <details id="duelSettings"><summary id="duelSummary"></summary><small id="tuneHint"></small></details>
  <div id="duelResult" role="status" aria-atomic="true" hidden>
   <h2 id="resultTitle"></h2>
@@ -352,7 +354,8 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <div id="duelControls">
  <div class="arenaBox" id="duelShop">
   <div class="row"><strong id="duelReserve"></strong><span id="duelForces"></span></div>
-  <small id="unitQueue" hidden></small>
+  <div id="unitQueue" aria-label="Queued units" hidden></div>
+  <div id="launchSites" aria-label="Launch tower"></div>
   <div id="orderHelp" role="status"></div>
   <div class="arenaActions" id="armyOrders"></div>
   <button id="fightNow" hidden>Fight now</button>
@@ -376,18 +379,19 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
   <div class="arenaActions" id="siteOrders"></div>
  </div>
  <div id="duelMessage" role="status"></div>
- <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder">Hold</button></footer>
+ <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder" hidden>Play again</button></footer>
  </div>
  <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
- <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Start with Build tower to defend or Queue unit to attack. Fight now uses your remaining holds when you cannot afford another purchase. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
+ <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Start with Build tower to defend or Queue unit to attack. Spend your energy or keep it. Fight now ends planning. Your rival acts alongside you and can finish spending before combat.</p>
+ <p><b>Queue units</b> at any tower. Tap the tower or its name, then Queue unit. A blue arrow marks the entry point. The number on a tower counts units waiting there. Switching towers only affects future purchases. Up to 12 mobile units can be in play, including returning survivors.</p>
  <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Build within two spaces of a connected tower. The + marks show available sites. If a tower falls, the first surviving tower in site order from home takes over the network. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
  <p><b>Observe</b> at least three spaces from each linked unit. A lens adds two. Teal sites are live, dark sites are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
- <p><b>Design a unit</b> with 32 points. Pick a branch or adjust parts. Save a favorite on this device to use in another run. A stationary unit builds on a pad. Movement lets it launch from home. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
+ <p><b>Design a unit</b> with 32 points. Pick a branch or adjust parts. Save a favorite on this device to use in another run. A stationary unit builds on a pad. Movement lets it launch from a tower. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
  <p><b>Observe and return.</b> Every unit can see and fight if armed. Give it memory to carry a report while disconnected. A link to your network delivers it. A destroyed carrier loses it. One neuron prioritizes wounded enemies. Two can skip targets already covered by linked fire. Add radio to share that calculation across the network.</p>
- <p><b>Combat</b> starts after five orders. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Survivors return with remaining HP and deploy again for free. If all towers fall, a returning unit can rebuild from home.</p>
- <p><b>Settings</b> change before your first order each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
+ <p><b>Combat</b> starts when both sides finish spending. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Survivors return with remaining HP and deploy again for free. If all towers fall, a returning unit can rebuild from home.</p>
+ <p><b>Settings</b> change before your first purchase each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
  <p><b>Gold diamonds</b> mark mines. Keep a tower there linked to your network through the last volley to earn its bonus. Break a rival link to cut supply.</p>
- <p>Earn energy each round up to storage capacity. Invest once per round. Losing both armies at once is a draw.</p>
+ <p>Earn energy each round up to storage capacity. Buy upgrades until you reach their caps. Losing both armies at once is a draw.</p>
  </dialog>
 </section>
 </main>
@@ -398,5 +402,5 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=46"></script><script src="cell.js?v=26"></script><script src="view.js?v=55"></script>
+<script src="weights.js?v=47"></script><script src="cell.js?v=26"></script><script src="view.js?v=56"></script>
 </html>

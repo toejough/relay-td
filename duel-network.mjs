@@ -8,7 +8,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
     !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100||
     !Number.isInteger(sightValue)||sightValue<0||sightValue>20)throw Error('Invalid Duel parameters')
- const route=routes[0],width=route.length,orders=5
+ const route=routes[0],width=route.length,fleetSize=12
  // A half-turn exchanges seats and reverses every index.
  const sites=[route[0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],route.at(-1)]
  const core=[0,sites.length-1]
@@ -22,8 +22,12 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const coverage=cells.map(i=>lane.filter(x=>roadDist(i,x)<=range.fire))
 
  const radioLinks=cells.map(i=>around(i,range.radio))
- const mobile=Array.from({length:orders},(_,i)=>sites.length+i)
+ const mobile=Array.from({length:fleetSize},(_,i)=>sites.length+i)
  const all=cells.concat(mobile),fixed=i=>i<sites.length
+ // Entry is the nearest physical road point. Mirror ties toward home
+ // and leave one forward step from the far endpoint.
+ const entries=sides.map(p=>cells.map(i=>lane.slice(p?1:0,p?width:width-1)
+   .sort((a,b)=>roadDist(i,a)-roadDist(i,b)||(p?b-a:a-b))[0]))
  const traits=['armor','drive','gun','vision','radio','memory','logic']
  const limits=[5,2,5,2,2,2,2], budget=32
  const defaults=[[3,0,3,0,1,0,1],[3,1,3,0,0,0,1]]
@@ -47,18 +51,19 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const unlock={repair:1,generator:2,battery:2,scan:3,design:4}
  const validation=starts.map((_,i)=>'validation'+i)
  const settings=Object.entries(axes).flatMap(([key,a])=>a.values.map(x=>key+x))
- const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto'].map(a=>p+':'+a))]
+ const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto',...cells.map(i=>'from'+i)].map(a=>p+':'+a))]
  const keys=['alternate','onlyHold','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','maxHP','lens','linked','shot','pos','back','delay','held','cargo','when','data','optic','bank','force',...traits]
  const reports=['visible','known','report','stamp','seenLens']
  keys.push('branchSeed',...traits.flatMap(k=>['offer0'+k,'offer1'+k]),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
    for(const k of ['energy','rate','baseRate','mineRate','income','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
-      'coordinated','sharing','chosen','built','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
+      'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
-   for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i)
+   for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
+   for(const i of cells)keys.push(p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
    for(const a of actions)keys.push(p+'can'+a)
@@ -165,7 +170,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  out.draftSight=r(range.sight,out.draftvision)
  out.draftRadio=r(range.radio,out.draftradio)
  out.draftLife=r(0,[out.draftmemory,64])
- const legal=(p,s,other,stock,rate,capacity,queue,upgrade,human=zero)=>{
+ const legal=(p,s,other,stock,rate,capacity,queue,human=zero)=>{
    const m={},pay=k=>ge(stock,costs[k])
    const manual=and(out.custom,human)
    const rebuild=and(not(or(...cells.map(j=>s.hp[j]))),
@@ -178,9 +183,9 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      m['repair'+i]=and(ge(out.complexity,unlock.repair),s.linked[i],ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
      m['scan'+i]=and(ge(out.complexity,unlock.scan),s.linked[i],not(s.lens[i]),pay('scan'))
    }
-   m.attack=and(pay('attack'),not(ge(queue,orders)),not(and(manual,not(ge(out.draftdrive)))))
-   m.generator=and(ge(out.complexity,unlock.generator),pay('generator'),not(upgrade),not(ge(rate,80)))
-   m.battery=and(ge(out.complexity,unlock.battery),pay('battery'),not(upgrade),not(ge(capacity,200)))
+   m.attack=and(or(...cells.map(j=>s.hp[j])),pay('attack'),not(ge(queue,fleetSize)),not(and(manual,not(ge(out.draftdrive)))))
+   m.generator=and(ge(out.complexity,unlock.generator),pay('generator'),not(ge(rate,80)))
+   m.battery=and(ge(out.complexity,unlock.battery),pay('battery'),not(ge(capacity,200)))
    m.wait=one
    return m
  }
@@ -188,11 +193,11 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  // Both sides propose from the same pre-order state. Unknown sites beyond
  // radio reach cannot change a legal action.
  const proposals=sides.map(p=>{
-   const s=old[p],m=legal(p,s,old[1-p],p+'energy',p+'rate',p+'cap',p+'queue',p+'built',not(p+':auto'))
+   const s=old[p],m=legal(p,s,old[1-p],p+'energy',p+'rate',p+'cap',p+'queue',not(p+':auto'))
    // Intelligence controls the rival's use of delivered information and
    // how strongly its seeded exploration perturbs utility. No extra sight.
    const skill=p?out.intelligence:r(3)
-   const count=r(0,...s.linked),threat=and(ge(skill,1),or(...lane.map(i=>p+'foe'+i),p+'enemyQueue'))
+   const count=r(0,...s.linked),threat=and(ge(skill,1),or(...lane.map(i=>p+'foe'+i),...cells.map(i=>p+'foeWaiting'+i),p+'enemyQueue'))
    const exposed=and(ge(skill,2),or(...s.report.slice(0,sites.length).map((hp,i)=>and(ge(hp),dist(i,core[p])<=9?one:zero))))
    const explored=ge(r(0,...s.known.slice(0,sites.length)),22)
    const scores={},w=policies[p]
@@ -227,12 +232,26 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    const order=[...siteActions.flatMap(k=>cells.map(i=>k+idx(p,i))),...actions.slice(siteActions.length*cells.length)]
    let best=zero,choice=zero
    for(const a of order){
-     const value=gate(scores[a],m[a])
+     // Break simultaneous refunded build ties without spending energy.
+     const value=gate(scores[a],a.startsWith('build')?and(m[a],not('clash')):m[a])
      const better=ge(r(0,value,neg(best)))
      choice=pick(choice,r(actions.indexOf(a)+1),better)
      best=r(0,best,r(0,value,neg(best)))
    }
    const flags=Object.fromEntries(actions.map((a,i)=>[a,and(m[a],or(p+':'+a,and(p+':auto',eq(choice,i+1))))]))
+   // Explicit origin inputs are purchases, never separate planning steps.
+   const requested=cells.map(i=>and(p+':from'+i,ge(s.hp[i])))
+   const explicit=or(...requested)
+   flags.attack=or(flags.attack,and(m.attack,explicit))
+   let source=zero,top=zero
+   for(const i of cells.map(j=>idx(p,j))){
+     const progress=towards(p,entries[p][i])
+     const score=gate(r(1+progress,[s.linked[i],4],[p+'waiting'+i,-5],s.hp[i]),ge(s.hp[i]))
+     const better=ge(r(0,score,neg(top)))
+     source=pick(source,r(i+1),better)
+     top=pick(top,score,better)
+   }
+   source=pick(source,r(0,...requested.map((on,i)=>[on,i+1])),explicit)
    // Buy one point at a time by marginal value. No list of unit classes.
    const move=flags.attack
    const utility=[
@@ -263,12 +282,12 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      const quick=pick(r(defaults[0][j]),r(defaults[1][j]),move)
      return pick(quick,pick(out['draft'+k],buys[j],p+':auto'),and(design,or(out.custom,p+':auto')))
    })
-   return {allocation,flags,valid:or(...Object.values(flags)),seed,initial}
+   return {source,allocation,flags,valid:or(...Object.values(flags)),seed,initial}
  })
  const order=and(idle,...proposals.map(m=>m.valid))
- const launch=and(order,eq('slot',orders-1))
+ const launch=and(order,...proposals.map(m=>m.flags.wait))
  const advance=or(order,fight)
- out.slot=r(0,'slot',order,[launch,-orders])
+ out.slot=and(not(launch),or('slot',order))
  out.time=cap(r(0,'time',advance),60000)
  init.round=init.time=1
  const conflict=cells.map(i=>and(order,...proposals.map(q=>q.flags['build'+i])))
@@ -363,7 +382,6 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    t.bill=r(0,...actions.map(a=>[act(a),costs[a.replace(/\d+$/,'')]]),[out.clash,-costs.build])
    out[p+'rate']=r(0,p+'rate',[gen,10])
    out[p+'cap']=r(0,p+'cap',[battery,80])
-   t.invested=or(p+'built',gen,battery)
    const queued=r(0,p+'queue',act('attack'))
    out[p+'queue']=gate(queued,not(launch))
    out[p+'last']=pick(p+'last',queued,launch)
@@ -376,6 +394,11 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      freeSlot=and(freeSlot,ge(s.hp[i]))
      return born
    })
+   // Production orders bind immediately. A returning survivor has no
+   // producer and departs from its existing dock at home.
+   const origins=mobile.map(i=>pick(p+'source'+i,proposals[p].source,births[i]))
+   const assigned=origins.map(source=>cells.map(j=>eq(source,j+1)))
+   t.waiting=cells.map(j=>out[p+'waiting'+j]=gate(r(0,...assigned.map(row=>row[j])),not(launch)))
    const fallen=[],returns=[],turns=[],holds=[]
    for(const k of [...traits,'hp','maxHP','pos','back','delay','held','lens'])t[k]=[]
    for(const i of all){
@@ -398,8 +421,12 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
        const step=r(0,moving,[and(moving,returning),-1])
        const retreat=and(moving,returning)
        const depart=and(launch,ge(alive))
-       set('pos',gate(r(0,gate(s.pos[i],not(depart)),[depart,towards(p,0)+1],[step,p?-1:1],[retreat,p?1:-1]),ge(alive)))
-       set('delay',gate(r(0,gate(s.delay[i],not(depart)),neg(and(fight,ge(s.delay[i]))),and(moving,not(ge(s.drive[i],2))),[depart,i-sites.length]),ge(alive)))
+       const k=i-sites.length
+       out[p+'source'+i]=gate(origins[k],not(launch))
+       const entry=r(0,[eq(origins[k],0),towards(p,0)+1],...assigned[k].map((on,j)=>[on,entries[p][j]+1]))
+       const stagger=r(0,...mobile.slice(0,k).map((j,h)=>and(ge(t.hp[j]),eq(delta(origins[k],origins[h]),0))))
+       set('pos',gate(r(0,gate(s.pos[i],not(depart)),gate(entry,depart),[step,p?-1:1],[retreat,p?1:-1]),ge(alive)))
+       set('delay',gate(r(0,gate(s.delay[i],not(depart)),neg(and(fight,ge(s.delay[i]))),and(moving,not(ge(s.drive[i],2))),gate(stagger,depart)),ge(alive)))
        set('back',and(ge(alive),not(depart),or(s.back[i],and(fight,returning))))
        set('held',pick(r(0,s.held[i],and(fight,hold)),zero,or(born,depart)))
        turns.push(and(fight,returning,not(s.back[i]),ge(alive)))
@@ -459,7 +486,6 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  for(const p of sides){
    const t=next[p],bill=t.bill
    out[p+'queue']=pick(out[p+'queue'],r(0,...mobile.map(i=>ge(t.hp[i]))),finish)
-   out[p+'built']=and(not(finish),t.invested)
    // Income is computed from surviving structures after the final volley.
    const grant=parity=>r(0,...axes.difficulty.values.map((d,i)=>{
      const selected=eq(out.difficulty,i),sign=p?1:-1
@@ -479,12 +505,16 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  for(const p of sides){
    const q=1-p,t=next[p],rival=next[q],s=old[p]
    out[p+'won']=and(out.ended,ge(out[p+'entities']))
-   const can=legal(p,t,rival,out[p+'energy'],out[p+'rate'],out[p+'cap'],out[p+'queue'],out[p+'built'],one)
+   const can=legal(p,t,rival,out[p+'energy'],out[p+'rate'],out[p+'cap'],out[p+'queue'],one)
    const prep=and(not(out.ended),not(ge(out.clock)))
    // Budget is independent of the current draft. Never skip a possible
    // purchase just because the player is editing a different unit type.
    if(!p)out.onlyHold=and(prep,not(ge(out[p+'energy'],Math.min(...Object.values(costs).filter(x=>x>0)))))
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
+   for(const i of cells){
+     out[p+'canfrom'+i]=and(prep,can.attack,ge(t.hp[i]))
+     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.visible[i])
+   }
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    // Once elimination is settled, publish the actual final board. Do not
    // grant sight to either policy or count the reveal as a delivered report.
@@ -518,7 +548,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      record('cargo',r(0,...picks.map(([on,j])=>[on,j+1])))
      record('when',gate(out.time,sampled))
      for(const [k,field] of [['data','hp'],['optic','lens']])record(k,r(0,...picks.map(([on,j])=>gate(rival[field][j],on))))
-     for(const [k,field] of [['bank','energy'],['force','queue']])record(k,gate(out[q+field],and(sampled,t.local[i][home])))
+     for(const [k,field] of [['bank','energy'],['force','queue']])record(k,gate(field==='queue'?rival.waiting[home]:out[q+field],and(sampled,t.local[i][home])))
      return {i,deliver}
    })
    const delivered=[]
@@ -540,7 +570,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      }
      if(j===core[q]){
        out[p+'enemyEnergy']=pick(energy,out[q+'energy'],seen)
-       out[p+'enemyQueue']=pick(queue,out[q+'queue'],seen)
+       out[p+'enemyQueue']=pick(queue,rival.waiting[core[q]],seen)
      }
      delivered.push(received)
      const reveal=or(now,out.ended)
@@ -560,7 +590,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,sites,mobile,traits,limits,budget,prices,defaults,core,coreDamage,costs,orders,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,sites,mobile,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  graph.hash=createHash('sha256').update(JSON.stringify(graph)).digest('hex')
  return graph
 }

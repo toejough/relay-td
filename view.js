@@ -1380,6 +1380,7 @@ setupObservatory()
  }
  const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
  const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
+ let producer=graph.core[0]
  let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
  const read=(k,i='')=>world['0'+k+i]
@@ -1497,7 +1498,7 @@ setupObservatory()
  }
  function settings(){
    const names=[]
-   show('tuneHint',world.canTune?'Adjust until your first order.':'Locked until the next round.')
+   show('tuneHint',world.canTune?'Adjust until your first purchase.':'Locked until the next round.')
    for(const [key,{input,label,presets,note}] of Object.entries(controls)){
      const axis=graph.axes[key],value=axis.values[world[key]]
      input.value=(axis.slider||axis.values).indexOf(value)
@@ -1514,7 +1515,7 @@ setupObservatory()
      label.textContent=key[0].toUpperCase()+key.slice(1)+' · '+name
      note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates '+(Math.floor(Math.abs(value))*2)+' and '+(Math.ceil(Math.abs(value))*2)):
        key==='intelligence'?['Rival experiments freely','Rival values threats and mines','Rival also uses position reports','Rival follows its estimates more closely'][value]:
-       ['Build, deploy and hold','Adds repairs','Adds economy upgrades','Adds longer sight','Adds custom unit designs','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
+       ['Build and deploy','Adds repairs','Adds economy upgrades','Adds longer sight','Adds custom unit designs','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
    }
    show('duelSummary','Settings · '+names.join(' · '))
  }
@@ -1531,7 +1532,7 @@ setupObservatory()
    if(previous)for(const [key,a] of Object.entries(graph.axes))world=state(infer(key+a.values[previous[key]]))
    prior=older=null
    designer.open=false
-   selectedSite=graph.core[0]
+   producer=selectedSite=graph.core[0]
    frameTime=performance.now()
    $('duelInvest').open=false
    $('duelSettings').open=false
@@ -1565,12 +1566,13 @@ setupObservatory()
  $('closeGuide').onclick=()=>$('fieldGuide').close()
  $('duelReset').onclick=fresh
  $('duelSpeed').onclick=()=>{rate=rate===1?2:rate===2?4:1;show('duelSpeed',rate+'×')}
- $('passOrder').onclick=()=>world.ended?fresh():issue('wait')
+ $('passOrder').onclick=()=>{if(world.ended)fresh()}
  $('fightNow').onclick=()=>{
-   if(!active||!world.onlyHold)return
-   // Submit the exact same paired orders as repeated Hold presses.
-   const n=graph.orders-world.slot
-   for(let i=0;i<n&&world.onlyHold;i++)issue('wait',i===n-1)
+   if(!active||!can('wait'))return
+   const round=world.round
+   // The model settles planning when both seats pass together.
+   do{issue('wait',false)}while(world.round===round&&can('wait'))
+   render()
  }
  function issue(action,refresh=true){
    if(!active||!can(action))return
@@ -1581,7 +1583,8 @@ setupObservatory()
    world=state(infer(['0:'+action,'1:auto']))
    if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=avoided=0}
    frameTime=performance.now()
-   if(refresh||!world.onlyHold)render()
+   if(action.startsWith('build')&&read('hp',selectedSite))producer=selectedSite
+   if(refresh)render()
  }
  function animate(now){
    if(!active)return
@@ -1728,7 +1731,9 @@ setupObservatory()
    $('duelInspector').hidden=!inspecting||!!end
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
-   const remaining=graph.orders-world.slot
+   const towers=graph.sites.flatMap((_,j)=>read('hp',j)?[j]:[])
+   if(!towers.includes(producer))producer=towers[0]??-1
+   if(inspecting&&roadFocus<0&&ours&&!battle)producer=i
    $('duelGame').classList.toggle('finished',!!end)
    $('duelSettings').hidden=!!end
    $('duelResult').hidden=!end
@@ -1738,14 +1743,13 @@ setupObservatory()
      show('resultReason',world.draw?'Both sides lost their last units together.':read('won')?
        'You destroyed every rival tower and mobile unit.':'Your rival destroyed all your towers and mobile units.')
    }
-   show('duelPhase',end?'Final board · Round '+world.round:world.onlyHold?'Round '+world.round+' · Ready':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
-   $('pips').innerHTML=world.onlyHold||world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
+   show('duelPhase',end?'Final board · Round '+world.round:'Round '+world.round+(battle?' · Combat':' · Prepare'))
    show('duelHealth',read('entities')+(read('entities')===1?' unit':' units'))
    show('duelPower',end?'Survivors':read('energy')+' ⚡')
    const spotted=graph.sites.filter((_,j)=>read('visible',j)&&read('report',j)).length+graph.mobile.filter(j=>read('foeHP',j)).length
    show('rivalHealth',end?spotted+(spotted===1?' unit':' units'):spotted+' seen')
-   const intel=watch&&read('report',core)?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':
-     known&&read('report',core)?'Last report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':'Destroy every rival unit'
+   const intel=watch&&read('report',core)?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' at home':
+     known&&read('report',core)?'Last report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' at home':'Destroy every rival unit'
    const link=battle?read('contact')+' mobile linked':''
    show('intel',armed?'Tap a + to build · Tap elsewhere to cancel':[link,intel].filter(Boolean).join(' · '))
    const title=ours?'Your tower':enemy?(visible?'Rival':'Last seen')+' tower':
@@ -1764,7 +1768,7 @@ setupObservatory()
    report.hidden=!!end||!lines.length
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
-   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+' neurons':'Isolated'):
+   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+(read('logic',i)===1?' neuron':' neurons'):'Isolated'):
      visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
    if(inspecting&&roadFocus>=0){
@@ -1779,12 +1783,12 @@ setupObservatory()
    for(const id of ['siteOrders','armyOrders','investOrders'])$(id).replaceChildren()
    const button=(id,k,name,note,suffix='')=>{
      if(graph.unlock[k]>world.complexity)return
-     const b=action(id,name+' · '+graph.costs[k]+' ⚡',note,()=>issue(k+suffix))
+     const b=action(id,name+' · '+graph.costs[k]+' ⚡',note,()=>issue(k==='attack'?'from'+producer:k+suffix))
      b.dataset.order=k
      if(k==='build'){
        b.setAttribute('aria-disabled',String(!graph.coverage.some((_,j)=>can('build'+j))))
        wireTower(b)
-     }else b.disabled=!can(k+suffix)
+     }else b.disabled=!can(k==='attack'?'from'+producer:k+suffix)
    }
    if(!end&&!battle&&roadFocus<0){
      if(ours){
@@ -1794,16 +1798,44 @@ setupObservatory()
    }
    show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('income')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
    show('duelForces',read('queue')+' queued')
-   $('unitQueue').textContent=graph.mobile.filter(i=>read('hp',i)).map(i=>read('hp',i)+' HP · '+read('gun',i)+' dmg').join('  /  ')
-   $('unitQueue').hidden=!read('queue')
+   const list=$('unitQueue'),sites=$('launchSites')
+   list.hidden=!read('queue')
+   sites.hidden=!!(world.onlyHold||towers.length<2||!world.mobileDesign)
+   if(!battle&&!end){
+     list.replaceChildren()
+     for(const j of graph.mobile){
+       if(!read('hp',j))continue
+       const tag=document.createElement('div'),origin=read('source',j)-1
+       tag.className='queued'
+       const name=document.createElement('b')
+       name.textContent=origin<0?'↩ Home':'▶ '+site(origin)
+       tag.append(name,read('hp',j)+' HP · '+read('gun',j)+' dmg')
+       list.append(tag)
+     }
+     sites.replaceChildren('Launch from')
+     for(const j of towers){
+       const b=document.createElement('button')
+       b.textContent=site(j)
+       b.setAttribute('aria-pressed',String(producer===j))
+       b.onclick=()=>{
+         clearPlacement()
+         producer=selectedSite=j
+         inspecting=true
+         roadFocus=-1
+         render()
+       }
+       sites.append(b)
+     }
+   }
    $('duelInvest').hidden=world.complexity<graph.unlock.generator
    $('duelShop').hidden=!!(end||battle)
    if(!battle&&!end)renderDesign()
    const forced=!!world.onlyHold
-   $('fightNow').hidden=!forced
-   $('passOrder').hidden=forced
+   $('fightNow').hidden=!!(battle||end)
+   $('passOrder').hidden=!end
    $('armyOrders').hidden=forced
-   const hint=forced?(read('queue')?'Ready to launch':'Orders placed')+' · Save '+read('energy')+' ⚡':
+   const hint=forced?'Saving '+read('energy')+' ⚡ for next round':
+     !towers.length?'Build a tower to queue new units':read('queue')===graph.mobile.length?'Mobile force full':
      armed?'Tap a glowing + to build':world.custom?(world.padDesign?'Place your tower on a +':'Queue your design for combat'):
      world.round===1?'Choose one · defend or attack':''
    show('orderHelp',hint)
@@ -1812,15 +1844,12 @@ setupObservatory()
    $('duelMessage').hidden=!!end||forced&&!world.clash
    if(!battle&&!end){
      if(world.padDesign)button('armyOrders','build',marks[0]+' Build tower',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):armed?'Tap a +':'Drag to a + or tap')
-     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',world.custom?world.draftHP+' HP · '+world.draftgun+' dmg':'Attacks when combat starts')
+     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',producer<0?'Build a tower first':'From '+site(producer)+(world.custom?' · '+world.draftHP+' HP':''))
      button('investOrders','generator','Generator','+10 per round')
      button('investOrders','battery','Battery','+80 storage')
    }
-   $('passOrder').disabled=!!battle
-   show('passOrder',end?'Play again':battle?'Resolving…':remaining===1?'Hold & fight':'Hold · save')
-   show('duelMessage',end?'':
-      world.clash?'Contested site · Both orders refunded':battle?'Both sides fire together. Damage persists.':
-      remaining===1?'Last order before combat.':!world.slot&&world.padDesign?'Hold Tower to see firing lanes.':'Teal is live sight. Amber marks past reports.')
+   show('duelMessage',end?'':world.clash?'Contested site · Both purchases refunded':battle?'Both sides fire together. Damage persists.':
+      towers.length>1?'Tap a tower to launch from it.':'Unspent energy carries over.')
    paint(progress)
  }
  function line(x,y,u,v,color,w=3,dashed=false){
@@ -1907,6 +1936,25 @@ setupObservatory()
      }
      if(mine)text('♦',x+21,y+12,'#ffd274',23)
    }
+   if(!world.clock&&!world.ended&&!preview&&!armed){
+     if(producer>=0&&world.mobileDesign&&can('from'+producer)){
+       const x=X(producer),y=Y(producer)
+       const [u,v]=road(graph.entries[0][producer])
+       circle(x,y,28,'transparent','#8cbfff',3)
+       if(u!==x||v!==y)line(x,y,u,v,'#8cbfff',2,true)
+       const entry=graph.entries[0][producer],next=road(entry+1)
+       const px=u+(x===u&&y===v?38:0)
+       circle(px,v,15,'#102640','#9bcaff',2)
+       text(next[0]<u?'◀':next[1]>v?'▼':'▶',px,v,'#9bcaff',18)
+     }
+     for(let i=0;i<N;i++){
+       const n=read('waiting',i)||read('foeWaiting',i)
+       if(!n)continue
+       const x=X(i)+20,y=Y(i)-16
+       circle(x,y,16,read('waiting',i)?aqua:red,ink,3)
+       text(n,x,y,ink,20)
+     }
+   }
    text('YOU',53,34,aqua,16)
    text('RIVAL',797,518,red,16)
    // Interpolate halfway between adjacent visible samples. A one-step
@@ -1923,7 +1971,11 @@ setupObservatory()
      if(i<N)return [X(i),Y(i)]
      const k=rival?'0foePos':'0pos',end=source[k+i]
      if(!end)return null
-     return road((source===world?pathPosition(i,rival):end)-1,rival?-10:10)
+     const point=road((source===world?pathPosition(i,rival):end)-1,rival?-10:10)
+     const from=prior?.['0source'+i]-1
+     if(source===world&&!rival&&from>=0&&!prior.clock&&world.clock)
+       return [X(from)+(point[0]-X(from))*progress,Y(from)+(point[1]-Y(from))*progress]
+     return point
    }
    if(prior&&progress<1){
      c.save()

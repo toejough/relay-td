@@ -41,13 +41,57 @@ function patch(f,changes){
    const bought=pair(f,opening)
    assert.deepEqual([bought.onlyHold,bought['0energy']],[1,8])
    assert.equal(f('standard').onlyHold,1)
-   for(let i=0;i<4;i++)pair(f)
+   pair(f)
    assert.equal(f.state().onlyHold,0)
  }
  const f=start()
  f('mobileBase')
  assert.equal(patch(f,{'0energy':16}).onlyHold,0)
  assert.equal(patch(f,{'0energy':15}).onlyHold,1)
+}
+{
+ // Spend the maximum stored energy, assigning units independently.
+ const f=start()
+ patch(f,{'0energy':200,'0cap':200,'0hp9':18,'0hp16':18})
+ const seed=f.state()
+ assert.equal(pair(f,'from31')['0energy'],200)
+ assert.equal(f.state().time,seed.time)
+ for(let i=0;i<12;i++){
+   const pad=i%2?9:0,s=pair(f,'from'+pad)
+   assert.equal(s.clock,0)
+   assert.equal(s.round,1)
+   assert.equal(s['0source'+g.mobile[i]],pad+1)
+   assert.equal(s['0energy'],200-(i+1)*16)
+ }
+ assert.equal(f.state()['0waiting9'],6)
+ assert.equal(f.state()['0waiting0'],6)
+ assert.equal(f.state()['0canattack'],0)
+ const s=pair(f)
+ assert.equal(s.clock,1)
+ for(const [i,j] of g.mobile.entries()){
+   assert.equal(s['0pos'+j],g.entries[0][i%2?9:0]+1)
+   assert.equal(s['0delay'+j],Math.floor(i/2))
+   assert.equal(s['0source'+j],0)
+ }
+ for(const i of g.sites.keys())assert.equal(g.entries[1][31-i],g.width-1-g.entries[0][i])
+}
+{
+ const f=start()
+ patch(f,{'1hp2':18,'1hp29':18})
+ pair(f,'wait','from2')
+ const s=pair(f,'wait','from29')
+ assert.equal(s['0foeWaiting2'],1)
+ assert.equal(s['0foeWaiting29'],0)
+ assert.equal(s['0enemyQueue'],0)
+ assert.equal(s['1energy'],68)
+ assert.equal(s['0energy'],100)
+}
+{
+ const f=start()
+ pair(f,'battery')
+ const s=pair(f,'generator')
+ assert.deepEqual([s['0cap'],s['0rate'],s['0energy'],s.round],[200,50,20,1])
+ assert.equal(pair(f)['0energy'],70)
 }
 const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
@@ -63,8 +107,8 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(pair(f,'scan0')['0visible3'],1)
  assert.equal(f.state()['0visible4'],0)
  assert.equal(pair(f,'generator')['0rate'],50)
- assert.equal(f.state()['0canbattery'],0)
- pair(f);pair(f);pair(f)
+ assert.equal(f.state()['0canbattery'],1)
+ pair(f)
  assert.equal(f.state().clock,0)
  assert.equal(f.state().round,2)
  assert.equal(f.state()['0energy'],80)
@@ -244,7 +288,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const s=pair(f,'build2','build29')
  assert.equal(s.canTune,0)
  for(const token of ['difficulty7','complexity0','intelligence0'])assert.deepEqual(f(token),s)
- for(let i=0;i<4;i++)pair(f)
+ pair(f)
  finish(f)
  const next=f.state()
  assert.deepEqual([next.canTune,next['0energy'],next['1energy'],next['0mineRate'],next['1mineRate']],[1,120,120,6,6])
@@ -283,7 +327,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  const f=start()
- for(let i=0;i<5;i++)pair(f,i===0?'attack':'wait')
+ pair(f,'attack');pair(f)
  for(let i=0;i<12;i++)f('tick')
  assert.equal(f.state().clock,1)
  assert.equal(f.state().canTune,0)
@@ -308,7 +352,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.deepEqual([home.ended,home.round,home['0queue'],home['0hp34'],home['0canbuild0']],[0,2,1,7,1])
  pair(f,'build0')
  pair(f,'attack')
- for(let i=0;i<3;i++)pair(f)
+ pair(f)
  assert.deepEqual([f.state()['0hp34'],f.state()['0hp32'],f.state()['0back34']],[7,18,0])
 }
 for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],['Extreme',30,29]]){
@@ -317,7 +361,7 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  for(const grant of [odd,even,odd]){
    const s=f.state()
    assert.deepEqual([s['0baseRate'],s['1baseRate']],[grant,80-grant],preset)
-   for(let i=0;i<5;i++)pair(f)
+   pair(f)
  }
 }
 {
