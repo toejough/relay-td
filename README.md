@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two spaces across bends, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to divide eight points among seven capabilities. Give a unit movement to send it down the road. Memory lets it carry an observation home. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -74,11 +74,15 @@ The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
 [duel-network.mjs](duel-network.mjs) compiles both seats into a second recurrent graph inside `weights.js`. The existing [duel.mjs](duel.mjs) command benchmarks the older Iris and Echo modes. For the shared battlefield use the following commands.
 
 ```sh
+node duel-units.mjs 30 > ../duel-units.jsonl
+node duel-selection.mjs > ../unit-selection.json
 node duel-league.mjs 30 > ../duel-matches.jsonl
-ATTACK_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
+UNIT_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
 
-[duel-calibrate.mjs](duel-calibrate.mjs) measures the compiled policies. Use `--sweep` for ten transfers across the 384 browser starts, `--presets` for named difficulties and `--physical-check` for the [Euclidean board check](DESIGN.md#economic-calibration-evidence) on four separate grids. To measure firing strength use `TOWER_DAMAGE=3 node duel-league.mjs 30`. The core deals one additional damage.
+[duel-calibrate.mjs](duel-calibrate.mjs) measures the compiled policies. Use `--sweep` for ten transfers across the 384 browser starts, `--presets` for named difficulties and `--physical-check` for the [Euclidean board check](DESIGN.md#economic-calibration-evidence) on four separate grids. Use `CORE_DAMAGE=2 node duel-league.mjs 30` to test changes to core firepower. The income presets were calibrated before universal units.
+
+[duel-units.mjs](duel-units.mjs) records allocations, delivery, relay and return events. [duel-selection.mjs](duel-selection.mjs) compares seven small weight mutations against the baseline on matched starts, then tests the winner on a second set. Neither command writes to the game.
 
 The limit applies to measurements only. Each league run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
 

@@ -8,9 +8,25 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 1. Each side starts with one 60 HP core tower, 100 energy, 120 storage and the same prices. Open **Settings** before the first order of any round. Restart keeps your choices.
 2. Take five orders per round. Each tap commits one order alongside the rival’s independently chosen order. You can respond to whatever you saw after the previous pair. Hold spends an order and keeps your energy.
-3. Drag **Tower** onto a **+** or tap the site then **Tower**. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Construction costs 30 and grants 18 HP. Build within the dashed gold circle, two spaces in a straight line from a connected friendly tower. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 10. Under **Upgrade core**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
-5. **Deploy** spends 17 to add 14 HP to the group launching from your core. After five orders, fight until all squads are gone or a core falls. If neither side deploys, the next round starts immediately. Scouts keep moving with orders and combat ticks. Groups stop to fight opposing groups, then structures within one space. Each 14 HP or fraction deals 5 damage. Towers fire within three spaces for 2 damage, cores for 3. Shots resolve simultaneously. Groups meeting in the same space combine up to 168 HP on each side. Surviving buildings retain their damage.
+3. Drag **Tower** onto a **+** or tap the site then **Tower**. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a connected friendly tower. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
+4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 20. Under **Upgrade core**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
+5. **Deploy** queues one unit with its own allocation. After five orders, mobile units set out in purchase order. Combat ends when all mobile units are destroyed or home, or a core falls. When neither side deploys, the next round begins immediately. Structures retain damage.
+
+### Design a unit
+
+At Design or Mining complexity, open **Design a unit** and use − to free points, then + to spend them. You can change the next design between purchases without using an order. Eight points are available. Quick builds restores both default actions.
+
+| Attribute | Effect |
+| --- | --- |
+| Armor | 6 starting HP plus 4 per point |
+| Movement | Zero stays on a pad, one moves every other tick, two moves every tick |
+| Weapon | One damage per point per shot within three spaces. Zero is unarmed |
+| Vision | Three spaces plus one per point. A lens adds two more |
+| Radio | Two spaces plus one per point. A link works if either endpoint reaches the other |
+| Memory | Carry one observation for 64 steps per point. Zero sends only live information |
+| Judgment | Prefer wounded targets and give intelligence more weight when deciding to retreat |
+
+Try removing three Weapon points from the initial design. Add one each to Movement, Memory and Judgment. This fast observer can be shot. Its controller can return when it has intelligence. Other allocations can fight and report on the same trip.
 
 ### Duel settings
 
@@ -21,11 +37,11 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Reading the field
 
-The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio and construction range. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads for your core and teal heads for the rival core. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
+The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads for your core and teal heads for the rival core. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
 
-Teal sites are live. A linked structure sees three steps or five with a lens. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When the enemy core is visible you can also see its reserve and queued force. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
+Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When the enemy core is visible you can also see its reserve and queued force. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
 
-**Scout** costs 10. The diamond moves one road space per order or tick, out and back. Its known route stays visible. It samples buildings within one step and records energy and queued troops when it sees the core. It cannot fight or be targeted. Outside radio range it carries the observations until it comes within two steps of a linked tower. A returned report can already be obsolete. Observe a location directly to refresh it. Mobile forces are shown in live sight only.
+**Reports.** A disconnected unit with memory can record a rival structure, favoring a core sighting. A surviving radio chain to your core sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
 
 ## Private preparation
 

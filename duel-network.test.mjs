@@ -13,6 +13,11 @@ const start=(seed=0)=>{
 const pair=(f,a='wait',b='wait')=>f(['0:'+a,'1:'+b])
 function patch(f,changes){
  const snap=f.snapshot()
+ for(const [k,n] of Object.entries(changes)){
+   const m=k.match(/^(.)hp(\d+)$/)
+   if(m&&n&&+m[2]>=g.sites.length)changes[m[1]+'maxHP'+m[2]]??=n
+   if(m&&n&&+m[2]<g.sites.length&&!g.core.includes(+m[2]))changes[m[1]+'maxHP'+m[2]]??=18
+ }
  for(const [key,n] of Object.entries(changes)){
    const i=g.keys.indexOf(key)
    assert(i>=0,key)
@@ -57,8 +62,8 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const v=pair(h,'scan21','attack')
  assert.equal(v['0visible31'],1)
  assert.equal(v['0enemyQueue'],1)
- assert.equal(v['0enemyEnergy'],83)
- assert.equal(pair(h,'wait','generator')['0enemyEnergy'],33)
+ assert.equal(v['0enemyEnergy'],84)
+ assert.equal(pair(h,'wait','generator')['0enemyEnergy'],34)
 }
 {
  // B4 to B6 links through the middle road. Destroying B3 cuts both.
@@ -70,11 +75,11 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  pair(f,'build16')
  assert.equal(f.state()['0linked16'],1)
  const x=model.routes[0].findIndex(([x,y])=>x===2&&y===2)
- patch(f,{'0energy':40,'0hp2':5,['1army'+x]:5,clock:1})
+ patch(f,{'0energy':40,'0hp2':5,'0radio9':0,'1logic32':1,'1hp32':5,'1pos32':x+1,'1gun32':5,'1drive32':2,clock:1})
  const s=f('tick')
  assert.equal(s['0hp2'],0)
- assert.equal(s['0raid'+x],3)
- assert.equal(s['1strike'+x],0)
+ assert.equal(s['0incoming32'],3)
+ assert.equal(s['1shot32'],0)
  assert.equal(s['0linked16'],0)
  assert.equal(s['0canbuild17'],0)
  assert.equal(s['0canrepair16'],0)
@@ -83,25 +88,66 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(v['0canbuild17'],1)
 }
 {
- // Capture a report at the rival core, then deliver it across the fold.
+ // A disconnected unit sees the rival core, remembers it and returns.
  const f=start()
- patch(f,{'0scout':49})
- assert.equal(f.state()['0contact'],0)
- assert.equal(f.state()['0packet31'],60)
- assert.equal(f.state()['0report31'],0)
- pair(f)
- pair(f,'wait','scan31')
- patch(f,{'0hp2':18,'0hp9':18,'0scout':32})
+ const unit={'0hp32':14,'0pos32':45,'0memory32':1,'0logic32':2,'0vision32':2,'0drive32':2,clock:1}
+ patch(f,unit)
+ const capture=f('tick')
+ assert.equal(capture['0cargo32'],32)
+ assert.equal(capture['0report31'],0)
+ assert.equal(capture['0enemyEnergy'],0)
+ const snap=f.snapshot()
+ const turn=f('tick')
+ assert.equal(turn['0back32'],1)
+ assert.equal(turn['0pos32'],45)
+ f.restore(snap)
+ assert.deepEqual(f('tick'),turn)
+ // Change the unseen world and reconnect on the far side of a bend.
+ patch(f,{'1hp31':51,'1energy':12,'0hp2':18,'0hp9':18,'0pos32':32})
  const delivered=f.state()
  assert.equal(delivered['0contact'],1)
  assert.equal(delivered['0report31'],60)
- // The upgrade happened after the scout left sampling range.
- assert.equal(delivered['0seenLens31'],0)
- assert(delivered['0stamp31']<delivered.time)
+ assert.equal(delivered['0cargo32'],0)
  assert.equal(delivered['0enemyEnergy'],100)
- const snap=f.snapshot(),later=pair(f)
+ assert.equal(delivered['0inbox'],1)
+ // Destruction on the way back destroys the record before publication.
  f.restore(snap)
- assert.deepEqual(pair(f),later)
+ patch(f,{'0hp32':1,'0pos32':48})
+ const dead=f('tick')
+ assert.equal(dead['0hp32'],0)
+ assert.equal(dead['0lostIntel'],1)
+ assert.equal(dead['0cargo32'],0)
+ assert.equal(dead['0report31'],0)
+ f.restore(snap)
+ assert.equal(patch(f,{time:100})['0cargo32'],0)
+}
+{
+ // Two mobile links are both required for the remote report.
+ const f=start()
+ patch(f,{'0pos32':3,'0hp32':5,'0pos33':5,'0hp33':5,'0pos34':7,'0hp34':5,
+    '0memory34':1,'0cargo34':32,'0when34':1,'0data34':51})
+ assert.equal(f.state()['0report31'],51)
+ assert.equal(f.state()['0relayed'],2)
+ assert.equal(patch(f,{'0hp33':0})['0linked34'],0)
+}
+{
+ // A single custom design moves between pad and road by reallocating points.
+ const f=start()
+ assert.equal(f('morearmor').draftarmor,3)
+ assert.equal(f('lessdrive')['0canattack'],0)
+ assert.equal(f('morememory').free,0)
+ const tower=pair(f,'build2')
+ assert.equal(tower['0memory2'],1)
+ assert.equal(tower['0drive2'],0)
+ f('lessarmor');f('moredrive')
+ const next=pair(f,'attack')
+ assert.equal(next['0drive32'],1)
+ assert.equal(next['0memory32'],1)
+ assert.equal(next['0maxHP32'],14)
+ assert.equal(next['0maxHP2'],18)
+ assert.equal(next['0energy'],68)
+ assert.equal(next['0canbuild1'],0)
+ assert.equal(f('standard')['0canbuild1'],1)
 }
 {
  // Different hidden rival actions leave the chooser's next order unchanged.
@@ -116,7 +162,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  const f=start()
- patch(f,{'0hp0':5,'1hp31':5,'0army47':14,'1army1':14,clock:2})
+ patch(f,{'0hp0':5,'1hp31':5,'0pos32':48,'1pos32':2,'0hp32':14,'1hp32':14,'0gun32':5,'1gun32':5,clock:2})
  const end=f('tick')
  assert.equal(end.clock,0)
  assert.equal(end.round,1)
@@ -132,7 +178,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
    const a=start(i+8*((i+1)%8)),b=start(i*8+(i+1)%8)
    for(let j=0;j<100;j++){
      const x=a.state(),y=b.state()
-     for(const k of ['energy','coreHP','won','queue','scout','rate','cap'])assert.equal(x['0'+k],y['1'+k],k)
+     for(const k of ['energy','coreHP','won','queue','contact','rate','cap'])assert.equal(x['0'+k],y['1'+k],k)
      for(const k of ['hp','report','visible','linked','stamp'])for(let t=0;t<g.sites.length;t++)
        assert.equal(x['0'+k+t],y['1'+k+mirror(t)],k)
      if(x.ended)break
@@ -150,16 +196,16 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  for(let i=0;i<4;i++)pair(f)
  finish(f)
  const next=f.state()
- assert.deepEqual([next.canTune,next['0energy'],next['1energy'],next['0mineRate'],next['1mineRate']],[1,120,112,6,6])
+ assert.deepEqual([next.canTune,next['0energy'],next['1energy'],next['0mineRate'],next['1mineRate']],[1,120,120,6,6])
  assert.deepEqual([next['0baseRate'],next['1baseRate']],[45,35])
  const basic=f('complexity0')
  assert.deepEqual([basic['0mineRate'],basic['1mineRate'],basic['0hp2'],basic['0income']],[0,0,18,45])
- for(const p of [0,1])for(const a of ['scout','generator','battery','scan'+g.core[p]])assert.equal(basic[p+'can'+a],0)
+ for(const p of [0,1])for(const a of ['generator','battery','scan'+g.core[p]])assert.equal(basic[p+'can'+a],0)
  const rookie=f('intelligence0')
  for(const k of Object.keys(basic))if(k!=='intelligence')assert.equal(rookie[k],basic[k],k)
  assert.equal(f('complexity5')['1mineRate'],6)
  const change=f('difficulty7')
- assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,112,39,53])
+ assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,120,39,53])
 }
 {
  const f=start()
@@ -178,9 +224,9 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  // H4 can shoot the top and middle roads, including the circular edge.
  for(const pos of [7,24]){
    const f=start()
-   patch(f,{'0hp2':18,'0hp3':18,'0hp4':18,'0hp5':18,'0hp12':18,['1army'+pos]:14,clock:1})
+   patch(f,{'0hp2':18,'0hp3':18,'0hp4':18,'0hp5':18,'0hp12':18,'1pos32':pos+1,'1hp32':14,'0gun12':2,clock:1})
    const s=f('tick')
-   assert.equal(s['0shot12'],pos+1)
+   assert.equal(s['0shot12'],33)
    assert.equal(s['0roadSight'+pos],1)
  }
 }
@@ -190,7 +236,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  for(let i=0;i<12;i++)f('tick')
  assert.equal(f.state().clock,1)
  assert.equal(f.state().canTune,0)
- assert.equal(f.state()['0energy'],83)
+ assert.equal(f.state()['0energy'],84)
  finish(f)
  assert.equal(f.state().round,2)
  assert.equal(f.state().canTune,1)
