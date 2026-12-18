@@ -29,13 +29,14 @@ const measure=seed=>{
          const site=before[p+'cargo'+i]-1
          if(site>=0)event.carried=true
          if(site>=0&&s[p+'linked'+i]&&!s[p+'visible'+site]&&s[p+'stamp'+site]===before[p+'when'+i]&&s[p+'stamp'+site]>before[p+'stamp'+site])event.sent=true
-         if(!s[p+'hp'+i])event.exit=before[p+'back'+i]&&before[p+'pos'+i]===(p?g.width:1)?'home':'destroyed'
+         if(!s[p+'hp'+i])event.exit='destroyed'
+         else if(s[p+'back'+i]&&s[p+'pos'+i]===(p?g.width:1))event.exit='home'
        }
        continue
      }
      const a=g.actions[s[p+'chosen']-1]
      if(a!=='attack'&&!a.startsWith('build')||s.clash)continue
-     const i=a==='attack'?g.mobile[before[p+'queue']]:Number(a.slice(5))
+     const i=a==='attack'?g.mobile.find(j=>!before[p+'hp'+j]):Number(a.slice(5))
      const v=g.traits.map(k=>s[p+k+i])
      assert.equal(v.reduce((a,b)=>a+b),g.budget)
      assert.equal(v[1]>0,a==='attack')

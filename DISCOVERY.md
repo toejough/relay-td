@@ -4,13 +4,13 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ## Duel
 
-**Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Destroy the other core before yours falls. Simultaneous destruction draws. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
+**Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
 
-1. Each side starts with one 60 HP core tower, 100 energy, 120 storage and the same prices. Open **Settings** before the first order of any round. Restart keeps your choices.
+1. Each side starts with one ordinary 18 HP tower, 24 energy, 120 storage and the same prices. Open **Settings** before the first order of any round. Restart keeps your choices.
 2. Take five orders per round. Each tap commits one order alongside the rival’s independently chosen order. You can respond to whatever you saw after the previous pair. Hold spends an order and keeps your energy.
 3. Drag **Tower** onto a **+** or tap the site then **Tower**. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a connected friendly tower. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 20. Under **Upgrade core**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
-5. **Deploy** queues one unit with its own allocation. After five orders, mobile units set out in purchase order. Combat ends when all mobile units are destroyed or home, or a core falls. When neither side deploys, the next round begins immediately. Structures retain damage.
+4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 20. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
+5. **Deploy** queues one unit with its own allocation. After five orders, mobile units launch in slot order. Combat ends when all mobile units are destroyed or home, or a side loses its last unit. When neither side deploys, the next round begins immediately. Survivors keep their damage. Returning units occupy a slot and deploy again for free. Your first surviving tower in site order from home anchors the network. If you lose every tower, a returning survivor lets you rebuild within two spaces of home.
 
 ### Design a unit
 
@@ -30,18 +30,18 @@ Try removing three Weapon points from the initial design. Add one each to Moveme
 
 ### Duel settings
 
-- **Difficulty** splits 80 base energy each round. Easy gives you 43 on odd rounds and 44 on even rounds. Normal gives 40. Hard gives 37 then 36 on alternating rounds. Extreme gives 33. The rival gets the remainder.
+- **Difficulty** splits 80 base energy each round. Easy gives you 46 on odd rounds and 47 on even rounds. Normal gives 40. Hard gives 34 then 33 on alternating rounds. Extreme gives 30 then 29. The rival gets the remainder.
 - **Intelligence** ranges from Rookie, who experiments often, to Veteran, who relies more on threat and position reports.
 - **Complexity** gives both sides the same tools. Basic lets you build, deploy and hold. Each step adds another option. Lowering it preserves existing investments and pauses mining.
 - **Mining** marks four sites with gold diamonds. Keep a linked tower there through combat to earn +6 per round per site. Destroy a connecting tower to cut the supply. Build on a cleared site to claim it.
 
 ### Reading the field
 
-The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads for your core and teal heads for the rival core. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
+The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads toward you and teal heads toward the rival. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
 
-Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When the enemy core is visible you can also see its reserve and queued force. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
+Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When a rival tower at the enemy launch site is visible you can also see its reserve and queued force. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
 
-**Reports.** A disconnected unit with memory can record a rival structure, favoring a core sighting. A surviving radio chain to your core sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
+**Reports.** A disconnected unit with memory can record a rival structure, favoring the launch site. A surviving radio chain to your network sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
 
 ## Private preparation
 

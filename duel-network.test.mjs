@@ -8,6 +8,8 @@ const start=(seed=0)=>{
  const f=createCell(g)
  f('reset')
  f(g.starts[seed])
+ // Fund multi-purchase fixtures independently of the opening grant.
+ patch(f,{'0energy':100,'1energy':100})
  return f
 }
 const pair=(f,a='wait',b='wait')=>f(['0:'+a,'1:'+b])
@@ -25,6 +27,12 @@ function patch(f,changes){
  }
  f.restore(snap)
  return f('sense')
+}
+{
+ const f=createCell(g)
+ const s=f('reset')
+ assert.deepEqual([s['0energy'],s['1energy']],[24,24])
+ for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+g.core[p]]),g.defaults[0])
 }
 const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
@@ -75,7 +83,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  pair(f,'build16')
  assert.equal(f.state()['0linked16'],1)
  const x=model.routes[0].findIndex(([x,y])=>x===2&&y===2)
- patch(f,{'0energy':40,'0hp2':5,'0radio9':0,'1logic32':1,'1hp32':5,'1pos32':x+1,'1gun32':5,'1drive32':2,clock:1})
+ patch(f,{'0energy':40,'0gun0':1,'0hp2':5,'0radio9':0,'0radio0':0,'1logic32':1,'1hp32':5,'1pos32':x+1,'1gun32':5,'1drive32':2,clock:1})
  const s=f('tick')
  assert.equal(s['0hp2'],0)
  assert.equal(s['0incoming32'],3)
@@ -103,10 +111,10 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  f.restore(snap)
  assert.deepEqual(f('tick'),turn)
  // Change the unseen world and reconnect on the far side of a bend.
- patch(f,{'1hp31':51,'1energy':12,'0hp2':18,'0hp9':18,'0pos32':32})
+ patch(f,{'1hp31':11,'1energy':12,'0hp2':18,'0hp9':18,'0pos32':32})
  const delivered=f.state()
  assert.equal(delivered['0contact'],1)
- assert.equal(delivered['0report31'],60)
+ assert.equal(delivered['0report31'],18)
  assert.equal(delivered['0cargo32'],0)
  assert.equal(delivered['0enemyEnergy'],100)
  assert.equal(delivered['0inbox'],1)
@@ -124,7 +132,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
  // Two mobile links are both required for the remote report.
  const f=start()
- patch(f,{'0pos32':3,'0hp32':5,'0pos33':5,'0hp33':5,'0pos34':7,'0hp34':5,
+ patch(f,{'0radio0':0,'0pos32':3,'0hp32':5,'0pos33':5,'0hp33':5,'0pos34':7,'0hp34':5,
     '0memory34':1,'0cargo34':32,'0when34':1,'0data34':51})
  assert.equal(f.state()['0report31'],51)
  assert.equal(f.state()['0relayed'],2)
@@ -163,6 +171,12 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
  const f=start()
  patch(f,{'0hp0':5,'1hp31':5,'0pos32':48,'1pos32':2,'0hp32':14,'1hp32':14,'0gun32':5,'1gun32':5,clock:2})
+ const still=f('tick')
+ assert.equal(still.clock,1)
+ assert.equal(still.ended,0)
+ assert.deepEqual([still['0hp0'],still['1hp31'],still['0entities'],still['1entities']],[0,0,1,1])
+ // The last mobile units kill one another.
+ patch(f,{'0pos32':24,'1pos32':25,'0hp32':3,'1hp32':3,'0delay32':0,'1delay32':0})
  const end=f('tick')
  assert.equal(end.clock,0)
  assert.equal(end.round,1)
@@ -242,7 +256,25 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(f.state().canTune,1)
  assert.equal(f('tick')['0energy'],120)
 }
-for(const [preset,odd,even] of [['Easy',43,44],['Normal',40,40],['Hard',37,36],['Extreme',33,33]]){
+{
+ const f=start()
+ const root=patch(f,{'0hp0':0,'0hp12':18})
+ assert.equal(root['0linked12'],1)
+ assert.equal(root['0canbuild13'],1)
+ const lost=patch(f,{'0hp12':0})
+ assert.equal(lost['1won'],1)
+}
+{
+ const f=start()
+ patch(f,{'0hp0':0,'0hp34':7,'0back34':1,'0pos34':2,clock:1})
+ const home=f('tick')
+ assert.deepEqual([home.ended,home.round,home['0queue'],home['0hp34'],home['0canbuild0']],[0,2,1,7,1])
+ pair(f,'build0')
+ pair(f,'attack')
+ for(let i=0;i<3;i++)pair(f)
+ assert.deepEqual([f.state()['0hp34'],f.state()['0hp32'],f.state()['0back34']],[7,18,0])
+}
+for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],['Extreme',30,29]]){
  const f=start()
  f('difficulty'+g.axes.difficulty.presets[preset])
  for(const grant of [odd,even,odd]){

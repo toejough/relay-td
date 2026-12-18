@@ -333,7 +333,7 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
   <details id="unitDesign"><summary id="unitTitle">Design a unit</summary>
    <div class="row"><span>Move points with − and +. Zero movement builds a tower.</span><button id="unitReset">Quick builds</button></div>
   </details>
-  <details id="duelInvest"><summary>Upgrade core</summary><div class="arenaActions" id="investOrders"></div></details>
+  <details id="duelInvest"><summary>Economy</summary><div class="arenaActions" id="investOrders"></div></details>
  </div>
  <div id="intel"></div>
  <div class="arenaBox" id="duelInspector" hidden>
@@ -344,15 +344,15 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder">Hold</button></footer>
  </div>
  <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
- <p>Destroy the rival core on the right. Protect yours on the left. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
- <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Build within two spaces of a connected tower. The + marks show available sites. The core counts. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
+ <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
+ <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Build within two spaces of a connected tower. The + marks show available sites. If a tower falls, the first surviving tower in site order from home takes over the network. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
  <p><b>Observe</b> at least three spaces from each linked unit. A lens adds two. Teal sites are live, dark sites are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
- <p><b>Design a unit</b> with eight points. A stationary unit builds on a pad. Movement lets it launch from your core. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
- <p><b>Observe and return.</b> Every unit can see and fight if armed. Give it memory to carry a report while disconnected. A surviving chain to the core delivers it. A destroyed carrier loses it. Judgment helps select wounded targets and return with intelligence.</p>
- <p><b>Combat</b> starts after five orders. Teal units are linked and gray units are disconnected. Red heads for your core. Circles show total HP together at that position. Each point in Weapon deals one damage. Units fight until the road clears or a core falls.</p>
+ <p><b>Design a unit</b> with eight points. A stationary unit builds on a pad. Movement lets it launch from home. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
+ <p><b>Observe and return.</b> Every unit can see and fight if armed. Give it memory to carry a report while disconnected. A link to your network delivers it. A destroyed carrier loses it. Judgment helps select wounded targets and return with intelligence.</p>
+ <p><b>Combat</b> starts after five orders. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Survivors return with remaining HP and deploy again for free. If all towers fall, a returning unit can rebuild from home.</p>
  <p><b>Settings</b> change before your first order each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
- <p><b>Gold diamonds</b> mark mines. Keep a tower there linked to your core through the last volley to earn its bonus. Break a rival link to cut supply.</p>
- <p>Earn energy each round up to storage capacity. Invest once per round. A simultaneous core loss is a draw.</p>
+ <p><b>Gold diamonds</b> mark mines. Keep a tower there linked to your network through the last volley to earn its bonus. Break a rival link to cut supply.</p>
+ <p>Earn energy each round up to storage capacity. Invest once per round. Losing both armies at once is a draw.</p>
  </dialog>
 </section>
 </main>
@@ -363,5 +363,5 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=42"></script><script src="cell.js?v=26"></script><script src="view.js?v=51"></script>
+<script src="weights.js?v=43"></script><script src="cell.js?v=26"></script><script src="view.js?v=52"></script>
 </html>

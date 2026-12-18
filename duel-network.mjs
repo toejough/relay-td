@@ -1,8 +1,9 @@
 // Duel is a separate weight-programmed recurrent cell. All loops below
 // construct a static sparse ReLU graph. No callbacks ship with the weights.
+import {champion} from './duel-policy.mjs'
 import {routes} from './board.mjs'
 import {createHash} from 'node:crypto'
-export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPrice=20,allocationBias=[]}={}){
+export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPrice=20,allocationBias=[],policies=[champion,champion]}={}){
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
     !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100||
@@ -32,13 +33,13 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
  const starts=Array.from({length:64},(_,i)=>'start'+i)
  const mines=[2,12,19,29],yieldPerMine=6
  const axes={
-   difficulty:{min:-30,max:30,initial:0,presets:{Easy:-3.5,Normal:0,Hard:3.5,Extreme:7}},
+   difficulty:{min:-30,max:30,initial:0,presets:{Easy:-6.5,Normal:0,Hard:6.5,Extreme:10.5}},
    intelligence:{min:0,max:3,initial:3,presets:{Rookie:0,Apprentice:1,Tactician:2,Veteran:3}},
    complexity:{min:0,max:5,initial:5,presets:{Basic:0,Repairs:1,Economy:2,Lenses:3,Design:4,Mining:5}}
  }
  for(const a of Object.values(axes))a.values=Array.from({length:a.max-a.min+1},(_,i)=>a.min+i)
- axes.difficulty.values.push(-4.5,4.5,-3.5,3.5,-5.5,5.5,-6.5,6.5)
- axes.difficulty.slider=axes.difficulty.values.filter(x=>Math.abs(x)<=7).sort((a,b)=>a-b)
+ axes.difficulty.values.push(-4.5,4.5,-3.5,3.5,-5.5,5.5,-6.5,6.5,-10.5,10.5)
+ axes.difficulty.slider=axes.difficulty.values.filter(x=>Math.abs(x)<=10.5).sort((a,b)=>a-b)
  const seeds=[2,21,34,48,63,80,98,115,128,145,162,178,193,208,224,245]
  const audit=Array.from({length:256},(_,i)=>'audit'+i)
  const unlock={repair:1,generator:2,battery:2,scan:3,design:4}
@@ -51,7 +52,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
  keys.push('custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
    for(const k of ['energy','rate','baseRate','mineRate','income','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
-      'chosen','built','last','coreHP','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
+      'chosen','built','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
@@ -124,8 +125,11 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
  const legal=(p,s,other,stock,rate,capacity,queue,upgrade,human=zero)=>{
    const m={},pay=k=>ge(stock,costs[k])
    const manual=and(out.custom,human)
+   const rebuild=and(not(or(...cells.map(j=>s.hp[j]))),
+     or(...mobile.map(j=>and(s.linked[j],eq(s.pos[j],towards(p,0)+1)))))
    for(const i of cells){
-     const near=or(...around(i,range.build).map(j=>s.linked[j]))
+     const near=or(...around(i,range.build).map(j=>s.linked[j]),
+       dist(i,core[p])<=range.build?rebuild:zero)
      const empty=not(or(s.hp[i],other.hp[i]))
      m['build'+i]=and(near,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
      m['repair'+i]=and(ge(out.complexity,unlock.repair),s.linked[i],ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
@@ -148,22 +152,22 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
    const count=r(0,...s.linked),threat=and(ge(skill,1),or(...lane.map(i=>p+'foe'+i),p+'enemyQueue'))
    const exposed=and(ge(skill,2),or(...s.report.slice(0,sites.length).map((hp,i)=>and(ge(hp),dist(i,core[p])<=9?one:zero))))
    const explored=ge(r(0,...s.known.slice(0,sites.length)),22)
-   const scores={}
+   const scores={},w=policies[p]
    for(const i of cells){
      const depth=Math.round(dist(i,core[p])/2),near=radioLinks[i]
      const support=r(0,...near.map(j=>s.linked[j]))
      const danger=and(ge(skill,2),or(...near.map(j=>s.report[j])))
-     scores['build'+i]=r(25+depth*2+coverage[i].length,[support,-3],mines.includes(i)?[and(out.mining,ge(skill,1)),10]:zero,
+     scores['build'+i]=r(25+w[7]+depth*(2+w[8])+coverage[i].length,[support,-3+w[9]],mines.includes(i)?[and(out.mining,ge(skill,1)),10+w[10]]:zero,
        [not(ge(count,2)),39],[threat,20],[danger,11],[ge(count,4),-24])
-     scores['repair'+i]=r(i===core[p]?135:46,neg(s.hp[i]),[danger,13])
+     scores['repair'+i]=r(46+w[11],neg(s.hp[i]),[danger,13])
      // Estimate marginal sight from the network's current footprint.
      // This does not consult the contents of unseen tiles.
      const newlyVisible=around(i,range.extended).filter(j=>dist(i,j)>range.sight)
      const gain=r(0,...newlyVisible.map(j=>not(s.visible[j])))
      scores['scan'+i]=r(12,[gain,sightValue],[danger,9])
    }
-   scores.attack=r(51,[exposed,11],[ge(count,3),10],[ge(p+'queue',2),-12],[ge(p+'rate',60),6])
-   scores.generator=r(46,[ge(p+'rate',60),-12],[threat,-26],[exposed,-14])
+   scores.attack=r(51+w[12],[exposed,11+w[13]],[ge(count,3),10],[ge(p+'queue',2),-12],[ge(p+'rate',60),6])
+   scores.generator=r(46+w[14],[ge(p+'rate',60),-12],[threat,-26],[exposed,-14])
    scores.battery=r(12,[ge(p+'energy',105),55])
    scores.wait=r(1)
    // Small independent policy perturbations. The pair of seeds is public
@@ -200,7 +204,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
    let buys=traits.map(k=>k==='drive'?move:zero)
    const priority=utility.map((u,k)=>{
      seed=roll(seed)
-     const bias=allocationBias[p]?.[k]??0
+     const bias=allocationBias[p]?.[k]??w[k]
      if(!Number.isInteger(bias)||Math.abs(bias)>12)throw Error('Invalid allocation bias')
      return r(bias,u,...Array.from({length:10},(_,j)=>[ge(seed,23*(j+1)),2]))
    })
@@ -259,7 +263,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
      const carries=ge(s.cargo[i]),hurt=ge(r(0,s.maxHP[i],[s.hp[i],-2]))
      // Local recurrent controller: remembered observations, wounds and
      // nearby traffic compete with offensive commitment and forward drive.
-     const urgency=r(-4,[carries,3],[s.logic[i],2],s.vision[i],hurt,[s.gun[i],-1])
+     const urgency=r(-4+policies[p][15],[carries,3],[s.logic[i],2],s.vision[i],[hurt,1+policies[p][16]],[s.gun[i],-1+policies[p][17]])
      const turn=or(s.back[i],and(carries,ge(urgency),not(s.linked[i])))
      const returning=fixed(i)?zero:and(self,or(turn,eq(s.pos[i],towards(q,0)+1)))
      let ready=and(fight,self,armed,not(returning),not(ge(s.delay[i])))
@@ -308,8 +312,14 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
    out[p+'queue']=gate(queued,not(launch))
    out[p+'last']=pick(p+'last',queued,launch)
    out[p+'chosen']=pick(p+'chosen',r(0,...actions.map((a,i)=>[flags[a],i+1])),order)
-   init[p+'energy']=100;init[p+'rate']=40;init[p+'cap']=120
-   const births=all.map(i=>fixed(i)?build[i]:and(act('attack'),eq(p+'queue',i-sites.length)))
+   init[p+'energy']=24;init[p+'rate']=40;init[p+'cap']=120
+   let freeSlot=act('attack')
+   const births=all.map(i=>{
+     if(fixed(i))return build[i]
+     const born=and(freeSlot,not(ge(s.hp[i])))
+     freeSlot=and(freeSlot,ge(s.hp[i]))
+     return born
+   })
    const fallen=[],returns=[],turns=[],holds=[]
    for(const k of [...traits,'hp','maxHP','pos','back','delay','held','lens'])t[k]=[]
    for(const i of all){
@@ -319,38 +329,39 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
      const maxHP=set('maxHP',pick(s.maxHP[i],r(6,[t.armor[i],4]),born))
      const repair=fixed(i)?act('repair'+i):zero
      const hp=min(r(0,s.hp[i],gate(maxHP,born),[repair,12],...hits[p][i].map(neg)),maxHP)
-     const exit=and(fight,returning,eq(s.pos[i],towards(p,0)+1),ge(hp))
+     const dock=and(returning,eq(s.pos[i],towards(p,0)+1))
+     const exit=and(fight,returning,not(dock),eq(s.pos[i],towards(p,1)+1),not(ge(s.delay[i])),ge(hp))
      returns.push(exit)
      fallen.push(and(s.live[i],not(ge(hp)),ge(s.cargo[i])))
-     const alive=set('hp',gate(hp,not(exit)))
+     const alive=set('hp',hp)
      set('lens',and(ge(alive),or(s.lens[i],fixed(i)?act('scan'+i):zero)))
      if(fixed(i)){
        for(const k of ['pos','delay','back','held'])set(k,zero)
      }else{
-       const moving=and(fight,s.live[i],not(attack),not(hold),not(ge(s.delay[i])))
+       const moving=and(fight,s.live[i],not(dock),not(attack),not(hold),not(ge(s.delay[i])))
        const step=r(0,moving,[and(moving,returning),-1])
        const retreat=and(moving,returning)
        const depart=and(launch,ge(alive))
-       set('pos',gate(r(0,s.pos[i],[depart,towards(p,0)+1],[step,p?-1:1],[retreat,p?1:-1]),ge(alive)))
-       set('delay',gate(r(0,s.delay[i],neg(and(fight,ge(s.delay[i]))),and(moving,not(ge(s.drive[i],2))),[depart,i-sites.length]),ge(alive)))
-       set('back',and(ge(alive),or(s.back[i],and(fight,returning))))
-       set('held',pick(r(0,s.held[i],and(fight,hold)),zero,born))
+       set('pos',gate(r(0,gate(s.pos[i],not(depart)),[depart,towards(p,0)+1],[step,p?-1:1],[retreat,p?1:-1]),ge(alive)))
+       set('delay',gate(r(0,gate(s.delay[i],not(depart)),neg(and(fight,ge(s.delay[i]))),and(moving,not(ge(s.drive[i],2))),[depart,i-sites.length]),ge(alive)))
+       set('back',and(ge(alive),not(depart),or(s.back[i],and(fight,returning))))
+       set('held',pick(r(0,s.held[i],and(fight,hold)),zero,or(born,depart)))
        turns.push(and(fight,returning,not(s.back[i]),ge(alive)))
        holds.push(and(fight,hold))
      }
    }
-   init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=60
-   init[p+'gun'+core[p]]=coreDamage
-   init[p+'logic'+core[p]]=1
+   // Same allocation as the quick-build tower. Lab runs can vary its gun.
+   for(const [j,k] of traits.entries())init[p+k+core[p]]=k==='gun'?coreDamage:defaults[0][j]
+   init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=6+4*init[p+'armor'+core[p]]
    out[p+'coreHP']=t.hp[core[p]]
    out[p+'lostIntel']=r(0,...fallen)
    out[p+'returns']=r(0,...returns)
    out[p+'retreats']=r(0,...turns)
    out[p+'holds']=r(0,...holds)
-   out[p+'casualties']=r(0,...all.map(i=>and(s.live[i],not(ge(t.hp[i])))),...returns.map(neg))
+   out[p+'casualties']=r(0,...all.map(i=>and(s.live[i],not(ge(t.hp[i])))))
    t.mask=position(t);t.xy=coordinates(t.mask)
    t.live=all.map(i=>live(t,i))
-   // Core reachability over surviving entities, including mobile relays.
+   // Elect a surviving tower in home-relative order. A returned unit can restart construction.
    const links=all.map(()=>[])
    for(const i of all)for(const j of all){
      if(j<=i||fixed(j)&&dist(i,j)>4)continue
@@ -359,7 +370,13 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
      links[i].push([j,wire]);links[j].push([i,wire])
      out[p+'wire'+i+'_'+j]=wire
    }
-   let reached=all.map(i=>i===core[p]?t.live[i]:zero)
+   let reached=all.map(()=>zero),vacant=one
+   for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
+     const eligible=fixed(i)?t.live[i]:and(t.live[i],eq(t.pos[i],towards(p,0)+1))
+     reached[i]=and(vacant,eligible)
+     vacant=and(vacant,not(eligible))
+   }
+   out[p+'entities']=r(0,...t.hp.map(h=>ge(h)))
    for(let n=1;n<all.length;n++)reached=all.map(i=>or(reached[i],...links[i].map(([j,on])=>and(reached[j],on))))
    t.linked=reached
    for(const i of all)out[p+'linked'+i]=reached[i]
@@ -377,15 +394,16 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
    out[p+'contact']=r(0,...mobile.map(i=>t.linked[i]))
  }
  // Both volleys and both moves resolve before deciding whether to pay out.
- // A returning unit leaves the field at its own core.
- out.ended=or(...sides.map(p=>not(ge(out[p+'coreHP']))))
- const occupied=or(...next.flatMap(t=>mobile.map(i=>t.hp[i])))
+ // Docked survivors retain damage and launch again next round.
+ out.ended=or(...sides.map(p=>not(ge(out[p+'entities']))))
+ const occupied=or(...next.flatMap((t,p)=>mobile.map(i=>and(t.live[i],not(and(t.back[i],eq(t.pos[i],towards(p,0)+1)))))))
  const finish=and(or(launch,fight),not(occupied),not(out.ended))
  out.clock=and(or(launch,ge('clock')),occupied,not(out.ended))
  out.alternate=pick('alternate',not('alternate'),finish)
  out.round=cap(r(0,'round',finish),9999)
  for(const p of sides){
    const t=next[p],bill=t.bill
+   out[p+'queue']=pick(out[p+'queue'],r(0,...mobile.map(i=>ge(t.hp[i]))),finish)
    out[p+'built']=and(not(finish),t.invested)
    // Income is computed from surviving structures after the final volley.
    const grant=parity=>r(0,...axes.difficulty.values.map((d,i)=>{
@@ -401,15 +419,15 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
    out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
    init[p+'canwait']=1
  }
- out.canTune=and(not(ge(out.clock)),eq(out.slot,0),...sides.map(p=>ge(out[p+'coreHP'])))
- out.draw=and(...sides.map(p=>not(ge(out[p+'coreHP']))))
+ out.canTune=and(not(ge(out.clock)),eq(out.slot,0),...sides.map(p=>ge(out[p+'entities'])))
+ out.draw=and(...sides.map(p=>not(ge(out[p+'entities']))))
  for(const p of sides){
    const q=1-p,t=next[p],rival=next[q],s=old[p]
-   out[p+'won']=and(out.ended,ge(out[p+'coreHP']))
+   out[p+'won']=and(out.ended,ge(out[p+'entities']))
    const can=legal(p,t,rival,out[p+'energy'],out[p+'rate'],out[p+'cap'],out[p+'queue'],out[p+'built'],one)
    const prep=and(not(out.ended),not(ge(out.clock)))
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
-   const seen=t.visible[core[q]]
+   const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    const mobileAt=mobile.map(i=>or(...lane.map(x=>and(rival.mask[i][x],t.roadSight[x]))))
    for(const [k,i] of mobile.entries()){
      out[p+'foePos'+i]=gate(rival.pos[i],mobileAt[k])
@@ -420,7 +438,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=1,repairPric
      out[p+'foe'+x]=gate(r(0,...mobile.map(i=>gate(rival.hp[i],rival.mask[i][x]))),t.roadSight[x])
    }
    // One dated record per carrier. Keep the most recent occupied site,
-   // preferring core intelligence. Live reports supersede buffered ones.
+   // preferring the launch site. Live reports supersede buffered ones.
    const packets=all.map(i=>{
      const active=and(t.live[i],ge(t.memory[i]))
      const valid=and(active,ge(s.cargo[i]),not(ge(r(0,out.time,neg(s.when[i]),[t.memory[i],-64]))))

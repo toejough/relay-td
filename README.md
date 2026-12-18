@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to divide eight points among seven capabilities. Give a unit movement to send it down the road. Memory lets it carry an observation home. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to divide eight points among seven capabilities. Give a unit movement to send it down the road. Memory lets it carry an observation home. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -71,9 +71,15 @@ The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
 
 ### Duel self-play
 
-[duel-network.mjs](duel-network.mjs) compiles both seats into a second recurrent graph inside `weights.js`. The existing [duel.mjs](duel.mjs) command benchmarks the older Iris and Echo modes. For the shared battlefield use the following commands.
+[duel-network.mjs](duel-network.mjs) compiles both seats into a second recurrent graph inside `weights.js`. Both sides share [18 coefficients](duel-policy.mjs) evolved through [self-play](DESIGN.md#learning-by-self-play). The existing [duel.mjs](duel.mjs) command benchmarks the older Iris and Echo modes. For the shared battlefield use the following commands.
 
 ```sh
+node duel-train.mjs   # regenerates duel-policy.mjs and duel-training.json
+node compile.mjs
+node duel-check.mjs audit
+node duel-check.mjs confirm
+node duel-check.mjs balanced
+node duel-check.mjs pairs
 node duel-units.mjs 30 > ../duel-units.jsonl
 node duel-selection.mjs > ../unit-selection.json
 node duel-league.mjs 30 > ../duel-matches.jsonl
