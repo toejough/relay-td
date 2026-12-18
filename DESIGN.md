@@ -14,6 +14,8 @@
 
 **Shipped · Vision.** Removed the tower-only Lens purchase, refund, AI action, complexity tier and report fields. Sight is three spaces plus one per Vision level, up to five, at three design points per level. All active entities project live sight locally, even when disconnected. Only connected observations and delivered packets update shared reports. The previous Lens experiments below describe a retired action space. Recheck the economy before drawing conclusions from those results.
 
+**Post-removal symmetry check.** On graph `e09b4e6417bd`, `node duel-league.mjs 30` produced 28 wins per seat, 3 draws and 5 open games across all 64 ordered policy-seed pairs. Reversing seeds mirrored outcomes, action counts and round counts. This checks seat symmetry only. It cannot establish the value of Vision or confirm the difficulty presets.
+
 **Audit · remaining differences.** The shared entity model is a goal. Current exceptions are research questions, not permanent rules.
 
 | Area | Current behavior | Next comparison |
