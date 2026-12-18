@@ -6,11 +6,18 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 **Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Destroy the other core before yours falls. Simultaneous destruction draws. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
 
-1. Each side starts with one 60 HP core tower, 100 energy, 40 generation and 120 storage. Both can attack, build, invest, repair and scout from the first order.
+1. Each side starts with one 60 HP core tower, 100 energy, 120 storage and the same prices. Open **Settings** before the first order of any round. Restart keeps your choices.
 2. Take five orders per round. Each tap commits one order alongside the rival’s independently chosen order. You can respond to whatever you saw after the previous pair. Hold spends an order and keeps your energy.
 3. Tap a **+**, then **Tower**. Construction costs 30 and grants 18 HP. Count two horizontal or vertical steps from a connected friendly tower. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 10. Under **Upgrade core**, spend 50 to raise generation by 10 up to 80, or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
+4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 10. Under **Upgrade core**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
 5. **Deploy** spends 17 to add 14 HP to the group launching from your core. After five orders the road advances for 12 ticks. Groups stop to fight opposing groups, then structures in the same or next column. Each 14 HP or fraction deals 5 damage. Towers fire within two steps for 5 damage, cores for 6. Shots resolve simultaneously. Groups meeting in the same space combine up to 168 HP on each side. Surviving groups, buildings and damage persist.
+
+### Duel settings
+
+- **Difficulty** splits 80 base energy each round. Easy gives you 44 then 45 on alternating rounds. Normal gives 40, Hard gives 36 then 35, and Extreme gives 33. The rival gets the remainder.
+- **Intelligence** ranges from Rookie, who experiments often, to Veteran, who relies more on threat and position reports.
+- **Complexity** gives both sides the same tools. Basic lets you build, deploy and hold. Each step adds another option. Lowering it preserves existing investments and pauses mining.
+- **Mining** marks four sites with gold diamonds. Keep a linked tower there through combat to earn +6 per round per site. Destroy a connecting tower to cut the supply. Build on a cleared site to claim it.
 
 ### Reading the field
 

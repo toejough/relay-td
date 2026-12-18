@@ -1352,22 +1352,68 @@ function setupObservatory(){
 }
 setupObservatory()
 
-// Duel presents one observer's model outputs. The rival's raw side of
-// the recurrent cell is never queried here, including during animations.
+// Duel presents one observer's model outputs. Only the public base split
+// crosses the rival boundary. Intelligence comes from our own reports.
 ;(()=>{
  const graph=model.duel, field=$('arena'), ctx=field.getContext('2d')
  const infer=createCell(graph),W=graph.width,N=W*graph.height
  const aqua='#74fadd',red='#ff907b',amber='#efba70',ink='#071823'
  const X=i=>60+120*(i%W),Y=i=>106+190*Math.floor(i/W)
  const site=i=>String.fromCharCode(65+i%W)+(1+Math.floor(i/W))
- const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>!k.startsWith('1')&&!k.startsWith('0packet')&&!k.startsWith('0stored')))
+ const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!k.startsWith('0packet')&&!k.startsWith('0stored')))
  let world,prior,selectedSite=graph.core[0],active=false,rate=1,at=0,frameId
  const read=(k,i='')=>world['0'+k+i]
  const can=a=>read('can'+a)
  const show=(id,value)=>$(id).textContent=value
+ const controls={}
+ for(const [key,axis] of Object.entries(graph.axes)){
+   const panel=$('duelSettings'),label=document.createElement('label'),input=document.createElement('input')
+   const presets=document.createElement('div'),note=document.createElement('small')
+   input.type='range'
+   input.id=label.htmlFor='duel-'+key
+   input.min=0
+   input.max=(axis.slider||axis.values).length-1
+   const set=value=>{world=state(infer(key+value));render()}
+   input.oninput=()=>set((axis.slider||axis.values)[input.value])
+   for(const [name,value] of Object.entries(axis.presets)){
+     const b=document.createElement('button')
+     b.textContent=name
+     b.value=value
+     b.onclick=()=>set(value)
+     presets.append(b)
+   }
+   panel.append(label,input,presets,note)
+   controls[key]={input,label,presets,note}
+ }
+ function settings(){
+   const names=[]
+   show('tuneHint',world.canTune?'Adjust until your first order.':'Locked until the next round.')
+   for(const [key,{input,label,presets,note}] of Object.entries(controls)){
+     const axis=graph.axes[key],value=axis.values[world[key]]
+     input.value=(axis.slider||axis.values).indexOf(value)
+     input.disabled=!world.canTune
+     let name=read('baseRate')+' / '+world['1baseRate']
+     for(const b of presets.children){
+       const selected=+b.value===value
+       b.setAttribute('aria-pressed',String(selected))
+       b.disabled=input.disabled
+       if(selected)name=b.textContent
+     }
+     names.push(name)
+     input.setAttribute('aria-valuetext',name)
+     label.textContent=key[0].toUpperCase()+key.slice(1)+' · '+name
+     note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates 8 and 10'):
+       key==='intelligence'?['Rival experiments freely','Rival values threats and mines','Rival also uses position reports','Rival follows its estimates more closely'][value]:
+       ['Build, deploy and hold','Adds repairs','Adds core upgrades','Adds longer sight','Adds scout reports','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
+   }
+   show('duelSummary','Settings · '+names.join(' · '))
+ }
  function fresh(){
+   const previous=world
    infer('reset')
-   world=state(infer(graph.starts[crypto.getRandomValues(new Uint8Array(1))[0]%graph.starts.length]))
+   const starts=[...graph.starts,...graph.validation,...graph.audit]
+   world=state(infer(starts[crypto.getRandomValues(new Uint32Array(1))[0]%starts.length]))
+   if(previous)for(const [key,a] of Object.entries(graph.axes))world=state(infer(key+a.values[previous[key]]))
    prior=null
    selectedSite=graph.core[0]
    at=performance.now()
@@ -1438,6 +1484,7 @@ setupObservatory()
    render()
  }
  function render(){
+   settings()
    const i=selectedSite,end=world.ended,battle=world.clock&&!end
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
@@ -1454,13 +1501,14 @@ setupObservatory()
    show('intel',[scout,read('inbox')?'Scout report received':'',intel].filter(Boolean).join(' · '))
    const title=ours?(i===graph.core[0]?'Your core':'Your tower'):enemy?(visible?'Rival':'Last seen')+(i===core?' core':' tower'):
      visible?'Open site':read('known',i)?'Last seen empty':'Unknown'
-   show('siteName',site(i)+' · '+title)
+   show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
    show('siteInfo',ours?ours+' HP · '+(read('linked',i)?'Sight '+(read('lens',i)?graph.range.extended:graph.range.sight):'Isolated'):
      visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
    for(const id of ['siteOrders','armyOrders','investOrders'])$(id).replaceChildren()
    const button=(id,k,name,note,suffix='')=>{
+     if(graph.unlock[k]>world.complexity)return
      const b=document.createElement('button'),small=document.createElement('small')
      b.textContent=name+' · '+graph.costs[k]+' ⚡'
      b.dataset.order=k
@@ -1474,8 +1522,9 @@ setupObservatory()
        button('siteOrders','repair','Repair','+12 HP',i)
      }else if(!enemy&&visible)button('siteOrders','build','Tower','Within two steps of a link',i)
    }
-   show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('rate'))
+   show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('income')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
    show('duelForces',read('queue')+' queued')
+   $('duelInvest').hidden=world.complexity<graph.unlock.generator
    $('duelShop').hidden=!!(end||battle)
    button('armyOrders','attack','Deploy','+14 squad HP')
    button('armyOrders','scout','Scout',scout?'In the field':'Survey & return')
@@ -1520,6 +1569,7 @@ setupObservatory()
    for(let i=0;i<N;i++){
      const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('report',i)
      const old=!own&&!read('visible',i),core=graph.core.includes(i)
+     if(world.mining&&graph.mines.includes(i))text('♦',x,y+59,'#ffd274',47)
      if(i===selectedSite){
        c.strokeStyle='#f1f5fc';c.lineWidth=4;c.beginPath();c.roundRect(x-55,y-89,110,178,10);c.stroke()
      }

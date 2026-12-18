@@ -15,11 +15,25 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  const siteActions=['build','repair','scan']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','scout','generator','battery','wait']
  const starts=Array.from({length:64},(_,i)=>'start'+i)
- const tokens=['reset','tick','sense',...starts,...sides.flatMap(p=>[...actions,'auto'].map(a=>p+':'+a))]
- const keys=['refresh','round','slot','clock','time','ended','draw','clash']
+ const mines=[1,5,9,27],yieldPerMine=6
+ const axes={
+   difficulty:{min:-30,max:30,initial:0,presets:{Easy:-4.5,Normal:0,Hard:4.5,Extreme:7}},
+   intelligence:{min:0,max:3,initial:3,presets:{Rookie:0,Apprentice:1,Tactician:2,Veteran:3}},
+   complexity:{min:0,max:5,initial:5,presets:{Basic:0,Repairs:1,Economy:2,Lenses:3,Scouts:4,Mining:5}}
+ }
+ for(const a of Object.values(axes))a.values=Array.from({length:a.max-a.min+1},(_,i)=>a.min+i)
+ axes.difficulty.values.push(-4.5,4.5)
+ axes.difficulty.slider=axes.difficulty.values.filter(x=>Math.abs(x)<=7).sort((a,b)=>a-b)
+ const seeds=[2,21,34,48,63,80,98,115,128,145,162,178,193,208,224,245]
+ const audit=Array.from({length:256},(_,i)=>'audit'+i)
+ const unlock={repair:1,generator:2,battery:2,scan:3,scout:4}
+ const validation=starts.map((_,i)=>'validation'+i)
+ const settings=Object.entries(axes).flatMap(([key,a])=>a.values.map(x=>key+x))
+ const tokens=['reset','tick','sense',...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto'].map(a=>p+':'+a))]
+ const keys=['alternate','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','lens','linked','visible','known','report','stamp','packet','packetTime','seenLens','packetLens','shot','incoming']
  for(const p of sides){
-   for(const k of ['energy','rate','cap','queue','scout','home','contact','delivered','enemyQueue','enemyEnergy','seed','inbox','storedQueue','storedEnergy',
+   for(const k of ['energy','rate','baseRate','mineRate','income','cap','queue','scout','home','contact','delivered','enemyQueue','enemyEnergy','seed','inbox','storedQueue','storedEnergy',
       'chosen','built','last','coreHP','won','enemyScout'])keys.push(p+k)
    for(const k of units)for(const i of cells)keys.push(p+k+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i)
@@ -46,6 +60,15 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  const cap=(x,m)=>r(0,x,neg(r(-m,x)))
  const min=(a,b)=>r(0,a,neg(r(0,a,neg(b))))
  const zero=r(0),one=r(1),idle=and(not(ge('clock')),not('ended'))
+ // Axes store indices. Fractional grants alternate with round parity.
+ // Settings never advance the world or retroactively credit income.
+ const tuning=and(idle,eq('slot',0))
+ for(const [key,a] of Object.entries(axes)){
+   const inputs=settings.filter(t=>t.startsWith(key))
+   init[key]=a.values.indexOf(a.initial)
+   out[key]=pick(key,r(0,...inputs.map((t,i)=>[t,i])),and(tuning,or(...inputs)))
+ }
+ out.mining=ge(out.complexity,5)
  const fight=and('tick',ge('clock'),not('ended'))
  const towards=(p,x)=>p?width-1-x:x
  const idx=(p,i)=>Y(i)*width+towards(p,X(i))
@@ -57,13 +80,13 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
      const near=or(...around(i,range.build).map(j=>s.linked[j]))
      const empty=not(or(s.hp[i],other.hp[i]))
      m['build'+i]=and(near,empty,pay('build'))
-     m['repair'+i]=and(s.linked[i],not(ge(s.hp[i],i===core[p]?60:18)),pay('repair'))
-     m['scan'+i]=and(s.linked[i],not(s.lens[i]),pay('scan'))
+     m['repair'+i]=and(ge(out.complexity,unlock.repair),s.linked[i],not(ge(s.hp[i],i===core[p]?60:18)),pay('repair'))
+     m['scan'+i]=and(ge(out.complexity,unlock.scan),s.linked[i],not(s.lens[i]),pay('scan'))
    }
    m.attack=and(pay('attack'),not(ge(queue,orders)))
-   m.scout=and(pay('scout'),not(ge(scout)))
-   m.generator=and(pay('generator'),not(upgrade),not(ge(rate,80)))
-   m.battery=and(pay('battery'),not(upgrade),not(ge(capacity,200)))
+   m.scout=and(ge(out.complexity,unlock.scout),pay('scout'),not(ge(scout)))
+   m.generator=and(ge(out.complexity,unlock.generator),pay('generator'),not(upgrade),not(ge(rate,80)))
+   m.battery=and(ge(out.complexity,unlock.battery),pay('battery'),not(upgrade),not(ge(capacity,200)))
    m.wait=one
    return m
  }
@@ -72,15 +95,18 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  // radio reach cannot change a legal action.
  const proposals=sides.map(p=>{
    const s=old[p],m=legal(p,s,old[1-p],p+'energy',p+'rate',p+'cap',p+'queue',p+'scout',p+'built')
-   const count=r(0,...s.linked),threat=or(...lane.map(i=>p+'foe'+i),p+'enemyQueue')
-   const exposed=or(...s.report.map((hp,i)=>and(ge(hp),towards(p,X(i))<=6?one:zero)))
+   // Intelligence controls the rival's use of delivered information and
+   // how strongly its seeded exploration perturbs utility. No extra sight.
+   const skill=p?out.intelligence:r(3)
+   const count=r(0,...s.linked),threat=and(ge(skill,1),or(...lane.map(i=>p+'foe'+i),p+'enemyQueue'))
+   const exposed=and(ge(skill,2),or(...s.report.map((hp,i)=>and(ge(hp),towards(p,X(i))<=6?one:zero))))
    const explored=ge(r(0,...s.known),22)
    const scores={}
    for(const i of cells){
      const depth=towards(p,X(i)),near=around(i,2)
      const support=r(0,...near.map(j=>s.linked[j]))
-     const danger=or(...near.map(j=>s.report[j]))
-     scores['build'+i]=r(29+depth*2-3*Math.abs(1-Y(i)),[support,-3],
+     const danger=and(ge(skill,2),or(...near.map(j=>s.report[j])))
+     scores['build'+i]=r(29+depth*2-3*Math.abs(1-Y(i)),[support,-3],mines.includes(i)?[and(out.mining,ge(skill,1)),10]:zero,
        [not(ge(count,2)),39],[threat,20],[danger,11],[ge(count,4),-24])
      scores['repair'+i]=r(i===core[p]?135:46,neg(s.hp[i]),[danger,13])
      // Estimate marginal sight from the network's current footprint.
@@ -104,9 +130,10 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    for(const a of ['generator','attack','scout','build','scan']){
      seed=roll(roll(seed))
      const noise=r(0,...Array.from({length:8},(_,i)=>[ge(seed,(i+1)*28),3]))
-     for(const k in scores)if(k.startsWith(a))scores[k]=r(0,scores[k],noise)
+     const explore=r(0,noise,gate(noise,not(ge(skill,3))),gate(noise,not(ge(skill,2))),[gate(noise,eq(skill,0)),2])
+     for(const k in scores)if(k.startsWith(a))scores[k]=r(0,scores[k],explore)
    }
-   const initial=r(0,...starts.map((k,i)=>[k,13+29*(p?Math.floor(i/8):i%8)]))
+   const initial=r(0,...[...starts,...validation].map((k,i)=>[k,(i>=64?26:13)+29*(p?Math.floor(i%64/8):i%8)]),...audit.map((k,i)=>[k,seeds[p?Math.floor(i/16):i%16]]))
    init[p+'seed']=13
    const order=[...siteActions.flatMap(k=>cells.map(i=>k+idx(p,i))),...actions.slice(siteActions.length*cells.length)]
    let best=zero,choice=zero
@@ -124,6 +151,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  const advance=or(order,fight)
  out.slot=r(0,'slot',order,[launch,-orders])
  out.clock=r(0,'clock',[launch,duration],neg(fight))
+ out.alternate=pick('alternate',not('alternate'),finish)
  out.round=cap(r(0,'round',finish),9999)
  out.time=cap(r(0,'time',advance),60000)
  init.round=init.time=1
@@ -154,12 +182,12 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    const act=a=>and(order,flags[a])
    const build=cells.map(i=>and(act('build'+i),not(conflict[i])))
    out[p+'seed']=pick(pick(p+'seed',proposals[p].seed,order),proposals[p].initial,
-     and(eq('time',1),or(...starts)))
+     and(eq('time',1),or(...starts,...validation,...audit)))
    const gen=act('generator'),battery=act('battery')
    const bill=r(0,...actions.map(a=>[act(a),costs[a.replace(/\d+$/,'')]]),[out.clash,-costs.build])
    out[p+'rate']=r(0,p+'rate',[gen,10])
    out[p+'cap']=r(0,p+'cap',[battery,80])
-   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(p+'rate',finish)),p+'cap')
+
    out[p+'built']=and(not(finish),or(p+'built',gen,battery))
    const queued=r(0,p+'queue',act('attack'))
    out[p+'queue']=gate(queued,not(launch))
@@ -229,8 +257,21 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    out[p+'home']=and(not(returned),back)
    t.at=lane.map(x=>eq(out[p+'scout'],1+towards(p,x)))
    out[p+'contact']=or(...lane.map(x=>and(t.at[x],or(...around(x+width,range.radio).map(i=>t.linked[i])))))
+   // Income is computed from surviving structures after the final volley.
+   const grant=parity=>r(0,...axes.difficulty.values.map((d,i)=>{
+     const selected=eq(out.difficulty,i),sign=p?1:-1
+     const amount=40+sign*Math.trunc(d)
+     return Number.isInteger(d)?[selected,amount]:r(0,[selected,amount],[and(selected,parity),sign*Math.sign(d)])
+   }))
+   out[p+'baseRate']=grant(out.alternate)
+   const production=gate(r(0,...mines.map(i=>[t.linked[i],yieldPerMine])),out.mining)
+   out[p+'mineRate']=production
+   const income=r(-40,grant('alternate'),out[p+'rate'],production)
+   out[p+'income']=r(-40,out[p+'baseRate'],out[p+'rate'],production)
+   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),p+'cap')
    init[p+'canwait']=1
  }
+ out.canTune=and(not(ge(out.clock)),eq(out.slot,0),...sides.map(p=>ge(out[p+'coreHP'])))
  out.draw=and(...sides.map(p=>not(ge(out[p+'coreHP']))))
  out.ended=or(...sides.map(p=>not(ge(out[p+'coreHP']))))
  for(const p of sides){
@@ -278,7 +319,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,height,core,costs,orders,duration,range,actions,siteActions,starts}
+   width,height,core,costs,orders,duration,range,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  graph.hash=createHash('sha256').update(JSON.stringify(graph)).digest('hex')
  return graph
 }

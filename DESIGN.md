@@ -8,9 +8,34 @@
 
 ## Duel research
 
+### Duel settings and economic handicaps
+
+**Decision.** Let a beginner face a clever rival with extra income on their own side. Let an expert play a sparse ruleset under severe economic pressure. Keep three independent choices, each with a slider and named stops. Show the current grant. The player can change any setting before the first order of each round. The graph locks settings through planning and combat. Changes cost no order, consume no policy randomness and leave previous payouts intact. Restart retains the settings. Keep a replay’s initial settings and record each change at its round boundary.
+
+* **Difficulty** divides 80 recurring base energy. Both players open with 100, store 120 and use identical prices, stats, sight and victory rules. Normal is even. Easy and Hard exchange the same advantage. Alternating integer payments achieve a half-point average without rounding drift. The schedule follows round parity even after a change. Extreme favors the rival. No hidden correction when a player does well.
+* **Intelligence** changes the rival’s scoring policy. Rookie explores heavily. Apprentice accounts for threats and mines. Tactician also reacts to reported positions. Veteran trusts the scores most. All four use the same sensors and action permissions. These are weight-programmed heuristics. Future experiments can vary planning depth, memory and learned policy maturity while holding the economy fixed.
+* **Complexity** starts with Basic construction, deployment and holding. Repairs, Economy, Lenses, Scouts and Mining cumulatively add capabilities to both seats. Lowering complexity closes future purchases, preserves existing upgrades and units, and suspends mine income below Mining. Default to Normal, Veteran and Mining.
+
+**Territory produces energy.** B1 and J1 are close to home. F1 and F3 invite competition. A linked tower on a gold diamond earns six extra energy after the final volley, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with a direct push for the core. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
+
+### Economic calibration evidence
+
+Iris and Echo denote the player and rival seats here. Both run the same compiled Duel policy at Veteran with Mining. We varied grants, without training new policies. A sweep of 31 integer transfers on 64 paired starts exposed steep purchase thresholds. A three-point transfer gave the weaker side 6 wins in 64 alternate starts but 46 in 256 more. Five points gave 15 wins in those 256. Testing alternating transfers of four and five got closer to the target across all three grids.
+
+| Preset | Your base / rival, odd then even | Target | Wins | Losses | Open after round 30 | Wins among decisions |
+| --- | --- | --- | --- | --- | --- | --- |
+| Easy | 44 / 36 then 45 / 35 | 90% | 340 | 39 | 5 | 89.7% |
+| Normal | 40 / 40 | 50% | 175 | 175 | 34 | 50.0% |
+| Hard | 36 / 44 then 35 / 45 | 10% | 39 | 340 | 5 | 10.3% |
+| Extreme | 33 / 47 | 1% | 3 | 380 | 1 | 0.8% |
+
+Reproduce with `node duel-calibrate.mjs --presets`. No mutual destruction occurred. The cutoff is only a measurement limit. The three grids (8×8, 8×8 and 16×16) were used to select the presets. Mirrored outcomes are correlated and only three Extreme wins were observed. Equal Normal totals follow from symmetry. Human odds, different intelligence or complexity, and mid-game changes remain uncalibrated. At parity on the largest grid, Iris won 252, 241, 213 and 120 games against Rookie through Veteran respectively, with 3, 3, 9 and 16 open. The large final jump merits tuning.
+
+**Next experiment.** Hold out new opponents and maps. Measure stalled games, mine capture, link interruption, opening diversity and recovery alongside wins. Compare recurring grants with starting capital, storage, infrastructure, maintenance, efficiency and resource geography one at a time. Test purchasable computation separately. A future director could estimate a suitable handicap from human play and offer it between games. Preserve player control and visible terms.
+
 ### Constitution and freedom to discover
 
-Protect equal starting capabilities, bounded computation and storage, accounted energy sources and sinks, legal space occupancy, a two-space construction limit from an owned tower, observation provenance, simultaneous conflict resolution and core victory. Preserve reproducibility and side-swap symmetry. Make every essential rule inspectable. Constrain mutations to explicit budgets. Check invalid state, unbounded replication, free energy, signal loops and physics exploits. Keep a match's constitution fixed. A surprising behavior counts as a candidate discovery only when the rules still hold.
+Protect equal starting capabilities, bounded computation and storage, accounted energy sources and sinks, legal space occupancy, a two-space construction limit from an owned tower, observation provenance, simultaneous conflict resolution and core victory. Preserve reproducibility and side-swap symmetry. Make every essential rule inspectable. Constrain mutations to explicit budgets. Check invalid state, unbounded replication, free energy, signal loops and physics exploits. Keep the rules for changing settings fixed throughout a match. Mirror grants along with seats. A surprising behavior counts as a candidate discovery only when the rules still hold.
 
 Separate five kinds of weights.
 
@@ -329,6 +354,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
+| Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
 | Duel · Constitution and emergence | [Duel research](#duel-research) links sensing, communication, populations, economic discovery and rule evolution. Can players infer and counter an unfamiliar strategy? | D1–D10 |
 | A · Neural infrastructure | Can the same portable model reproduce a decision across devices and backends within a fixed computation budget? | 1.5a–d, 2a, 6 |
 | B · Player intelligence | What opportunities did the human see, what did they choose and how well can a defender model their response? | 2a–c, 2d |
@@ -437,10 +463,11 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | --- | --- | --- |
 | D1 · Playable | Constitution, mirrored battlefield, vulnerable cores, simultaneous planning and execution | Swap seats, resolve mutual destruction, test legal actions and visibility during preparation |
 | D2 · Playable | Shared energy, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
+| D2a · Playable | Three round-boundary sliders, connected mines and calibrated grant presets | [1,536 matches](#economic-calibration-evidence), mirrored grants, lock and reconnection tests |
 | D3 | Shared recurrent micro-networks on universal entities | Compare against simple compiled primitives, inspect local choices |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
 | D5 | Learned messages over the placed network | Ablate links, memory and messages on identical starts |
-| D6 | Performance-driven prices and MAP-Elites | Viable counterstrategies across unseen seeds and opponents |
+| D6 | Performance-driven prices and MAP-Elites | Validate handicaps across settings, unseen policies and human play. Measure mine denial and viable counterstrategies |
 | D7 | Playable evolutionary lab | Replay, challenge, inspect, fork and mutate |
 | D8 | Generated technologies and mechanics | Discover bounded compositions with understandable effects |
 | D9 | Designer network for environments and rules | Validate adaptive skill, recovery, pacing, fairness and comprehension |

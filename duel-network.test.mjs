@@ -146,4 +146,33 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
    }
  }
 }
+{
+ const f=start()
+ const first=f('difficulty-4.5')
+ assert.deepEqual([first['0baseRate'],first['1baseRate'],first.canTune],[44,36,1])
+ const s=pair(f,'build1','build9')
+ assert.equal(s.canTune,0)
+ for(const token of ['difficulty7','complexity0','intelligence0'])assert.deepEqual(f(token),s)
+ for(let i=0;i<4;i++)pair(f)
+ f('difficulty7')
+ finish(f)
+ const next=f.state()
+ assert.deepEqual([next.canTune,next['0energy'],next['1energy'],next['0mineRate'],next['1mineRate']],[1,120,112,6,6])
+ assert.deepEqual([next['0baseRate'],next['1baseRate']],[45,35])
+ const basic=f('complexity0')
+ assert.deepEqual([basic['0mineRate'],basic['1mineRate'],basic['0hp1'],basic['0income']],[0,0,18,45])
+ for(const p of [0,1])for(const a of ['scout','generator','battery','scan'+g.core[p]])assert.equal(basic[p+'can'+a],0)
+ const rookie=f('intelligence0')
+ for(const k of Object.keys(basic))if(k!=='intelligence')assert.equal(rookie[k],basic[k],k)
+ assert.equal(f('complexity5')['1mineRate'],6)
+ const change=f('difficulty7')
+ assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,112,39,53])
+}
+{
+ const f=start()
+ assert.equal(patch(f,{'0hp5':18})['0mineRate'],0)
+ assert.equal(patch(f,{'0hp1':18,'0hp3':18})['0mineRate'],12)
+ assert.equal(patch(f,{'0hp3':0})['0mineRate'],6)
+ assert.equal(patch(f,{'0hp1':0})['0mineRate'],0)
+}
 console.log('Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

@@ -199,6 +199,15 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 .arenaActions:empty{display:none}
 .arenaActions button{flex:1;min-width:0;padding:10px 4px;font-size:14px}
 .arenaActions small{display:block;margin-top:4px;font:12px system-ui}
+#duelSettings{margin:0 0 12px;padding:10px 12px;border:1px solid #335365;background:#102333;border-radius:13px;font:13px system-ui}
+#duelSettings summary{color:#79eed4;cursor:pointer}
+#duelSettings label{display:block;font-weight:650;margin-top:13px}
+#duelSettings input{width:100%;accent-color:#76f4d8;margin:6px 0}
+#duelSettings div{display:flex;flex-wrap:wrap;gap:4px}
+#duelSettings div:last-of-type{display:grid;grid-template-columns:repeat(3,1fr)}
+#duelSettings button{font-size:12px;padding:7px;flex:1}
+#duelSettings [aria-pressed=true]{background:#75efd6;color:#09232a}
+#duelSettings small{display:block;color:#bed0e0;margin-top:6px;font:12px system-ui}
 #duelInvest{margin-top:10px}
 #duelGame footer{margin-top:10px}
 #passOrder{background:#72ebd1;color:#08262a;min-width:128px}
@@ -285,6 +294,7 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 
 <section id="duelGame" hidden>
  <div class="row arenaHeading"><strong id="duelPhase"></strong><div id="pips"></div><button id="duelGuide">How to play</button></div>
+ <details id="duelSettings"><summary id="duelSummary"></summary><small id="tuneHint"></small></details>
  <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
  <canvas id="arena" width="1320" height="624" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your core is on the left."></canvas>
  <div id="intel"></div>
@@ -305,6 +315,8 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><b>Observe</b> three steps from each linked tower. A lens extends sight to five. Teal cells are live, dark cells are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
  <p><b>Scout</b> travels one column per order or combat tick, then returns. It records structures within one step. Beyond two steps of your network, its reports wait on board until it reconnects. Scouts cannot fight or be targeted in this experiment.</p>
  <p><b>Deploy</b> adds 14 HP to your next squad. After five orders squads march for twelve ticks. They fight opposing squads first, then structures in or beside their column. Each 14 HP or fraction deals 5 damage. Towers fire within two steps. Damage and surviving units carry over.</p>
+ <p><b>Settings</b> change before your first order each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
+ <p><b>Gold diamonds</b> mark mines. Keep a tower there linked to your core through the last volley to earn its bonus. Break a rival link to cut supply.</p>
  <p>Earn energy each round up to storage capacity. Invest once per round. A simultaneous core loss is a draw.</p>
  </dialog>
 </section>
@@ -316,5 +328,5 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=35"></script><script src="cell.js?v=26"></script><script src="view.js?v=44"></script>
+<script src="weights.js?v=36"></script><script src="cell.js?v=26"></script><script src="view.js?v=45"></script>
 </html>

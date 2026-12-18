@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Tap a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Tap a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -78,7 +78,9 @@ node duel-league.mjs 30 > ../duel-matches.jsonl
 ATTACK_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
 
-The limit applies to measurements only. Each run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
+[duel-calibrate.mjs](duel-calibrate.mjs) sweeps integer transfers by default. Run `node duel-calibrate.mjs --presets` for the [economic calibration](DESIGN.md#economic-calibration-evidence) or use `--validate` and `--audit` for alternate starts and rival intelligence comparisons.
+
+The limit applies to measurements only. Each league run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
 
 ### Iris vs Echo
 
