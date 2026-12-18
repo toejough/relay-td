@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Tap a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 

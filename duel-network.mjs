@@ -12,6 +12,8 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  const sides=[0,1], X=i=>i%width,Y=i=>Math.floor(i/width)
  const dist=(i,j)=>Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))
  const around=(i,d)=>cells.filter(j=>dist(i,j)<=d)
+ const coverage=cells.map(i=>lane.filter(j=>dist(i,j+width)<=range.fire))
+ const radioLinks=cells.map(i=>around(i,range.radio))
  const siteActions=['build','repair','scan']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','scout','generator','battery','wait']
  const starts=Array.from({length:64},(_,i)=>'start'+i)
@@ -161,7 +163,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    t.shot=[]
    for(const i of cells){
      let ready=and(fight,ge(s.hp[i]))
-     const targets=lane.filter(j=>dist(i,j+width)<=range.fire).sort((a,b)=>towards(p,a)-towards(p,b))
+     const targets=coverage[i].slice().sort((a,b)=>towards(p,a)-towards(p,b))
      const shots=[]
      for(const j of targets){
        const fire=and(ready,ge(q+'army'+j))
@@ -244,7 +246,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    t.linked=cells.map(i=>i===core[p]?ge(t.hp[i]):zero)
    for(let k=1;k<cells.length;k++){
      const prev=t.linked
-     t.linked=cells.map(i=>and(ge(t.hp[i]),or(...around(i,range.radio).map(j=>prev[j]))))
+     t.linked=cells.map(i=>and(ge(t.hp[i]),or(...radioLinks[i].map(j=>prev[j]))))
    }
    init[p+'linked'+core[p]]=1
    t.visible=cells.map(i=>or(...around(i,range.extended).map(j=>
@@ -333,7 +335,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,height,core,costs,orders,range,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,height,core,costs,orders,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  graph.hash=createHash('sha256').update(JSON.stringify(graph)).digest('hex')
  return graph
 }

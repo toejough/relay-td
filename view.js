@@ -460,9 +460,14 @@ function drawRange(i){
     c.fillStyle=glow;c.fill()
     c.lineWidth=1.6;c.strokeStyle=ink+'af';c.stroke()
   }
+  drawCoverage(c,path,model.coverage[s.route][i][k],ink)
+  c.restore()
+}
+function drawCoverage(c,path,positions,ink){
+  c.save()
   // Each road cell extends halfway to its neighbors, including at bends.
   c.beginPath()
-  for(const pos of model.coverage[s.route][i][k]){
+  for(const pos of positions){
     const [u,v]=at(path[pos])
     const [a,b]=at(path[pos-1]||path[pos])
     const [d,e]=at(path[pos+1]||path[pos])
@@ -472,13 +477,13 @@ function drawRange(i){
   c.lineWidth=3;c.strokeStyle=ink+'cc';c.stroke()
   c.restore()
 }
-function draw(){
+function drawBoard(c,path,entry=true){
   const bg=c.createRadialGradient(425,275,0,425,275,530)
   bg.addColorStop(0,'#193145');bg.addColorStop(1,'#101b2c')
   c.fillStyle=bg;c.fillRect(0,0,850,550)
-  for(let x=0;x<850;x+=25)for(let y=0;y<550;y+=25)dot(x,y,1,'#2b4056')
+  for(let x=0;x<850;x+=25)for(let y=0;y<550;y+=25){c.fillStyle='#2b4056';c.beginPath();c.arc(x,y,1,0,Math.PI*2);c.fill()}
   c.lineCap=c.lineJoin='round'
-  c.beginPath();c.moveTo(-20,125)
+  c.beginPath();if(entry)c.moveTo(-20,125)
   path.forEach(p=>c.lineTo(...at(p)))
   for(const [width,color] of [[60,'#354c62'],[57,'#0d1827'],[2,'#40546a']]){
     c.lineWidth=width;c.strokeStyle=color
@@ -486,6 +491,9 @@ function draw(){
     c.stroke()
   }
   c.setLineDash([])
+}
+function draw(){
+  drawBoard(c,path)
   label(48,90,'IN',coral)
   label(775,462,'CORE',mint)
   dot(775,425,23,'#1f726d');label(775,425,'◈',mint,34)
@@ -571,26 +579,30 @@ function preview(){
  const {x,y,type}=drag
  const valid=canDrop(hover,type)
  const size=towers[type].range*100*canvas.clientWidth/850
+ showDragGhost(x,y,size,valid,inks[type])
+ return valid?hover:-1
+}
+function showDragGhost(x,y,size,valid,color){
  ghost.style.width=ghost.style.height=size+'px'
  ghost.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'
- ghost.style.color=valid?inks[type]:coral
+ ghost.style.color=valid?color:coral
  ghost.style.opacity=valid?'1':'.55'
  ghost.hidden=false
- return valid?hover:-1
+}
+function updateCardDrag(g,e){
+ const r=g.bounds
+ const inside=r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+ if(!inside&&!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>8){
+   clearTimeout(g.timer)
+   g.holding=false
+   g.moved=true
+ }
 }
 function track(e){
  if(drag){
    drag.x=e.clientX
    drag.y=e.clientY
-   // A finger can drift while tapping. Only start a card drag once
-   // it leaves the original card. Returning after a drag still cancels.
-   const r=drag.bounds
-   const inside=r&&drag.x>=r.left&&drag.x<=r.right&&drag.y>=r.top&&drag.y<=r.bottom
-   if(!inside&&!drag.moved&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>8){
-     clearTimeout(drag.timer)
-     drag.holding=false
-     drag.moved=true
-   }
+   updateCardDrag(drag,e)
  }
  hover=pick(e)
  canvas.style.cursor=drag?'grabbing':hover<0?'default':'pointer'
@@ -1358,10 +1370,27 @@ setupObservatory()
  const graph=model.duel, field=$('arena'), ctx=field.getContext('2d')
  const infer=createCell(graph),W=graph.width,N=W*graph.height
  const aqua='#74fadd',red='#ff907b',amber='#efba70',ink='#071823'
- const X=i=>60+120*(i%W),Y=i=>106+190*Math.floor(i/W)
+ // The same switchback and 50px grid as Discovery. Each group of three
+ // pads belongs to one road position. The far half mirrors the near half.
+ const route=routes[0]
+ const sites=[
+   [[2,1],[1,2],[2,3]], [[5,1],[6.5,1],[5,3]],
+   [[8,1],[11,1],[8,3]], [[14,1],[14,3],[11,3]],
+   [[14,4],[11,4],[14,6]], [[8,4],[9.5,4],[8,6]]
+ ]
+ for(let j=4;j>=0;j--)sites.push(sites[j].map(([x,y])=>[16-x,10-y]))
+ const points=Array.from({length:N},(_,i)=>at(sites[i%W][Math.floor(i/W)]))
+ const X=i=>points[i][0],Y=i=>points[i][1]
+ const step=(route.length-1)/(W-1)
+ const laneCells=graph.coverage.map(cols=>route.flatMap((_,j)=>cols.includes(Math.round(j/step))?[j]:[]))
+ function road(pos,offset=0){
+   const t=Math.min(route.length-1,Math.max(0,pos*step)),j=Math.floor(t)
+   const [x,y]=at(route[j]),[u,v]=at(route[Math.min(j+1,route.length-1)])
+   return [x+(u-x)*(t-j),y+(v-y)*(t-j)+offset]
+ }
  const site=i=>String.fromCharCode(65+i%W)+(1+Math.floor(i/W))
  const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!k.startsWith('0packet')&&!k.startsWith('0stored')))
- let world,prior,selectedSite=graph.core[0],active=false,rate=1,at=0,frameId
+ let world,prior,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[]
  const read=(k,i='')=>world['0'+k+i]
  const can=a=>read('can'+a)
@@ -1410,6 +1439,8 @@ setupObservatory()
    show('duelSummary','Settings · '+names.join(' · '))
  }
  function fresh(){
+   clearPlacement()
+   inspecting=false
    losses=[];progress=1
    const previous=world
    infer('reset')
@@ -1418,12 +1449,13 @@ setupObservatory()
    if(previous)for(const [key,a] of Object.entries(graph.axes))world=state(infer(key+a.values[previous[key]]))
    prior=null
    selectedSite=graph.core[0]
-   at=performance.now()
+   frameTime=performance.now()
    $('duelInvest').open=false
    render()
  }
  function switchDuel(on){
    if(timelineRun||planning||active===on)return
+   clearPlacement()
    active=on
    cancelDrag()
    document.body.classList.toggle('duelling',on)
@@ -1434,7 +1466,7 @@ setupObservatory()
    if(on){
      if(auto)setAuto(false)
      if(!world)fresh()
-     at=performance.now()
+     frameTime=performance.now()
      render()
      frameId=requestAnimationFrame(animate)
    }else{
@@ -1452,17 +1484,18 @@ setupObservatory()
  $('passOrder').onclick=()=>world.ended?fresh():issue('wait')
  function issue(action){
    if(!active||!can(action))return
+   clearPlacement()
    prior=world
    progress=0
    world=state(infer(['0:'+action,'1:auto']))
    if(world.clock||world.round!==prior.round)losses=[]
-   at=performance.now()
+   frameTime=performance.now()
    render()
  }
  function animate(now){
    if(!active)return
-   const dt=Math.max(0,Math.min(64,now-at))
-   at=now
+   const dt=Math.max(0,Math.min(64,now-frameTime))
+   frameTime=now
    if(!document.hidden&&!$('fieldGuide').open){
      const fighting=world.clock&&!world.ended
      if(progress<1||fighting){
@@ -1481,22 +1514,119 @@ setupObservatory()
    }
    frameId=requestAnimationFrame(animate)
  }
+ // Pointer coordinates and the road use the same continuous canvas space.
+ function locate(e){
+   const b=field.getBoundingClientRect()
+   const x=(e.clientX-b.left)*field.width/b.width,y=(e.clientY-b.top)*field.height/b.height
+   let nearest=-1,distance=32
+   if(x>=0&&x<field.width&&y>=0&&y<field.height){
+     for(let i=0;i<N;i++){
+       const d=Math.hypot(x-X(i),y-Y(i))
+       if(d<distance){nearest=i;distance=d}
+     }
+     if(nearest<0)for(let j=0;j<W;j++){
+       const [u,v]=road(j)
+       if(Math.hypot(x-u,y-v)<28)return {site:W+j,drop:-1}
+     }
+   }
+   return {site:nearest,drop:nearest>=0&&can('build'+nearest)?nearest:-1}
+ }
+ let gesture=null,armed=false,inspecting=false
+ $('closeSite').onclick=()=>{inspecting=false;clearPlacement();render()}
+ function clearPlacement(){
+   if(gesture)ghost.hidden=true
+   clearTimeout(gesture?.timer)
+   gesture=null
+   armed=false
+   $('duelGame').classList.remove('placing')
+ }
+ function cancelPlacement(){
+   if(!gesture&&!armed)return
+   clearPlacement()
+   render()
+ }
+ function place(i){
+   if(i<0||!can('build'+i))return cancelPlacement()
+   selectedSite=i
+   inspecting=true
+   clearPlacement()
+   issue('build'+i)
+ }
+ function wireTower(b){
+   b.setAttribute('aria-pressed',String(armed))
+   b.oncontextmenu=e=>e.preventDefault()
+   b.onpointerdown=e=>{
+     if(!e.isPrimary||e.button!==0||gesture)return
+     b.setPointerCapture(e.pointerId)
+     const g=gesture={id:e.pointerId,x0:e.clientX,y0:e.clientY,bounds:b.getBoundingClientRect()}
+     g.timer=setTimeout(()=>{
+       if(gesture!==g||g.moved)return
+       g.holding=true
+       show('intel','Your towers · highlighted firing lanes')
+       paint(progress)
+     },350)
+   }
+   b.onpointermove=e=>{
+     const g=gesture
+     if(!g||g.id!==e.pointerId)return
+     updateCardDrag(g,e)
+     if(!g.moved)return
+     g.drop=locate(e).drop
+     ghost.firstChild.textContent=marks[0]
+     showDragGhost(e.clientX,e.clientY,54,g.drop>=0,aqua)
+     $('duelGame').classList.add('placing')
+     show('intel',g.drop<0?'Release to cancel':site(g.drop)+' · Release to build'+(world.mining&&graph.mines.includes(g.drop)?' · Mine +'+graph.yieldPerMine:''))
+     paint(progress)
+   }
+   b.onpointerup=e=>{
+     const g=gesture
+     if(!g||g.id!==e.pointerId)return
+     clearTimeout(g.timer)
+     if(g.moved||g.holding){
+       b.onclick=null
+       if(g.moved)place(locate(e).drop)
+       else cancelPlacement()
+     }else gesture=null
+   }
+   b.onpointercancel=b.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)cancelPlacement()}
+   b.onclick=()=>{
+     if(b.getAttribute('aria-disabled')==='true')return
+     if(inspecting&&can('build'+selectedSite))return place(selectedSite)
+     armed=!armed
+     $('duelGame').classList.toggle('placing',armed)
+     render()
+   }
+ }
+ window.addEventListener('blur',cancelPlacement)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPlacement()})
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPlacement()})
  field.onclick=e=>{
-   const box=field.getBoundingClientRect()
-   const x=Math.floor((e.clientX-box.left)*W/box.width)
-   const y=Math.round(((e.clientY-box.top)*field.height/box.height-106)/190)
-   if(x>=0&&x<W&&y>=0&&y<graph.height){selectedSite=x+W*y;render()}
+   const pos=locate(e)
+   if(armed)return place(pos.drop)
+   inspecting=pos.site>=0
+   if(inspecting)selectedSite=pos.site
+   render()
  }
  field.onkeydown=e=>{
+   if(e.key==='Enter'&&armed){e.preventDefault();place(selectedSite);return}
    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key]
    if(!d)return
    e.preventDefault()
-   selectedSite=Math.min(N-1,Math.max(0,selectedSite+d))
+   inspecting=true
+   const [dx,dy]=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]
+   let best=Infinity,next=selectedSite
+   for(let j=0;j<N;j++){
+     const x=X(j)-X(selectedSite),y=Y(j)-Y(selectedSite)
+     const forward=x*dx+y*dy,score=forward+Math.abs(x*dy-y*dx)*2
+     if(forward>0&&score<best){next=j;best=score}
+   }
+   selectedSite=next
    render()
  }
  function render(){
    settings()
    const i=selectedSite,end=world.ended,battle=world.clock&&!end
+   $('duelInspector').hidden=!inspecting||!!end
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    const remaining=graph.orders-world.slot
@@ -1509,7 +1639,7 @@ setupObservatory()
    const intel=watch?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':
      known?'Last core report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':'Rival core out of sight'
    const scout=read('scout')?(read('contact')?'Scout linked':read('home')?'Scout returning':'Scout out of contact'):''
-   show('intel',[scout,read('inbox')?'Scout report received':'',intel].filter(Boolean).join(' · '))
+   show('intel',armed?'Tap a + to build · Tap elsewhere to cancel':[scout,read('inbox')?'Scout report received':'',intel].filter(Boolean).join(' · '))
    const title=ours?(i===graph.core[0]?'Your core':'Your tower'):enemy?(visible?'Rival':'Last seen')+(i===core?' core':' tower'):
      visible?'Open site':read('known',i)?'Last seen empty':'Unknown'
    const report=$('battleReport'),lines=[]
@@ -1536,23 +1666,24 @@ setupObservatory()
    for(const id of ['siteOrders','armyOrders','investOrders'])$(id).replaceChildren()
    const button=(id,k,name,note,suffix='')=>{
      if(graph.unlock[k]>world.complexity)return
-     const b=document.createElement('button'),small=document.createElement('small')
-     b.textContent=name+' · '+graph.costs[k]+' ⚡'
+     const b=action(id,name+' · '+graph.costs[k]+' ⚡',note,()=>issue(k+suffix))
      b.dataset.order=k
-     b.disabled=!can(k+suffix)
-     b.onclick=()=>issue(k+suffix)
-     small.textContent=note;b.append(small);$(id).append(b)
+     if(k==='build'){
+       b.setAttribute('aria-disabled',String(!graph.coverage.some((_,j)=>can('build'+j))))
+       wireTower(b)
+     }else b.disabled=!can(k+suffix)
    }
    if(!end&&!battle){
      if(ours){
        button('siteOrders','scan','Lens','Sight to '+graph.range.extended,i)
        button('siteOrders','repair','Repair','+12 HP',i)
-     }else if(!enemy&&visible)button('siteOrders','build','Tower','Within two steps of a link',i)
+     }
    }
    show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('income')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
    show('duelForces',read('queue')+' queued')
    $('duelInvest').hidden=world.complexity<graph.unlock.generator
    $('duelShop').hidden=!!(end||battle)
+   button('armyOrders','build',marks[0]+' Tower',inspecting&&can('build'+i)?'Build '+site(i)+' or drag':armed?'Tap a +':graph.coverage.some((_,j)=>can('build'+j))?'Drag to a +':'Hold for range')
    button('armyOrders','attack','Deploy','+14 squad HP')
    button('armyOrders','scout','Scout',scout?'In the field':'Survey & return')
    button('investOrders','generator','Generator','+10 per round')
@@ -1561,7 +1692,7 @@ setupObservatory()
    show('passOrder',end?'Play again':battle?'Resolving…':remaining===1?'Hold & fight':'Hold · save')
    show('duelMessage',end?(world.draw?'Draw · Both cores fell':read('won')?'Victory · Rival core destroyed':'Defeat · Your core fell'):
       world.clash?'Contested site · Both orders refunded':battle?'Both sides fire together. Damage persists.':
-      remaining===1?'Last order before combat.':!world.slot?'Select a + to expand. Each order also gives your rival a move.':'Teal is live sight. Amber marks past reports.')
+      remaining===1?'Last order before combat.':!world.slot?'Hold Tower to see firing lanes.':'Teal is live sight. Amber marks past reports.')
    paint(progress)
  }
  function line(x,y,u,v,color,w=3,dashed=false){
@@ -1578,61 +1709,89 @@ setupObservatory()
  }
  function paint(progress){
    const c=ctx
-   c.clearRect(0,0,field.width,field.height)
-   c.fillStyle=ink;c.fillRect(0,0,field.width,field.height)
-   for(let i=0;i<N;i++){
-     const x=X(i),y=Y(i),visible=read('visible',i)
-     c.fillStyle=visible?'#123540':read('known',i)?'#282a30':'#0e1b2a'
-     c.beginPath();c.roundRect(x-58,y-92,116,184,10);c.fill()
-     if(!visible)for(let j=-1;j<=1;j++)for(let k=-2;k<=2;k++)circle(x+j*29,y+k*29,2.4,'#314152')
+   drawBoard(c,route,false)
+   const preview=gesture?.moved,focus=preview?gesture.drop:inspecting?selectedSite:-1
+   const highlight=i=>drawCoverage(c,route,laneCells[i],aqua)
+   if(!world.ended){
+     if(gesture?.holding){
+       for(let i=0;i<N;i++)if(read('hp',i))highlight(i)
+     }else if(focus>=0&&(read('hp',focus)||can('build'+focus)))highlight(focus)
    }
-   const road=Y(W)+67
-   line(0,road,1320,road,'#081422',52)
-   line(0,road,1320,road,'#465c6c',3,true)
-   for(let i=0;i<N;i++)if(read('hp',i))for(let j=0;j<i;j++){
-     const d=Math.abs(X(i)-X(j))/120+Math.abs(Y(i)-Y(j))/190
-     if(d<=graph.range.radio&&read('hp',j))line(X(i),Y(i),X(j),Y(j),read('linked',i)?'#59cfb5':'#8c96a4',6,true)
+   // Indicate live sight along the route without identifying unseen units.
+   for(let j=0;j<W;j++){
+     const [x,y]=road(j)
+     const color=read('visible',W+j)?'#69e6c8':read('known',W+j)?amber:'#50657b'
+     circle(x,y,3,color)
+   }
+   for(let i=0;i<N;i++)if(read('hp',i)||preview&&focus===i){
+     for(const j of graph.radioLinks[i]){
+       if(!read('hp',j)||j===i||i<j&&!(preview&&focus===i))continue
+       line(X(i),Y(i),X(j),Y(j),read('linked',j)?'#64cfb680':'#8c96a4',2,true)
+     }
    }
    for(let i=0;i<N;i++){
      const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('report',i)
      const old=!own&&!read('visible',i),core=graph.core.includes(i)
-     if(world.mining&&graph.mines.includes(i))text('♦',x,y+59,'#ffd274',47)
-     if(i===selectedSite){
-       c.strokeStyle='#f1f5fc';c.lineWidth=4;c.beginPath();c.roundRect(x-55,y-89,110,178,10);c.stroke()
-     }
+     const mine=world.mining&&graph.mines.includes(i)
+     if(!old)circle(x,y,22,'#64f4d010')
+     if(i===focus)circle(x,y,24,'#62f4cd88')
      if(hp){
        const hue=own?(read('linked',i)?aqua:'#97a6b7'):old?amber:red
-       if(old)c.setLineDash([9,6])
-       circle(x,y,core?41:32,ink,hue,5)
+       if(old)c.setLineDash([5,5])
+       circle(x,y,core?23:18,core?(own?'#1f726d':'#783c41'):'#152739',hue,2)
        c.setLineDash([])
-       if(read(own?'lens':'seenLens',i))circle(x,y,core?49:40,'transparent',hue,2)
-       text(core?'◆':'▲',x,y-1,hue,core?48:34)
-       line(x-39,y-61,x+39,y-61,'#081422',9)
-       line(x-39,y-61,x-39+78*hp/(core?60:18),y-61,hue,8)
+       if(read(own?'lens':'seenLens',i))circle(x,y,22,'transparent',hue,1.5)
+       c.save()
+       c.shadowColor=hue;c.shadowBlur=12
+       text(core?'◈':marks[0],x,y,hue,core?32:20)
+       c.restore()
+       const last=prior?.['0'+(own?'hp':'report')+i]||hp
+       line(x-18,y-25,x+18,y-25,'#081422',5)
+       line(x-18,y-25,x-18+36*(last+(hp-last)*progress)/(core?60:18),y-25,hue,4)
+       if(own&&prior&&!prior['0hp'+i]&&progress<1){
+         c.save();c.globalAlpha=1-progress;circle(x,y,20+20*progress,'transparent',aqua,3);c.restore()
+       }
+     }else if(core){
+       circle(x,y,23,'#462d3a',red,2);text('◈',x,y,red,32)
      }else if(can('build'+i)){
-       circle(x,y,29,'#0f2a35','#438987',3);text('+',x,y-2,aqua,42)
-     }else if(old&&read('known',i))text('·',x,y,amber)
-     else if(i===graph.core[1]&&!read('known',i))text('?',x,y,'#8998ae',46)
+       circle(x,y,18,'#152739',focus===i?aqua:'#529e9b',2)
+       text('+',x,y,focus===i?aqua:'#9fe4de',21)
+     }else{
+       circle(x,y,12,'#18293c',old?(read('known',i)?amber:'#33465b'):'#547e85',1.5)
+       text(old?'·':'×',x,y,old?'#627991':'#879db2',16)
+     }
+     if(mine)text('♦',x+21,y+12,'#ffd274',23)
    }
+   text('YOU',75,34,aqua,16)
+   text('RIVAL',775,518,red,16)
+   const moved=(key,i,dx)=>prior?.clock&&!prior['0'+key+i]&&prior['0'+key+(i-dx)]
+   const along=(key,i,dx)=>i-(moved(key,i,dx)?dx*(1-progress):0)
    if(prior&&progress<1){
      c.save()
      c.globalAlpha=1-progress
+     const beam=(key,i,dx,target,color)=>{
+       const dest=target+dx
+       const pos=read(key,dest)&&moved(key,dest,dx)?along(key,dest,dx):target
+       const [x,y]=road(pos)
+       line(X(i),Y(i),x,y,color,3)
+       circle(x,y,15+progress*13,'transparent',color,2)
+     }
      for(let i=0;i<N;i++){
        const damage=prior['0hp'+i]-read('hp',i)
        if(damage>0){
-         circle(X(i),Y(i),34+20*progress,'#ff725d44',red,5)
-         text('−'+damage,X(i),Y(i)-48-20*progress,'#ffb49c',35)
+         circle(X(i),Y(i),20+12*progress,'#ff725d44',red,3)
+         text('−'+damage,X(i),Y(i)-28-18*progress,'#ffb49c',21)
        }
        const target=read('shot',i)-1
-       if(target>=0)line(X(i),Y(i),X(target),road,'#aaffef',5)
+       if(target>=0)beam('foe',i,-1,target,'#aaffef')
        const incoming=read('incoming',i)-1
-       if(incoming>=0)line(X(i),Y(i),X(incoming),road,red,5)
+       if(incoming>=0)beam('army',i,1,incoming,red)
      }
      for(let x=0;x<W;x++)for(const [key,hue] of [['raid',red],['strike',aqua]]){
        const j=read(key,x)-1
        if(j<0)continue
-       line(X(x),road,X(j),Y(j),hue,8)
-       circle(X(j),Y(j),14+progress*26,'transparent',hue,6)
+       line(...road(x),X(j),Y(j),hue,4)
+       circle(X(j),Y(j),10+progress*17,'transparent',hue,3)
      }
      c.restore()
    }
@@ -1640,22 +1799,22 @@ setupObservatory()
      for(const [key,dx,hue] of [['army',1,aqua],['foe',-1,red]]){
        const hp=read(key,i)
        if(!hp)continue
-       const moved=prior?.clock&&!prior['0'+key+i]&&prior['0'+key+(i-dx)]
-       const x=X(i)-(moved?dx*120*(1-progress):0)
-       const y=road+(read('army',i)&&read('foe',i)?-dx*19:0)
-       circle(x,y,28,hue,ink,3);text(hp,x,y,ink,hp>99?23:28)
-       text(dx>0?'›':'‹',x+dx*40,y-3,hue,41)
+       const pos=along(key,i,dx)
+       const [x,y]=road(pos,read('army',i)&&read('foe',i)?-dx*14:0)
+       circle(x,y,17,hue,ink,2)
+       text(hp,x,y,ink,hp>99?13:16)
+       const [u,v]=road(pos+.1*dx)
+       if(u!==x||v!==y){
+         c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));text('›',24,-2,hue,24);c.restore()
+       }
      }
    }
    for(const [key,color] of [['scout',aqua],['enemyScout',red]]){
      const current=read(key)
      if(!current)continue
      const before=prior?.['0'+key]||current
-     const x=X(before-1)+(X(current-1)-X(before-1))*progress,y=road-42
-     c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=color;c.fillRect(-12,-12,24,24);c.restore()
+     const [x,y]=road(before-1+(current-before)*progress,19)
+     c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=color;c.fillRect(-7,-7,14,14);c.restore()
    }
-   text('YOU',60,586,aqua,25)
-   text('RIVAL',1260,586,red,25)
-   text('→',177,586,aqua,32);text('←',1143,586,red,32)
  }
 })()
