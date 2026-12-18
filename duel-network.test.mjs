@@ -144,6 +144,32 @@ function finish(f){
  assert.deepEqual([killed['0hp32'],killed['0hp4'],killed['0failed'],killed['0pending4']],[0,0,1,0])
 }
 {
+ // A built tower and the starting factory at distinct road points.
+ // Selection, edits and further purchases must not reassign either queue.
+ const f=opening()
+ pair(f,'build2','build29')
+ f('aim0_0')
+ f('aim1_'+(g.width-1))
+ pair(f)
+ finish(f)
+ for(const p of [0,1]){
+   const j=p?29:2
+   assert.equal(f.state()[p+'pos32'],p?g.width:1)
+   assert.equal(f.state()[p+'canfrom'+j],1)
+ }
+ pair(f,'from2','from29')
+ f('pilot0_32')
+ f('mobileBase')
+ pair(f,'from32','from32')
+ const s=f.state()
+ const launched=pair(f)
+ for(const p of [0,1]){
+   const j=p?29:2
+   assert.deepEqual([s[p+'source33'],s[p+'source34'],s[p+'waiting'+j],s[p+'waiting32']],[j+1,33,1,1])
+   assert.deepEqual([launched[p+'pos33'],launched[p+'pos34']],[g.entries[p][j]+1,p?g.width:1])
+ }
+}
+{
  // Explicit selection, an optional next leg, and firing on station.
  const f=opening()
  patch(f,{'0hp33':18,'0drive33':1,'0construction33':1,'0pos33':2,'0gun33':4})

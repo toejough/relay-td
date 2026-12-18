@@ -727,6 +727,8 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ### Duel orders
 
+**Human playtest · launch origin.** A player reported that other towers appeared to queue and launch through the starting unit. Keep the producer independent from the unit receiving movement orders. An unavailable tower must explain why it cannot launch instead of silently using a previous producer. Show per-origin queues and animate the trip from the pad before merging nearby HP markers. Test two producers at distinct positions and a parked builder sharing a tower entry.
+
 1. **Playable.** Site-first and builder-first orders, frozen designs, interruptible construction, hold position, explicit road destinations and one follow-up leg. Keep these in the simulation and replay inputs.
 2. **Next playtest.** Can players dispatch a second builder and tell which factory supplies each unit? Test whether the gold route and unit card explain why a job failed. Explore longer queues and conditional orders only after the single order is clear.
 3. **Research.** Learn when to escort, relocate, defend or return. Compare holding against automatic recall on identical starts. Reprice industry and upkeep and recalibrate handicaps after complete matches.

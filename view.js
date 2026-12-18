@@ -1384,7 +1384,7 @@ setupObservatory()
    graph=infer.graph
    return Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|bank|force)/.test(k)))
  }
- let mobileFocus=-1,producer=graph.core[0]
+ let mobileFocus=-1,producer=-1
  const unitName=i=>i<N?site(i):'Unit '+(i-N+1)
  const selectedUnit=()=>mobileFocus>=0?mobileFocus:selectedSite
  let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
@@ -1577,7 +1577,8 @@ setupObservatory()
    if(previous)for(const [key,a] of Object.entries(graph.axes))world=state(infer(key+a.values[previous[key]]))
    prior=older=null
    designer.open=false
-   producer=selectedSite=graph.core[0]
+   producer=-1
+   selectedSite=graph.core[0]
    frameTime=performance.now()
    $('duelInvest').open=false
    $('duelSettings').open=false
@@ -1628,7 +1629,6 @@ setupObservatory()
    world=state(infer(['0:'+action,'1:auto']))
    if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=avoided=0}
    frameTime=performance.now()
-   if(action.startsWith('build')&&read('hp',selectedSite))producer=selectedSite
    if(refresh)render()
  }
  function animate(now){
@@ -1644,6 +1644,7 @@ setupObservatory()
          older=prior?.clock?prior:null
          prior=world
          world=state(infer('tick'))
+         if(inspecting&&roadFocus<0&&read('hp',selectedSite)&&!prior['0hp'+selectedSite])producer=selectedSite
          returns+=read('returns')
          received+=read('delivered')
          avoided+=read('coordinated')
@@ -1750,7 +1751,7 @@ setupObservatory()
    if(armed)return place(pos.drop)
    roadFocus=pos.road??-1
    inspecting=pos.site>=0||roadFocus>=0
-   if(pos.site>=0)selectedSite=pos.site
+   if(pos.site>=0)inspectSite(pos.site)
    render()
  }
  field.onkeydown=e=>{
@@ -1767,8 +1768,13 @@ setupObservatory()
      const forward=x*dx+y*dy,score=forward+Math.abs(x*dy-y*dx)*2
      if(forward>0&&score<best){next=j;best=score}
    }
-   selectedSite=next
+   inspectSite(next)
    render()
+ }
+ function inspectSite(j){
+   selectedSite=j
+   // Keep the exact requested origin, including a currently isolated tower.
+   if(read('hp',j))producer=j
  }
  function render(){
    settings()
@@ -1778,8 +1784,10 @@ setupObservatory()
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    if(inspecting||battle||end||!read('hp',mobileFocus))mobileFocus=-1
    const producers=[...graph.sites.keys(),...graph.mobile].filter(j=>read('producer',j))
-   if(!producers.includes(producer))producer=producers[0]??-1
-   if(inspecting&&roadFocus<0&&read('producer',i))producer=i
+   // Producer choice is independent of pilot selection, inspection and
+   // temporary loss of the model's planning actions during combat.
+   if(!battle&&!end&&producer<0)producer=producers[0]??-1
+   const unavailable=producer>=0&&!read('producer',producer)
    $('duelGame').classList.toggle('finished',!!end)
    $('duelSettings').hidden=!!end
    $('duelResult').hidden=!end
@@ -1829,12 +1837,13 @@ setupObservatory()
    for(const id of ['siteOrders','armyOrders','investOrders'])$(id).replaceChildren()
    const button=(id,k,name,note,suffix='')=>{
      if(graph.unlock[k]>world.complexity)return
-     const b=action(id,name+' · '+graph.costs[k]+' ⚡',note,()=>issue(k==='attack'?'from'+producer:k+suffix))
+     const token=k==='attack'?'from'+producer:k+suffix
+     const b=action(id,name+' · '+graph.costs[k]+' ⚡',note,()=>issue(token))
      b.dataset.order=k
      if(k==='build'){
        b.setAttribute('aria-disabled',String(!graph.coverage.some((_,j)=>can('build'+j))))
        wireTower(b)
-     }else b.disabled=!can(k==='attack'?'from'+producer:k+suffix)
+     }else b.disabled=!can(token)
    }
    const service=(panel,j)=>{
      if(world.complexity>=graph.unlock.design)action(panel,'Tech tree','Refit '+unitName(j),()=>{
@@ -1866,7 +1875,7 @@ setupObservatory()
    show('duelForces',read('queue')+' mobile')
    const list=$('unitQueue'),sites=$('launchSites')
    list.hidden=!read('queue')
-   sites.hidden=!!(world.onlyHold||producers.length<2||!world.mobileDesign)
+   sites.hidden=!!(world.onlyHold||!producers.length||producers.length===1&&!unavailable||!world.mobileDesign)
    if(!battle&&!end){
      list.replaceChildren()
      for(const j of graph.mobile){
@@ -1879,19 +1888,19 @@ setupObservatory()
        tag.setAttribute('aria-pressed',String(j===pilot))
        tag.onclick=()=>{
          mobileFocus=mobileFocus===j?-1:j
-         if(read('producer',j))producer=j
          edit('pilot0_'+j)
        }
        const status=task?'Build '+site(task-1)+(target?' → '+destination(target):' · Stay'):
          target?(read('pos',j)===target?'Hold ':'→ ')+destination(target):
-         origin>=0?'From '+unitName(origin):'Patrol'
-       tag.append(name,read('hp',j)+' HP · '+read('gun',j)+' dmg · '+status)
+         origin>=0?'':'Patrol'
+       tag.append(name,[read('hp',j)+' HP',read('gun',j)+' dmg',origin>=0?'From '+unitName(origin):'',status].filter(Boolean).join(' · '))
        list.append(tag)
      }
      sites.replaceChildren('Launch from')
      for(const j of producers){
        const b=document.createElement('button')
-       b.textContent=unitName(j)
+       const waiting=read('waiting',j)
+       b.textContent=unitName(j)+(waiting?' · '+waiting+' queued':'')
        b.setAttribute('aria-pressed',String(producer===j))
        b.onclick=()=>{
          clearPlacement()
@@ -1935,7 +1944,12 @@ setupObservatory()
    $('duelMessage').hidden=!!end||forced&&!world.clash
    if(!battle&&!end){
      if(world.padDesign)button('armyOrders','build',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):'Build tower',builder<0?'No free builder':selectBuilder?'Select '+unitName(builder):unitName(builder)+(world.custom?' · Custom':' · Tower'))
-     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',producer<0?'Needs Production':'From '+unitName(producer)+(world.custom?' · '+world.draftHP+' HP':''))
+     if(world.mobileDesign){
+       const note=producer<0?'Needs Production':unavailable?unitName(producer)+' · '+
+         (!read('hp',producer)?'Destroyed':!read('production',producer)?'Needs Production':'Needs radio link'):
+         'From '+unitName(producer)+(world.custom?' · '+world.draftHP+' HP':'')
+       button('armyOrders','attack','▶ Queue unit',note)
+     }
      button('investOrders','generator','Generator','+10 per round')
      button('investOrders','battery','Battery','+80 storage')
    }
@@ -2040,7 +2054,7 @@ setupObservatory()
      if(mine)text('♦',x+21,y+12,read('extract',i)?aqua:'#ffd274',23)
    }
    if(!world.clock&&!world.ended&&!preview&&!armed){
-     if(producer>=0&&producer<N&&world.mobileDesign&&can('from'+producer)){
+     if(producer>=0&&producer<N&&world.mobileDesign&&read('producer',producer)){
        const x=X(producer),y=Y(producer)
        const [u,v]=road(graph.entries[0][producer])
        circle(x,y,28,'transparent','#8cbfff',3)
@@ -2136,16 +2150,27 @@ setupObservatory()
        const pos=pathPosition(i,rival)
        if(!pos)continue
        const hp=read(rival?'foeHP':'hp',i)
-       const group=groups.find(g=>Math.abs(g.pos-pos)<0.45)
-       if(group)group.hp+=hp
-       else groups.push({i,pos,hp})
-     }
-     for(const {i,hp} of groups){
        const [x,y]=location(i,rival)
+       // A tower and its parked builder often share a road entry. Keep
+       // the new unit separate while it travels from the actual pad.
+       const group=groups.find(g=>Math.hypot(g.x-x,g.y-y)<20)
+       if(group)group.hp+=hp
+       else groups.push({i,x,y,hp})
+     }
+     for(const {i,x,y,hp} of groups){
        const hue=rival?red:world.ended||read('linked',i)?aqua:'#aebfd7'
        circle(x,y,17,hue,ink,2)
        text(hp,x,y,ink,hp>99?13:16)
        if(world.clock&&!rival&&read('back',i))text('↩',x,y-24,amber,21)
+       if(!world.clock&&!world.ended&&!rival){
+         const here=graph.mobile.filter(j=>read('pos',j)===read('pos',i))
+         if(here.includes(producer))circle(x,y,22,'transparent','#8cbfff',2)
+         const n=here.reduce((sum,j)=>sum+read('waiting',j),0)
+         if(n){
+           circle(x+19,y-21,15,aqua,ink,3)
+           text(n,x+19,y-21,ink,19)
+         }
+       }
      }
    }
  }
