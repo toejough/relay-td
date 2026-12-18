@@ -34,6 +34,21 @@ function patch(f,changes){
  assert.deepEqual([s['0energy'],s['1energy']],[24,24])
  for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+g.core[p]]),g.defaults[0])
 }
+{
+ for(const opening of ['attack','build2']){
+   const f=createCell(g)
+   assert.equal(f('reset').onlyHold,0)
+   const bought=pair(f,opening)
+   assert.deepEqual([bought.onlyHold,bought['0energy']],[1,8])
+   assert.equal(f('standard').onlyHold,1)
+   for(let i=0;i<4;i++)pair(f)
+   assert.equal(f.state().onlyHold,0)
+ }
+ const f=start()
+ f('mobileBase')
+ assert.equal(patch(f,{'0energy':16}).onlyHold,0)
+ assert.equal(patch(f,{'0energy':15}).onlyHold,1)
+}
 const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
  const f=start(),s=f.state()

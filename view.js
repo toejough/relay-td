@@ -1380,7 +1380,7 @@ setupObservatory()
  }
  const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
  const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
- let world,prior,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
+ let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
  const read=(k,i='')=>world['0'+k+i]
  const can=a=>read('can'+a)
@@ -1407,6 +1407,10 @@ setupObservatory()
    render()
  }
  $('unitReset').onclick=()=>edit('standard')
+ $('useDesign').onclick=()=>{
+   designer.open=false
+   $('arena').scrollIntoView({block:'start',behavior:'smooth'})
+ }
  const favoriteKey='relay.duel.design.'+graph.prices.join('-')
  const allocation=prefix=>graph.traits.map(k=>world[prefix+k])
  function favorite(){
@@ -1469,6 +1473,7 @@ setupObservatory()
    $('loadUnit').disabled=!saved
    $('saveUnit').textContent=saved?'Replace favorite':'Save design'
    $('unitReset').disabled=!world.custom
+   show('useDesign',world.custom?(world.padDesign?'Use tower design':'Use mobile design'):'Back to quick builds')
  }
  const controls={}
  for(const [key,axis] of Object.entries(graph.axes)){
@@ -1524,7 +1529,8 @@ setupObservatory()
    const starts=[...graph.starts,...graph.validation,...graph.audit]
    world=state(infer(starts[crypto.getRandomValues(new Uint32Array(1))[0]%starts.length]))
    if(previous)for(const [key,a] of Object.entries(graph.axes))world=state(infer(key+a.values[previous[key]]))
-   prior=null
+   prior=older=null
+   designer.open=false
    selectedSite=graph.core[0]
    frameTime=performance.now()
    $('duelInvest').open=false
@@ -1559,15 +1565,22 @@ setupObservatory()
  $('duelReset').onclick=fresh
  $('duelSpeed').onclick=()=>{rate=rate===1?2:rate===2?4:1;show('duelSpeed',rate+'×')}
  $('passOrder').onclick=()=>world.ended?fresh():issue('wait')
- function issue(action){
+ $('fightNow').onclick=()=>{
+   if(!active||!world.onlyHold)return
+   // Submit the exact same paired orders as repeated Hold presses.
+   const n=graph.orders-world.slot
+   for(let i=0;i<n&&world.onlyHold;i++)issue('wait',i===n-1)
+ }
+ function issue(action,refresh=true){
    if(!active||!can(action))return
    clearPlacement()
+   older=null
    prior=world
    progress=0
    world=state(infer(['0:'+action,'1:auto']))
    if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=avoided=0}
    frameTime=performance.now()
-   render()
+   if(refresh||!world.onlyHold)render()
  }
  function animate(now){
    if(!active)return
@@ -1579,6 +1592,7 @@ setupObservatory()
        progress+=dt/(prior?.clock?128/rate:155)
        if(progress>=1&&fighting){
          progress=Math.min(1,progress-1)
+         older=prior?.clock?prior:null
          prior=world
          world=state(infer('tick'))
          returns+=read('returns')
@@ -1714,8 +1728,8 @@ setupObservatory()
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    const remaining=graph.orders-world.slot
-   show('duelPhase',end?'Duel over':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
-   $('pips').innerHTML=world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
+   show('duelPhase',end?'Duel over':world.onlyHold?'Round '+world.round+' · Ready':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
+   $('pips').innerHTML=world.onlyHold||world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
    show('duelHealth',read('entities')+(read('entities')===1?' unit':' units'))
    show('duelPower',read('energy')+' ⚡')
    const spotted=graph.sites.filter((_,j)=>read('visible',j)&&read('report',j)).length+graph.mobile.filter(j=>read('foeHP',j)).length
@@ -1775,10 +1789,23 @@ setupObservatory()
    $('duelInvest').hidden=world.complexity<graph.unlock.generator
    $('duelShop').hidden=!!(end||battle)
    if(!battle&&!end)renderDesign()
-   if(world.padDesign)button('armyOrders','build',marks[0]+' Tower',inspecting&&roadFocus<0&&can('build'+i)?'Build '+site(i)+' or drag':armed?'Tap a +':'Drag to a +')
-   if(world.mobileDesign)button('armyOrders','attack','Deploy',world.draftHP+' HP · '+world.draftgun+' dmg')
-   button('investOrders','generator','Generator','+10 per round')
-   button('investOrders','battery','Battery','+80 storage')
+   const forced=!!world.onlyHold
+   $('fightNow').hidden=!forced
+   $('passOrder').hidden=forced
+   $('armyOrders').hidden=forced
+   const hint=forced?(read('queue')?'Ready to launch':'Orders placed')+' · Save '+read('energy')+' ⚡':
+     armed?'Tap a glowing + to build':world.custom?(world.padDesign?'Place your tower on a +':'Queue your design for combat'):
+     world.round===1?'Choose one · defend or attack':''
+   show('orderHelp',hint)
+   $('orderHelp').hidden=!hint
+   $('intel').hidden=forced&&!inspecting
+   $('duelMessage').hidden=forced&&!world.clash
+   if(!battle&&!end){
+     if(world.padDesign)button('armyOrders','build',marks[0]+' Build tower',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):armed?'Tap a +':'Drag to a + or tap')
+     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',world.custom?world.draftHP+' HP · '+world.draftgun+' dmg':'Attacks when combat starts')
+     button('investOrders','generator','Generator','+10 per round')
+     button('investOrders','battery','Battery','+80 storage')
+   }
    $('passOrder').disabled=!!battle
    show('passOrder',end?'Play again':battle?'Resolving…':remaining===1?'Hold & fight':'Hold · save')
    show('duelMessage',end?(world.draw?'Draw · Both sides wiped out':read('won')?'Victory · No rivals left':'Defeat · No units left'):
@@ -1859,8 +1886,8 @@ setupObservatory()
        }
 
      }else if(can('build'+i)){
-       circle(x,y,18,'#152739',focus===i?aqua:'#529e9b',2)
-       text('+',x,y,focus===i?aqua:'#9fe4de',21)
+       circle(x,y,21,'#17484a',aqua,3)
+       text('+',x,y,aqua,32)
      }else{
        circle(x,y,12,'#18293c',old?(read('known',i)?amber:'#33465b'):'#547e85',1.5)
        text(old?'·':'×',x,y,old?'#627991':'#879db2',16)
@@ -1869,12 +1896,21 @@ setupObservatory()
    }
    text('YOU',53,34,aqua,16)
    text('RIVAL',797,518,red,16)
+   // Interpolate halfway between adjacent visible samples. A one-step
+   // move followed by a cooldown now spans both ticks at constant speed.
+   // Never interpolate a new contact from behind fog or from a past round.
+   function pathPosition(i,rival){
+     const k=(rival?'0foePos':'0pos')+i
+     const end=world[k]
+     if(!prior?.clock||!prior[k]||!end)return end
+     const mid=prior[k],start=older?.[k]||mid
+     return ((start+mid)*(1-progress)+(mid+end)*progress)/2
+   }
    function location(i,rival,source=world){
      if(i<N)return [X(i),Y(i)]
      const k=rival?'0foePos':'0pos',end=source[k+i]
      if(!end)return null
-     const start=source===world&&prior?.[k+i]||end
-     return road(start-1+(end-start)*progress,rival?-10:10)
+     return road((source===world?pathPosition(i,rival):end)-1,rival?-10:10)
    }
    if(prior&&progress<1){
      c.save()
@@ -1899,12 +1935,19 @@ setupObservatory()
    }
    if(!world.clock&&!world.ended)return
    for(const rival of [false,true]){
-     const drawn=new Set()
+     // Group only after the circles actually meet, not on arrival of
+     // a discrete tick that happens to put two units in the same cell.
+     const groups=[]
      for(const i of graph.mobile){
-       const pos=read(rival?'foePos':'pos',i)
-       if(!pos||drawn.has(pos))continue
-       drawn.add(pos)
-       const [x,y]=location(i,rival),hp=read(rival?'foe':'army',pos-1)
+       const pos=pathPosition(i,rival)
+       if(!pos)continue
+       const hp=read(rival?'foeHP':'hp',i)
+       const group=groups.find(g=>Math.abs(g.pos-pos)<0.45)
+       if(group)group.hp+=hp
+       else groups.push({i,pos,hp})
+     }
+     for(const {i,hp} of groups){
+       const [x,y]=location(i,rival)
        const hue=rival?red:read('linked',i)?aqua:'#aebfd7'
        circle(x,y,17,hue,ink,2)
        text(hp,x,y,ink,hp>99?13:16)

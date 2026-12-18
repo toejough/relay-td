@@ -48,7 +48,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const validation=starts.map((_,i)=>'validation'+i)
  const settings=Object.entries(axes).flatMap(([key,a])=>a.values.map(x=>key+x))
  const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto'].map(a=>p+':'+a))]
- const keys=['alternate','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
+ const keys=['alternate','onlyHold','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','maxHP','lens','linked','shot','pos','back','delay','held','cargo','when','data','optic','bank','force',...traits]
  const reports=['visible','known','report','stamp','seenLens']
  keys.push('branchSeed',...traits.flatMap(k=>['offer0'+k,'offer1'+k]),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
@@ -482,6 +482,9 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    out[p+'won']=and(out.ended,ge(out[p+'entities']))
    const can=legal(p,t,rival,out[p+'energy'],out[p+'rate'],out[p+'cap'],out[p+'queue'],out[p+'built'],one)
    const prep=and(not(out.ended),not(ge(out.clock)))
+   // Budget is independent of the current draft. Never skip a possible
+   // purchase just because the player is editing a different unit type.
+   if(!p)out.onlyHold=and(prep,not(ge(out[p+'energy'],Math.min(...Object.values(costs).filter(x=>x>0)))))
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    const mobileAt=mobile.map(i=>or(...lane.map(x=>and(rival.mask[i][x],t.roadSight[x]))))

@@ -228,6 +228,12 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #duelSettings [aria-pressed=true]{background:#75efd6;color:#09232a}
 #duelSettings small{display:block;color:#bed0e0;margin-top:6px;font:12px system-ui}
 #unitDesign{margin-top:10px}
+#orderHelp{color:#a8ede4;font:600 13px/1.4 system-ui;margin-top:8px}
+#armyOrders button:not(:disabled):not([aria-disabled=true]){border-color:#4f9e9b;background:#16383f}
+#armyOrders button[data-order=attack]:enabled{background:#192f49;border-color:#668bc0}
+#armyOrders small{font-weight:400;color:#c6dee8}
+#fightNow,#useDesign{width:100%;margin-top:10px;background:#72ebd1;color:#08262a}
+#duelGame [hidden]{display:none!important}
 #unitDesign .branches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 #unitDesign .branches button{white-space:normal;line-height:1.35;color:#74efd4;min-height:64px}
 #unitDesign .branches small{margin-top:3px}
@@ -328,14 +334,16 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <details id="duelSettings"><summary id="duelSummary"></summary><small id="tuneHint"></small></details>
  <div id="duelField">
  <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
- <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your core is on the left."></canvas>
+ <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your first tower is on the left."></canvas>
  <div id="battleReport" role="status" hidden></div>
  </div>
  <div id="duelControls">
  <div class="arenaBox" id="duelShop">
   <div class="row"><strong id="duelReserve"></strong><span id="duelForces"></span></div>
   <small id="unitQueue" hidden></small>
+  <div id="orderHelp" role="status"></div>
   <div class="arenaActions" id="armyOrders"></div>
+  <button id="fightNow" hidden>Fight now</button>
   <details id="unitDesign"><summary id="unitTitle">Design a unit</summary>
    <div class="row"><button id="unitTower">Tower</button><button id="unitMobile">Mobile</button><button id="unitReset">Quick builds</button></div>
    <small id="unitSummary"></small>
@@ -346,6 +354,7 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
    <details id="unitParts"><summary>Adjust parts</summary>
      <small>Cost per step · Zero movement builds a tower.</small>
    </details>
+   <button id="useDesign">Use design</button>
   </details>
   <details id="duelInvest"><summary>Economy</summary><div class="arenaActions" id="investOrders"></div></details>
  </div>
@@ -358,7 +367,7 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder">Hold</button></footer>
  </div>
  <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
- <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
+ <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Start with Build tower to defend or Queue unit to attack. Fight now uses your remaining holds when you cannot afford another purchase. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
  <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Build within two spaces of a connected tower. The + marks show available sites. If a tower falls, the first surviving tower in site order from home takes over the network. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
  <p><b>Observe</b> at least three spaces from each linked unit. A lens adds two. Teal sites are live, dark sites are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
  <p><b>Design a unit</b> with 32 points. Pick a branch or adjust parts. Save a favorite on this device to use in another run. A stationary unit builds on a pad. Movement lets it launch from home. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
@@ -377,5 +386,5 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=44"></script><script src="cell.js?v=26"></script><script src="view.js?v=53"></script>
+<script src="weights.js?v=45"></script><script src="cell.js?v=26"></script><script src="view.js?v=54"></script>
 </html>
