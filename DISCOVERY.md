@@ -4,7 +4,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ## Duel
 
-**Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
+**Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. After the last volley, the result stays above the board. Fog lifts and only survivors remain. The counts include both towers and mobile units. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
 
 **First round.** Drag **Build tower** onto a glowing + to defend, or tap **Queue unit** to attack. Tap **Fight now**. You can use either quick build without opening the designer.
 

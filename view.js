@@ -1534,6 +1534,7 @@ setupObservatory()
    selectedSite=graph.core[0]
    frameTime=performance.now()
    $('duelInvest').open=false
+   $('duelSettings').open=false
    render()
  }
  function switchDuel(on){
@@ -1728,12 +1729,21 @@ setupObservatory()
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    const remaining=graph.orders-world.slot
-   show('duelPhase',end?'Duel over':world.onlyHold?'Round '+world.round+' · Ready':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
+   $('duelGame').classList.toggle('finished',!!end)
+   $('duelSettings').hidden=!!end
+   $('duelResult').hidden=!end
+   if(end){
+     $('duelResult').className=world.draw?'draw':read('won')?'win':'loss'
+     show('resultTitle',world.draw?'Draw':read('won')?'Victory':'Defeat')
+     show('resultReason',world.draw?'Both sides lost their last units together.':read('won')?
+       'You destroyed every rival tower and mobile unit.':'Your rival destroyed all your towers and mobile units.')
+   }
+   show('duelPhase',end?'Final board · Round '+world.round:world.onlyHold?'Round '+world.round+' · Ready':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
    $('pips').innerHTML=world.onlyHold||world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
    show('duelHealth',read('entities')+(read('entities')===1?' unit':' units'))
-   show('duelPower',read('energy')+' ⚡')
+   show('duelPower',end?'Survivors':read('energy')+' ⚡')
    const spotted=graph.sites.filter((_,j)=>read('visible',j)&&read('report',j)).length+graph.mobile.filter(j=>read('foeHP',j)).length
-   show('rivalHealth',end?(world.draw||read('won')?'Down':'Won'):spotted+' seen')
+   show('rivalHealth',end?spotted+(spotted===1?' unit':' units'):spotted+' seen')
    const intel=watch&&read('report',core)?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':
      known&&read('report',core)?'Last report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':'Destroy every rival unit'
    const link=battle?read('contact')+' mobile linked':''
@@ -1751,7 +1761,7 @@ setupObservatory()
    if(messages.length)add(messages.join(' · '),'ours')
    if(losses.length)add('Rival units destroyed '+losses.map(j=>'tower '+site(j)).join(', '),'loss')
    report.replaceChildren(...lines)
-   report.hidden=!lines.length
+   report.hidden=!!end||!lines.length
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
    show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+' neurons':'Isolated'):
@@ -1798,8 +1808,8 @@ setupObservatory()
      world.round===1?'Choose one · defend or attack':''
    show('orderHelp',hint)
    $('orderHelp').hidden=!hint
-   $('intel').hidden=forced&&!inspecting
-   $('duelMessage').hidden=forced&&!world.clash
+   $('intel').hidden=!!end||forced&&!inspecting
+   $('duelMessage').hidden=!!end||forced&&!world.clash
    if(!battle&&!end){
      if(world.padDesign)button('armyOrders','build',marks[0]+' Build tower',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):armed?'Tap a +':'Drag to a + or tap')
      if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',world.custom?world.draftHP+' HP · '+world.draftgun+' dmg':'Attacks when combat starts')
@@ -1808,7 +1818,7 @@ setupObservatory()
    }
    $('passOrder').disabled=!!battle
    show('passOrder',end?'Play again':battle?'Resolving…':remaining===1?'Hold & fight':'Hold · save')
-   show('duelMessage',end?(world.draw?'Draw · Both sides wiped out':read('won')?'Victory · No rivals left':'Defeat · No units left'):
+   show('duelMessage',end?'':
       world.clash?'Contested site · Both orders refunded':battle?'Both sides fire together. Damage persists.':
       remaining===1?'Last order before combat.':!world.slot&&world.padDesign?'Hold Tower to see firing lanes.':'Teal is live sight. Amber marks past reports.')
    paint(progress)
@@ -1828,7 +1838,7 @@ setupObservatory()
  function paint(progress){
    const c=ctx
    drawBoard(c,route,false)
-   const preview=gesture?.moved,focus=preview?gesture.drop:inspecting&&roadFocus<0?selectedSite:-1
+   const preview=gesture?.moved,focus=world.ended?-1:preview?gesture.drop:inspecting&&roadFocus<0?selectedSite:-1
    const highlight=i=>{
      c.save()
      const owned=read('hp',i)
@@ -1849,27 +1859,30 @@ setupObservatory()
        for(let i=0;i<N;i++)if(read('hp',i))highlight(i)
      }else if(focus>=0&&(read('hp',focus)||can('build'+focus)))highlight(focus)
    }
-   // Indicate live sight along the route without identifying unseen units.
-   for(let j=0;j<W;j++){
-     const [x,y]=road(j)
-     const color=read('roadSight',j)?'#69e6c8':'#50657b'
-     circle(x,y,inspecting&&roadFocus===j?6:2,color)
-   }
-   for(let i=0;i<N+graph.mobile.length;i++)for(let j=i+1;j<N+graph.mobile.length;j++){
-     if(!read('wire'+i+'_',j))continue
-     line(...location(i,false),...location(j,false),read('linked',i)?'#64cfb680':'#8c96a4',2,true)
+   if(!world.ended){
+     // Indicate live sight along the route without identifying unseen units.
+     for(let j=0;j<W;j++){
+       const [x,y]=road(j)
+       const color=read('roadSight',j)?'#69e6c8':'#50657b'
+       circle(x,y,inspecting&&roadFocus===j?6:2,color)
+     }
+     for(let i=0;i<N+graph.mobile.length;i++)for(let j=i+1;j<N+graph.mobile.length;j++){
+       if(!read('wire'+i+'_',j))continue
+       line(...location(i,false),...location(j,false),read('linked',i)?'#64cfb680':'#8c96a4',2,true)
+     }
    }
    if(preview&&focus>=0)for(const j of graph.radioLinks[focus]){
      if(read('linked',j))line(X(focus),Y(focus),X(j),Y(j),aqua,2,true)
    }
    for(let i=0;i<N;i++){
      const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('report',i)
+     if(world.ended&&!hp)continue
      const old=!own&&!read('visible',i),core=graph.core.includes(i)
-     const mine=world.mining&&graph.mines.includes(i)
+     const mine=!world.ended&&world.mining&&graph.mines.includes(i)
      if(!old)circle(x,y,22,'#64f4d010')
      if(i===focus)circle(x,y,24,'#62f4cd88')
      if(hp){
-       const hue=own?(read('linked',i)?aqua:'#97a6b7'):old?amber:red
+       const hue=own?(world.ended||read('linked',i)?aqua:'#97a6b7'):old?amber:red
        if(old)c.setLineDash([5,5])
        circle(x,y,core?23:18,core?(own?'#1f726d':'#783c41'):'#152739',hue,2)
        c.setLineDash([])
@@ -1904,7 +1917,7 @@ setupObservatory()
      const end=world[k]
      if(!prior?.clock||!prior[k]||!end)return end
      const mid=prior[k],start=older?.[k]||mid
-     return ((start+mid)*(1-progress)+(mid+end)*progress)/2
+     return (start+mid)*(1-progress)/2+(world.ended?end:(mid+end)/2)*progress
    }
    function location(i,rival,source=world){
      if(i<N)return [X(i),Y(i)]
@@ -1948,10 +1961,10 @@ setupObservatory()
      }
      for(const {i,hp} of groups){
        const [x,y]=location(i,rival)
-       const hue=rival?red:read('linked',i)?aqua:'#aebfd7'
+       const hue=rival?red:world.ended||read('linked',i)?aqua:'#aebfd7'
        circle(x,y,17,hue,ink,2)
        text(hp,x,y,ink,hp>99?13:16)
-       if(!rival&&read('back',i))text('↩',x,y-24,amber,21)
+       if(!world.ended&&!rival&&read('back',i))text('↩',x,y-24,amber,21)
      }
    }
  }

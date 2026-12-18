@@ -201,6 +201,28 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(end['0canattack'],0)
 }
 {
+ // Reproduce a stale enemy tower report while a disconnected attacker
+ // lands the last shot. Only the completed match reveals the whole board.
+ for(const p of [0,1]){
+   const q=1-p,f=start(),home=g.core[q],stale=p?2:29
+   const before=patch(f,{[q+'hp'+home]:3,[p+'report'+stale]:14,[p+'known'+stale]:1,
+     [p+'hp32']:14,[p+'pos32']:p?2:48,[p+'gun32']:5,clock:1})
+   assert.equal(before[p+'report'+stale],14)
+   assert.equal(before[p+'visible'+stale],0)
+   assert.equal(before[q+'report'+g.core[p]],0)
+   const end=f('tick')
+   assert.deepEqual([end.ended,end[p+'won'],end[p+'entities'],end[q+'entities']],[1,1,2,0])
+   assert.equal(end[p+'report'+stale],0)
+   assert.equal(end[q+'foePos32'],end[p+'pos32'])
+   assert.equal(end[q+'foeHP32'],end[p+'hp32'])
+   assert.equal(end[q+'enemyEnergy'],0)
+   for(const side of [0,1])for(const j of g.sites.keys()){
+     assert.equal(end[side+'report'+j],end[(1-side)+'hp'+j])
+     assert.equal(end[side+'visible'+j],1)
+   }
+ }
+}
+{
  // Mirrored seeds must mirror the whole combat history, including fog.
  const mirror=i=>g.sites.length-1-i
  for(let i=0;i<8;i++){

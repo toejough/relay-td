@@ -444,7 +444,6 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...lane.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
      return and(t.linked[i],within(d,range.sight,t.range[i]))
    })))
-   for(const x of lane)out[p+'roadSight'+x]=t.roadSight[x]
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
    out[p+'relayed']=r(0,...mobile.map((i,j)=>and(t.linked[i],not(direct[j]))))
    out[p+'contact']=r(0,...mobile.map(i=>t.linked[i]))
@@ -487,14 +486,17 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    if(!p)out.onlyHold=and(prep,not(ge(out[p+'energy'],Math.min(...Object.values(costs).filter(x=>x>0)))))
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
-   const mobileAt=mobile.map(i=>or(...lane.map(x=>and(rival.mask[i][x],t.roadSight[x]))))
+   // Once elimination is settled, publish the actual final board. Do not
+   // grant sight to either policy or count the reveal as a delivered report.
+   for(const x of lane)out[p+'roadSight'+x]=or(out.ended,t.roadSight[x])
+   const mobileAt=mobile.map(i=>or(...lane.map(x=>and(rival.mask[i][x],out[p+'roadSight'+x]))))
    for(const [k,i] of mobile.entries()){
      out[p+'foePos'+i]=gate(rival.pos[i],mobileAt[k])
      out[p+'foeHP'+i]=gate(rival.hp[i],mobileAt[k])
    }
    for(const x of lane){
      out[p+'army'+x]=r(0,...mobile.map(i=>gate(t.hp[i],t.mask[i][x])))
-     out[p+'foe'+x]=gate(r(0,...mobile.map(i=>gate(rival.hp[i],rival.mask[i][x]))),t.roadSight[x])
+     out[p+'foe'+x]=gate(r(0,...mobile.map(i=>gate(rival.hp[i],rival.mask[i][x]))),out[p+'roadSight'+x])
    }
    // One dated record per carrier. Keep the most recent occupied site,
    // preferring the launch site. Live reports supersede buffered ones.
@@ -541,11 +543,12 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
        out[p+'enemyQueue']=pick(queue,out[q+'queue'],seen)
      }
      delivered.push(received)
-     out[p+'report'+j]=pick(hp,rival.hp[j],now)
-     out[p+'seenLens'+j]=pick(lens,rival.lens[j],now)
-     out[p+'stamp'+j]=pick(stamp,out.time,now)
-     out[p+'known'+j]=or(s.known[j],now,received)
-     out[p+'visible'+j]=now
+     const reveal=or(now,out.ended)
+     out[p+'report'+j]=pick(hp,rival.hp[j],reveal)
+     out[p+'seenLens'+j]=pick(lens,rival.lens[j],reveal)
+     out[p+'stamp'+j]=pick(stamp,out.time,reveal)
+     out[p+'known'+j]=or(s.known[j],reveal,received)
+     out[p+'visible'+j]=reveal
    }
    out[p+'delivered']=r(0,...delivered)
    out[p+'inbox']=or(ge(out[p+'delivered']),and(p+'inbox',not(order)))

@@ -189,6 +189,14 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #duelGame .arenaScore{font:600 13px system-ui;color:#74fadd;margin-bottom:8px}
 #duelGame .ember{color:var(--rival)}
 #duelPower{color:#ffda78}
+#duelResult{--tone:#74fadd;background:#103339;border:1px solid var(--tone);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;font:14px/1.4 system-ui;color:#edf5ff}
+#duelResult.loss{--tone:var(--rival);background:#36212b}
+#duelResult.draw{--tone:var(--amber);background:#302c26}
+#duelResult h2{margin:0 0 5px;font:800 28px/1.1 system-ui;color:var(--tone)}
+#duelGame.finished #duelPower{color:#bdcadd;font-size:12px}
+#duelGame.finished #arena{cursor:default}
+#duelGame.finished #passOrder{width:100%;padding:13px}
+#duelGame.finished footer nav{display:none}
 #duelGame b{font:inherit;font-weight:750}
 #arena{background:#0a1522;cursor:pointer;touch-action:pan-y}
 #armyOrders button{color:#e3f4ff;min-height:62px}
@@ -332,6 +340,10 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 <section id="duelGame" hidden>
  <div class="row arenaHeading"><strong id="duelPhase"></strong><div id="pips"></div><button id="duelGuide">How to play</button></div>
  <details id="duelSettings"><summary id="duelSummary"></summary><small id="tuneHint"></small></details>
+ <div id="duelResult" role="status" aria-atomic="true" hidden>
+  <h2 id="resultTitle"></h2>
+  <div id="resultReason"></div>
+ </div>
  <div id="duelField">
  <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
  <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your first tower is on the left."></canvas>
@@ -386,5 +398,5 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=45"></script><script src="cell.js?v=26"></script><script src="view.js?v=54"></script>
+<script src="weights.js?v=46"></script><script src="cell.js?v=26"></script><script src="view.js?v=55"></script>
 </html>
