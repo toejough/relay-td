@@ -10,9 +10,9 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 1. Each side starts with one ordinary 18 HP tower, 24 energy, 120 storage and the same prices. Open **Settings** before the first purchase of any round. Restart keeps your choices.
 2. Spend as much energy as you want. The rival chooses independently alongside each purchase. Tap **Fight now** when ready, even if you bought nothing. Your rival finishes spending, then combat begins. Unspent energy carries over up to your storage limit.
-3. Drag **Build tower** onto a **+** or tap the card and the site in either order. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a connected friendly tower. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select an owned structure to repair up to 12 HP for 20. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. You can buy multiple upgrades in a round. Income arrives after combat.
-5. Tap any tower you own or choose its label under **Launch from**. The blue arrow marks its entry onto the nearest stretch of road. Tap **Queue unit**. The badge counts units at that tower and each card shows the source, HP and damage. Switching towers affects future purchases. Units at different towers launch together, one per tower per tick. Combat ends when all mobile units are destroyed or home, or a side loses its last unit. When neither side deploys, the next round begins immediately. Survivors keep their damage. Returning units redeploy from home without another purchase. Your first surviving tower in site order from home anchors the network. If you lose every tower, a returning survivor lets you rebuild within two spaces of home.
+3. Drag **Build tower** onto a **+** or tap the card and the site in either order. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a linked unit with Construction. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
+4. Select a linked tower or tap a returning unit in the queue to repair up to 12 HP for 20 energy. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. You can buy multiple upgrades in a round. Income arrives after combat.
+5. Choose a linked unit with Production under **Launch from**. The blue arrow marks its entry onto the nearest stretch of road. Tap **Queue unit**. The badge counts units at that tower and each card shows the source, HP and damage. Switching towers affects future purchases. Different producers launch together, staggering their own queues. Combat ends when all mobile units are destroyed or home, or a side loses its last unit. When neither side deploys, the next round begins immediately. Survivors keep their damage. Returning units redeploy from home without another purchase. Your first surviving tower in site order from home anchors the network. A returned unit with Construction can rebuild within two spaces of home. A returned producer launches from home.
 
 **Upkeep.** You can field more than twelve units. Every mobile that comes home costs 2 energy from that round’s production. Towers and destroyed units cost nothing to maintain. The queue estimates net income if all units return. After combat the report shows what you paid. Upkeep can consume your entire income but never drains saved energy. For example, with 40 production and 13 returning units you earn 14 before storage limits.
 
@@ -22,7 +22,7 @@ At Design or Mining complexity, open **Design a unit · Tech tree**. Choose **To
 
 **Adjust parts** lets you sell one level with **−** and spend its points with **+**. Each manual edit starts a new tree. **Save design** stores one favorite on this device. **Load favorite** uses it as a new base. **Quick builds** restores both shortcuts.
 
-Tap a linked tower and choose **Tech tree** to change its equipment. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts.
+Tap a linked tower or a card in the queue and choose **Tech tree** to change its equipment. Queued units use the producer’s link until they deploy. Refits preserve the launch assignment and cannot switch between mobile and stationary. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts.
 
 Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 
@@ -35,8 +35,13 @@ Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 | Radio | 3 | Two spaces plus one per level. A link works if either endpoint reaches the other |
 | Memory | 3 | Carry one observation for 64 steps per level. Zero sends only live information |
 | Neurons | 3 | One prioritizes targets below half HP. Two skip enemies already covered by linked fire. Neurons also affect holding and retreat |
+| Production | 3 | Launch purchased mobile units during preparation |
+| Mining | 4 | Work gold within one space while linked, including on the road |
+| Construction | 3 | Enable nearby sites within two spaces while linked |
 
-Try **Tower → Adjust parts**. Remove one Weapon level and add one Neuron. The tower already has Radio, so its second neuron shares targeting across the linked network. Even a tower without a weapon can do this. The battle report counts covered targets that shooters skipped. Losing the link removes that help.
+Your starting tower carries Production and Construction and deals 3 damage. The quick tower carries all three parts and deals 2 damage. Both have 18 HP. A newly queued unit can change equipment but cannot work until deployed.
+
+Try **Mobile → Adjust parts**. Remove one Weapon and add Mining. The unit can earn energy as it passes a gold diamond while linked.
 
 To try a fast observer, start from **Mobile**, remove all three Weapon levels and add one each to Movement, Memory and Neurons. The unit can be shot before it delivers its report.
 
@@ -45,7 +50,7 @@ To try a fast observer, start from **Mobile**, remove all three Weapon levels an
 - **Difficulty** splits 80 base energy each round. Easy gives you 46 on odd rounds and 47 on even rounds. Normal gives 40. Hard gives 34 then 33 on alternating rounds. Extreme gives 30 then 29. The rival gets the remainder.
 - **Intelligence** ranges from Rookie, who experiments often, to Veteran, who relies more on threat and position reports.
 - **Complexity** gives both sides the same tools. Basic lets you build, deploy and hold. Each step adds another option. Lowering it preserves existing investments and pauses mining.
-- **Mining** marks four sites with gold diamonds. Keep a linked tower there through combat to earn +6 per round per site. Destroy a connecting tower to cut the supply. Build on a cleared site to claim it.
+- **Mining** marks four sites with gold diamonds. Bring a linked miner within one space to earn +6 per deposit each round. Each side can work a deposit once, even if multiple miners pass it. Teal diamonds show covered or worked deposits. Earnings settle after combat.
 
 ### Reading the field
 

@@ -16,13 +16,33 @@
 
 **Post-removal symmetry check.** On graph `e09b4e6417bd`, `node duel-league.mjs 30` produced 28 wins per seat, 3 draws and 5 open games across all 64 ordered policy-seed pairs. Reversing seeds mirrored outcomes, action counts and round counts. This checks seat symmetry only. It cannot establish the value of Vision or confirm the difficulty presets.
 
+### Shared service and industry
+
+**Playable.** Give every linked, deployed entity the same preparation actions. Repair restores up to 12 HP for 20 energy. Refit exchanges parts for design points, preserving damage, mobility class and committed launches. A returning unit is at its home dock. A new purchase has no deployed position yet. Let it use the producer’s service link to adjust its design before launch, without granting sight, mining or recursive production.
+
+Production enables launching from the equipped entity. Construction enables building within two spaces. Mining lets a linked entity work a deposit within one space, including from the road, once per side per deposit per round. A round pays for work performed during combat, never for toggling a part during preparation. Buy all three from the same design budget. Measure their price in matched self-play with the same openings and competing allocations. Keep simple quick builds and make the equipment they include visible.
+
+#### Industry pricing
+
+Run [duel-industry.mjs](duel-industry.mjs) with `search` and `check` for short screens, `audit` for strong preferences, `normal` for the regular policy and `confirm` for held-out evaluation. Each price changes one component for both seats. Iris and Echo choose all actions through the compiled network. The rival has a −12 marginal preference for the tested part. Early screens use +12 for the player. Normal and confirmation use the regular allocation policy. Other industry prices follow 3/3/3 in search, 3/2/4 in check, audit and normal, then 3/4/3 in confirmation. Matches stop at elimination or the end of round 20.
+
+Normal uses the even rows and columns of the audit seed matrix. Confirmation uses odd rows and columns. Each sweep ran 64 matched starts at each of nine part-price combinations. Entries below are confirmation wins/losses for the regular policy. Draws and unfinished games are excluded from those two counts.
+
+| Part | 2 points | 3 points | 4 points | Provisional price and observed use at that price |
+|---|---|---|---|---|
+| Production | 23/35 | 23/37 | 24/36 | **3**. Equipped on 769 of 1,269 purchases. The regular policy launched 606 units away from the starting tower versus 525 for the rival. |
+| Mining | 22/40 | 25/36 | 37/24 | **4**. Equipped on 307 of 1,232 purchases. Deposits paid 2,646 versus 1,584 before storage limits. |
+| Construction | 19/42 | 22/39 | 22/40 | **3**. Equipped on 618 of 964 purchases. The regular policy built 364 sites beyond home reach versus 153. |
+
+At two points the regular policy installed each tested capability on about 90% of purchases. At four, Production and Construction rarely appeared on mobiles. Choose three for those two to retain real allocation choices. Both appear overbought in this comparison. Mining at four showed the strongest evidence for selective investment. The comparison includes opportunity costs and cannot isolate a causal effect per purchase. Next, evolve preferences conditioned on expected return, service access and coverage. Recheck difficulty separately. The regular mirrored 64-game league at 30 rounds finished 28 wins per seat, three draws and five open.
+
 **Audit · remaining differences.** The shared entity model is a goal. Current exceptions are research questions, not permanent rules.
 
 | Area | Current behavior | Next comparison |
 |---|---|---|
-| Cost and lifetime | Both quick builds cost 16 energy and have the same 32-point design budget. The tower preset spends on Radio where the mobile spends on Movement. Only returning mobiles pay 2 upkeep. | Compare cost by actual movement or active parts against the current survivor fee. Rerun matched self-play before changing prices. |
-| Repair and refit | Only linked towers can repair or refit. Queued and returned units retain their parts. Generated paths preserve the starting mobility class. | Test the same service eligibility for any docked or connected unit, keeping wounds and preventing duplicate launches. |
-| Production and territory | Only towers launch units, anchor ordinary construction and collect mine income. A returned unit can restart construction after all towers fall. The first surviving tower anchors radio before docked units. | Test proximity, time on site, power and fabrication parts as explicit requirements. |
+| Cost and lifetime | Both quick builds cost 16 energy and have the same 32-point design budget. The quick tower packs all three industry parts. The quick mobile spends on Movement, Weapon and Neurons. Only returning mobiles pay 2 upkeep. | Compare cost by actual movement or active parts against the current survivor fee. Rerun matched self-play before changing prices. |
+| Repair and refit | Linked towers and docked units share service. Queued purchases use the origin link. | Study mobility changes that preserve wounds, queues and location. |
+| Production and territory | Parts control launch, construction and mining. The first surviving tower still anchors radio before docked units. | Test alternatives to site order and compare mining on contact with time spent working. |
 | Initiative | Both use the same target and damage kernels. Target ties currently examine mobile enemies first. Shared shot reservations process towers first. | Permute storage order on mirrored boards and compare with a policy using observed target properties. |
 | Spatial representation | Towers occupy sites. Mobiles use the road, can hold, retreat and dock, and determine when combat ends. Unlaunched units have no position or sight. | Preserve consequences of motion. Test whether stopping, deploying and moving again can be expressed by one position and movement model. |
 
@@ -68,7 +88,7 @@ In the longer games, three cost 12 side-rounds below 16 while two produced none.
 
 **Playable · reversible tech tree.** At Design and Mining, one shared allocation kernel produces two children at each of seven forks. A run seed and a base design determine all three steps. Each edge either spends available design points or trades one part for another. Prefer retaining earlier gains, preserve mobility class and favor radio paired with compute. The network exposes all 15 allocations, including the base. Selecting a descendant takes all its prerequisites. Selecting a different path replaces the allocation in one model transition. Undo selects the parent. No browsing action changes the opponent seed or spends energy. Manual edits, presets and loading a favorite establish a new base. Saving preserves the allocation only. The opponent still allocates directly.
 
-**Refits and refunds.** A linked tower can exchange its design during preparation. Keep its site, launch queue and accumulated damage. Reject refits that would leave it with zero HP or make it mobile. Design points and energy remain separate. Queued units retain their purchased parts. Test whether free refits undermine commitment before introducing a fee. Named inventions, deeper histories and simulation-ranked offers remain open.
+**Refits and refunds.** Preserve location, launch assignments and accumulated damage. Reject a refit if it changes movement class or leaves zero HP. Design points and energy remain separate. Test whether free refits undermine commitment before introducing a fee.
 
 #### Smallest useful vocabulary
 
@@ -137,7 +157,7 @@ Run `node duel-units.mjs 30` for 64 ordered seed pairs at equal Normal, Veteran 
 
 The seats bought 176 distinct mobile allocations and 33 stationary ones. We observed 314 returns, 682 deaths with undelivered information and 282 delayed site reports. Of 18 unarmed deployments, 14 carried and sent information. Inspect seed 1, round 6, Iris slot 32. A 3/1/0/0/2/1/1 unit sent its report and returned home. The next test is whether acting on reports improves results.
 
-`node duel-selection.mjs` compares seven single-component allocation biases. Favoring weapons won 8/8 selection games and 7/8 on separate starts against baseline scores of 3/8 and 5/8. Keep this candidate in the lab pending wider cross-play and tests of weapon pricing.
+`node duel-selection.mjs` now follows the whole part list. The original experiment compared seven single-component allocation biases. Favoring weapons won 8/8 selection games and 7/8 on separate starts against baseline scores of 3/8 and 5/8. Keep this candidate in the lab pending wider cross-play and tests of weapon pricing.
 
 
 ### Duel physical geography
@@ -156,7 +176,7 @@ The 49 positions are the actual points of the original switchback. The number of
 * **Intelligence** changes the rival’s scoring policy. Rookie explores heavily. Apprentice accounts for threats and mines. Tactician also reacts to reported positions. Veteran trusts the scores most. All four use the same sensors and action permissions. The evolved policy shares a hand-programmed exploration and perception circuit. Future experiments can vary planning depth, memory and learned policy maturity while holding the economy fixed.
 * **Complexity** starts with Basic construction and deployment. Repairs, Economy, Design and Mining cumulatively add capabilities to both seats. Lowering complexity closes future purchases, preserves existing upgrades and units, and suspends mine income below Mining. Default to Normal, Veteran and Mining.
 
-**Territory produces energy.** B3 and N7 are close to home. H4 and H6 invite competition. A linked tower on a gold diamond earns six extra energy after the final volley, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with destroying the remaining units. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
+**Territory produces energy.** B3 and N7 are close to home. H4 and H6 invite competition. A linked miner within one space of a diamond earns six energy per unique deposit after combat, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with destroying the remaining units. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
 
 ### Economic calibration evidence
 
@@ -692,7 +712,8 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3b · Economy shipped | [Shared computation and mobile upkeep](#shared-computation-and-mobile-upkeep) | Verify growth past 12, snapshot identity, live link parity and matched maintenance experiments |
 | D3c · Playable | Three-step technology tree, reversible allocation and tower refits | Test path comprehension, wound preservation and the effect of free refits on strategy |
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
-| D3c · Parity audit | Compare repairs, refits, target ties, production, mining, construction and upkeep against state-based eligibility | Start with docked repairs and refits. Test one change at a time in replay and self-play before changing the economy |
+| D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
+| D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
 | D3c · Next | Show why a shot changed | Replay the same volley with the signal muted. Compare linked targeting across two paths |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |

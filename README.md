@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore a reversible three-step tech tree, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Tap a tower to queue units or refit its parts. Mobile armies have no fixed headcount cap. Each returning unit costs 2 energy from the round’s income. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. All units see three spaces even without radio. Each Vision level costs three design points and adds one space, up to five. Only linked observations or delivered memories leave reports. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore a reversible three-step tech tree, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Production launches units, Construction opens sites and Mining collects energy. Tap a linked tower or a queue card for repair and refit options. Mobile armies have no fixed headcount cap. Each returning unit costs 2 energy from the round’s income. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. All units see three spaces even without radio. Each Vision level costs three design points and adds one space, up to five. Only linked observations or delivered memories leave reports. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -97,6 +97,7 @@ node duel-prices.mjs check > ../price-check.jsonl
 node duel-prices.mjs mute > ../price-muted.jsonl
 node duel-units.mjs 30 > ../duel-units.jsonl
 node duel-selection.mjs > ../unit-selection.json
+node duel-industry.mjs confirm > ../industry-confirm.jsonl
 node duel-league.mjs 30 > ../duel-matches.jsonl
 UNIT_PRICE=17 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
