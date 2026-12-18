@@ -4,17 +4,22 @@ Open index.html. Choose **Defender** or **Attacker**. Switch roles at any time d
 
 ## Private preparation
 
-The board shows the last revealed defense. Both players know the available resources. Iris’s points show the change from the previous wave. Echo’s gold shows how much was earned since the previous launch. On wave one the board starts empty.
+Both sides see the previous board and the opponent's energy before new spending. Tap **Core** below the board to invest. You can upgrade once per wave. Each side starts with 100 energy, earns 40 after a completed wave, and stores up to 120. Unspent energy carries over up to that limit.
+
+- **Generator** costs 50 energy. Earn 10 more per completed wave, up to 80. Five payouts recover the cost if storage has room.
+- **Battery** costs 30. Store up to 200. This increases capacity without filling it.
+- **Defender** spends energy on towers, upgrades and repairs. Ordinary kills pay nothing. Harvest and Surge can earn extra energy.
+- **Attacker** reserves at least 20 energy. Adjust deployment by 10 before sending. Lower deployment to free energy for investment. The attack spends its reservation at launch. Changing cards preserves core purchases. There is no damage to the attacking core.
 
 Prepare independently. **Launch** or **Send** reveals new purchases and starts the attack. A player can infer likely responses from past waves. The director’s simulations stay private. Completed Defender waves can be studied in the Observatory.
 
 ## Attacker
 
-From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same gold and faces three hypothetical attacks generated independently of your cards and edits.
+From wave one, Echo tries one shopping plan on Easy, two on Normal, three on Hard and four on Extreme. Each gets the same energy and faces three hypothetical attacks generated independently of your cards and edits.
 
-Break the core in as few waves as possible. Check the previous towers, compare the three lineups or tap **Customize**, then send your wave. The header shows your points. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
+Break the core in as few waves as possible. Check the previous towers, compare the three lineups or tap **Customize**, then send your wave. The header shows stored energy. The formation panel shows points bought by the deployment. Every lineup spends the same allowance. Read the result under the board after combat. The next wave keeps the surviving core, the defenses and Echo’s economy. **Play again** starts a new attack after victory.
 
-Both roles start with 40 points. The same wave and pressure give Iris and a human attacker the same budget on every difficulty. Strong containment increases pressure and breaches reduce it. The allowance grows smoothly each wave. Difficulty still affects planning, discoveries and available sites. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
+Energy buys more attack points in later waves as the defense accumulates towers. Difficulty still affects planning, discoveries and available sites. Echo starts with the local profile selected when you start that run. Attacking never trains the profile. Switch to Defender to manage memory or review recorded defenses in the Observatory.
 
 ### Custom attackers
 
@@ -35,7 +40,7 @@ Once Research unlocks, select a tower to see its choices and remaining slots. A 
 | Upgrade | Discovery | Effect |
 | --- | --- | --- |
 | Impact | Always available after Research | +6 damage per hit |
-| Harvest | Any group, overkill or runner experience | +1 gold per volley that hits |
+| Harvest | Any group, overkill or runner experience | +1 energy per volley that hits |
 | Fork | Fire with multiple enemies in range | A second target takes half base damage rounded down |
 | Piercing | Base damage exceeds the target’s remaining HP | Pass excess base damage to the next target |
 | Flak | Hit a runner | +15 damage against runners |
@@ -62,7 +67,7 @@ Memory stays in this browser’s local storage. Public and tailnet origins have 
 
 ## Observatory
 
-After a wave, open **Observatory** below the controls. Choose a completed wave, press Replay or drag the timeline. First difference jumps to the first different order. The two small boards label sites by column and row. The decisions list reconstructs your available gold, open sites, affordable tower types and upgrade counts from the recorded states.
+After a wave, open **Observatory** below the controls. Choose a completed wave, press Replay or drag the timeline. First difference jumps to the first different order. The two small boards label sites by column and row. The decisions list reconstructs your available energy, open sites, affordable tower types and upgrade counts from the recorded states.
 
 **Play this wave** opens a separate timeline before shopping. Or drag the slider to any unfinished moment on the Recorded board and press **Take over recorded wave here**. Mid-combat starts paused. Press **Resume** when ready. **Retry** returns to your takeover point. **Exit** discards an unfinished attempt.
 
@@ -94,7 +99,7 @@ Easy keeps all sites. Normal sites last three waves and use simulated comparison
 
 ## Adaptive director
 
-In Defender, Iris spends 40 points on a custom opening before your first purchase. Changing the difficulty or settings before building runs the search again. After every clear, Iris tests the next wave against the towers you finished with. Iris cannot react to purchases made during preparation.
+In Defender, Iris funds a custom opening before your first purchase. Changing the difficulty or settings before building runs the search again. After every clear, Iris tests the next wave against the towers you finished with. Iris cannot react to purchases made during preparation.
 
 A new discovery can leave an earlier temporary rule active. The rule stays visible until replaced. Tap the rule for its source wave and effect. The white hexagon means Armor. Each tick it subtracts three from the combined incoming damage per enemy, down to zero. Two hits of five on the same tick deal seven together. A Phase ring instead disappears when it absorbs the first damaging volley. Menders carry a plus and Pack enemies carry a linked loop.
 
@@ -120,7 +125,7 @@ Each HP costs one point. Each runner costs three additional points. Each gap cos
 
 **Runner unlocks.** The discovery log dates when Iris gained the option to send runners. A Spaced wave can unlock runners and send none. If runners unlock during combat on Extreme, only attackers scheduled at offset four or later can run. The unlock banner expires after that wave. Between waves the header, Iris and the launch button refer to the upcoming wave. The Observatory refers to completed waves.
 
-The baseline count caps at 14, allowing up to 16 attackers. The baseline HP factor caps at 3,600 for a maximum of 50,400 points. The budget covers the entry roster. Rules like Armor and rewards per kill apply separately. A trial that destroys the core can end before all scheduled enemies enter.
+The roster has at most 16 attackers. Armor and other rules apply separately. A trial that destroys the core can end before all scheduled enemies enter.
 
 For each formation the model holds the board, tries the last built tower type at different sites and samples a second type if possible. Basic is the fallback if the previous type is unavailable. Each purchase starts with identical resources. Only affordable, unlocked purchases at vacant candidate sites count. With guidance the model can compare two competing sites and grant the better one when sites rotate.
 

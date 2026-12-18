@@ -3,7 +3,13 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
 import {schedule,liveGrowth,playerTargets} from './economy.mjs'
-export function compile(growth=liveGrowth,smooth=true,{irisReply=false,custom=false}={}){
+export function compile(growth=liveGrowth,smooth=true,{irisReply=false,custom=false,generator=50,conversion=40,investA=true,investD=true}={}){
+if(!Number.isInteger(generator)||generator<30||generator>100||generator%10||
+   !Number.isInteger(conversion)||conversion<10||conversion>140)throw Error('Invalid core pricing')
+const core={generator,battery:30,gain:10,capacity:80,maxRate:80,maxCap:200,minimum:20,step:10,conversion}
+const coreActions=['cores','corePilot','moreEnergy','lessEnergy','aGenerator','dGenerator','aBattery','dBattery']
+const coreKeys=['coresOn','aPilot','aStock','aPublic','aSpend','aPoints','canRaise','canLower',
+ ...['a','d'].flatMap(x=>['Rate','Cap','Built','CanGen','CanStore'].map(k=>x+k))]
 const modes=['Easy','Normal','Hard','Extreme']
 const discoveries=[
  ['Research','Each tower keeps its discoveries and has two upgrade slots.'],
@@ -13,20 +19,20 @@ const discoveries=[
  ['Resonance','Upgraded towers gain 6 damage near another tower within three grid steps.'],
  ['Salvage','Select a tower to sell it between waves. The panel shows its refund.'],
  ['Construction windows','New sites rotate between waves. Existing towers stay in place.'],
- ['Core repair','Between waves, spend 120 gold to restore one life, up to six.'],
+ ['Core repair','Between waves, spend 120 energy to restore one life, up to six.'],
  ['Armor','Each enemy blocks 3 from the combined damage each tick. A total of 10 deals 7.'],
  ['Menders','Wounded enemies recover up to 2 HP each tick.'],
  ['Phase','New enemies absorb their first damaging volley.'],
  ['Cutoff','The route turns earlier, bypassing the top right corner.'],
  ['Pack','Survivors within two cells of another enemy recover up to 4 HP lost that tick.'],
- ['Gold rush','Kills pay double gold.']
+ ['Surge','Each kill returns 1 energy.']
 ]
 const branches=[
  ['Impact','+6 damage per hit.'],
  ['Fork','Second target takes half base damage, rounded down.'],
  ['Piercing','Excess base damage hits the next target.'],
  ['Flak','+15 damage against runners.'],
- ['Harvest','+1 gold per volley that hits.']
+ ['Harvest','+1 energy per volley that hits.']
 ]
 const upgradesByName=branches.map(([name])=>name)
 const orderNames=[...towers.map(t=>t.name),...upgradesByName]
@@ -54,9 +60,9 @@ const editor={
 }
 const edits=Object.values(editor).flat()
 const tokens=['reset','launch','step','repair','deal',...tests,...modes,...seeds,...controls,
-  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations,...counter,...guesses]
+  ...pads.flatMap((_,i)=>[...orderNames.map(name=>name+i),'sell'+i]),...attacks,...edits,...surveys,...allocations,...counter,...guesses,...coreActions]
 const observations={lastCash:'cash',lastBudgetCount:'budgetCount',lastBudgetHP:'budgetHP',lastCount:'count',lastHP:'maxHP',lastRunners:'runners',lastFormation:'formation'}
-const keys=[...Object.keys(observations),'allocationOdds','allocationTrials',
+const keys=[...coreKeys,...Object.keys(observations),'allocationOdds','allocationTrials',
  ...formations.map((_,k)=>'allocation'+k),...allocations.map(t=>t+'Result'),
  ...allocations.map(t=>t+'Odds'),'seeded','openingPlan','searched',...surveys.map((_,i)=>'surveyScore'+i),
  ...formations.map((_,i)=>'finalist'+i),'overBudget','shortGap','longGap','invading','focusUnit','shareHP','canAdd','canRemove','minHP','peakHP',
@@ -105,12 +111,15 @@ const synapse=(key,x)=>{
 }
 const [easy,normal,hard,extreme]=modes.map((_,k)=>eq('mode',k))
 const live=no('lost'),run=ge('clock',1),idle=and(live,no(run))
-const setup=and(idle,eq('wave',0),eq(r(0,...pads.map((_,i)=>'t'+i)),0))
+const setup=and(idle,no('dBuilt'),eq('wave',0),eq(r(0,...pads.map((_,i)=>'t'+i)),0))
 for(const [key,token] of [['gentleMode','gentle'],['slower','practiceWave']])
  out[key]=pick(key,no(key),and(setup,token))
 out.assistance=pick('assistance',r(0,'guidedSites',['randomSites',2]),and(setup,any('guidedSites','randomSites','standardSites')))
 out.mode=pick('mode',r(0,...modes.map((m,j)=>[m,j])),and(setup,any(...modes)))
 out.invading=any('invading',and(setup,'assault'))
+const boot=and(setup,no('seeded'),no('coresOn'),any('cores','corePilot'))
+out.coresOn=any('coresOn',boot)
+out.aPilot=any('aPilot',and(boot,any(no('invading'),'corePilot')))
 const start=and(idle,'launch',no('pending'))
 const waiting=ge('warn',1),pulse=and(run,live,'step'),tick=and(pulse,no(waiting))
 const warnStart=and(tick,extreme,eq('clock',4))
@@ -447,8 +456,7 @@ for(const key of ['units','thousands','millions']){
  out[key]=r(0,value,[carry,-1000])
 }
 const income=r(0,...kills)
-out.paidOrder=any(repair,...purchases)
-out.cash=cap(r(0,'cash',...costs,...earn,[income,7],[gate(income,event(13)),7],[finish,12]),3000)
+const legacyIncome=gate(r(0,[income,7],[gate(income,event(13)),7],[finish,12]),no('coresOn'))
 out.life=r(0,'life',repair,...battleLoss.map(n))
 out.lost=eq(out.life,0)
 const clear=and(finish,no(out.lost))
@@ -464,6 +472,62 @@ for(const [i,{pos}] of slots.entries()){
  furthest=r(0,furthest,gate(ahead,present[i]))
 }
 out.furthest=gate(furthest,no(start))
+// Shared cores. Only a completed wave credits generation. Opening the
+// shop, editing a roster or simulating a proposal cannot mint energy.
+const minimum=(x,y)=>r(0,x,n(r(0,x,n(y))))
+const boundary=any(boot,clear)
+const preparing=and('coresOn',idle,no('pending'),'seeded')
+const manual=and(preparing,'invading',no('aPilot'))
+const aFunds=r(0,'aStock',n(gate('aSpend',start)),gate('aRate',clear))
+const available=minimum(aFunds,'aCap')
+out.aPublic=pick('aPublic',available,boundary)
+// Iris estimates the payback horizon from prior damage and reserves.
+// Leave a legal deployment even when the generator is expensive.
+const automate=and(boundary,out.aPilot)
+const noLeak=eq(wounds,0)
+const invest=and(automate,investA?one:zero,ge(available,generator+core.minimum),
+ no(ge('aRate',core.maxRate)),ge(out.life,3),any(boot,noLeak),no(ge(out.wave,16-generator/10)))
+const store=and(automate,investA?one:zero,no(invest),eq('aCap',120),ge('aRate',60),
+ ge(available,100),noLeak,ge(out.life,3))
+const aGen=any(invest,and(manual,'aCanGen','aGenerator'))
+const aBat=any(store,and(manual,'aCanStore','aBattery'))
+const dGen=and(preparing,'dCanGen','dGenerator')
+const dBat=and(preparing,'dCanStore','dBattery')
+out.paidOrder=any(repair,...purchases,dGen,dBat)
+for(const [prefix,gen,bat] of [['a',aGen,aBat],['d',dGen,dBat]]){
+ const rate=prefix+'Rate',capacity=prefix+'Cap',built=prefix+'Built'
+ out[rate]=r(0,rate,[gen,core.gain])
+ out[capacity]=r(0,capacity,[bat,core.capacity])
+ out[built]=any(gen,bat,and(built,no(boundary)))
+}
+out.aStock=r(0,available,[aGen,-generator],[aBat,-core.battery])
+const balance=r(0,'cash',...costs,...earn,legacyIncome,gate(income,and('coresOn',event(13))),gate('dRate',and(clear,'coresOn')),
+ [dGen,-generator],[dBat,-core.battery])
+out.cash=minimum(balance,pick(r(3000),out.dCap,'coresOn'))
+// After a clean defense, build reserves for a larger strike. Repeated
+// breaches favor immediate spending. Human allocations stay editable.
+const saving=and(noLeak,no(boot),ge(out.life,3),no(ge(out.aStock,110)))
+const planned=pick(out.aStock,r(core.minimum),saving)
+const normalSpend=minimum(out.aStock,r(40))
+const provision=pick(normalSpend,planned,any(automate,'aPilot'))
+const raise=and(manual,'canRaise','moreEnergy'),lower=and(manual,'canLower','lessEnergy')
+const adjusted=r(0,'aSpend',[raise,core.step],[lower,-core.step])
+out.aSpend=pick(adjusted,provision,boundary)
+const free=r(0,out.aStock,n(out.aSpend))
+out.canRaise=and(out.coresOn,no(out.aPilot),ge(free,core.step))
+
+for(const [prefix,unspent] of [['a',free],['d',out.cash]]){
+ const open=and(out.coresOn,no(out[prefix+'Built']),no(ge(out.clock,1)),no(out.lost))
+ out[prefix+'CanGen']=and(open,ge(unspent,generator),no(ge(out[prefix+'Rate'],core.maxRate)))
+ out[prefix+'CanStore']=and(open,ge(unspent,core.battery),eq(out[prefix+'Cap'],120))
+}
+// Attack energy buys a growing number of HP-equivalent points because
+// deployed towers persist. Compile the exchange curve into threshold rows.
+function exchange(spend,wave){
+ const scale=i=>Math.max(1,Math.round(Math.pow(i+1,1.5)*conversion/140))
+ return r(0,spend,...Array.from({length:40},(_,i)=>[gate(spend,ge(wave,i+1)),scale(i+1)-scale(i)]))
+}
+out.aPoints=pick('aPoints',exchange(out.aSpend,out.wave),any(boundary,raise,lower))
 const clean=and(eq(wounds,0),no(ge(r(0,distance,['count',-18]),1)))
 const pressure=cap(r(0,'pressure',clean,[wounds,-2]),10)
 out.pressure=pick('pressure',pressure,clear)
@@ -486,15 +550,19 @@ const budget=sharedBudget()
 const bindBudget=any(commit,allocating)
 out.budgetCount=pick('budgetCount','count',bindBudget)
 out.budgetHP=pick('budgetHP','maxHP',bindBudget)
-const editing=and(idle,no('pending'),any(...edits))
+const editing=and(idle,no('pending'),any(raise,lower,...edits))
 const countering=counter.length?any(...counter):zero
 const guessing=any(...guesses)
-const attack=and(idle,no('pending'),any(...attacks,...edits,...counter,...guesses))
+const attack=and(idle,no('pending'),any(...attacks,editing,...counter,...guesses))
 const gapChoice=timing.map((current,k)=>pick(current,editor.gap[k],any(...editor.gap)))
 const attackMask=attacks.map((token,k)=>pick(any(token,guesses[k],...(counter.length?[counter[k]]:[])),gapChoice[k],editing))
 const baseCount=pick('count','budgetCount',attack)
 const baseHP=pick('maxHP','budgetHP',attack)
-const points=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
+const oldPoints=r(0,...Array.from({length:16},(_,j)=>gate(baseHP,ge(baseCount,j+1))))
+// Echo never consumes the hidden deployment. Its three probes use
+// a public reference expenditure that both sides can afford.
+const estimated=exchange(minimum('aPublic',r(40)),'wave')
+const points=pick(oldPoints,pick(out.aPoints,estimated,guessing),'coresOn')
 const runnerReady=any(seen(1),and(extreme,eq('intent',2)))
 // Generate full rosters from the first defense. The generators
 // see only the pre-shopping board. Every probe, purchase trial and replay
@@ -630,6 +698,10 @@ for(const key of Object.keys(plans[0])){
 }
 // Allocate one eighth or one quarter from every other enemy. Cap
 // donations so even the largest legal wave fits the state multiplexer.
+// A smaller deployment must still fund every selected enemy and modifier.
+const reduced=exchange(r(-core.step,out.aSpend),out.wave)
+out.canLower=and(out.coresOn,no(out.aPilot),ge(out.aSpend,core.minimum+core.step),
+ ge(r(1,reduced,n(out.count),n(out.speedCost),n(out.gapCost)),1))
 out.canAdd=and(no(ge(out.count,16)),any(ge(out.maxHP,2),ge(out.bonusHP,1)))
 out.canRemove=ge(out.count,2)
 out.delay0=out.arrival0=zero
@@ -795,7 +867,7 @@ defenseSignals()
 // through shopping and combat. Only private probes feed the selector.
 function director(){
  const {width,w}=JSON.parse(readFileSync(new URL('director.json',import.meta.url),'utf8'))
- const spent=r(0,...positions.map(j=>gate('budgetHP',ge('budgetCount',j+1))))
+ const spent=pick(r(0,...positions.map(j=>gate('budgetHP',ge('budgetCount',j+1)))),'aPoints','coresOn')
  // Reciprocal of the wave scale, held constant beyond training support.
  const relative=r(0,[spent,1/5],...Array.from({length:34},(_,j)=>
    [gate(spent,ge('wave',j+2)),1/(j+6)-1/(j+5)]))
@@ -830,7 +902,7 @@ function director(){
  out.oddsHorizon=pick('oddsHorizon',horizon,update)
 }
 director()
-const initial={unitHP0:10,unitHP1:10,unitHP2:10,unitHP3:10,minHP:10,peakHP:10,budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
+const initial={aStock:100,aPublic:100,aSpend:40,aPoints:40,aRate:40,dRate:40,aCap:120,dCap:120,unitHP0:10,unitHP1:10,unitHP2:10,unitHP3:10,minHP:10,peakHP:10,budgetCount:4,budgetHP:10,life:6,cash:100,count:4,maxHP:10,ready:1,intent:1}
 for(const j of positions){
  initial['delay'+j]=j>0&&j<4?3:0
  initial['arrival'+j]=Math.min(j,3)*3
@@ -917,6 +989,18 @@ function compileDefender(){
      choice=pick(choice,option.action,better)
      best=r(0,best,r(0,option[name],n(best)))
    }
+   // Compare investing and saving with immediate defense. Aggressive
+   // coverage policies retain the full field budget as a counterfactual.
+   if(investD&&['echo','spread','steady'].includes(name)){
+     const safe=and(planning,'coresOn',no('dBuilt'),ge('life',name==='spread'?3:4),
+       no(ge('wave',16-generator/10)),no(ge('dRate',core.maxRate)))
+     const grow=and(safe,'dCanGen',any(ge('wave',1),ge('cash',generator+50)))
+     const save=and(safe,no(grow),ge('wave',1),ge('life',5),no(ge('cash',generator)))
+     choice=pick(choice,r(ids.launch),save)
+     choice=pick(choice,r(ids.dGenerator),grow)
+     choice=pick(choice,r(ids.dBattery),and(planning,'dCanStore',ge('dRate',70),
+       ge('cash',110),ge('life',4),no(grow)))
+   }
    decisions[name]=choice
  }
  const graph={rows,decisions,choice:any(...candidates.slice(1).map(c=>c.legal)),bias:preference.map(x=>x-base)}
@@ -997,7 +1081,7 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,alternatives,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
+const model={schema:1,core,alternatives,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
 return model
 }

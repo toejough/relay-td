@@ -167,9 +167,19 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #pilot{gap:6px;flex-wrap:wrap}
 #pilotStatus{order:4;flex-basis:100%}
 @media(max-width:480px){#lab h2{font-size:16px}#lab{padding:12px}#historyWave{max-width:145px}}
+#energy{background:#101f30;border:1px solid #32485e;border-radius:13px;padding:9px 11px;margin:8px 0;font-size:13px}
+#energy summary{color:#88f2d7;line-height:24px;font-weight:600}
+#energy small{display:block;color:#b8cadb;font-size:12px;line-height:1.5}
+#economyButtons,#deployment{display:flex;align-items:center;gap:8px;margin-top:7px}
+#economyButtons button{flex:1;font-size:13px;padding:8px 3px}
+#deployment strong{flex:1;text-align:center;color:#e1ceff}
+#deployment button{padding:6px 12px;min-height:38px}
+#invest{margin:0;user-select:none}
+#energy summary{min-height:32px;line-height:32px}
+#deployHint{text-align:center}
 </style>
 <main>
-<header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">GOLD</small><b id="cash"></b></nav></header>
+<header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
 <nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button></nav>
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
@@ -186,6 +196,14 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <div class="row" id="boardhead"><span id="resources"><strong id="budget"></strong><button type="button" class="roleHelp" aria-label="Who are Iris and Echo?">?</button></span><span id="expiry"></span></div>
 
 <div id="scene"><canvas width="1700" height="1100" aria-label="Tower defense board. Drag between plus signs to preview range. Release on a plus to build."></canvas><div id="banner" hidden></div></div>
+<section id="energy" hidden>
+<details id="invest"><summary id="coreStats"></summary>
+<small id="coreTip"></small>
+<div id="economyButtons"><button id="generator"></button><button id="battery"></button></div>
+</details>
+<div id="deployment"><button id="lower" aria-label="Deploy less energy">−10</button><strong id="deployCost"></strong><button id="raise" aria-label="Deploy more energy">+10</button></div>
+<small id="deployHint" hidden></small>
+</section>
 <div id="feedback" role="status"></div>
 <section id="panel"><div id="tools"></div><div id="detail"></div><div id="actions"></div></section>
 <section id="attackPanel" hidden>
@@ -239,8 +257,8 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 <dialog id="rolesHelp" aria-labelledby="helpTitle">
  <div class="row"><h2 id="helpTitle">Who’s playing?</h2><button id="closeRoles">Close</button></div>
  <p>Both sides know the last wave and available resources. New purchases and attacks stay hidden until launch.</p>
- <p><strong>Iris · Attacker</strong><br>Iris spends points on enemies, health, speed and spacing.</p>
- <p><strong>Echo · Defender</strong><br>Echo spends gold on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
+ <p><strong>Iris · Attacker</strong><br>Iris converts energy to points and spends them on enemies, health, speed and spacing.</p>
+ <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
 <script src="weights.js?v=34"></script><script src="cell.js?v=25"></script><script src="view.js?v=43"></script>

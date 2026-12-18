@@ -14,7 +14,7 @@ if(process.argv.includes('--report')){
  const runs=new Map()
  for(const line of readFileSync(0,'utf8').trim().split('\n')){
    const g=JSON.parse(line)
-   assert(!g.cycle&&g.limit===20&&g.smooth&&g.iris===4&&g.echo===4&&g.growth===liveGrowth.join(','))
+   assert(g.economy==='energy'&&!g.cycle&&g.limit===20&&g.smooth&&g.iris===4&&g.echo===4&&g.growth===liveGrowth.join(','))
    const key=[g.custom?'custom':g.role,g.mode,+g.steering,g.seed].join()
    assert(!runs.has(key),key)
    runs.set(key,g)
@@ -37,11 +37,9 @@ if(process.argv.includes('--report')){
  async function worker(){
    while(jobs.length){
      const [scenario,mode,director,seed]=jobs.shift()
-     const env={...process.env,ROLE:scenario==='custom'?'attacker':scenario,
+     const env={PATH:process.env.PATH,ROLE:scenario==='custom'?'attacker':scenario,
        LINEUPS:scenario==='custom'?'custom':'offers',DIRECTOR:String(director),
        IRIS_CAP:'4',ECHO_CAP:'4'}
-     delete env.GROWTH
-     delete env.SMOOTH
      const {stdout}=await run(process.execPath,['duel.mjs',String(seed),'20',mode],{env,cwd:import.meta.dirname})
      process.stdout.write(stdout)
    }

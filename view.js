@@ -222,7 +222,7 @@ function send(t,byPilot=false,paint=false){
 }
 function finishInput(t,before,byPilot){
  // Only accepted human orders become lessons. Score before writing.
- const paid=s.paidOrder
+ const paid=s.paidOrder&&t!=='dGenerator'&&t!=='dBattery'
  const launched=t==='launch'&&before&&!before.clock&&s.clock
  let lesson=false
  if(active&&!byPilot&&before&&(paid||launched)){
@@ -276,9 +276,44 @@ function updateBoard(t,before){
 const cardOrder=[branches[0],branches[4],...branches.slice(1,4)]
 const offers=(state,i)=>cardOrder.filter(([name])=>state['offer'+name+i])
 let lastPanel
+function refreshCore(){
+ const hide=!!(timelineRun||s.clock||s.lost||!s.coresOn)
+ $('energy').hidden=hide
+ if(hide)return
+ const side=liveAttack?'a':'d', c=model.core
+ const stock=liveAttack?s.aStock:s.cash
+ $('coreStats').textContent='Core · '+stock+'/'+s[side+'Cap']+' energy · +'+s[side+'Rate']+'/wave'
+ $('coreTip').textContent=(s[side+'Built']?'Core upgraded.':'One upgrade per wave.')+
+   ' Unspent energy carries over up to capacity.'+(liveAttack?' Lower deployment to free energy.':'')
+ $('generator').textContent='Generator · '+(s[side+'Rate']===c.maxRate?'Max':c.generator+' ⚡')
+ $('battery').textContent='Battery · '+(s[side+'Cap']===c.maxCap?'Max':c.battery+' ⚡')
+ for(const [id,note,flag] of [['generator','+'+c.gain+' per wave','CanGen'],['battery','+'+c.capacity+' capacity','CanStore']]){
+   const caption=document.createElement('small')
+   caption.textContent=note
+   $(id).append(caption)
+   $(id).disabled=!s[side+flag]
+ }
+ $('deployment').hidden=!liveAttack
+ $('deployCost').textContent='Deploy '+s.aSpend+' · Save '+(s.aStock-s.aSpend)
+ $('lower').disabled=!s.canLower
+ $('raise').disabled=!s.canRaise
+ const hint=$('deployHint')
+ hint.hidden=!liveAttack
+ if(liveAttack){
+   hint.textContent=!s.canLower&&s.aSpend>c.minimum?'Reduce count or modifiers to deploy less.':
+     s.aPoints+' attack pts · '+s.aPoints/s.aSpend+' per energy'
+ }
+}
+for(const [id,token] of [['generator','Generator'],['battery','Battery'],['lower','lessEnergy'],['raise','moreEnergy']]){
+ $(id).onclick=()=>{
+   if(planning||timelineRun||s.clock||s.lost)return
+   if(!liveAttack)return send('d'+token)
+   liveAttack.fund(id==='lower'||id==='raise'?token:'a'+token)
+ }
+}
 function refresh(){
  levels.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===s.mode)))
- $('levels').hidden=liveAttack?!!(s.wave||s.clock||liveAttack.editing):!!(timelineRun||s.wave||pads.some((_,i)=>s['t'+i]))
+ $('levels').hidden=liveAttack?!!(s.wave||s.clock||s.aBuilt||liveAttack.editing):!!(timelineRun||s.wave||s.dBuilt||pads.some((_,i)=>s['t'+i]))
  $('tuning').hidden=!!liveAttack||$('levels').hidden
  $('moreTime').hidden=s.mode===3
  $('gentle').checked=!!s.gentleMode
@@ -289,8 +324,8 @@ function refresh(){
  $('wave').textContent=displayedWave()
  $('waveLabel').textContent=!s.clock&&!s.lost?'NEXT WAVE':'WAVE'
  $('life').textContent=s.life
- $('cashLabel').textContent=liveAttack?'PTS':'GOLD'
- $('cash').textContent=liveAttack?pointsFor(s):s.cash
+ $('cashLabel').textContent='ENERGY'
+ $('cash').textContent=liveAttack?s.aStock:s.cash
  $('play').textContent=s.lost?'Play again':s.clock?paused?'Resume':'Pause':'Launch wave '+displayedWave()
  const attack=attackView()
  $('attackPanel').hidden=!attack||!!s.lost
@@ -303,7 +338,7 @@ function refresh(){
  }
  $('repair').hidden=!s.seen7||s.clock||s.lost||s.life===6
  $('repair').disabled=s.cash<120
- $('repair').textContent='+1 life · 120g'
+ $('repair').textContent='+1 life · 120 ⚡'
  // A discovery date belongs in the log. A runner unlock can precede
  // the first formation that actually spends points on runners.
  const discovery=s.warn?s.intent:s.logWave%1000===displayedWave()%1000?s.notice:0
@@ -337,12 +372,9 @@ function refresh(){
    const item=discoveries[s['log'+i]-1]
    return item?'<li>Wave '+s['when'+i]+' · <strong>'+item[0]+(s['log'+i]===2?' unlocked':'')+'</strong> — '+item[1]+'</li>':''
  }).join('')
- const amount=attack?s.cash:s.budgetCount*s.budgetHP
- const previous=attack?s.lastCash:s.lastBudgetCount*s.lastBudgetHP
- const delta=amount-previous
- const change=s.wave&&delta?' ('+(delta>0?'+':'')+delta+')':''
  $('resources').hidden=!!(s.clock||s.lost||timelineRun)
- $('budget').textContent=(attack?'Echo · ':'Iris · ')+amount+(attack?'g':' pts')+change
+ $('budget').textContent=(attack?'Echo · '+s.cash:'Iris · '+s.aPublic)+' energy'
+ refreshCore()
  $('expiry').textContent=s.sealed?'Construction closed':s.limit?
    ['Permanent','Site numbers show waves left','Closes after this wave','Closes at launch'][s.mode]:''
  $('banner').hidden=!s.lost
@@ -363,7 +395,7 @@ function panel(){
  if(focus<0){
    towers.forEach((t,k)=>{
      if(k&&!s['seen'+(k+1)])return
-     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+'g',t.damage+' dmg · '+t.range+' range · '+t.rate+' ticks',e=>{
+     const b=action('tools',marks[k]+' '+t.name+' · '+t.cost[0]+' ⚡',t.damage+' dmg · '+t.range+' range · '+t.rate+' ticks',e=>{
        // Pointer release already handled taps, holds and drops.
        if(e.detail)return
        selected=k;placed=-1;showMessage='';refresh()
@@ -389,10 +421,10 @@ function panel(){
    detail.insertAdjacentHTML('beforeend','<details><summary>'+slotsLeft+' upgrade '+(slotsLeft===1?'slot':'slots')+' left</summary>'+
      'Choices stay until used. Groups unlock Fork, excess damage unlocks Piercing and hitting runners unlocks Flak. Any of these events unlocks Harvest. Splash skips Fork and Piercing.</details>')
    for(const [name,text] of offers(s,i)){
-     action('actions',name+' · '+price+'g',text,()=>send(name+i),!s.ready||s.cash<price)
+     action('actions',name+' · '+price+' ⚡',text,()=>send(name+i),!s.ready||s.cash<price)
    }
  }
- if(s['sellable'+i])action('actions','Sell · +'+s['refund'+i]+'g','Remove this tower',()=>send('sell'+i))
+ if(s['sellable'+i])action('actions','Sell · +'+s['refund'+i]+' ⚡','Remove this tower',()=>send('sell'+i))
 }
 function dot(x,y,r,color){
   c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
@@ -628,7 +660,7 @@ window.addEventListener('pointerup',e=>{
  if(s['t'+i]){placed=-1;focus=i;refresh();return}
  focus=-1
  if(!s['buy'+i])showMessage='This site is closed.'
- else if(towers[selected].cost[0]>s.cash)showMessage='Need '+towers[selected].cost[0]+' gold.'
+ else if(towers[selected].cost[0]>s.cash)showMessage='Need '+towers[selected].cost[0]+' energy.'
  else return send(towers[selected].name+i)
  refresh()
 },true)
@@ -777,6 +809,7 @@ function newAttack(mode){
  firedAt.fill(-Infinity)
  cell('reset')
  cell('assault')
+ cell('cores')
  cell(modes[mode])
  prepareAttack(cell(model.seeds[crypto.getRandomValues(new Uint8Array(1))[0]%model.seeds.length]))
 }
@@ -796,13 +829,25 @@ function prepareAttack(initial,before,plan){
    plan=step.value
  }
  run.orders=plan.orders
- const base=cell.snapshot()
- const options=model.attacks.map(action=>{
+ function cards(){
+   const base=cell.snapshot()
+   const options=model.attacks.map(action=>{
+     cell.restore(base)
+     const v=cell(action)
+     const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j],tick:v['arrival'+j]}))
+     return {frames:[{state:v}],arrivals,board:cell.snapshot()}
+   })
    cell.restore(base)
-   const v=cell(action)
-   const arrivals=Array.from({length:v.count},(_,j)=>({lane:v['sprint'+j],tick:v['arrival'+j]}))
-   return {frames:[{state:v}],arrivals,board:cell.snapshot()}
- })
+   return options
+ }
+ let options=cards()
+ run.fund=action=>{
+   s=cell(action)
+   options=cards()
+   if(!run.player.custom)s=cell.restore(options[chosen].board)
+   run.render()
+   refresh()
+ }
  let chosen=(initial.formation||2)-1
  const damage=before?run.startLife-initial.life:0
  const goal=!before?'Win in as few waves as possible':
@@ -867,7 +912,7 @@ function restart(seed){
  cancelDrag()
  const mode=s?.mode??1, prior=s
  paused=false;selected=0;focus=hover=-1
- send('reset');send(modes[mode]);send(runSeed)
+ send('reset');send('cores');send(modes[mode]);send(runSeed)
  if(prior?.gentleMode)send('gentle')
  if(prior?.slower)send('practiceWave')
  if(prior?.assistance)send(prior.assistance===1?'guidedSites':'randomSites')
@@ -925,7 +970,7 @@ requestAnimationFrame(frame)
 const cellName=i=>String.fromCharCode(65+i%5)+(1+Math.floor(i/5))
 function describeOrder(action){
    const m=/^([A-Za-z]+)(\d+)$/.exec(action)
-   if(!m)return ({step:'Tick',launch:'Launch',repair:'Repair'})[action]||action
+   if(!m)return ({step:'Tick',launch:'Launch',repair:'Repair',dGenerator:'Generator',dBattery:'Battery'})[action]||action
    const i=Number(m[2])
    return m[1]+' · '+cellName(i)
  }
@@ -934,6 +979,8 @@ function setupObservatory(){
  let tape,films,human,other,interval,difference
  function options(state){
    const list=[]
+   if(state.dCanGen)list.push('dGenerator')
+   if(state.dCanStore)list.push('dBattery')
    pads.forEach((_,i)=>{
      if(state['buy'+i])towers.forEach((t,k)=>{
        if((!k||state['seen'+(k+1)])&&state.cash>=t.cost[0])list.push(t.name+i)
@@ -972,7 +1019,7 @@ function setupObservatory(){
    const rejected=j>0&&!['step','Wait','launch'].includes(action)&&prior.cash===v.cash&&prior.life===v.life
    const caption=index>=frames.length?'Finished':describeOrder(action,prior)+(rejected?' (blocked)':'')
    $(id).innerHTML='<strong>'+title+'</strong><svg viewBox="0 0 850 550" aria-hidden="true">'+svg+'</svg>'+
-     v.life+' lives · '+v.cash+'g<br>'+spent+'g spent<br>'+caption
+     v.life+' lives · '+v.cash+' ⚡<br>'+spent+' ⚡ spent<br>'+caption
  }
  function show(){
    const i=Number(timeline.value)
@@ -1032,7 +1079,7 @@ function setupObservatory(){
      policy.value==='responsive'?
      'Fresh defender · Adjusts priorities using visible wave conditions and available upgrades.':
      policy.value==='steady'?'Same moves, fixed priorities. Neural defenders shop before launch only.':shadow?
-     'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or gold it holds the board.':
+     'Shadow repeats your last pre-wave tower type once at the nearest open site, then waits. Without history or energy it holds the board.':
      'Only this order changes. Later orders are retried at the same tick and may become invalid.'
    timeline.max=Math.max(human.length,other.length)-1
    timeline.value=timeline.max
@@ -1044,7 +1091,7 @@ function setupObservatory(){
        (b.state.furthest>a.state.furthest?'Farther':'Shorter')+' · Tile '+b.state.furthest+' vs '+a.state.furthest:
        'Tied the recording'):
      saved?
-     labels[policy.value]+' vs recorded · '+change(-delta)+' lives · '+change(b.spent-a.spent)+'g spent':
+     labels[policy.value]+' vs recorded · '+change(-delta)+' lives · '+change(b.spent-a.spent)+' ⚡ spent':
      'Final · '+(difference<0?'Identical orders. ':delta===0?'Same lives remaining. ':
      'Recorded wave ended with '+Math.abs(delta)+(delta>0?' more':' fewer')+' '+(Math.abs(delta)===1?'life. ':'lives. '))+
      (a.spent===b.spent?'Both spent '+a.spent+'g.':'Recorded spend '+a.spent+'g vs '+b.spent+'g.')+
@@ -1137,7 +1184,7 @@ function setupObservatory(){
    tape=archive.records[Number($('historyWave').value)]
    recorded=archive.replay(tape).map((f,sourceIndex)=>({...f,sourceIndex}))
    const first=recorded[0].state
-   $('labInfo').textContent=modes[first.mode]+' · '+pointsFor(first)+' pts · '+first.count+' enemies · '+hpRange(first)+' HP · Start '+first.life+' lives / '+first.cash+'g'
+   $('labInfo').textContent=modes[first.mode]+' · '+pointsFor(first)+' pts · '+first.count+' enemies · '+hpRange(first)+' HP · Start '+first.life+' lives / '+first.cash+' ⚡'
    policy.replaceChildren(new Option('Continuation shadow','shadow'),
      new Option('Neural · Responsive','responsive'),new Option('Neural · Steady','steady'))
    policy.add(new Option('Echo · Your player model','echo'))
@@ -1178,7 +1225,7 @@ function setupObservatory(){
      if(next.cash<v.cash)policy.add(new Option('Change '+label,i))
      const p=document.createElement('p')
      const affordable=towers.filter(t=>list.some(a=>a.startsWith(t.name))).map(t=>t.name)
-     p.textContent=label+' · '+v.cash+'g available · '+pads.filter((_,j)=>v['buy'+j]).length+
+     p.textContent=label+' · '+v.cash+' ⚡ available · '+pads.filter((_,j)=>v['buy'+j]).length+
        ' open sites · '+(affordable.join(', ')||'No affordable build')+' · '+list.filter(a=>branches.some(([name])=>a.startsWith(name))).length+' upgrade choices'
      $('choices').append(p)
    })

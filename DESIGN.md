@@ -6,7 +6,23 @@ Relay's long-term direction is a co-evolving neural roguelike. The game evolves 
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Private preparation](#private-preparation) in both roles. The [matched rerun](#private-preparation-results) found a persistent Attacker advantage. Test whether knowing the player role improves forecasts.
+**Current experiment.** [Shared energy and core investment](#shared-energy-and-core-investment) with [private preparation](#private-preparation). Use matched self-play to infer prices from observed performance. Earlier gold and fixed-budget experiments below are historical controls.
+
+### Shared energy and core investment
+
+**Player intent.** Give each side a core with a depletable, replenishing reserve. A wave is a choice between current force, saving for a burst and investing in future capacity. A thin wave could signal a generator purchase, a feint or preparations for a rush. Let players infer which from play. Preserve the consequences of intelligent investment through future director adjustments.
+
+**First playable experiment.** Both start at 100 energy, regenerate 40 after a completed wave and store 120. Generator purchases increase regeneration by 10 up to 80. A battery costs 30 and raises capacity to 200. One core purchase per preparation. Unspent energy carries over. Overflows are lost. Attacks reserve energy in increments of 10 with a 20 minimum to fund a legal formation. Tower placement, upgrades, sales and repair use the defense reserve. Ordinary kills no longer set the defender's income. Harvest rewards hitting volleys and Surge rewards kills separately.
+
+The attacker pays at launch. Persistent towers and consumable enemies have different lifetimes. A compiled exchange curve converts each unit deployed into more roster points with depth. Keep the curve and upgrade prices experimentally adjustable. Both see the opposing starting balance before private spending. Hide investment and deployment choices. Echo's independent probes use a public reference expenditure. The old victory predictor has no generator, reserve or role inputs. Its probabilities need fresh validation.
+
+**How to read the AI.** The first policies are weight-programmed heuristics. Iris can save after clean holds, invest when payback looks feasible or burst from reserves. Echo compares investment, saving and immediate construction through the existing shopping policies. These tendencies are designed. Report their measured interactions separately from future learned strategy. Pursue economic policies that learn from delayed consequences, including bluffing and counter-investment. Keep execution in local weights and private rollouts. The pricing laboratory and replay tools can run offline.
+
+**Price discovery is a continuing requirement.** Match starts and vary one economic choice at a time. Compare spend versus save, the same opening with either side unable to invest, generator payback, wasted capacity, and marginal value of an extra unit on each side. Test proportional pricing for speed, spacing and enemy count, plus the link between kill income and formation size. Record core survival, time to breach, investment frequency, regret and strategic diversity. A price that forces a single opening is suspect even if wins average 50%. Recheck on fresh seeds, opponents and humans. Keep prices provisional until these tests hold. Balance the player targets of 90/50/10/1 across difficulties and roles separately from measuring neutral strength.
+
+**Open decision about damage.** Symmetric stakes are desirable. The attacker still pays deployed energy and takes no core damage. No kill backlash, automatic failed-wave penalty or temporary generation loss has been approved. Compare a two-way contest over road control, deliberate counterattacks with an opportunity cost, and energy loss alone. Reward successful defense without punishing every scouting wave. Examine comebacks and runaway leads before adding any second loss condition.
+
+**Longer term.** Explore core efficiency, logistics and throughput, research, reasoning capacity, and resilience. A player might wire generators into storage, deployment and research, and route energy to health, speed or spacing. Bound feedback loops and make resource flows observable. This extends placement as neural network design. Give the director both economies and histories, forecast alternative futures, and test small bounded changes to generation. Never compensate away an earned advantage or peek at the current private choices.
 
 ### Private preparation
 
@@ -268,7 +284,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | E · Entity intelligence | When do memory, growth, communication and topology justify their cost? | 4a–c, 5a |
 | F · World generation | How do ecology, geography, placement, resources and objectives change viable strategies? | 2d, 4b–c, 5a–c |
 | G · Interpretability | Can we trace a choice, intervene and reproduce its consequences? | 1.5a, 2a, 2d–e, 3a–b, 4a–c, 7 |
-| I · Competitive equilibrium | Can a shared economy reward skill on either side across seeds, opponents and commit orders? [Measure the advantage of responding last](#two-sided-self-play). | 3a.1–5, 3b, 6 |
+| I · Competitive equilibrium | Can a shared economy reward skill on either side across seeds, opponents and commit orders? [Measure investment and deployment trade-offs](#shared-energy-and-core-investment). | 3a.1–5, 3b, 6 |
 | H · Human experience | Do people understand, enjoy and want to repeat the decisions the model creates? | 1, 2a, 2d–e and every playable milestone |
 
 ### Player model and adaptive director
@@ -376,6 +392,10 @@ Phase 1.5 is an [engineering track](#neural-execution-infrastructure) alongside 
 | 3a.1c · Live | [Compare allocations](#counterfactual-allocation) before each eligible deal | Repeat the same starts with steering off. Test whether custom play still outperforms fixed lineups and whether prediction error changes after selection |
 | 3a.1d · Lab | [Run both player roles](#two-sided-self-play) with offers and legal custom replies | Historical sequential baseline. Compare with private preparation. |
 | 3a.1e · Implemented | [Private preparation](#private-preparation) in play and self-play | [Paired runs complete](#private-preparation-results). Compare role-aware forecasts on fresh starts before changing budgets. |
+| 3a.1f · Playable | [Shared core reserves](#shared-energy-and-core-investment), deployment, storage, generation and neural spending policies | Check conservation, hidden orders, payback and playability. Discuss symmetric damage separately. |
+| 3a.1g · Lab | Discover prices through matched performance experiments | Measure marginal value, timing and counterplay. Retest on independent seeds and both roles. |
+| 3a.1h · Research | Learn long-horizon spending policies and retrain the director on both economies | Evaluate role-aware forecasts and bounded generation changes. Preserve earned advantages. |
+| 3a.1i · Research | Compose economic neural circuits | Wire storage, research, logistics and deployment. Test bounded feedback and emergent strategies. |
 | 3a.2 | Separate intelligence, world complexity and director assistance | Swap initiative, measure compute and disable mercy for neutral play |
 | 3a.3 | Replace fixed strategic bonuses with mutable proposal weights | Compare learned combinations against prior policies and unseen opponents |
 | 3a.4 | Let each planner allocate its simulation budget across waves | Test saving, sacrifice and delayed rewards at equal cost |
@@ -589,3 +609,21 @@ With steering, Echo held 27/64 in both versions. Iris with offers went from 50 t
 For steered matches, mean squared probability error against the final outcome (Brier score, lower is better) went from 0.143 to 0.137 for Defender, 0.343 to 0.327 for offers and 0.381 to 0.252 with edits. Each unresolved wave counts once, so longer games contribute more. The mix of trajectories changed and the predictor weights stayed fixed.
 
 **Next experiment.** The forecast estimates core destruction and uses its complement for Defender. Difficulty enters the predictor but role does not. Compare adding the player role and past editing behavior on held-out seeds using the same trajectories. Keep current orders private. Separately test whether any legal allocations can reach the desired rates against adaptive attackers. Better prediction alone does not guarantee control.
+
+### Energy price experiments
+
+**Measured in local self-play.** All 304 matches use fresh profiles, Normal and Hard, a 20-wave horizon and private preparation. Half use the Defender seat with Iris as opponent, half use the Attacker seat with custom proposals available to Iris. A breach always means Iris destroyed the defending core. The two seats have different policies. Never use pooled breach rates as a player difficulty estimate.
+
+**Pilot.** Seven batches of 32 games on seeds 32–39 with allocation steering disabled. At the initial conversion of 100, generator prices of 30, 50 and 70 all yielded 32 breaches. Echo bought an average of 2.16, 0.88 and 0.38 generator upgrades respectively. With generator price 50 the initial mean duration was 7.3 waves. Disabling Iris's investment cut breaches to 26 and raised mean duration to 9.6. Disabling Echo's investment still yielded 32 breaches and 7.8 waves. Lowering conversion to 75 or raising it to 125 kept all 32 breaches at each price. Price affects planning as well as purchasing power. These are policy comparisons, not pure estimates of generator value.
+
+**Exchange sweep.** Turn steering on and test seeds 32–35. The point multiplier per energy is the rounded value of wave number raised to 1.5 times the conversion parameter divided by 140, with a minimum of one and wave capped at 41. This is a provisional curve. A conversion parameter of 40 does not mean 40 points per energy.
+
+| Conversion | Breaches against Defender proxy | Breaches with custom Attacker proxy |
+| --- | ---: | ---: |
+| 25 | 0/8 | 2/8 |
+| 40 | 0/8 | 8/8 |
+| 55 | 4/8 | 8/8 |
+
+**Separate check.** Selected 40 as a playable middle candidate with 50 per generator, then measured seeds 40–47. Echo held 5/8 Normal and 8/8 Hard as Defender. Custom Iris won 8/8 on both difficulties as Attacker. In all 32 matches Iris reached 80 generation, bought a battery and deployed more than 120 at least once. Echo never bought storage. The programmed saving and investment policies produced a recurring burst. There is no evidence of autonomous policy learning here.
+
+**Next.** Compare first-order opportunity costs and multi-wave returns on the same boards. Why does Echo pass up batteries, and can it anticipate a burst using only the public reserve? Separate spending policy from price by replaying a fixed investment from the same state and measuring future outcomes. Vary battery price, generator timing and exchange curvature, then test unseen starts. Include Easy and Extreme before drawing difficulty conclusions. Retain both roles and report their outcomes separately.
