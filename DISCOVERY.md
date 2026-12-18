@@ -1,6 +1,28 @@
 # Relay · Discovery
 
-Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+Open index.html. Choose **Frontier**, **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+
+## Frontier
+
+Eliminate every coral unit. The two sides begin with identical mobile factories on opposite sides of an open board. Your first factory can be destroyed without ending the game if another unit survives.
+
+1. Pick a unit card. Mint dots show possible destinations and energy prices. Tap a dot to plan a move. For a first trip, move two spaces right from B5 to D5 and tap **Resolve round**.
+2. Open **Design**. Reduce Movement to zero and add Mining. Tap **Build here** and resolve. Your new stationary unit shares D5 with the factory. To work the nearby D3 deposit, instead move the factory to D4 before building, or build a mobile miner and move it closer.
+3. Select stacked units individually in the roster. One order per unit per round. Selecting a different destination replaces the order. **Clear order** releases its energy. Editing a blueprint leaves already planned builds unchanged.
+4. Both sides act together. Existing units fire automatically at enemies within three spaces after movement. Newly produced units can take damage immediately and fire next round. The rings show weapon range and dark tiles hide opponents. Numbers on the board are total HP. A multiplier counts stacked units.
+5. Tap **Watch self-play** to give Iris control of your side against Echo. This replaces pending orders at resolution. **Take over** resumes manual planning from the resulting position. Restart starts a fresh seed.
+
+You start with 24 energy. Each round restores 5, plus 4 per gold deposit within one space of a surviving miner, up to 64 stored. Each side can earn once per deposit per round. Movement costs distance rounded up. A new unit costs 8 plus one energy per four design points rounded up, with a 32-point design budget.
+
+| Part | Points | Effect |
+|---|---:|---|
+| Armor | 4 | Add four HP to a base of six |
+| Movement | 4 | Stationary at zero, two spaces at one, three at two |
+| Weapon | 4 | One damage per level, range three |
+| Vision | 3 | One more space of sight per level beyond three |
+| Production | 3 | Make mobile units at this unit's position |
+| Mining | 4 | Work deposits within one space |
+| Construction | 3 | Make stationary units at this unit's position |
 
 ## Duel
 

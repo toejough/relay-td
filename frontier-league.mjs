@@ -7,7 +7,7 @@ const results=[]
 for(const [seed,start] of root.starts.entries()){
  const f=createCell(root)
  let s=f(start)
- const teams=[0,1].map(()=>({made:0,moved:0,harvest:0,remote:0,stationary:0,producers:0,miners:0,peak:1,designs:{}}))
+ const teams=[0,1].map(()=>({made:0,moved:0,harvest:0,remote:0,stationary:0,producers:0,miners:0,peak:1,designs:{},sites:{}}))
  while(!s.ended&&s.round<=limit){
    const old=s
    s=f('auto')
@@ -22,6 +22,8 @@ for(const [seed,start] of root.starts.entries()){
        assert(v.reduce((a,b,j)=>a+b*root.prices[j],0)<=root.budget)
        assert(f.graph.slots.some(j=>old[p+'hp'+j]&&old[p+'x'+j]===x&&old[p+'y'+j]===y&&old[p+(v[1]?'production':'construction')+j]))
        t.made++
+       const tile=String.fromCharCode(65+(p?root.width-1-x:x))+(1+(p?root.height-1-y:y))
+       t.sites[tile]=(t.sites[tile]||0)+1
        t.designs[v]=(t.designs[v]||0)+1
        if(x!==1||y!==4)t.remote++
        if(!v[1])t.stationary++
@@ -36,7 +38,12 @@ for(const [seed,start] of root.starts.entries()){
 }
 for(const a of results){
  const b=results[8*(a.seed%8)+Math.floor(a.seed/8)]
- assert.deepEqual(a.teams[0],b.teams[1])
+ const {sites:left,...iris}=a.teams[0],{sites:right,...echo}=b.teams[1]
+ assert.deepEqual(iris,echo)
+ for(const tile in left){
+   const mirror=String.fromCharCode(65+root.width-1-(tile.charCodeAt(0)-65))+(root.height+1-Number(tile.slice(1)))
+   assert.equal(left[tile],right[mirror])
+ }
  assert.equal(a.rounds,b.rounds)
  assert.equal(a.result,({iris:'echo',echo:'iris'})[b.result]||b.result)
 }

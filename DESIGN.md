@@ -2,7 +2,7 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
-**Current direction · Duel.** Build a symmetric game alongside the existing Defender and Attacker baselines. Both sides start with the same basic tower, basic attackers, energy and capabilities. Each player chooses offense, defense, investment, reconnaissance and expansion from a shared budget. The opening tower uses the same allocation as Quick Build. Victory requires eliminating every opposing entity, including mobile units. This answers the earlier open question about attacker damage for Duel. The earlier modes remain separate controls.
+**Current experiment · [Frontier](#frontier).** Test one entity schema on an open map. Preserve Duel, Defender and Attacker. See the [first matches](#frontier-self-play-evidence) and [roadmap](#frontier-milestones).
 
 **Important revision for future agents.** In Duel, secrecy follows from sensing and communication. The earlier blanket ban on seeing preparations applies only to the legacy roles. A starting tower senses three spaces. Extend observation through upgrades, by building a connected lookout network, or by sending a scout that remembers a remote observation and brings it back. Nearby players can see one another preparing. Never expose an unobserved order to a player policy, UI, animation, affordability check or planning oracle. Public rules and victory are common knowledge. Distinguish direct sight, last reports and unknown space. See [Duel research](#duel-research) and [Duel milestones](#duel-milestones) before continuing.
 
@@ -15,6 +15,25 @@
 **Pace and autonomy.** Plan at leisure and resolve together. Start with moving to a point and fabricating locally, then explore intentions such as exploring a region, guarding a position, following a friendly unit, gathering, engaging and retreating when damaged. Evaluate local neural controllers with explicit sensor and message budgets. Test whether extra neurons enable route finding, spacing, flanking and retreat. Can a stationary computer lend targeting capacity over radio? Cut that link in an otherwise identical replay to test the effect.
 
 **Geography and discovery.** Start open. Introduce obstacles, sensory occlusion and terrain costs gradually. Compare the routes players defend against resource placement, resupply, risk and relay coverage. Try roads that improve with repeated travel. Preserve legibility by showing what causes traffic. Use seeded mirrored self-play, instrument decisions and inspect replays before attributing novel behavior to evolution. Treat generated designs, emergent tactics and learned policies as distinct claims.
+
+### First playable experiment
+
+F1 uses a 13 × 9 grid with Euclidean distance, straight-line moves and no prescribed lane. Every living unit occupies a tile and has the same seven priced fields. Both factories start with Armor 3, Movement 1, Weapon 1, Vision 1, Production and Construction. Manufacturing uses the current location, never a planned destination. Stacks preserve individual health and orders. Use the roster to select overlapping units. The network grows its recurrent state with the army. Each living unit can move, build or hold during planning. Simultaneous resolution moves and fabricates before a volley from surviving pre-round shooters. Damage lands together. Surviving miners collect once per side per deposit.
+
+**Scope.** This is an open discrete board. Obstacles, autonomous multi-turn orders, radio, memory, intelligence upgrades, repair, refits, difficulty and evolved controllers remain future experiments here. The current live view combines friendly sight without simulating radio. Prices and income are provisional. Every input goes through the Frontier model, including both planners. Its graph is constructed lazily and uses the existing cell and replay snapshots. No API or server decisions.
+
+### Frontier self-play evidence
+
+[frontier-league.mjs](frontier-league.mjs) supplies only a seed and joint self-play tokens. Run `node frontier-league.mjs 30` and repeat with `60`. Every fabrication is checked against the previous location and capability of a living ally and the point budget. Swapping seeds rotates the map 180 degrees and exchanges the two sides. Compare outcomes, duration, production sites and component mixes.
+
+| Round limit | Iris wins | Echo wins | Draws | Open | Builds | Distinct designs | Move orders |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 30 | 24 | 24 | 0 | 16 | 1,222 | 102 | 610 |
+| 60 | 28 | 28 | 0 | 8 | 1,508 | 106 | 610 |
+
+These are the same 64 starts at two horizons. The eight unresolved games at 60 were identical-seed pairings. No timeout awards a victory. All 64 matches collected gold. By round 30, 1,094 builds occurred away from the original factory sites and 390 were stationary. F5 and H5, the tiles flanking the central deposit, accounted for 854 builds. At 60 they accounted for 1,112. The most frequent design by 60 was a stationary unit with Armor 2, Weapon 3, Vision 2, Production and Construction.
+
+The policy has a strong prior toward the opposing start, aims miners at deposits, builds when it can afford to and stops in weapon range. Its component preferences and seeded variation come from fixed weights. There is no training in these runs. The cluster around the central deposit alone cannot demonstrate learned logistics. The extra 30 rounds produced 286 more units and no more movement. Next, separate the central resource from the direct route, compare with a no-mining control, then test explicit flank and standoff goals against identical seeds. Inspect whether a player can break the resulting stalemates.
 
 ## Duel research
 
@@ -692,9 +711,9 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 | Phase | Focus | Evidence to collect |
 |---|---|---|
-| F1 | Open arena, one entity schema, identical mobile factories, local construction and production | Prove origin, energy, elimination, replay and seat symmetry |
-| F2 | Movement intentions, navigation, obstacles and fog | Check blind plans and test paths under partial observation |
-| F3 | Physical extraction and logistics | Compare mobile and settled supply, denial and transport costs |
+| F1 · Playable | Open arena, one entity schema, identical mobile factories, local construction and production | Prove origin, energy, elimination, replay and seat symmetry |
+| F2 · Direct moves and fog playable | Movement intentions, navigation, obstacles and fog | Check blind plans and test paths under partial observation |
+| F3 · Local mining playable | Physical extraction and logistics | Compare mobile and settled supply, denial and transport costs |
 | F4 | Local neural controllers, shared computation and radio | Compare identical encounters with communication muted |
 | F5 | Evolve policies and price parts in self-play | Held-out seeds, intervention tests and human playtests |
 | F6 | Generated terrain and evolving routes | Measure corridor formation and counterplay across maps |

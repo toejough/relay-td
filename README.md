@@ -2,7 +2,9 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore a reversible three-step tech tree, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Production launches units, Construction opens sites and Mining collects energy. Tap a linked tower or a queue card for repair and refit options. Mobile armies have no fixed headcount cap. Each returning unit costs 2 energy from the round’s income. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. All units see three spaces even without radio. Each Vision level costs three design points and adds one space, up to five. Only linked observations or delivered memories leave reports. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
+**[Frontier](DISCOVERY.md#frontier)** is the open-map experiment. Start with one mobile factory. Move it, design a unit and build on the factory’s own tile. Tap **Watch self-play** to see Iris and Echo play the same board. [First results](DESIGN.md#frontier-self-play-evidence) include a surprising concentration of factories near the center.
+
+**[Duel](DISCOVERY.md#duel)** is the two-sided road game. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore a reversible three-step tech tree, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Production launches units, Construction opens sites and Mining collects energy. Tap a linked tower or a queue card for repair and refit options. Mobile armies have no fixed headcount cap. Each returning unit costs 2 energy from the round’s income. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. All units see three spaces even without radio. Each Vision level costs three design points and adds one space, up to five. Only linked observations or delivered memories leave reports. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -36,7 +38,7 @@ Inspired by [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/
 
 [Design intent and research roadmap](DESIGN.md) explains how Relay could evolve both threats and the tools players use to answer them, and how we could test whether adaptation pays off. The proposed playable lab connects shadow defenders, match replays and a question about [placement](DESIGN.md#placement-as-neural-network-design). Could arranging towers let players build a neural network whose members learn to cooperate?
 
-The root contains **Discovery** and **Duel** in one playable page. [The gameplay guide](DISCOVERY.md) covers difficulty, upgrades, planning limits and simulation experiments.
+The root contains **Discovery**, **Duel** and **Frontier** in one playable page. [The gameplay guide](DISCOVERY.md) covers difficulty, upgrades, planning limits and simulation experiments.
 
 | Question | Files |
 | --- | --- |
@@ -70,6 +72,16 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
 The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
+
+### Frontier self-play
+
+[frontier-network.mjs](frontier-network.mjs) compiles the local game and both policies on first use. [frontier.test.mjs](frontier.test.mjs) checks placement, movement, fog, combat and replay. [frontier-league.mjs](frontier-league.mjs) compares all 64 paired starts and verifies seat symmetry.
+
+```sh
+node frontier.test.mjs
+node frontier-league.mjs 30 > ../frontier-sites.jsonl
+node frontier-league.mjs 60 > ../frontier-sites-long.jsonl
+```
 
 ### Duel self-play
 
