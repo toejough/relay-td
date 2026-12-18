@@ -1,8 +1,10 @@
 # Relay · Discovery
 
-Open index.html. Choose **Frontier**, **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
 
 ## Frontier
+
+Archived experiment, removed from the play menu. See [Duel](#duel) for the current mobile factory.
 
 Eliminate every coral unit. The two sides begin with identical mobile factories on opposite sides of an open board. Your first factory can be destroyed without ending the game if another unit survives.
 
@@ -28,15 +30,14 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 **Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. After the last volley, the result stays above the board. Fog lifts and only survivors remain. The counts include both towers and mobile units. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
 
-**First round.** Drag **Build tower** onto a glowing + to defend, or tap **Queue unit** to attack. Tap **Fight now**. You can use either quick build without opening the designer.
+**First round.** Tap the + at B3, then **Build at B3**, then **Fight now**. Watch Unit 1 follow the gold line. It builds from the road beside the site, then stays there. Its next trip starts there.
 
-1. Each side starts with one ordinary 18 HP tower, 24 energy, 120 storage and the same prices. Open **Settings** before the first purchase of any round. Restart keeps your choices.
-2. Spend as much energy as you want. The rival chooses independently alongside each purchase. Tap **Fight now** when ready, even if you bought nothing. Your rival finishes spending, then combat begins. Unspent energy carries over up to your storage limit.
-3. Drag **Build tower** onto a **+** or tap the card and the site in either order. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a linked unit with Construction. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select a linked tower or tap a returning unit in the queue to repair up to 12 HP for 20 energy. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. You can buy multiple upgrades in a round. Income arrives after combat.
-5. Choose a linked unit with Production under **Launch from**. The blue arrow marks its entry onto the nearest stretch of road. Tap **Queue unit**. The badge counts units at that tower and each card shows the source, HP and damage. Switching towers affects future purchases. Different producers launch together, staggering their own queues. Combat ends when all mobile units are destroyed or home, or a side loses its last unit. When neither side deploys, the next round begins immediately. Survivors keep their damage. Returning units redeploy from home without another purchase. Your first surviving tower in site order from home anchors the network. A returned unit with Construction can rebuild within two spaces of home. A returned producer launches from home.
-
-**Upkeep.** You can field more than twelve units. Every mobile that comes home costs 2 energy from that round’s production. Towers and destroyed units cost nothing to maintain. The queue estimates net income if all units return. After combat the report shows what you paid. Upkeep can consume your entire income but never drains saved energy. For example, with 40 production and 13 returning units you earn 14 before storage limits.
+1. Each side gets an 18 HP mobile factory, 24 energy and 120 storage. Settings lock after the first purchase. Unspent energy carries over.
+2. Select a builder card. Use the quick tower or choose **Tower** in the tech tree. Tap a site and confirm, or drag **Build tower** to a +. Red cancels. A gold diamond outline marks your order. Each build reserves 16 energy and its own design. **Cancel build** refunds it before combat.
+3. The builder travels without firing and must survive the volley at the site. Death loses the investment. A blocked site or tied arrival refunds it. A finished tower fires independently. Gray means disconnected.
+4. Tap a road point and choose **Fight to** or **Move to**. Armed units engage enemies in reach and hold the destination. On a builder with a pending job, that destination comes after construction. **Return home** sends it back explicitly. **Stay after build** removes the second leg.
+5. **Queue unit** buys a mobile for 16. Choose a linked producer under **Launch from**. Towers launch from their road entry. Mobile factories launch from their current location. Ordinary units without destinations patrol and return. Damage persists.
+6. **Fight now** lets the rival finish spending and starts combat. When movement and fighting settle, stationary guards remain in place. Each surviving mobile costs 2 from round income. Upkeep never drains savings. Repair restores up to 12 HP for 20. Economy offers +10 generation for 50 or +80 storage for 30.
 
 ### Design a unit
 
@@ -59,9 +60,9 @@ Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 | Neurons | 3 | One prioritizes targets below half HP. Two skip enemies already covered by linked fire. Neurons also affect holding and retreat |
 | Production | 3 | Launch purchased mobile units during preparation |
 | Mining | 4 | Work gold within one space while linked, including on the road |
-| Construction | 3 | Enable nearby sites within two spaces while linked |
+| Construction | 3 | Combine with Movement to travel to construction sites |
 
-Your starting tower carries Production and Construction and deals 3 damage. The quick tower carries all three parts and deals 2 damage. Both have 18 HP. A newly queued unit can change equipment but cannot work until deployed.
+Your factory carries Production and Construction and deals 2 damage. The quick tower carries Production and Mining and deals 3 damage. Both have 18 HP.
 
 Try **Mobile → Adjust parts**. Remove one Weapon and add Mining. The unit can earn energy as it passes a gold diamond while linked.
 

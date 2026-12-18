@@ -4,12 +4,23 @@ import './cell.js'
 import {compileDuel} from './duel-network.mjs'
 const g=model.duel
 assert.equal(compileDuel().hash,g.hash)
-const start=(seed=0)=>{
+const opening=(seed=0)=>{
  const f=createCell(g)
  f('reset')
  f(g.starts[seed])
  // Fund multi-purchase fixtures independently of the opening grant.
  patch(f,{'0energy':100,'1energy':100})
+ return f
+}
+// Isolate the legacy combat scenarios with stationary firing positions.
+const start=seed=>{
+ const f=opening(seed)
+ for(const p of [0,1]){
+   const i=g.core[p],a={[p+'hp'+i]:18,[p+'maxHP'+i]:18,[p+'queue']:0}
+   for(const k of [...g.traits,'hp','maxHP','pos','goal'])a[p+k+32]=0
+   g.traits.forEach((k,n)=>a[p+k+i]=k==='drive'?0:k==='gun'?3:g.starter[n])
+   patch(f,a)
+ }
  return f
 }
 const pair=(f,a='wait',b='wait')=>f(['0:'+a,'1:'+b])
@@ -32,7 +43,7 @@ function patch(f,changes){
  const f=createCell(g)
  const s=f('reset')
  assert.deepEqual([s['0energy'],s['1energy']],[24,24])
- for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+g.core[p]]),g.starter)
+ for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+32]),g.starter)
 }
 {
  for(const opening of ['attack','build2']){
@@ -93,12 +104,72 @@ function patch(f,changes){
  assert.deepEqual([s['0cap'],s['0rate'],s['0energy'],s.round],[200,50,20,1])
  assert.equal(pair(f)['0energy'],70)
 }
-const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
+function finish(f){
+ for(let n=0;f.state().clock&&!f.state().ended;n++){
+   assert(n<1000,'combat failed to settle')
+   f('tick')
+ }
+}
+{
+ // Place, interrupt, cancel and reissue from a parked mobile factory.
+ const f=opening()
+ const plan=pair(f,'build4','build27')
+ assert.deepEqual([plan['0hp4'],plan['0job32'],plan['0pending4'],plan['0energy']],[0,5,1,84])
+ assert.equal(f('clear0')['0energy'],100)
+ assert.equal(f('clear0')['0energy'],100)
+ pair(f,'build4')
+ pair(f)
+ const moving=f('tick')
+ assert.deepEqual([moving['0pos32'],moving['0hp4']],[2,0])
+ const saved=f.snapshot()
+ finish(f)
+ const held=f.state(),at=g.approaches[0][4]+1
+ assert.deepEqual([held['0pos32'],held['0hp4'],held['0job32'],held['0linked32'],held['0canfrom32']],[at,18,0,1,1])
+ assert.equal(held['1pos32'],g.width+1-at)
+ pair(f)
+ finish(f)
+ assert.equal(f.state()['0pos32'],at)
+ pair(f,'from32')
+ pair(f,'build2')
+ f('aim0_0')
+ const launch=pair(f)
+ assert.equal(launch['0pos33'],at)
+ assert.equal(launch['0pos32'],at)
+ assert.equal(f('tick')['0pos32'],at-1)
+ finish(f)
+ assert.deepEqual([f.state()['0hp2'],f.state()['0pos32']],[18,1])
+ f.restore(saved)
+ patch(f,{'0pos32':at,'0hp32':1,'1hp3':18,'1gun3':4})
+ const killed=f('tick')
+ assert.deepEqual([killed['0hp32'],killed['0hp4'],killed['0failed'],killed['0pending4']],[0,0,1,0])
+}
+{
+ // Explicit selection, an optional next leg, and firing on station.
+ const f=opening()
+ patch(f,{'0hp33':18,'0drive33':1,'0construction33':1,'0pos33':2,'0gun33':4})
+ f('pilot0_33')
+ const sent=pair(f,'build3')
+ assert.deepEqual([sent['0job32'],sent['0job33']],[0,4])
+ f('aim0_7')
+ pair(f)
+ finish(f)
+ assert.deepEqual([f.state()['0pos33'],f.state()['0hp3']],[8,18])
+ patch(f,{'1hp5':5})
+ pair(f)
+ finish(f)
+ assert.equal(f.state()['1hp5'],0)
+ assert.equal(f.state()['0pos33'],8)
+ f('aim0_3')
+ pair(f)
+ finish(f)
+ assert.equal(f.state()['0pos33'],4)
+}
+
 {
  const f=start(),s=f.state()
  assert.equal(s['0visible9'],1) // sqrt(5), within sight but beyond build radius
  assert.equal(s['0visible3'],0) // sqrt(10)
- assert.equal(s['0canbuild2'],1)
+ assert.equal(s['0canbuild2'],0)
  assert.equal(s['0canbuild9'],0)
  assert.throws(()=>f('0:attack'))
  assert.throws(()=>f(['0:wait','0:attack']))
@@ -121,11 +192,14 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(pair(f,'battery')['0cap'],200)
 }
 {
- // A pair of linked networks reach the center from opposite sides.
- const f=start()
- patch(f,Object.fromEntries([2,3,4,5,26,27,28,29,19].map(i=>[(i<10?'0':'1')+'hp'+i,18])))
- patch(f,{'0construction5':1,'1construction19':1})
- const clash=pair(f,'build12','build12')
+ // A race is decided on arrival, after the volley.
+ const f=opening()
+ const plan=pair(f,'build12','build12')
+ assert.equal(plan.clash,0)
+ assert.equal(plan['0energy'],84)
+ pair(f)
+ patch(f,{'0pos32':g.approaches[0][12]+1,'1pos32':g.approaches[1][12]+1})
+ const clash=f('tick')
  assert.equal(clash.clash,1)
  assert.equal(clash['0energy'],100)
  assert.equal(clash['1energy'],100)
@@ -143,11 +217,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 {
  // B4 to B6 links through the middle road. Destroying B3 cuts both.
  const f=start()
- pair(f,'build2')
- pair(f,'build9')
- assert.equal(f.state()['0canbuild16'],1)
- assert.equal(f.state()['0canbuild17'],0)
- pair(f,'build16')
+ patch(f,{'0hp2':18,'0hp9':18,'0hp16':18,'0gun2':3,'0gun9':3})
  assert.equal(f.state()['0linked16'],1)
  const x=model.routes[0].findIndex(([x,y])=>x===2&&y===2)
  patch(f,{'0energy':40,'0gun0':1,'0hp2':5,'0radio9':0,'0radio0':0,'1logic32':1,'1hp32':5,'1pos32':x+1,'1gun32':5,'1drive32':2,clock:1})
@@ -158,9 +228,9 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(s['0linked16'],0)
  assert.equal(s['0canbuild17'],0)
  assert.equal(s['0canrepair16'],0)
- const v=pair(f,'build2')
+ const v=patch(f,{'0hp2':18})
  assert.equal(v['0linked16'],1)
- assert.equal(v['0canbuild17'],1)
+ assert.equal(v['0canbuild17'],0)
 }
 {
  // Compare isolated towers and mobile units from the exact same point.
@@ -273,27 +343,31 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  // A single custom design moves between pad and road by reallocating points.
- const f=start()
+ const f=opening()
  assert.equal(f('morearmor').draftarmor,3)
  assert.equal(f('lessdrive')['0canattack'],0)
  assert.equal(f('morememory').free,2)
  const tower=pair(f,'build2')
- assert.equal(tower['0memory2'],1)
- assert.equal(tower['0drive2'],0)
+ assert.equal(tower['0planmemory2'],1)
+ assert.equal(tower['0plandrive2'],0)
  f('lessarmor');f('moredrive')
  const next=pair(f,'attack')
- assert.equal(next['0drive32'],1)
- assert.equal(next['0memory32'],1)
- assert.equal(next['0maxHP32'],14)
- assert.equal(next['0maxHP2'],18)
+ assert.equal(next['0drive33'],1)
+ assert.equal(next['0memory33'],1)
+ assert.equal(next['0maxHP33'],14)
+ assert.equal(next['0maxHP2'],0)
  assert.equal(next['0energy'],68)
  assert.equal(next['0canbuild1'],0)
- assert.equal(f('standard')['0canbuild1'],1)
+ assert.equal(f('standard')['0canbuild1'],0)
+ pair(f)
+ finish(f)
+ assert.equal(f.state()['0memory2'],1)
+ assert.equal(f.state()['0maxHP2'],18)
 }
 {
  // Different hidden rival actions leave the chooser's next order unchanged.
  for(let i=0;i<8;i++){
-   const a=start(i),b=start(i)
+   const a=opening(i),b=opening(i)
    pair(a,'auto','build29');pair(b,'auto','generator')
    for(let j=0;j<3;j++){
      const x=pair(a,'auto'),y=pair(b,'auto')
@@ -356,7 +430,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  }
 }
 {
- const f=start()
+ const f=opening()
  const first=f('difficulty-4.5')
  assert.deepEqual([first['0baseRate'],first['1baseRate'],first.canTune],[44,36,1])
  const s=pair(f,'build2','build29')
@@ -368,13 +442,13 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.deepEqual([next.canTune,next['0energy'],next['1energy'],next['0mineRate'],next['1mineRate']],[1,120,120,6,6])
  assert.deepEqual([next['0baseRate'],next['1baseRate']],[45,35])
  const basic=f('complexity0')
- assert.deepEqual([basic['0mineRate'],basic['1mineRate'],basic['0hp2'],basic['0income']],[0,0,18,45])
+ assert.deepEqual([basic['0mineRate'],basic['1mineRate'],basic['0hp2'],basic['0income']],[0,0,18,43])
  for(const p of [0,1])for(const a of ['generator','battery'])assert.equal(basic[p+'can'+a],0)
  const rookie=f('intelligence0')
  for(const k of Object.keys(basic))if(k!=='intelligence')assert.equal(rookie[k],basic[k],k)
  assert.equal(f('complexity'+g.axes.complexity.presets.Mining)['1mineRate'],6)
  const change=f('difficulty7')
- assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,120,39,53])
+ assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,120,37,51])
 }
 {
  const f=start()
@@ -415,13 +489,13 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const f=start()
  const root=patch(f,{'0hp0':0,'0hp12':18,'0construction12':1})
  assert.equal(root['0linked12'],1)
- assert.equal(root['0canbuild13'],1)
+ assert.equal(root['0canbuild13'],0)
  const lost=patch(f,{'0hp12':0})
  assert.equal(lost['1won'],1)
 }
 {
  const f=start()
- patch(f,{'0hp0':0,'0hp34':7,'0construction34':1,'0back34':1,'0pos34':2,clock:1})
+ patch(f,{'0hp0':0,'0hp34':7,'0drive34':1,'0production34':1,'0construction34':1,'0back34':1,'0pos34':2,clock:1})
  const home=f('tick')
  assert.deepEqual([home.ended,home.round,home['0queue'],home['0hp34'],home['0canbuild0']],[0,2,1,7,1])
  pair(f,'build0')
@@ -494,7 +568,7 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  assert.equal(f.state()['0canRefit0'],1)
  const changed=f('refit0_0')
  assert.equal(changed['0hp0'],8)
- assert.equal(changed['0gun0'],4)
+ assert.equal(changed['0gun0'],5)
  assert.equal(changed['0energy'],100)
  f('towerBase')
  assert.equal(f('refit0_0')['0hp0'],12)

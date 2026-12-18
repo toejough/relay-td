@@ -2,11 +2,19 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
-**Current experiment · [Frontier](#frontier).** Test one entity schema on an open map. Preserve Duel, Defender and Attacker. See the [first matches](#frontier-self-play-evidence) and [roadmap](#frontier-milestones).
+**Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
+
+**Human playtest.** The open board made the player manually position a factory before expressing a build. The player wants to point at a site, choose a design and assign a particular builder. A trip home should be a deliberate decision. Preserve physical travel and its risks while letting the player express the whole order up front.
+
+**Implemented.** The compiled cell binds a mobile with Movement and Construction to a pad, reserves energy and snapshots the design. It moves along the road to the nearest approach, with mirrored tie breaking. It cannot shoot while working. Both sides fire before construction resolves. A dead worker loses the investment. Tied arrivals and blocked sites refund. Hidden occupancy stays hidden during planning. No tower exists before successful arrival.
+
+A builder stays on the adjacent road point by default. Its location determines sight, communication, weapon reach, mining, subsequent travel and launch origin. Any mobile can take a road destination, engage locally if armed and hold there. A destination issued after a build becomes its second leg, including an explicit trip home. Settled units do not keep a round open. Ordinary unassigned patrols retain their return behavior. The canvas draws plans and submits inputs. The network authorizes, executes and settles them.
 
 **Important revision for future agents.** In Duel, secrecy follows from sensing and communication. The earlier blanket ban on seeing preparations applies only to the legacy roles. A starting tower senses three spaces. Extend observation through upgrades, by building a connected lookout network, or by sending a scout that remembers a remote observation and brings it back. Nearby players can see one another preparing. Never expose an unobserved order to a player policy, UI, animation, affordability check or planning oracle. Public rules and victory are common knowledge. Distinguish direct sight, last reports and unknown space. See [Duel research](#duel-research) and [Duel milestones](#duel-milestones) before continuing.
 
 ## Frontier
+
+Historical open-map trial. The Duel orders above supersede this interaction.
 
 **Research question.** Can a few physical and computational principles create a changing economy and a battlefield where the player discovers tower defense as one viable strategy? Preserve Duel and both one-sided modes as playable baselines. Frontier is a separate experiment. Its rules, legal orders, costs, policies, sight and combat must run as recurrent neural inference. The canvas presents observations and translates gestures into tokens. Human and self-play matches use the same graph.
 
@@ -61,7 +69,7 @@ node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
 
 **Playable.** Give every linked, deployed entity the same preparation actions. Repair restores up to 12 HP for 20 energy. Refit exchanges parts for design points, preserving damage, mobility class and committed launches. A returning unit is at its home dock. A new purchase has no deployed position yet. Let it use the producer’s service link to adjust its design before launch, without granting sight, mining or recursive production.
 
-Production enables launching from the equipped entity. Construction enables building within two spaces. Mining lets a linked entity work a deposit within one space, including from the road, once per side per deposit per round. A round pays for work performed during combat, never for toggling a part during preparation. Buy all three from the same design budget. Measure their price in matched self-play with the same openings and competing allocations. Keep simple quick builds and make the equipment they include visible.
+Production enables launching from the equipped entity. Construction and Movement together enable site orders. Mining lets a linked entity work a deposit within one space, including from the road, once per side per deposit per round. A round pays for work performed during combat, never for toggling a part during preparation. Buy all three from the same design budget. Measure their price in matched self-play with the same openings and competing allocations. Keep simple quick builds and make the equipment they include visible.
 
 #### Industry pricing
 
@@ -207,7 +215,7 @@ The seats bought 176 distinct mobile allocations and 33 stationary ones. We obse
 
 Compile site and road coordinates into the weights. Use the same geometry for preview, sensing, scout transfers, shooting, squad contact and legal construction. Preserve simultaneous fire, hidden information and exact seat symmetry. Test inclusivity at the radius, diagonal exclusions, multiple stretches, severed supply and delayed observations. Recalibrate from complete games whenever geometry changes.
 
-The 49 positions are the actual points of the original switchback. The number of combat ticks now follows that finer spacing. Thirty pads and two home sites are rotationally symmetric. A pad at B4 can reach the upper and middle passes and link to B6 directly across the middle road. A home site and the nearest inner pad are √2 apart. A diagonal offset of two by one is √5, outside construction and base radio reach, within an opening tower’s upgraded radio range. Site names use the physical coordinate, starting at A1. The compiler exports the same target and link masks for drawing. This applies to Duel. The original Defender and Attacker baselines keep their own rules.
+The 49 positions are the actual points of the original switchback. The number of combat ticks now follows that finer spacing. Thirty pads and two home sites are rotationally symmetric. A pad at B4 can reach the upper and middle passes and link to B6 directly across the middle road. A home site and the nearest inner pad are √2 apart. A diagonal offset of two by one is √5, outside base radio reach, within an opening tower’s upgraded radio range. Site names use the physical coordinate, starting at A1. The compiler exports the same target and link masks for drawing. This applies to Duel. The original Defender and Attacker baselines keep their own rules.
 
 ### Duel settings and economic handicaps
 
@@ -221,9 +229,7 @@ The 49 positions are the actual points of the original switchback. The number of
 
 ### Economic calibration evidence
 
-**Current rules · elimination.** Once both sides finish spending, the model resolves simultaneous volleys until a side has no surviving entities or the road clears. Both empty means draw. A returning survivor docks at its own endpoint and launches again at remaining HP next round. It incurs upkeep on return. Docked survivors remain vulnerable until combat ends. A cleared road pays both surviving sides once. No terminal payout.
-
-The opening tower has the Quick Build allocation and can be replaced. The first surviving tower in home-relative site order anchors radio links. If none remain, a surviving mobile at home can anchor construction within two spaces of the endpoint. The endpoint remains a launch and logistics location. Sight of an occupied enemy home tower reveals reserve and its local queue. Hidden entities count for victory without disclosing their number.
+**Current rules · elimination.** Losing all entities ends the match. Both empty means draw. No terminal payout. Each surviving mobile incurs upkeep when the round settles, including guards. A tower anchors radio in home-relative order, falling back to a mobile at home or on station. Earlier calibration results below describe the rules at the time of each experiment.
 
 #### Learning by self-play
 
@@ -719,7 +725,15 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
-### Frontier milestones
+### Duel orders
+
+1. **Playable.** Site-first and builder-first orders, frozen designs, interruptible construction, hold position, explicit road destinations and one follow-up leg. Keep these in the simulation and replay inputs.
+2. **Next playtest.** Can players dispatch a second builder and tell which factory supplies each unit? Test whether the gold route and unit card explain why a job failed. Explore longer queues and conditional orders only after the single order is clear.
+3. **Research.** Learn when to escort, relocate, defend or return. Compare holding against automatic recall on identical starts. Reprice industry and upkeep and recalibrate handicaps after complete matches.
+
+**Simulation evidence.** With the initial home-based travel estimate all 64 self-play games ended in round one. Scoring travel from the actual worker or its producer on graph `3453d7b6757b` gave one win per seat and 62 open games at five rounds (`node duel-league.mjs 5`). Mirror checks passed. This is an opening check, with no estimate of human difficulty.
+
+### Frontier milestones (parked)
 
 | Phase | Focus | Evidence to collect |
 |---|---|---|

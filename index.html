@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=54"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=63"></script>
+<script defer src="weights.js?v=55"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=64"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -306,7 +306,7 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
 <p role="status" id="loading" style="text-align:center;color:#66f4cd">◈ RELAY · Loading…</p>
 <main inert>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
-<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button><button id="frontMode" aria-pressed="false">Frontier</button></nav>
+<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button><button id="frontMode" hidden aria-pressed="false">Frontier</button></nav>
 
 
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
@@ -390,18 +390,19 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
  </div>
  <div id="duelField">
  <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
- <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your first tower is on the left."></canvas>
+ <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your mobile builder starts on the left."></canvas>
  <div id="battleReport" role="status" hidden></div>
  </div>
  <div id="duelControls">
  <div class="arenaBox" id="duelShop">
   <div class="row"><strong id="duelReserve"></strong><span id="duelForces"></span></div>
   <small id="duelUpkeep" hidden></small>
-  <div id="unitQueue" aria-label="Queued units" hidden></div>
+  <div id="unitQueue" aria-label="Select a mobile unit" hidden></div>
   <div id="mobileService" hidden><small id="mobileStats"></small><div class="arenaActions" id="mobileOrders"></div></div>
   <div id="launchSites" aria-label="Launch unit"></div>
   <div id="orderHelp" role="status"></div>
   <div class="arenaActions" id="armyOrders"></div>
+  <div class="arenaActions" id="missions"></div>
   <button id="fightNow" hidden>Fight now</button>
   <details id="unitDesign"><summary id="unitTitle">Design a unit</summary>
    <div class="row"><button id="unitTower">Tower</button><button id="unitMobile">Mobile</button><button id="unitReset">Quick builds</button></div>
@@ -429,15 +430,15 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
  <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder" hidden>Play again</button></footer>
  </div>
  <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
- <p>Destroy every rival tower and mobile unit. Your starting tower is expendable. Start with Build tower to defend or Queue unit to attack. Spend your energy or keep it. Fight now ends planning. Your rival acts alongside you and can finish spending before combat.</p>
+ <p>Destroy every rival tower and mobile unit. Unit 1 is a mobile factory. Tap a +, then Build. Fight now sends it along the road. Tap a road point instead to move there and engage enemies in range. Spend your energy or keep it. Fight now ends planning. Your rival acts alongside you and can finish spending before combat.</p>
  <p><b>Queue units</b> from a linked unit with Production. Tap its name, then Queue unit. A blue arrow marks the entry point. The number on a tower counts units waiting there. Switching towers only affects future purchases. There is no fixed unit limit. Each mobile unit that returns costs 2 energy from that round’s income. Towers and destroyed units cost no upkeep. Your reserve stays safe even if upkeep consumes the entire payout.</p>
- <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Build within two spaces of a linked unit with Construction. The + marks show available sites. If a tower falls, the first surviving tower in site order from home takes over the network. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
+ <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Select a mobile with Movement and Construction. It travels without firing, survives one volley beside the site, builds your chosen design and guards that point. A destroyed builder loses the investment. An occupied site or tied arrival refunds the price. Give a road destination or Return home after placing the order to add a second leg. Gray links mean a cut network. Isolated towers still fire locally.</p>
  <p><b>Observe</b> three spaces around every unit, even without radio. Each Vision level costs 3 points and adds one space, up to five. Teal sites are live, dark sites are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
  <p><b>Design a unit</b> with 32 points. Follow the lines from left to right. Tap any step to swap paths for free. Select a tower or tap a queued unit to repair or refit it. Refitting keeps damage and movement class. Save a favorite on this device to use in another run. A stationary unit builds on a pad. Movement lets it launch from a tower. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
  <p><b>Observe and return.</b> Every unit can see and fight if armed. Give it memory to carry a report while disconnected. A link to your network delivers it. A destroyed carrier loses it. One neuron prioritizes wounded enemies. Two can skip targets already covered by linked fire. Add radio to share that calculation across the network.</p>
- <p><b>Combat</b> starts when both sides finish spending. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Survivors return with remaining HP and deploy again without another purchase. If all towers fall, a returning unit can rebuild from home.</p>
+ <p><b>Combat</b> starts when both sides finish spending. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Damage persists. Units with destinations hold their ground. Units on automatic patrol return home and deploy again next round.</p>
  <p><b>Settings</b> change before your first purchase each round. Difficulty splits base income. Intelligence changes rival decisions. Complexity adds tools for both sides. Lowering it keeps purchases and pauses mining.</p>
- <p><b>Gold diamonds</b> mark mines. Bring a linked unit with Mining within one space. Each deposit pays once per side per round and turns teal when worked. Construction opens sites within two spaces. Returning units can build and produce at home.</p>
+ <p><b>Gold diamonds</b> mark mines. Bring a linked unit with Mining within one space. Each deposit pays once per side per round and turns teal when worked. Linked mobile factories launch units from their current position.</p>
  <p>Earn energy each round up to storage capacity. Buy upgrades until you reach their caps. Losing both armies at once is a draw.</p>
  </dialog>
 </section>

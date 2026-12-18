@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="a4aea815f74872d1715755fb8d0a9824b6a74d27c2256357b303c833a8d71ade"
+   graph.hash="3453d7b6757b00955046eb1108678ada8d77d76b4ece5a40951d498e0d6e6024"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1091,19 +1091,20 @@ return model
  }
  return graph
 })(graph,build,{},paths,policy)
- })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies},routes,champion){
+ })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
     !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100)throw Error('Invalid Duel parameters')
  if(!Number.isInteger(maintenance)||maintenance<0||maintenance>16||!Number.isInteger(fleetSize)||fleetSize<1)throw Error('Invalid economy or initial width')
- const route=routes[0],width=route.length
+ const path=routes[0],width=path.length
  // A half-turn exchanges seats and reverses every index.
- const sites=[route[0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],route.at(-1)]
+ const sites=[path[0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],path.at(-1)]
+ const route=path,positions=route.map((_,i)=>i)
  const core=[0,sites.length-1]
  const costs={build:attackPrice,repair:repairPrice,attack:attackPrice,generator:50,battery:30,wait:0}
- const range={build:2,radio:2,sight:3,fire:3}
- const cells=sites.map((_,i)=>i),lane=route.map((_,i)=>i),sides=[0,1]
+ const range={radio:2,sight:3,fire:3}
+ const cells=sites.map((_,i)=>i),lane=path.map((_,i)=>i),sides=[0,1]
  const distance=([x,y],[u,v])=>Math.hypot(x-u,y-v)
  const dist=(i,j)=>distance(sites[i],sites[j])
  const roadDist=(i,x)=>distance(sites[i],route[x])
@@ -1121,12 +1122,12 @@ return model
  if(prices.length===7)prices=[...prices,...industry]
  const traits=['armor','drive','gun','vision','radio','memory','logic',...equipment]
  const limits=[5,2,5,2,2,2,2,1,1,1], budget=32
- const defaults=[[3,0,2,0,0,0,0,1,1,1],[3,1,3,0,0,0,1,0,0,0]]
- const starter=[3,0,coreDamage,0,0,0,0,1,0,1]
+ const defaults=[[3,0,3,0,0,0,0,1,1,0],[3,1,3,0,0,0,1,0,0,0]]
+ const starter=[3,1,coreDamage,0,0,0,0,1,0,1]
  if(prices.length!==traits.length||prices.some(v=>![2,3,4].includes(v))||
     defaults.some(v=>v.reduce((n,x,j)=>n+x*prices[j],0)>budget))throw Error('Invalid prices')
  const tree=Array.from({length:15},(_,i)=>({id:i,parent:Math.floor((i-1)/2)}))
- const edits=['standard','mobileBase','towerBase',...tree.map(n=>'node'+n.id),
+ const edits=[...sides.flatMap(p=>[...mobile.map(i=>'pilot'+p+'_'+i),...lane.map(x=>'aim'+p+'_'+x),'clear'+p,'assault'+p,'stay'+p]),'standard','mobileBase','towerBase',...tree.map(n=>'node'+n.id),
    ...sides.flatMap(p=>all.map(i=>'refit'+p+'_'+i)),...traits.flatMap(k=>['more'+k,'less'+k])]
  const siteActions=['build','repair']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait',...mobile.map(i=>'repair'+i)]
@@ -1151,6 +1152,9 @@ return model
  const reports=['visible','known','report','stamp']
  keys.push('branchSeed','selectedNode',...tree.flatMap(n=>traits.map(k=>'node'+n.id+k)),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
+   keys.push(p+'pilot',p+'builder',p+'failed',p+'blocked',p+'completed')
+   for(const i of mobile)keys.push(p+'job'+i,p+'goal'+i,p+'canAim'+i,p+'readyBuilder'+i)
+   for(const i of cells)keys.push(p+'pending'+i,...traits.map(k=>p+'plan'+k+i))
    for(const k of ['energy','rate','baseRate','mineRate','lastMine','income','gross','upkeep','lastUpkeep','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
       'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
@@ -1225,7 +1229,7 @@ return model
  const towards=(p,x)=>p?width-1-x:x
  const idx=(p,i)=>p?sites.length-1-i:i
  const group=(p,k)=>all.map(i=>p+k+i)
- const old=sides.map(p=>Object.fromEntries(units.concat(reports,'source').map(k=>[k,group(p,k)])))
+ const old=sides.map(p=>Object.fromEntries(units.concat(reports,'source','job','goal','pending','inView').map(k=>[k,group(p,k)])))
  // Editing the point budget is a model input, independent of paired orders.
  const design=ge(out.complexity,unlock.design)
  const editable=and(idle,design)
@@ -1314,20 +1318,44 @@ return model
  out.draftSight=r(range.sight,out.draftvision)
  out.draftRadio=r(range.radio,out.draftradio)
  out.draftLife=r(0,[out.draftmemory,64])
- // Only linked, positioned units can operate. A mobile present during
- // preparation is docked at home. Queued purchases use their origin for service.
+ // Only linked, positioned units can operate. Parked mobiles keep their position.
+ // Queued purchases use their origin for service.
  const operates=(s,i,k)=>and(s.linked[i],ge(s.hp[i]),ge(s[k][i]))
  const service=(s,i)=>fixed(i)?s.linked[i]:or(s.linked[i],...all.map(j=>
    and(eq(s.source[i],j+1),s.linked[j])))
+ // Every site has a road approach where construction takes place.
+ // A builder token selects an available mobile, never a construction radius.
+ const approaches=sides.map(p=>cells.map(i=>lane.reduce((a,b)=>{
+   const diff=roadDist(i,b)-roadDist(i,a)
+   return diff<0||diff===0&&p?b:a
+ })))
+ const delta=(a,b)=>r(0,r(0,a,neg(b)),r(0,b,neg(a)))
+ const available=(s,i)=>and(ge(s.hp[i]),ge(s.drive[i]),ge(s.construction[i]),not(ge(s.job[i])),or(not(ge(s.goal[i])),eq(delta(s.goal[i],s.pos[i]),0)))
+ function builder(s,preferred){
+   let first=zero,chosen=zero
+   for(const i of mobile.slice().reverse()){
+     const ready=available(s,i)
+     first=pick(first,r(i+1),ready)
+     chosen=pick(chosen,r(i+1),and(ready,eq(preferred,i+1)))
+   }
+   return pick(first,chosen,ge(chosen))
+ }
+ // A newly queued worker measures distance from its producer, exactly
+ // as at launch. An existing mobile starts where it last stopped.
+ function departure(s,p,i,source,assigned){
+   return r(0,gate(s.pos[i],eq(source,0)),...assigned.map((on,j)=>
+     fixed(j)?[on,entries[p][j]+1]:gate(s.pos[j],on)))
+ }
  const legal=(p,s,other,stock,rate,capacity,human=zero)=>{
    const m={},pay=k=>ge(stock,costs[k])
    const manual=and(out.custom,human)
-   const builders=all.map(i=>operates(s,i,'construction'))
-   const dock=or(...mobile.map(i=>builders[i]))
+   const selected=s.pilot??p+'pilot'
+   const ready=and(ge(builder(s,zero)),or(not(human),not(or(...mobile.map(i=>
+     and(eq(selected,i+1),ge(s.hp[i]),not(available(s,i))))))))
    for(const i of cells){
-     const near=or(...around(i,range.build).map(j=>builders[j]),dist(i,core[p])<=range.build?dock:zero)
-     const empty=not(or(s.hp[i],other.hp[i]))
-     m['build'+i]=and(near,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
+     // Unknown enemy occupancy is discovered on arrival, never at purchase.
+     const empty=not(or(s.hp[i],s.pending[i],and(s.inView[i],ge(other.hp[i]))))
+     m['build'+i]=and(ready,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
    }
    for(const i of all)m['repair'+i]=and(ge(out.complexity,unlock.repair),service(s,i),ge(s.hp[i]),ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
    m.attack=and(or(...all.map(j=>operates(s,j,'production'))),pay('attack'),not(and(manual,not(ge(out.draftdrive)))))
@@ -1348,11 +1376,14 @@ return model
    const exposed=and(ge(skill,2),or(...s.report.slice(0,sites.length).map((hp,i)=>and(ge(hp),dist(i,core[p])<=9?one:zero))))
    const explored=ge(r(0,...s.known.slice(0,sites.length)),22)
    const scores={},w=policies[p]
+   const worker=builder(s,p+'pilot')
+   const origin=r(0,...mobile.map(i=>gate(departure(s,p,i,s.source[i],
+     all.map(j=>eq(s.source[i],j+1))),eq(worker,i+1))))
    for(const i of cells){
      const depth=Math.round(dist(i,core[p])/2),near=radioLinks[i]
      const support=r(0,...near.map(j=>s.linked[j]))
      const danger=and(ge(skill,2),or(...near.map(j=>s.report[j])))
-     scores['build'+i]=r(25+w[7]+depth*(2+w[8])+coverage[i].length,[support,-3+w[9]],mines.includes(i)?[and(out.mining,ge(skill,1)),10+w[10]]:zero,
+     scores['build'+i]=r(25+w[7]+depth*(2+w[8])+coverage[i].length,[delta(origin,r(approaches[p][i]+1)),-2],[support,-3+w[9]],mines.includes(i)?[and(out.mining,ge(skill,1)),10+w[10]]:zero,
        [not(ge(count,2)),39],[threat,20],[danger,11],[ge(count,4),-24])
      scores['repair'+i]=r(46+w[11],neg(s.hp[i]),[danger,13])
    }
@@ -1388,8 +1419,8 @@ return model
    flags.attack=or(flags.attack,and(m.attack,explicit))
    let source=zero,top=zero
    for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
-     const progress=fixed(i)?towards(p,entries[p][i]):0
-     const score=gate(r(1+progress,[s.linked[i],4],[p+'waiting'+i,-5],s.hp[i]),operates(s,i,'production'))
+     const progress=fixed(i)?r(towards(p,entries[p][i])):delta(s.pos[i],r(towards(p,0)+1))
+     const score=gate(r(1,progress,[s.linked[i],4],[p+'waiting'+i,-5],s.hp[i]),operates(s,i,'production'))
      const better=ge(r(0,score,neg(top)))
      source=pick(source,r(i+1),better)
      top=pick(top,score,better)
@@ -1403,7 +1434,7 @@ return model
      r(10,[not(explored),7]),r(12,[ge(count,2),5]),
      r(9,[not(explored),8]),r(14,[threat,3]),
      r(2,[not(move),17],[exposed,4]),gate(r(3,[mineSite,24],[move,6]),out.mining),
-     r(2,[not(move),19],[not(ge(count,3)),4])
+     gate(r(9,[not(ge(count,3)),4]),move)
    ]
    let buys=traits.map(k=>k==='drive'?move:zero)
    const priority=utility.map((u,k)=>{
@@ -1417,7 +1448,7 @@ return model
      let best=zero,winner=zero
      for(const j of limits.keys()){
        const marginal=r(10,priority[j],[buys[j],-7])
-       const value=gate(r(0,[marginal,12/prices[j]]),and(ge(funds,prices[j]),not(ge(buys[j],limits[j])),j===1?move:one))
+       const value=gate(r(0,[marginal,12/prices[j]]),and(ge(funds,prices[j]),not(ge(buys[j],limits[j])),j===1||traits[j]==='construction'?move:one))
        const better=ge(r(0,value,neg(best)))
        winner=pick(winner,r(j+1),better)
        best=r(0,best,r(0,value,neg(best)))
@@ -1436,14 +1467,13 @@ return model
  out.slot=and(not(launch),or('slot',order))
  out.time=cap(r(0,'time',advance),60000)
  init.round=init.time=1
- const conflict=cells.map(i=>and(order,...proposals.map(q=>q.flags['build'+i])))
- out.clash=or(...conflict)
+ // Occupancy is resolved after this tick's volley, before construction.
+ // Buyers on opposing sides cannot see each other's pending sites.
  const next=sides.map(()=>({}))
  // Pad and route slots differ in position encoding. Once positioned, all
  // use the same sight, attack, damage, memory and communication circuits.
- const position=s=>all.map(i=>fixed(i)?null:lane.map(x=>eq(s.pos[i],x+1)))
+ const position=s=>all.map(i=>fixed(i)?null:positions.map(x=>eq(s.pos[i],x+1)))
  const squared=x=>r(0,x,...Array.from({length:14},(_,k)=>[r(-k-1,x),2]))
- const delta=(a,b)=>r(0,r(0,a,neg(b)),r(0,b,neg(a)))
  const canRefit=(i,life,damage,linked,parts,planning=idle)=>and(planning,design,out.custom,not(delta(ge(parts.drive[i]),ge(out.draftdrive))),linked,ge(life),
    ge(r(0,out.draftHP,neg(damage))),or(...traits.map(k=>not(eq(delta(parts[k][i],out['draft'+k]),0)))))
  const coordinates=mask=>mask.map(row=>row&&[0,1].map(d=>r(0,...row.map((on,x)=>[on,route[x][d]]))))
@@ -1451,7 +1481,7 @@ return model
  function separation(A,B,i,j){
    if(fixed(i)&&fixed(j))return r(Math.ceil(dist(i,j)))
    if(fixed(i))return separation(B,A,j,i)
-   if(fixed(j))return r(0,...lane.map(x=>[A.mask[i][x],Math.ceil(roadDist(j,x))]))
+   if(fixed(j))return r(0,...positions.map(x=>[A.mask[i][x],Math.ceil(roadDist(j,x))]))
    return shared('distance',[...A.xy[i],...B.xy[j]],(x,y,u,v)=>{
      const d2=r(0,squared(delta(x,u)),squared(delta(y,v)))
      return [r(0,...Array.from({length:6},(_,k)=>ge(d2,k*k+1)))]
@@ -1485,8 +1515,14 @@ return model
          const urgency=r(-4+w[0],[carries,3],[logic,2],vision,[hurt,1+w[1]],[gun,-1+w[2]])
          return [or(back,and(carries,ge(urgency),not(linked)))]
        })
-     const returning=fixed(i)?zero:and(self,or(turn,eq(s.pos[i],towards(q,0)+1)))
-     let ready=and(fight,self,armed,not(returning),not(ge(s.delay[i])))
+     const work=fixed(i)?zero:ge(s.job[i])
+     const destination=fixed(i)?zero:s.goal[i]
+     const aimed=ge(destination)
+     const reached=fixed(i)?zero:eq(delta(s.pos[i],destination),0)
+     const returning=fixed(i)?zero:and(self,not(work),or(s.back[i],and(not(aimed),or(turn,eq(s.pos[i],towards(q,0)+1)))))
+
+     const firing=and(fight,self,armed,not(returning),not(work),not(ge(s.delay[i])))
+     let ready=firing
      const shots=[],incoming=[]
      // A more capable controller prioritizes an already wounded target.
      const candidates=[]
@@ -1524,23 +1560,41 @@ return model
      }
      out[p+'shot'+i]=r(0,...shots)
      out[q+'incoming'+i]=r(0,...incoming)
-     const attack=and(fight,self,armed,not(returning),not(ge(s.delay[i])),not(ready))
+     const attack=and(firing,not(ready))
      // Hold briefly for a nearby trailing ally when at the edge of contact.
      const hold=fixed(i)?zero:and(self,not(returning),not(attack),ge(s.radio[i]),ge(s.logic[i]),not(ge(s.held[i],2)),
        s.linked[i],or(...mobile.filter(j=>j!==i).map(j=>and(s.live[j],within(separation(s,s,i,j),range.sight,s.vision[i]),
          ge(r(0,[s.pos[i],p?-1:1],[s.pos[j],p?1:-1]))))))
-     t.intent[i]={returning,attack,hold}
+     t.intent[i]={returning,attack,hold,work,aimed,reached,destination}
    }
    out[p+'coordinated']=r(0,...avoided)
  }
+ // Resolve the last step on the nearest road point. A dead worker cannot finish.
+ const arrivals=sides.map(p=>cells.map(j=>or(...mobile.map(i=>and(fight,
+   eq(old[p].job[i],j+1),eq(old[p].pos[i],approaches[p][j]+1),
+   ge(r(0,old[p].hp[i],...hits[p][i].map(neg))))))))
+ const conflict=cells.map(j=>and(arrivals[0][j],arrivals[1][j]))
+ out.clash=or(...conflict)
  for(const p of sides){
    const q=1-p,s=old[p],t=next[p],flags=proposals[p].flags
    const act=a=>and(order,flags[a])
-   const build=cells.map(i=>and(act('build'+i),not(conflict[i])))
+   const requested=cells.map(i=>act('build'+i))
+   const site=r(0,...requested.map((on,j)=>[on,j+1]))
+   const pilot=r(0,...mobile.map(i=>['pilot'+p+'_'+i,i+1]))
+   const owner=out[p+'pilot']=pick(p+'pilot',pilot,and(idle,ge(pilot)))
+   const chosen=builder(s,owner)
+   const aim=r(0,['assault'+p,towards(q,0)+1],...lane.map(x=>['aim'+p+'_'+x,x+1]))
+   const clear=and(idle,'clear'+p)
+   const build=cells.map(j=>and(arrivals[p][j],not(conflict[j]),not(or(s.hp[j],old[q].hp[j]))))
+   const refunds=[]
+   for(const j of cells)for(const [n,k] of traits.entries()){
+     const key=p+'plan'+k+j
+     out[key]=pick(key,proposals[p].allocation[n],requested[j])
+   }
    out[p+'seed']=pick(pick(p+'seed',proposals[p].seed,order),proposals[p].initial,
      and(eq('time',1),or(...starts,...validation,...audit)))
    const gen=act('generator'),battery=act('battery')
-   t.bill=r(0,...actions.map(a=>[act(a),costs[a.replace(/\d+$/,'')]]),[out.clash,-costs.build])
+   t.bill=r(0,...actions.map(a=>[act(a),costs[a.replace(/\d+$/,'')]]))
    out[p+'rate']=r(0,p+'rate',[gen,10])
    out[p+'cap']=r(0,p+'cap',[battery,80])
    const queued=r(0,p+'queue',act('attack'))
@@ -1568,8 +1622,8 @@ return model
      const set=(k,v)=>out[p+k+i]=t[k][i]=v
      // Exchange parts at equal point value. Damage follows the chassis.
      const wounds=r(0,s.maxHP[i],neg(s.hp[i]))
-     const refit=and('refit'+p+'_'+i,canRefit(i,s.hp[i],wounds,service(s,i),s))
-     for(const [j,k] of traits.entries())set(k,pick(pick(s[k][i],proposals[p].allocation[j],born),out['draft'+k],refit))
+     const refit=and('refit'+p+'_'+i,fixed(i)?one:not(ge(s.job[i])),canRefit(i,s.hp[i],wounds,service(s,i),s))
+     for(const [j,k] of traits.entries())set(k,pick(pick(s[k][i],fixed(i)?p+'plan'+k+i:proposals[p].allocation[j],born),out['draft'+k],refit))
      const repair=act('repair'+i)
      const [maximum,hp]=shared('damage',[pick(s.maxHP[i],out.draftHP,refit),t.armor[i],born,pick(s.hp[i],r(0,out.draftHP,neg(wounds)),refit),repair,r(0,...hits[p][i])],
        (old,armor,birth,life,fix,damage)=>{
@@ -1585,14 +1639,39 @@ return model
      if(fixed(i)){
        for(const k of ['pos','delay','back','held'])set(k,zero)
      }else{
-       const moving=and(fight,s.live[i],not(dock),not(attack),not(hold),not(ge(s.delay[i])))
-       const step=r(0,moving,[and(moving,returning),-1])
-       const retreat=and(moving,returning)
+       const {work,aimed,reached,destination}=t.intent[i]
+       const command=and(idle,eq(owner,i+1),ge(s.hp[i]))
+       const cancel=and(command,clear)
+       const assign=and(eq(chosen,i+1),ge(site))
+       const approach=r(0,...cells.map(j=>[eq(s.job[i],j+1),approaches[p][j]+1]))
+       const onSite=eq(delta(s.pos[i],approach),0)
+       const done=and(fight,work,onSite)
+       const complete=and(done,ge(alive),or(...cells.map(j=>and(eq(s.job[i],j+1),build[j]))))
+       const lost=and(fight,work,not(ge(alive)))
+       refunds.push(and(work,or(cancel,and(done,not(complete),ge(alive)))))
+       const job=out[p+'job'+i]=gate(pick(s.job[i],site,assign),not(or(cancel,done,lost,born)))
+       // A new build replaces a parked destination. A waypoint issued
+       // afterwards is the next leg. Otherwise stay beside the new tower.
+       const nextGoal=pick(s.goal[i],aim,and(command,or(ge(aim),'stay'+p)))
+       const rest=pick(zero,s.pos[i],ge(s.construction[i]))
+       const cleared=pick(nextGoal,rest,cancel)
+       const goal=pick(cleared,approach,and(done,not(ge(nextGoal))))
+       const atGoal=and(not(work),aimed,reached,not(returning))
+
        const depart=and(launch,ge(alive))
+       const moving=and(fight,s.live[i],not(dock),not(attack),not(hold),not(ge(s.delay[i])),not(atGoal),not(onSite))
+       const direction=pick(destination,approach,work)
+       const directed=and(not(returning),or(work,aimed))
+       const west=ge(r(0,s.pos[i],neg(direction)))
+       const towardHome=pick(returning,p?not(west):west,directed)
+       const step=r(0,moving,[and(moving,towardHome),-1])
+       const retreat=and(moving,towardHome)
        const k=i-sites.length
        out[p+'source'+i]=t.source[i]
-       const entry=r(0,[eq(origins[k],0),towards(p,0)+1],...assigned[k].map((on,j)=>[on,fixed(j)?entries[p][j]+1:towards(p,0)+1]))
-       const stagger=r(0,...mobile.slice(0,k).map((j,h)=>and(ge(t.hp[j]),eq(delta(origins[k],origins[h]),0))))
+       const entry=departure(s,p,i,origins[k],assigned[k])
+       const guard=and(launch,ge(s.construction[i]),not(ge(goal)),not(work))
+       out[p+'goal'+i]=gate(pick(goal,entry,guard),and(ge(alive),not(or(assign,born))))
+       const stagger=r(0,...mobile.slice(0,k).map((j,h)=>and(ge(origins[k]),ge(t.hp[j]),eq(delta(origins[k],origins[h]),0))))
        const motion=shared('motion',
          [s.pos[i],s.delay[i],s.drive[i],s.back[i],s.held[i],depart,entry,step,retreat,ge(alive),fight,moving,stagger,returning,hold,born,p?one:zero],
          (pos,delay,drive,back,held,depart,entry,step,retreat,alive,fight,moving,stagger,returning,hold,born,reverse)=>{
@@ -1603,14 +1682,29 @@ return model
              and(alive,not(depart),or(back,and(fight,returning))),
              pick(r(0,held,and(fight,hold)),r(0),or(born,depart))]
          })
-       for(const [j,k] of ['pos','delay','back','held'].entries())set(k,motion[j])
+       set('pos',motion[0])
+       set('delay',motion[1])
+       set('back',motion[2])
+       set('held',motion[3])
        turns.push(and(fight,returning,not(s.back[i]),ge(alive)))
        holds.push(and(fight,hold))
      }
    }
-   // The first tower trades the quick build's miner for an extra weapon.
-   for(const [j,k] of traits.entries())init[p+k+core[p]]=starter[j]
-   init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=6+4*init[p+'armor'+core[p]]
+   const first=mobile[0]
+   for(const [j,k] of traits.entries())init[p+k+first]=starter[j]
+   init[p+'hp'+first]=init[p+'maxHP'+first]=6+4*starter[0]
+   init[p+'pos'+first]=towards(p,0)+1
+   init[p+'goal'+first]=towards(p,0)+1
+   init[p+'queue']=1
+   init[p+'pilot']=first+1
+   t.job=group(p,'job').map(k=>out[k])
+   t.goal=group(p,'goal').map(k=>out[k])
+   t.pending=cells.map(j=>out[p+'pending'+j]=or(...mobile.map(i=>eq(t.job[i],j+1))))
+   t.refund=r(0,...refunds.map(v=>[v,costs.build]))
+   const count=(key,...events)=>out[p+key]=r(0,gate(p+key,not(launch)),...events)
+   count('completed',...build)
+   count('blocked',and(fight,ge(t.refund)))
+   count('failed',...mobile.map(i=>and(fight,ge(s.job[i]),not(ge(t.hp[i])))))
    out[p+'coreHP']=t.hp[core[p]]
    out[p+'lostIntel']=r(0,...fallen)
    out[p+'returns']=r(0,...returns)
@@ -1619,7 +1713,7 @@ return model
    out[p+'casualties']=r(0,...all.map(i=>and(s.live[i],not(ge(t.hp[i])))))
    t.mask=position(t);t.xy=coordinates(t.mask)
    t.live=all.map(i=>live(t,i))
-   // Elect a surviving tower in home-relative order. A returned unit can restart construction.
+   // Elect a tower first, then a mobile at home or on station.
    const links=all.map(()=>[])
    for(const i of all)for(const j of all){
      if(j<=i||fixed(j)&&dist(i,j)>4)continue
@@ -1630,7 +1724,7 @@ return model
    }
    let reached=all.map(()=>zero),vacant=one
    for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
-     const eligible=fixed(i)?t.live[i]:and(t.live[i],eq(t.pos[i],towards(p,0)+1))
+     const eligible=fixed(i)?t.live[i]:and(t.live[i],or(eq(t.pos[i],towards(p,0)+1),eq(delta(t.pos[i],t.goal[i]),0)))
      reached[i]=and(vacant,eligible)
      vacant=and(vacant,not(eligible))
    }
@@ -1654,7 +1748,7 @@ return model
    // packets below can write to policy reports and their timestamps.
    t.inView=cells.map(j=>or(...all.map(i=>t.local[i][j])))
    t.roadSight=lane.map(x=>or(...all.map(i=>{
-     const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...lane.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
+     const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...positions.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
      return observes(i,d)
    })))
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
@@ -1664,7 +1758,16 @@ return model
  // Both volleys and both moves resolve before deciding whether to pay out.
  // Docked survivors retain damage and launch again next round.
  out.ended=or(...sides.map(p=>not(ge(out[p+'entities']))))
- const occupied=or(...next.flatMap((t,p)=>mobile.map(i=>and(t.live[i],not(and(t.back[i],eq(t.pos[i],towards(p,0)+1)))))))
+ // Stationed units keep fighting while there is contact, then yield
+ // to planning. Allow a volley after arrivals and construction.
+ const occupied=or(...next.flatMap((t,p)=>[
+   and(or(...mobile.map(i=>t.live[i])),or(...t.intent.map(a=>a.attack))),
+   ...mobile.map(i=>{
+     const parked=and(eq(delta(t.pos[i],t.goal[i]),0),not(ge(t.delay[i])),not(ge(t.job[i])))
+     const docked=and(t.back[i],eq(t.pos[i],towards(p,0)+1))
+     return and(t.live[i],not(docked),or(launch,t.intent[i].work,not(t.intent[i].reached),not(parked)))
+   })
+ ]))
  const finish=and(or(launch,fight),not(occupied),not(out.ended))
  out.clock=and(or(launch,ge('clock')),occupied,not(out.ended))
  out.alternate=pick('alternate',not('alternate'),finish)
@@ -1685,7 +1788,7 @@ return model
    const preview=[]
    const harvest=mines.map(j=>{
      const near=or(...around(j,1).map(i=>miners[i]),...mobile.map(i=>
-       and(miners[i],or(...lane.filter(x=>roadDist(j,x)<=1).map(x=>t.mask[i][x])))))
+       and(miners[i],or(...positions.filter(x=>roadDist(j,x)<=1).map(x=>t.mask[i][x])))))
      const active=and(out.mining,near)
      const worked=or(p+'worked'+j,active)
      out[p+'worked'+j]=and(worked,ge(out.clock))
@@ -1705,10 +1808,15 @@ return model
    out[p+'gross']=gross(out[p+'baseRate'],forecast)
    out[p+'upkeep']=min(out[p+'gross'],due)
    out[p+'income']=r(0,out[p+'gross'],neg(due))
-   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
+   out[p+'energy']=min(r(0,p+'energy',neg(bill),t.refund,gate(income,finish)),out[p+'cap'])
    const planning=and(not(out.ended),not(ge(out.clock)))
    for(const i of all){
-     out[p+'canRefit'+i]=canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),service(t,i),t,planning)
+     const free=fixed(i)?one:not(ge(t.job[i]))
+     out[p+'canRefit'+i]=and(free,canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),service(t,i),t,planning))
+     if(!fixed(i)){
+       out[p+'readyBuilder'+i]=and(planning,available(t,i))
+       out[p+'canAim'+i]=and(planning,free,ge(t.hp[i]))
+     }
    }
    init[p+'canwait']=1
  }
@@ -1717,6 +1825,8 @@ return model
  for(const p of sides){
    const q=1-p,t=next[p],rival=next[q],s=old[p]
    out[p+'won']=and(out.ended,ge(out[p+'entities']))
+   t.pilot=out[p+'pilot']
+   out[p+'builder']=builder(t,t.pilot)
    const can=legal(p,t,rival,out[p+'energy'],out[p+'rate'],out[p+'cap'],one)
    const prep=and(not(out.ended),not(ge(out.clock)))
    // Budget is independent of the current draft. Never skip a possible
@@ -1806,10 +1916,10 @@ return model
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="d2c4dc7a00823566745111f2dfe7fb7d143e101741b74e3d2774f6561a5e8ea8"
+ graph.hash="dbd3903ecf058101f411fba4b87a028032712b2f71dd7f0519a9349b2581fd60"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

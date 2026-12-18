@@ -1396,7 +1396,7 @@ setupObservatory()
  const labels={
    armor:['Armor','Health'],drive:['Movement','Speed'],gun:['Weapon','Damage per hit'],
    vision:['Vision','Sight radius'],radio:['Radio','Link radius'],
-   production:['Production','Launch units'],mining:['Mining','Collect gold'],construction:['Construction','Enable sites'],
+   production:['Production','Launch units'],mining:['Mining','Collect gold'],construction:['Construction','Mobile building'],
    memory:['Memory','Report lifetime'],logic:['Neurons','Targeting and retreat']
  }
  for(const k of graph.traits){
@@ -1477,7 +1477,7 @@ setupObservatory()
  function renderDesign(){
    designer.hidden=world.complexity<graph.unlock.design
    const v=k=>world['draft'+k]
-   const result={production:'Queue units here during preparation',construction:'Open build sites within 2 spaces',
+   const result={production:'Queue units here during preparation',construction:'Build from the road with Movement',
      mining:'Earn +'+graph.yieldPerMine+' within 1 space of gold'+(world.mining?'':' · Enable Mining in Settings'),armor:world.draftHP+' HP',drive:['Stationary','Every other tick','Every tick'][v('drive')],
      gun:v('gun')?v('gun')+' damage':'Unarmed',vision:'Sight '+world.draftSight,radio:'Reach '+world.draftRadio,
      memory:world.draftLife?world.draftLife+' steps':'Live only',logic:['First target','Finishes wounded',v('radio')?'Shares targeting over radio':'Avoids wasted linked shots'][v('logic')]}
@@ -1638,7 +1638,7 @@ setupObservatory()
    if(!document.hidden&&!$('fieldGuide').open){
      const fighting=world.clock&&!world.ended
      if(progress<1||fighting){
-       progress+=dt/(prior?.clock?128/rate:155)
+       progress+=dt/(prior?.clock?185/rate:155)
        if(progress>=1&&fighting){
          progress=Math.min(1,progress-1)
          older=prior?.clock?prior:null
@@ -1799,7 +1799,7 @@ setupObservatory()
    const link=battle?read('contact')+' mobile linked':''
    show('intel',armed?'Tap a + to build · Tap elsewhere to cancel':[link,intel].filter(Boolean).join(' · '))
    const title=ours?'Your tower':enemy?(visible?'Rival':'Last seen')+' tower':
-     visible?'Open site':read('known',i)?'Last seen empty':'Unknown'
+     read('pending',i)?'Build ordered':visible?'Open site':read('known',i)?'Last seen empty':'Unknown'
    const report=$('battleReport'),lines=[]
    const add=(message,style)=>{
      const row=document.createElement('div')
@@ -1807,7 +1807,7 @@ setupObservatory()
      row.textContent=message
      lines.push(row)
    }
-   const messages=[!battle&&read('lastMine')?'Mined +'+read('lastMine')+' ⚡':'',!battle&&read('lastUpkeep')?'Paid '+read('lastUpkeep')+' ⚡ upkeep':'',avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
+   const messages=[read('failed')?'Builder lost · Construction failed':'',read('blocked')?'Site contested · Energy refunded':'',read('completed')?read('completed')+' built':'',!battle&&read('lastMine')?'Mined +'+read('lastMine')+' ⚡':'',!battle&&read('lastUpkeep')?'Paid '+read('lastUpkeep')+' ⚡ upkeep':'',avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
    if(messages.length)add(messages.join(' · '),'ours')
    if(losses.length)add('Rival units destroyed '+losses.map(j=>'tower '+site(j)).join(', '),'loss')
    report.replaceChildren(...lines)
@@ -1859,8 +1859,11 @@ setupObservatory()
    }
    show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('gross')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
    $('duelUpkeep').hidden=!read('queue')
-   show('duelUpkeep','If all return: −'+read('upkeep')+' upkeep · +'+read('income')+' net income')
-   show('duelForces',read('queue')+(read('queue')?' queued · Tap to edit':' queued'))
+   show('duelUpkeep','If all survive · −'+read('upkeep')+' upkeep · +'+read('income')+' net income')
+   const pilot=read('pilot')-1,builder=read('builder')-1
+   const job=read('job',pilot),goal=read('goal',pilot),here=read('pos',pilot)
+   const destination=x=>x===1?'home':'road '+x
+   show('duelForces',read('queue')+' mobile')
    const list=$('unitQueue'),sites=$('launchSites')
    list.hidden=!read('queue')
    sites.hidden=!!(world.onlyHold||producers.length<2||!world.mobileDesign)
@@ -1871,16 +1874,18 @@ setupObservatory()
        const tag=document.createElement('button'),origin=read('source',j)-1
        tag.className='queued'
        const name=document.createElement('b')
-       name.textContent=unitName(j)+(origin<0?' · ↩ Home':' · '+unitName(origin))
-       tag.setAttribute('aria-pressed',String(j===mobileFocus))
+       const target=read('goal',j),task=read('job',j)
+       name.textContent=unitName(j)+(read('construction',j)?' · Builder':'')
+       tag.setAttribute('aria-pressed',String(j===pilot))
        tag.onclick=()=>{
-         inspecting=false
-         roadFocus=-1
          mobileFocus=mobileFocus===j?-1:j
          if(read('producer',j))producer=j
-         render()
+         edit('pilot0_'+j)
        }
-       tag.append(name,read('hp',j)+' HP · '+read('gun',j)+' dmg')
+       const status=task?'Build '+site(task-1)+(target?' → '+destination(target):' · Stay'):
+         target?(read('pos',j)===target?'Hold ':'→ ')+destination(target):
+         origin>=0?'From '+unitName(origin):'Patrol'
+       tag.append(name,read('hp',j)+' HP · '+read('gun',j)+' dmg · '+status)
        list.append(tag)
      }
      sites.replaceChildren('Launch from')
@@ -1907,16 +1912,29 @@ setupObservatory()
    $('fightNow').hidden=!!(battle||end)
    $('passOrder').hidden=!end
    $('armyOrders').hidden=forced
-   const hint=forced?'Saving '+read('energy')+' ⚡ for next round':
-     !producers.length?'Equip Production on a linked unit to launch':
-     armed?'Tap a glowing + to build':world.custom?(world.padDesign?'Place your tower on a +':'Queue your design for combat'):
-     world.round===1?'Choose one · defend or attack':''
+   const missions=$('missions')
+   missions.replaceChildren()
+   const roadSelected=inspecting&&roadFocus>=0
+   if(!battle&&!end&&read('hp',pilot)){
+     if(roadSelected)action('missions',(job?'Then ':read('gun',pilot)?'Fight to ':'Move to ')+destination(roadFocus+1),
+       unitName(pilot)+' · Hold there',()=>edit('aim0_'+roadFocus))
+     if(job){
+       if(goal)action('missions','Stay after build','Clear next leg',()=>edit('stay0'))
+       action('missions','Cancel build','+'+graph.costs.build+' ⚡',()=>edit('clear0'))
+     }else if(goal&&goal!==here)action('missions','Clear move',unitName(pilot),()=>edit('clear0'))
+     if((job||here>1)&&goal!==1)action('missions','Return home',job?'After construction':unitName(pilot),()=>edit('aim0_0'))
+   }
+   const selectBuilder=builder>=0&&builder!==pilot&&read('hp',pilot)
+   const hint=armed?'Tap a + to assign a builder':roadSelected?'Road '+(roadFocus+1)+' · Select a unit and destination':
+     job?'Build '+site(job-1)+' → '+(goal?destination(goal):'stay nearby')+' · Tap road for next stop':
+     forced?'Tap the road to direct a unit':selectBuilder&&world.padDesign?'Select '+unitName(builder)+' to build':builder>=0&&world.padDesign?unitName(builder)+' · Tap a + to build or the road to move':
+     !world.padDesign?'Queue mobile or choose a tower design':!read('queue')?'Queue a mobile with Construction':'Building needs a free mobile with Construction'
    show('orderHelp',hint)
    $('orderHelp').hidden=!hint
    $('intel').hidden=!!end||forced&&!inspecting
    $('duelMessage').hidden=!!end||forced&&!world.clash
    if(!battle&&!end){
-     if(world.padDesign)button('armyOrders','build',marks[0]+' Build tower',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):armed?'Tap a +':'Drag to a + or tap')
+     if(world.padDesign)button('armyOrders','build',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):'Build tower',builder<0?'No free builder':selectBuilder?'Select '+unitName(builder):unitName(builder)+(world.custom?' · Custom':' · Tower'))
      if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',producer<0?'Needs Production':'From '+unitName(producer)+(world.custom?' · '+world.draftHP+' HP':''))
      button('investOrders','generator','Generator','+10 per round')
      button('investOrders','battery','Battery','+80 storage')
@@ -1967,7 +1985,7 @@ setupObservatory()
      c.beginPath()
      for(const i of graph.mobile){
        const radius=read('sight',i)*50
-       if(!radius)continue
+       if(!radius||!read('pos',i))continue
        const [x,y]=road(pathPosition(i,false)-1)
        c.moveTo(x+radius,y)
        c.arc(x,y,radius,0,2*Math.PI)
@@ -2040,6 +2058,33 @@ setupObservatory()
        text(n,x,y,ink,20)
      }
    }
+   if(!world.ended){
+     for(const i of graph.mobile){
+       if(!read('hp',i))continue
+       const j=read('job',i)-1,goal=read('goal',i)-1
+       const source=read('source',i)-1
+       let x=read('pos',i)-1
+       if(x<0)x=source>=N?read('pos',source)-1:graph.entries[0][source]
+       if(!Number.isInteger(x)||x<0)continue
+       function trace(to,color){
+         while(x!==to){
+           const next=x+Math.sign(to-x)
+           line(...road(x),...road(next),color,4,true)
+           x=next
+         }
+       }
+       if(j>=0){
+         trace(graph.approaches[0][j],amber)
+         line(...road(x),X(j),Y(j),amber,4,true)
+         circle(X(j),Y(j),20,'#382f21',amber,3)
+         text('◇',X(j),Y(j),amber,26)
+       }
+       if(goal>=0&&goal!==x){
+         trace(goal,aqua)
+         circle(...road(goal),20,'transparent',aqua,3)
+       }
+     }
+   }
    text('YOU',53,34,aqua,16)
    text('RIVAL',797,518,red,16)
    // Interpolate halfway between adjacent visible samples. A one-step
@@ -2048,7 +2093,7 @@ setupObservatory()
    function pathPosition(i,rival){
      const k=(rival?'0foePos':'0pos')+i
      const end=world[k]
-     if(!prior?.clock||!prior[k]||!end)return end
+     if(!prior?.clock||!prior[k]||!end||!world.clock)return end
      const mid=prior[k],start=older?.[k]||mid
      return (start+mid)*(1-progress)/2+(world.ended?end:(mid+end)/2)*progress
    }
@@ -2083,7 +2128,6 @@ setupObservatory()
      }
      c.restore()
    }
-   if(!world.clock&&!world.ended)return
    for(const rival of [false,true]){
      // Group only after the circles actually meet, not on arrival of
      // a discrete tick that happens to put two units in the same cell.
@@ -2101,7 +2145,7 @@ setupObservatory()
        const hue=rival?red:world.ended||read('linked',i)?aqua:'#aebfd7'
        circle(x,y,17,hue,ink,2)
        text(hp,x,y,ink,hp>99?13:16)
-       if(!world.ended&&!rival&&read('back',i))text('↩',x,y-24,amber,21)
+       if(world.clock&&!rival&&read('back',i))text('↩',x,y-24,amber,21)
      }
    }
  }
