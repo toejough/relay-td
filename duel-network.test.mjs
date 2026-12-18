@@ -205,4 +205,13 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(f.state().canTune,1)
  assert.equal(f('tick')['0energy'],46)
 }
+for(const [preset,odd,even] of [['Easy',44,44],['Normal',40,40],['Hard',36,36],['Extreme',34,33]]){
+ const f=start()
+ f('difficulty'+g.axes.difficulty.presets[preset])
+ for(const grant of [odd,even,odd]){
+   const s=f.state()
+   assert.deepEqual([s['0baseRate'],s['1baseRate']],[grant,80-grant],preset)
+   for(let i=0;i<5;i++)pair(f)
+ }
+}
 console.log('Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

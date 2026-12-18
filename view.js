@@ -1403,7 +1403,7 @@ setupObservatory()
      names.push(name)
      input.setAttribute('aria-valuetext',name)
      label.textContent=key[0].toUpperCase()+key.slice(1)+' · '+name
-     note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates 8 and 10'):
+     note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates '+(Math.floor(Math.abs(value))*2)+' and '+(Math.ceil(Math.abs(value))*2)):
        key==='intelligence'?['Rival experiments freely','Rival values threats and mines','Rival also uses position reports','Rival follows its estimates more closely'][value]:
        ['Build, deploy and hold','Adds repairs','Adds core upgrades','Adds longer sight','Adds scout reports','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
    }

@@ -14,7 +14,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Duel settings
 
-- **Difficulty** splits 80 base energy each round. Easy gives you 44 then 45 on alternating rounds. Normal gives 40, Hard gives 36 then 35, and Extreme gives 33. The rival gets the remainder.
+- **Difficulty** splits 80 base energy each round. Easy gives you 44, Normal gives 40 and Hard gives 36. Extreme gives you 34 on odd rounds and 33 on even rounds. The rival gets the remainder.
 - **Intelligence** ranges from Rookie, who experiments often, to Veteran, who relies more on threat and position reports.
 - **Complexity** gives both sides the same tools. Basic lets you build, deploy and hold. Each step adds another option. Lowering it preserves existing investments and pauses mining.
 - **Mining** marks four sites with gold diamonds. Keep a linked tower there through combat to earn +6 per round per site. Destroy a connecting tower to cut the supply. Build on a cleared site to claim it.

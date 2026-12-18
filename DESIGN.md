@@ -22,7 +22,22 @@
 
 **Current rules · fight to completion.** After five paired orders, the model resolves simultaneous volleys and moves until no squad remains anywhere or a core falls. This includes squads beyond sight. Scouts keep moving on orders and ticks but never delay a level. An empty launch settles immediately. Credit one payout on a cleared road with both cores intact, then reopen settings. A fallen core ends the game without another payout.
 
-At the original grants, Veteran and Mining, the 384 starts per preset gave 353, 176, 31 and 0 player wins respectively. The 256 additional starts gave 247, 119, 9 and 0. Across all starts Normal had 50 games open at 30 rounds and Extreme had one. No draws. Reproduce with `node duel-calibrate.mjs --presets` and `--independent`. Revisit Extreme before claiming a 1% win rate.
+At the original grants, Veteran and Mining, the 384 starts per preset gave 353, 176, 31 and 0 player wins respectively. The 256 additional starts gave 247, 119, 9 and 0. Across all starts Normal had 50 games open at 30 rounds and Extreme had one. No draws. These are the pre-recalibration results at commit `c9113de`.
+
+**Recalibration.** Keep the same starting capital, 80 total base income, prices, sight and combat policy. At Veteran with Mining, Iris occupies the player seat and Echo the rival seat. Both use the same compiled policy with separate initial random states. Count decided games and report games still open after 30 rounds separately. For the live result weight each of the 384 selectable starts equally, as the browser does.
+
+Run `node duel-calibrate.mjs --sweep` for nine transfers of 3 through 7 in half-point steps on 640 starts each. Exchange seats and reverse the transfer for Easy. Four points gave 54 wins in 639 decisions on Hard. Six and a half gave six in 640 decisions on Extreme. Small changes cross purchase thresholds. A larger transfer can occasionally produce more wins for the weaker side.
+
+The first additional 1,024 starts gave Hard 65 wins at four points. We used these starts for refinement (`--refine`). Three points gave 94 wins in 1,022 decisions there, but 66 in 384 on the playable starts. Three and a half gave 67 in 1,024 and 48 in 384 respectively. Keep four for its proximity to the target on the playable starts. Easy mirrors Hard. Normal stays even. Extreme gives the player 34 on odd rounds and 33 on even rounds.
+
+Reproduce the browser distribution with `--presets`. Use `--fresh` for eight additional 16 × 16 grids reserved until after selection. These observations share policy seeds within grids. Treat them as sensitivity checks. The targets apply to self-play at these settings. Human win rates remain unknown.
+
+| Preset | Target | Browser wins / decisions | Open | Fresh wins / decisions | Open |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 90% | 350 / 384 (91.1%) | 0 | 1917 / 2045 (93.7%) | 3 |
+| Normal | 50% | 176 / 352 (50.0%) | 32 | 958 / 1916 (50.0%) | 132 |
+| Hard | 10% | 34 / 384 (8.9%) | 0 | 128 / 2045 (6.3%) | 3 |
+| Extreme | 1% | 5 / 384 (1.3%) | 0 | 14 / 2047 (0.7%) | 1 |
 
 #### Historical calibration under the twelve-tick limit
 
@@ -35,7 +50,7 @@ Iris and Echo denote the player and rival seats here. Both run the same compiled
 | Hard | 36 / 44 then 35 / 45 | 10% | 39 | 340 | 5 | 10.3% |
 | Extreme | 33 / 47 | 1% | 3 | 380 | 1 | 0.8% |
 
-Reproduce with `node duel-calibrate.mjs --presets`. No mutual destruction occurred. The cutoff is only a measurement limit. The three grids (8×8, 8×8 and 16×16) were used to select the presets. Mirrored outcomes are correlated and only three Extreme wins were observed. Equal Normal totals follow from symmetry. Human odds, different intelligence or complexity, and mid-game changes remain uncalibrated. At parity on the largest grid, Iris won 252, 241, 213 and 120 games against Rookie through Veteran respectively, with 3, 3, 9 and 16 open. The large final jump merits tuning.
+Historical results below use commit `0796a51`. No mutual destruction occurred. The cutoff is only a measurement limit. The three grids (8×8, 8×8 and 16×16) were used to select the presets. Mirrored outcomes are correlated and only three Extreme wins were observed. Equal Normal totals follow from symmetry. Human odds, different intelligence or complexity, and mid-game changes remain uncalibrated. At parity on the largest grid, Iris won 252, 241, 213 and 120 games against Rookie through Veteran respectively, with 3, 3, 9 and 16 open. The large final jump merits tuning.
 
 **Fresh-seed check after locking the presets.** Run `node duel-calibrate.mjs --independent` for 16 unseen initial RNG states paired both ways. At Veteran with Mining, Easy won 247 of 255 decisions (96.9%), Normal 115 of 230 (50%), Hard 8 of 255 (3.1%) and Extreme 0 of 254. Respectively 1, 26, 1 and 2 remained open. This tests seed sensitivity within one policy family. The gap from the calibration grid shows why the targets must remain provisional. Keep this result visible alongside the fit. Avoid chasing one small grid by repeatedly tuning against it.
 
@@ -473,7 +488,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | --- | --- | --- |
 | D1 · Playable | Constitution, mirrored battlefield, vulnerable cores, simultaneous planning and execution | Swap seats, resolve mutual destruction, test legal actions and visibility during preparation |
 | D2 · Playable | Shared energy, combat to completion, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
-| D2a · Playable | Three round-boundary sliders, connected mines and calibrated grant presets | [1,536 matches](#economic-calibration-evidence), mirrored grants, lock and reconnection tests |
+| D2a · Playable | Three round-boundary sliders, connected mines and calibrated grant presets | [Combat-to-completion calibration](#economic-calibration-evidence), mirrored grants, lock and reconnection tests |
 | D3 | Shared recurrent micro-networks on universal entities | Compare against simple compiled primitives, inspect local choices |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
 | D5 | Learned messages over the placed network | Ablate links, memory and messages on identical starts |

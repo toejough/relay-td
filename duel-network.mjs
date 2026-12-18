@@ -17,12 +17,12 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
  const starts=Array.from({length:64},(_,i)=>'start'+i)
  const mines=[1,5,9,27],yieldPerMine=6
  const axes={
-   difficulty:{min:-30,max:30,initial:0,presets:{Easy:-4.5,Normal:0,Hard:4.5,Extreme:7}},
+   difficulty:{min:-30,max:30,initial:0,presets:{Easy:-4,Normal:0,Hard:4,Extreme:6.5}},
    intelligence:{min:0,max:3,initial:3,presets:{Rookie:0,Apprentice:1,Tactician:2,Veteran:3}},
    complexity:{min:0,max:5,initial:5,presets:{Basic:0,Repairs:1,Economy:2,Lenses:3,Scouts:4,Mining:5}}
  }
  for(const a of Object.values(axes))a.values=Array.from({length:a.max-a.min+1},(_,i)=>a.min+i)
- axes.difficulty.values.push(-4.5,4.5)
+ axes.difficulty.values.push(-4.5,4.5,-3.5,3.5,-5.5,5.5,-6.5,6.5)
  axes.difficulty.slider=axes.difficulty.values.filter(x=>Math.abs(x)<=7).sort((a,b)=>a-b)
  const seeds=[2,21,34,48,63,80,98,115,128,145,162,178,193,208,224,245]
  const audit=Array.from({length:256},(_,i)=>'audit'+i)
