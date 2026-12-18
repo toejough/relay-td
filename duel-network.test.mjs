@@ -377,6 +377,7 @@ function finish(f){
    assert.equal(s[p+'stamp'+j],0)
    const outside=patch(f,{[p+'pos32']:at(5,2)})
    assert.equal(outside[p+'foeHP32'],0)
+   assert.equal(outside[p+'foeDestroyed32'],0)
    assert.equal(outside[p+'inView'+j],0)
    assert.equal(outside[p+'viewHP'+j],7)
    const improved=patch(f,{[p+'vision32']:2})
@@ -475,15 +476,33 @@ function finish(f){
  assert.equal(still.clock,1)
  assert.equal(still.ended,0)
  assert.deepEqual([still['0hp0'],still['1hp31'],still['0entities'],still['1entities']],[0,0,1,1])
+ assert.deepEqual([still['0foeDestroyed31'],still['1foeDestroyed0']],[1,1])
  // The last mobile units kill one another.
  patch(f,{'0pos32':24,'1pos32':25,'0hp32':3,'1hp32':3,'0delay32':0,'1delay32':0})
  const end=f('tick')
  assert.equal(end.clock,0)
  assert.equal(end.round,1)
  assert.equal(end.draw,1)
+ for(const p of [0,1]){
+   assert.equal(end[p+'foeDestroyed32'],1)
+   assert.equal(end[p+'shot32'],33)
+   assert.equal(end[p+'incoming32'],33)
+ }
  assert.equal(end.ended,1)
  assert.equal(end['0won']+end['1won'],0)
  assert.equal(end['0canattack'],0)
+}
+{
+ // The next tick moves a living runner out of sensor range.
+ const f=start()
+ patch(f,{'0hp32':10,'0drive32':2,'0pos32':4,'0gun0':0,clock:1})
+ assert.equal(f.state()['1foePos32'],0)
+ patch(f,{'1hp0':0,'1hp31':0,'1hp1':18,'0hp0':0,'0pos32':4})
+ assert.equal(f.state()['1foePos32'],4)
+ const gone=f('tick')
+ assert.equal(gone['0hp32'],10)
+ assert.equal(gone['1foePos32'],0)
+ assert.equal(gone['1foeDestroyed32'],0)
 }
 {
  // Reproduce a stale enemy tower report while a disconnected attacker

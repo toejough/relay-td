@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="82ca50d396b052ca6a8761decc8692db9dfc4cae15d3491494366d4c2c2eacd3"
+   graph.hash="9ca92bc90b2c5b599de05bb5e1bb2bba0c049059fa123c61b7c4363fbf9b0aa4"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1167,7 +1167,7 @@ return model
       'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
-   for(const i of all)keys.push(p+'incoming'+i)
+   for(const i of all)keys.push(p+'incoming'+i,p+'foeDestroyed'+i)
    for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'radioReach'+i)
    for(const i of all)keys.push(p+'sight'+i)
    for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
@@ -1734,7 +1734,14 @@ return model
    out[p+'returns']=r(0,...returns)
    out[p+'retreats']=r(0,...turns)
    out[p+'holds']=r(0,...holds)
-   out[p+'casualties']=r(0,...all.map(i=>and(s.live[i],not(ge(t.hp[i])))))
+   out[p+'casualties']=r(0,...all.map(i=>{
+     const killed=and(fight,s.live[i],not(ge(t.hp[i])))
+     // A kill is observable at the volley, before sight is recomputed.
+     // A live unit leaving the field of view never emits a death event.
+     const seen=fixed(i)?q+'inView'+i:ge(q+'foePos'+i)
+     out[q+'foeDestroyed'+i]=and(killed,seen)
+     return killed
+   }))
    t.mask=position(t);t.xy=coordinates(t.mask)
    t.live=all.map(i=>live(t,i))
    // Elect a tower first, then a mobile at home or on station.
@@ -1950,7 +1957,7 @@ return model
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="7960bdcef73f01c62271423a767994949dfd2b18be41fc4ea60ebe1d4e2b93cf"
+ graph.hash="20c0372fcf6e9b47ac53c2200793c6b99a5a377d53c8d7ad311fa11c74ddb2ef"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

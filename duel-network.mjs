@@ -101,7 +101,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
       'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
-   for(const i of all)keys.push(p+'incoming'+i)
+   for(const i of all)keys.push(p+'incoming'+i,p+'foeDestroyed'+i)
    for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'radioReach'+i)
    for(const i of all)keys.push(p+'sight'+i)
    for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
@@ -668,7 +668,14 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    out[p+'returns']=r(0,...returns)
    out[p+'retreats']=r(0,...turns)
    out[p+'holds']=r(0,...holds)
-   out[p+'casualties']=r(0,...all.map(i=>and(s.live[i],not(ge(t.hp[i])))))
+   out[p+'casualties']=r(0,...all.map(i=>{
+     const killed=and(fight,s.live[i],not(ge(t.hp[i])))
+     // A kill is observable at the volley, before sight is recomputed.
+     // A live unit leaving the field of view never emits a death event.
+     const seen=fixed(i)?q+'inView'+i:ge(q+'foePos'+i)
+     out[q+'foeDestroyed'+i]=and(killed,seen)
+     return killed
+   }))
    t.mask=position(t);t.xy=coordinates(t.mask)
    t.live=all.map(i=>live(t,i))
    // Elect a tower first, then a mobile at home or on station.

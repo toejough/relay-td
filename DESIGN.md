@@ -729,6 +729,8 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ### Duel orders
 
+**Human playtest · simultaneous fire.** Reciprocal shots covered each other and casualties vanished between frames. Draw each shot on a separate side of the line of fire and move a bright point toward the target. Fade the destroyed silhouette with a brief burst, including after combat settles. Only a visible kill at the volley can trigger an enemy death effect. Losing sight gives no evidence of destruction. Keep effect time independent of simulation speed and honor reduced motion.
+
 **Playable · map readability.** Independent + targets, teal sight and gold radio rings. Tap or drag to inspect a coordinate. Check all four sight and signal combinations on mobile, especially around turns. Keep the distinction visible without a tutorial. The 104-site board including diagonals passed a mirrored one-round opening check across 64 pairs. Longer-run balance is uncalibrated.
 
 **Human playtest · launch origin.** A player reported that other towers appeared to queue and launch through the starting unit. Keep the producer independent from the unit receiving movement orders. An unavailable tower must explain why it cannot launch instead of silently using a previous producer. Show per-origin queues and animate the trip from the pad before merging nearby HP markers. Test two producers at distinct positions and a parked builder sharing a tower entry.

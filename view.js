@@ -1391,6 +1391,8 @@ setupObservatory()
  const unitName=i=>i<N?site(i):'Unit '+(i-N+1)
  const selectedUnit=()=>mobileFocus>=0?mobileFocus:selectedSite
  let world,prior,older,selectedSite=0,active=false,rate=1,frameTime=0,frameId
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ const wrecks=[]
  let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
  const read=(k,i='')=>world['0'+k+i]
  const can=a=>read('can'+a)
@@ -1571,6 +1573,7 @@ setupObservatory()
    roadFocus=-1
    mobileFocus=-1
    inspecting=false
+   wrecks.length=0
    losses=[];progress=1
    returns=received=lost=avoided=0
    const previous=world
@@ -1630,7 +1633,7 @@ setupObservatory()
    prior=world
    progress=0
    world=state(infer(['0:'+action,'1:auto']))
-   if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=avoided=0}
+   if(world.clock||world.round!==prior.round){wrecks.length=0;losses=[];returns=received=lost=avoided=0}
    frameTime=performance.now()
    if(refresh)render()
  }
@@ -1640,7 +1643,13 @@ setupObservatory()
    frameTime=now
    if(!document.hidden&&!$('fieldGuide').open){
      const fighting=world.clock&&!world.ended
-     if(progress<1||fighting){
+     const fading=wrecks.length>0
+     if(fading)for(let k=wrecks.length-1;k>=0;k--){
+       const effect=wrecks[k]
+       effect.age+=dt
+       if(effect.age>=effect.duration)wrecks.splice(k,1)
+     }
+     if(progress<1||fighting||fading){
        progress+=dt/(prior?.clock?185/rate:155)
        if(progress>=1&&fighting){
          progress=Math.min(1,progress-1)
@@ -1652,7 +1661,13 @@ setupObservatory()
          received+=read('delivered')
          avoided+=read('coordinated')
          lost+=read('lostIntel')
-         for(let i=0;i<N;i++)if(prior['0hp'+i]&&!read('hp',i))losses.push(i)
+         for(let i=0;i<N+graph.mobile.length;i++){
+           if(prior['0hp'+i]&&!read('hp',i)){
+             if(i<N)losses.push(i)
+             recordLoss(i,false)
+           }
+           if(read('foeDestroyed',i))recordLoss(i,true)
+         }
          render()
        }else{
          progress=Math.min(1,progress)
@@ -1986,6 +2001,60 @@ setupObservatory()
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()
    if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
  }
+ // Effects use the visible position at the volley. They can outlast
+ // the last simulation tick, even at 4× or on the final board.
+ function recordLoss(i,rival){
+   const tower=i<N
+   const pos=prior[(rival?'0foePos':'0pos')+i]
+   if(!tower&&!pos)return
+   const [x,y]=tower?points[i]:road(pos-1,rival?-10:10)
+   wrecks.push({x,y,tower,color:rival?red:aqua,age:0,duration:reducedMotion.matches?260:560})
+ }
+ function paintLosses(){
+   for(const {x,y,tower,color,age,duration} of wrecks){
+     const t=age/duration,spread=reducedMotion.matches?0:1-(1-t)**2
+     ctx.save()
+     ctx.translate(x,y)
+     ctx.globalAlpha=(1-t)**1.5
+     circle(0,0,16-8*spread,tower?ink:color,color,2)
+     if(tower)text(marks[0],0,0,color,19-9*spread)
+     if(spread){
+       ctx.globalAlpha=1-t
+       circle(0,0,16+24*spread,'transparent',color,3*(1-t)+1)
+       for(let j=0;j<8;j++){
+         ctx.rotate(Math.PI/4)
+         const r=13+spread*(j%2?26:39)
+         line(r,0,r+13*(1-t),0,j%2?color:'#fff3cb',4-2*t)
+       }
+     }
+     ctx.restore()
+   }
+ }
+ function beam([x,y],[u,v],color,t){
+   // Bend to the shooter's right. Reversing the shot reverses the
+   // normal, even when the two endpoints are on the same road tile.
+   const dx=u-x,dy=v-y,d=Math.hypot(dx,dy)||1
+   const bend=24+Math.max(0,56-d)*1.5
+   const a=(x+u)/2-dy*bend/d,b=(y+v)/2+dx*bend/d
+   ctx.save()
+   ctx.lineCap='round'
+   ctx.globalAlpha=Math.min(1,3*(1-t))
+   ctx.beginPath()
+   ctx.moveTo(x,y)
+   ctx.quadraticCurveTo(a,b,u,v)
+   ctx.strokeStyle='#06111dcc'
+   ctx.lineWidth=9
+   ctx.stroke()
+   ctx.strokeStyle=color
+   ctx.lineWidth=5
+   ctx.stroke()
+   if(!reducedMotion.matches){
+     const f=.12+.76*t,g=1-f
+     circle(g*g*x+2*f*g*a+f*f*u,g*g*y+2*f*g*b+f*f*v,5,'#fff',color,2)
+   }
+   circle(u,v,18+(reducedMotion.matches?0:6*t),'transparent',color,2)
+   ctx.restore()
+ }
  function paint(progress){
    const c=ctx
    drawBoard(c,route,false)
@@ -2149,18 +2218,18 @@ setupObservatory()
          circle(X(i),Y(i),20+12*progress,'#ff725d44',red,3)
          text('−'+damage,X(i),Y(i)-28-18*progress,'#ffb49c',21)
        }
-       for(const [key,rival,color] of [['shot',false,'#aaffef'],['incoming',true,red]]){
+       for(const [key,rival,color] of [['shot',false,'#52ffde'],['incoming',true,'#ff795e']]){
          const target=read(key,i)-1
          if(target<0)continue
          const from=location(i,rival)||location(i,rival,prior)
          const to=location(target,!rival)||location(target,!rival,prior)
          if(!from||!to)continue
-         line(...from,...to,color,3)
-         circle(...to,13+progress*15,'transparent',color,2)
+         beam(from,to,color,progress)
        }
      }
      c.restore()
    }
+   paintLosses()
    for(const rival of [false,true]){
      // Group only after the circles actually meet, not on arrival of
      // a discrete tick that happens to put two units in the same cell.
