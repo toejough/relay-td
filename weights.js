@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="d765459b46b3aeaaeaac9440523fe5822e3b2c1ac91374ca017a8a8899bc7ae1"
+   graph.hash="e8b688170424dc27f8ef7a7fc1dc9015990f74c600e0ee98f4427b258e38bd67"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1154,7 +1154,8 @@ return model
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
-   for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
+   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'viewLens'+i)
+   for(const i of mobile)keys.push(p+'sight'+i,p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
    for(const i of cells)keys.push(p+'canSellLens'+i,p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
@@ -1500,9 +1501,9 @@ return model
      }
      const priority=or(...candidates.map(a=>a.priority))
      for(const {j,target,masked,priority:urgent} of candidates){
-       const seen=(side,z)=>fixed(z)?old[side].visible[z]:ge(side+'foePos'+z)
+       const seen=(side,z)=>fixed(z)?side+'inView'+z:ge(side+'foePos'+z)
        const [skipped,damage,reservation,visible,inbound,remaining]=shared('volley',
-         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),s.linked[i],seen(q,i),enemy.linked[j]],
+         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),fixed(i)?s.linked[i]:s.live[i],seen(q,i),fixed(j)?enemy.linked[j]:enemy.live[j]],
          (ready,masked,target,priority,urgent,gun,planned,connected,local,linked,remote,other)=>{
            const fire=and(ready,target,or(not(priority),urgent))
            return [and(ready,masked),gate(gun,fire),r(0,planned,gate(gun,and(fire,connected))),
@@ -1644,9 +1645,13 @@ return model
    t.local=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>7?zero:
      and(t.live[i],within(separation(t,t,i,j),range.sight,t.range[i]))))
    t.visible=cells.map(j=>or(...all.map(i=>and(t.linked[i],t.local[i][j]))))
+   // Local observation is transient. Only network sight and delivered
+   // packets below can write to policy reports and their timestamps.
+   t.inView=cells.map(j=>or(t.visible[j],...mobile.map(i=>t.local[i][j])))
+   for(const i of mobile)out[p+'sight'+i]=gate(r(range.sight,t.range[i]),t.live[i])
    t.roadSight=lane.map(x=>or(...all.map(i=>{
      const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...lane.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
-     return and(t.linked[i],within(d,range.sight,t.range[i]))
+     return and(fixed(i)?t.linked[i]:t.live[i],within(d,range.sight,t.range[i]))
    })))
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
    out[p+'relayed']=r(0,...mobile.map((i,j)=>and(t.linked[i],not(direct[j]))))
@@ -1703,7 +1708,7 @@ return model
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
    for(const i of cells){
      out[p+'canfrom'+i]=and(prep,can.attack,ge(t.hp[i]))
-     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.visible[i])
+     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.inView[i])
    }
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    // Once elimination is settled, publish the actual final board. Do not
@@ -1769,6 +1774,9 @@ return model
      out[p+'stamp'+j]=pick(stamp,out.time,reveal)
      out[p+'known'+j]=or(s.known[j],reveal,received)
      out[p+'visible'+j]=reveal
+     const liveView=out[p+'inView'+j]=or(t.inView[j],out.ended)
+     out[p+'viewHP'+j]=pick(hp,rival.hp[j],liveView)
+     out[p+'viewLens'+j]=pick(lens,rival.lens[j],liveView)
    }
    out[p+'delivered']=r(0,...delivered)
    out[p+'inbox']=or(ge(out[p+'delivered']),and(p+'inbox',not(order)))
@@ -1786,6 +1794,6 @@ return model
    width,sites,mobile,tree,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="686624fbebc22c4c668bf20cf0da1cadd40f4e7d33cacab53d79989b05f66eda"
+ graph.hash="ef0ad6b02671e559f47bc3fccffc79f8778e95d7ad7569e7248686bde2d54641"
  return graph
 })();

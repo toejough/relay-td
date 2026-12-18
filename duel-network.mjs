@@ -88,7 +88,8 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
-   for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
+   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'viewLens'+i)
+   for(const i of mobile)keys.push(p+'sight'+i,p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
    for(const i of cells)keys.push(p+'canSellLens'+i,p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
@@ -434,9 +435,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
      }
      const priority=or(...candidates.map(a=>a.priority))
      for(const {j,target,masked,priority:urgent} of candidates){
-       const seen=(side,z)=>fixed(z)?old[side].visible[z]:ge(side+'foePos'+z)
+       const seen=(side,z)=>fixed(z)?side+'inView'+z:ge(side+'foePos'+z)
        const [skipped,damage,reservation,visible,inbound,remaining]=shared('volley',
-         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),s.linked[i],seen(q,i),enemy.linked[j]],
+         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),fixed(i)?s.linked[i]:s.live[i],seen(q,i),fixed(j)?enemy.linked[j]:enemy.live[j]],
          (ready,masked,target,priority,urgent,gun,planned,connected,local,linked,remote,other)=>{
            const fire=and(ready,target,or(not(priority),urgent))
            return [and(ready,masked),gate(gun,fire),r(0,planned,gate(gun,and(fire,connected))),
@@ -578,9 +579,13 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    t.local=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>7?zero:
      and(t.live[i],within(separation(t,t,i,j),range.sight,t.range[i]))))
    t.visible=cells.map(j=>or(...all.map(i=>and(t.linked[i],t.local[i][j]))))
+   // Local observation is transient. Only network sight and delivered
+   // packets below can write to policy reports and their timestamps.
+   t.inView=cells.map(j=>or(t.visible[j],...mobile.map(i=>t.local[i][j])))
+   for(const i of mobile)out[p+'sight'+i]=gate(r(range.sight,t.range[i]),t.live[i])
    t.roadSight=lane.map(x=>or(...all.map(i=>{
      const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...lane.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
-     return and(t.linked[i],within(d,range.sight,t.range[i]))
+     return and(fixed(i)?t.linked[i]:t.live[i],within(d,range.sight,t.range[i]))
    })))
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
    out[p+'relayed']=r(0,...mobile.map((i,j)=>and(t.linked[i],not(direct[j]))))
@@ -637,7 +642,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
    for(const i of cells){
      out[p+'canfrom'+i]=and(prep,can.attack,ge(t.hp[i]))
-     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.visible[i])
+     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.inView[i])
    }
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    // Once elimination is settled, publish the actual final board. Do not
@@ -703,6 +708,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
      out[p+'stamp'+j]=pick(stamp,out.time,reveal)
      out[p+'known'+j]=or(s.known[j],reveal,received)
      out[p+'visible'+j]=reveal
+     const liveView=out[p+'inView'+j]=or(t.inView[j],out.ended)
+     out[p+'viewHP'+j]=pick(hp,rival.hp[j],liveView)
+     out[p+'viewLens'+j]=pick(lens,rival.lens[j],liveView)
    }
    out[p+'delivered']=r(0,...delivered)
    out[p+'inbox']=or(ge(out[p+'delivered']),and(p+'inbox',not(order)))

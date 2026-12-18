@@ -8,6 +8,8 @@
 
 ## Duel research
 
+**Playtest · live mobile sight.** A player should be able to watch a mobile unit fight beyond its radio network. Every living, deployed unit reveals its Euclidean sight radius (three plus Vision) on the road and at sites, including targets on other stretches. Overlapping observers share a single glow. Loss of the last observer closes that view immediately. The model projects local tower health, lenses, queues, enemies and beam endpoints for display separately from policy inputs. Local sight alone never updates the archive, grants a reserve readout or delivers a packet. Only links and successfully delivered memories can leave dated reports. Queued units have no footprint. The final board reveal remains separate.
+
 ### Shared computation and mobile upkeep
 
 **Decision.** A returned unit keeps its identity, wounds, parts and behavior. The size of a preallocated array must never veto an affordable purchase. An empty army may spend a 200-energy reserve on twelve 16-energy units, and an army with survivors can buy just as many. Both seats use the same rules. Shared computation here means weight reuse. Units still need radio links to share information.

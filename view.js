@@ -1762,7 +1762,7 @@ setupObservatory()
    settings()
    const i=selectedSite,end=world.ended,battle=world.clock&&!end
    $('duelInspector').hidden=!inspecting||!!end
-   const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
+   const visible=read('inView',i),ours=read('hp',i),enemy=read('viewHP',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    const towers=graph.sites.flatMap((_,j)=>read('hp',j)?[j]:[])
    if(!towers.includes(producer))producer=towers[0]??-1
@@ -1779,7 +1779,7 @@ setupObservatory()
    show('duelPhase',end?'Final board · Round '+world.round:'Round '+world.round+(battle?' · Combat':' · Prepare'))
    show('duelHealth',read('entities')+(read('entities')===1?' unit':' units'))
    show('duelPower',end?'Survivors':read('energy')+' ⚡')
-   const spotted=graph.sites.filter((_,j)=>read('visible',j)&&read('report',j)).length+graph.mobile.filter(j=>read('foeHP',j)).length
+   const spotted=graph.sites.filter((_,j)=>read('inView',j)&&read('viewHP',j)).length+graph.mobile.filter(j=>read('foeHP',j)).length
    show('rivalHealth',end?spotted+(spotted===1?' unit':' units'):spotted+' seen')
    const intel=watch&&read('report',core)?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' at home':
      known&&read('report',core)?'Last report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' at home':'Destroy every rival unit'
@@ -1802,7 +1802,7 @@ setupObservatory()
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
    show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+(read('logic',i)===1?' neuron':' neurons'):'Isolated'):
-     visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
+     visible?(enemy?enemy+' HP'+(read('viewLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
    if(inspecting&&roadFocus>=0){
      show('siteName','Road · '+(roadFocus+1))
@@ -1930,6 +1930,19 @@ setupObservatory()
      }else if(focus>=0&&(read('hp',focus)||can('build'+focus)))highlight(focus)
    }
    if(!world.ended){
+     // A single fill keeps overlapping sight circles equally translucent.
+     c.save()
+     c.beginPath()
+     for(const i of graph.mobile){
+       const radius=read('sight',i)*50
+       if(!radius)continue
+       const [x,y]=road(pathPosition(i,false)-1)
+       c.moveTo(x+radius,y)
+       c.arc(x,y,radius,0,2*Math.PI)
+     }
+     c.fillStyle='#63e8d317'
+     c.fill()
+     c.restore()
      // Indicate live sight along the route without identifying unseen units.
      for(let j=0;j<W;j++){
        const [x,y]=road(j)
@@ -1945,9 +1958,9 @@ setupObservatory()
      if(read('linked',j))line(X(focus),Y(focus),X(j),Y(j),aqua,2,true)
    }
    for(let i=0;i<N;i++){
-     const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('report',i)
+     const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('viewHP',i)
      if(world.ended&&!hp)continue
-     const old=!own&&!read('visible',i),core=graph.core.includes(i)
+     const old=!own&&!read('inView',i),core=graph.core.includes(i)
      const mine=!world.ended&&world.mining&&graph.mines.includes(i)
      if(!old)circle(x,y,22,'#64f4d010')
      if(i===focus)circle(x,y,24,'#62f4cd88')
@@ -1956,12 +1969,12 @@ setupObservatory()
        if(old)c.setLineDash([5,5])
        circle(x,y,core?23:18,core?(own?'#1f726d':'#783c41'):'#152739',hue,2)
        c.setLineDash([])
-       if(read(own?'lens':'seenLens',i))circle(x,y,22,'transparent',hue,1.5)
+       if(read(own?'lens':'viewLens',i))circle(x,y,22,'transparent',hue,1.5)
        c.save()
        c.shadowColor=hue;c.shadowBlur=12
        text(core?'◈':marks[0],x,y,hue,core?32:20)
        c.restore()
-       const last=prior?.['0'+(own?'hp':'report')+i]||hp
+       const last=prior?.['0'+(own?'hp':'viewHP')+i]||hp
        line(x-18,y-25,x+18,y-25,'#081422',5)
        line(x-18,y-25,x-18+36*Math.min(1,(last+(hp-last)*progress)/(own?read('maxHP',i):26)),y-25,hue,4)
        if(own&&prior&&!prior['0hp'+i]&&progress<1){

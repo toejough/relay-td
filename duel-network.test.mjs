@@ -146,7 +146,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const s=f('tick')
  assert.equal(s['0hp2'],0)
  assert.equal(s['0incoming32'],3)
- assert.equal(s['1shot32'],0)
+ assert.equal(s['1shot32'],3) // Local combat stays visible without radio.
  assert.equal(s['0linked16'],0)
  assert.equal(s['0canbuild17'],0)
  assert.equal(s['0canrepair16'],0)
@@ -155,12 +155,43 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(v['0canbuild17'],1)
 }
 {
+ // Walk across a bend without radio or memory. Live view supersedes,
+ // but does not overwrite, even an older report of an occupied site.
+ for(const p of [0,1]){
+   const f=start(),q=1-p
+   const path=model.routes[0],at=(a,b)=>path.findIndex(([x,y])=>x===a&&y===b)+1
+   const j=g.sites.findIndex(([x,y])=>x===8&&y===4)
+   const fields={clock:1,[p+'hp32']:14,[p+'pos32']:at(8,2),[q+'hp32']:9,[q+'pos32']:at(8,5),
+     [q+'hp'+j]:11,[q+'lens'+j]:1,[p+'report'+j]:7,[p+'known'+j]:1}
+   const s=patch(f,fields)
+   assert.equal(s[p+'linked32'],0)
+   assert.equal(s[p+'sight32'],3)
+   assert.equal(s[p+'foeHP32'],9)
+   assert.equal(s[p+'viewHP'+j],11)
+   assert.equal(s[p+'viewLens'+j],1)
+   assert.equal(s[p+'report'+j],7)
+   assert.equal(s[p+'stamp'+j],0)
+   const outside=patch(f,{[p+'pos32']:at(5,2)})
+   assert.equal(outside[p+'foeHP32'],0)
+   assert.equal(outside[p+'inView'+j],0)
+   assert.equal(outside[p+'viewHP'+j],7)
+   assert.equal(outside[p+'viewLens'+j],0)
+   const improved=patch(f,{[p+'vision32']:2})
+   assert.equal(improved[p+'foeHP32'],9)
+   assert.equal(improved[p+'viewHP'+j],11)
+   assert.equal(improved[p+'report'+j],7)
+   assert.equal(patch(f,{[p+'pos32']:0})[p+'sight32'],0)
+ }
+}
+{
  // A disconnected unit sees the rival core, remembers it and returns.
  const f=start()
  const unit={'0hp32':14,'0pos32':45,'0memory32':1,'0logic32':2,'0vision32':2,'0drive32':2,clock:1}
  patch(f,unit)
  const capture=f('tick')
  assert.equal(capture['0cargo32'],32)
+ assert.equal(capture['0viewHP31'],18)
+ assert.equal(capture['0visible31'],0)
  assert.equal(capture['0report31'],0)
  assert.equal(capture['0enemyEnergy'],0)
  const snap=f.snapshot()
@@ -183,6 +214,9 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const dead=f('tick')
  assert.equal(dead['0hp32'],0)
  assert.equal(dead['0lostIntel'],1)
+ assert.equal(dead['0sight32'],0)
+ assert.equal(dead['0inView31'],0)
+ assert.equal(dead['0viewHP31'],0)
  assert.equal(dead['0cargo32'],0)
  assert.equal(dead['0report31'],0)
  f.restore(snap)
