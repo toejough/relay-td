@@ -8,6 +8,35 @@
 
 ## Duel research
 
+### Shared computation and mobile upkeep
+
+**Decision.** A returned unit keeps its identity, wounds, parts and behavior. The size of a preallocated array must never veto an affordable purchase. An empty army may spend a 200-energy reserve on twelve 16-energy units, and an army with survivors can buy just as many. Both seats use the same rules. Shared computation here means weight reuse. Units still need radio links to share information.
+
+**Implementation.** The Duel graph contains shared sparse ReLU kernels for targeting, volley decisions, withdrawal, movement, damage, distance and radio propagation. Each call gathers local inputs and writes to its own activations. Radio repeats a shared layer to a fixed point or its compiled iteration bound. State remains private to the appropriate entity and seat. The simulator stores no entity-specific policy in the view. The initial five mobile lanes per seat are scratch capacity only. A recurrent output requests more space when the planning queue fills. The generic runner grows both banks together, transfers named state without spending a turn, and resumes with the same seeds. Snapshots retain the active dimensions.
+
+The static bundle includes a shape compiler. It takes dimensions and fixed configuration and writes sparse weights, without reading play state. The original compiler supplies the same definitions offline. All legality, unit decisions, communication, allocation requests, fees and outcome checks execute in the weights. A larger army still takes more computation. Candidate comparisons and contact edges grow roughly quadratically. Profile recompilation and frame time on phones before making any claim about very large armies.
+
+**Accounting.** A mobile purchase costs 16. Charge two per surviving mobile on each cleared road after resolving the last simultaneous volley. Deduct from this round's generation including surviving mines before adding net income to storage. Neither towers nor casualties incur a bill. No debit to reserves, negative energy, forced removal or final payout. Display the all-return estimate during preparation and the actual fee after settlement. A change in generation, mine ownership or survival may move the actual payout. At 40 gross with thirteen returning units the next deposit is 14 before storage limits. At 20 returns the entire 40 is used. Unspent reserves can fund a temporary overshoot.
+
+#### Maintenance evidence
+
+Run `node duel-maintenance.mjs search current` and `node duel-maintenance.mjs check current`, then repeat for `mixed`, `scout` and `patrol`. Run `node duel-maintenance.mjs long patrol` for the finalist comparison. Use the emitted JSON lines to compare identical starting pairs across prices. The first two batches per price use 32 starts each for the existing policy and eight each for the other pairs. Current games run up to 30 rounds, mixed and scout to 12, patrol to six. The long run uses eight further paired starts up to 15 rounds. This gives 912 games including controls. A cutoff is never an in-game loss.
+
+The current policies returned zero units on all sampled starts, so their results cannot select a price. The lab varies component preferences and retreat weights without scripting moves or changing the live champion. Mixed and scout pair a variant with the champion. Patrol pits two return-oriented variants against one another. Compare reinforcement pressure against the number of side-rounds where the energy balance after payout falls below 16. Keep room for a reinforcement and avoid making scouting prohibitively expensive. Do not optimize for a particular army size.
+
+| Fee | Patrol peak across both six-round sets | Purchases across those sets | Side-rounds below 16 |
+| --- | --- | --- | --- |
+| 0 | 13 | 332 | 0 |
+| 1 | 12 | 323 | 0 |
+| 2 | 11 | 312 | 0 |
+| 3 | 10 | 285 | 0 |
+| 4 | 9 | 267 | 2 |
+| 6 | 8 | 229 | 7 |
+| 8 | 7 | 194 | 26 |
+| 12 | 6 | 152 | 57 |
+
+In the longer games, three cost 12 side-rounds below 16 while two produced none. Two allowed a peak of 16 units versus 14 at three. Use **two provisionally**. All eight two-energy patrol games were still running at 15 rounds, as were seven at three. This is an economic stress test, not evidence of improved match resolution or human balance. Next test learned spending under upkeep, economic recovery after losing production, voluntary retirement if stalled, longer matches and difficulty calibration.
+
 ### Atoms, neurons and the director
 
 **Decision.** Design the physical possibilities and the qualities of good play. Let the players learn how to win. Let a separate designer search for worlds with several ways to win. Preserve one board, the existing order tokens, the shared simulation and fast placement. New experiments should be reversible, one capability at a time. Begin with play against a human after each step.
@@ -106,7 +135,7 @@ The 49 positions are the actual points of the original switchback. The number of
 
 ### Economic calibration evidence
 
-**Current rules · elimination.** Once both sides finish spending, the model resolves simultaneous volleys until a side has no surviving entities or the road clears. Both empty means draw. A returning survivor docks at its own endpoint and launches again at remaining HP next round. It occupies a mobile slot. Docked survivors remain vulnerable until combat ends. A cleared road pays both surviving sides once. No terminal payout.
+**Current rules · elimination.** Once both sides finish spending, the model resolves simultaneous volleys until a side has no surviving entities or the road clears. Both empty means draw. A returning survivor docks at its own endpoint and launches again at remaining HP next round. It incurs upkeep on return. Docked survivors remain vulnerable until combat ends. A cleared road pays both surviving sides once. No terminal payout.
 
 The opening tower has the Quick Build allocation and can be replaced. The first surviving tower in home-relative site order anchors radio links. If none remain, a surviving mobile at home can anchor construction within two spaces of the endpoint. The endpoint remains a launch and logistics location. Sight of an occupied enemy home tower reveals reserve and its local queue. Hidden entities count for victory without disclosing their number.
 
@@ -503,6 +532,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
+| Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
 | Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare director-generated branches, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
 | Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
@@ -601,7 +631,7 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ### Duel prototype evidence
 
-**Human playtest · energy and production.** The five orders confused a player who understood their energy budget. Remove the countdown and the single investment limit. Each purchase still resolves simultaneously with one rival choice. Fight now submits passes until both sides pass together. Positive prices bound purchases. If both bots claim a site together, inhibit another immediate build to prevent a loop of refunds. Keep income, storage and the elimination rule. The 12 mobile slots per side fit a full 200 energy spent at 16 each with no survivors. Returning units still occupy slots. This is a capacity constraint, independent of the number of purchases.
+**Human playtest · energy and production.** The five orders confused a player who understood their energy budget. Remove the countdown and the single investment limit. Each purchase still resolves simultaneously with one rival choice. Fight now submits passes until both sides pass together. Positive prices bound purchases. If both bots claim a site together, inhibit another immediate build to prevent a loop of refunds. Keep income, storage and the elimination rule. The initial 12-slot implementation has been replaced by [shared computation and upkeep](#shared-computation-and-mobile-upkeep).
 
 Every owned tower can produce units, including an isolated one. The network binds each purchase to a site, uses the nearest road point with home-relative tie breaking and reserves one forward step at the far end. Stagger units locally so different towers launch in parallel. Survivors return to the original dock. Do not relocate them when the player changes producers. Show a queue badge only where observable, a launch preview and an individual card for each friendly purchase. Both seats have the same choices. The current automated origin score weighs forward progress, link status, health and congestion. It has not been retrained. In 64 Normal starts the seats each won 27, four drew and six were unresolved at round 30. Revisit pricing and handicaps after observing forward deployments.
 
@@ -613,7 +643,7 @@ Every owned tower can produce units, including an isolated one. The network bind
 
 **Human playtest · combat readability.** A player saw C2 disappear and a red 12 sitting still in planning. The old renderer showed tower fire alone and compressed movement into part of each tick. Under the previous rules seed 24 reproduced the visible outcome with towers at B1, C2 and E2, then Scout and Hold. The player’s precise order history is unknown. Show squad volleys from sensor-limited model traces, interpolate throughout each tick and retain losses through planning. The player prefers each level to resolve completely. Before Euclidean geometry, seed 24 continued two more volleys, leaving B1 at 8 HP and the road clear. Check whether players can explain a loss without opening help.
 
-The [current rules](DISCOVERY.md#duel) use 32 sites including two opening towers, 49 road positions, energy-limited purchases, simultaneous combat to completion and up to twelve mobile units per side. Connected survivors share live sight. A disconnected carrier can buffer one dated structure report. The player sees friendly movements and link status. Private observations stay off the shared map until delivered. This is an information rule inside the local model, with no browser tamper protection.
+The [current rules](DISCOVERY.md#duel) use 32 sites including two opening towers, 49 road positions, energy-limited purchases, simultaneous combat to completion and mobile armies supported by income and reserves. Connected survivors share live sight. A disconnected carrier can buffer one dated structure report. The player sees friendly movements and link status. Private observations stay off the shared map until delivered. This is an information rule inside the local model, with no browser tamper protection.
 
 The sparse compiled Duel cell handles action legality, shared budgets, simultaneous construction and refunds, reachability, sight, delayed packet delivery, movement, combat, repairs, victory and both decision policies. The runtime presents one token per seat together. The browser provides a starting seed, order inputs, animation timing and a view of the observer's outputs. The current opponent uses a policy evolved offline with seeded score variation. Learned message contents, independently trained micro-networks and evolving technologies remain future experiments.
 
@@ -632,6 +662,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3 · Playable | Shared units, budgets, private memory, local decisions and relay paths | Kill a carrier, sever a chain, inspect allocations and follow a return |
 | D3a · Self-play shipped | Evolve unit allocation and controller weights across opponents | [Policy training](#learning-by-self-play), seat swaps and fresh economy grid. Next test against archived opponents and ablate intelligence |
 | D3b · Playable | [Priced neurons, shared shot information and seeded branches](#atoms-neurons-and-the-director) | Test unarmed support, link loss, saving and activation costs. Collect playtest feedback |
+| D3b · Economy shipped | [Shared computation and mobile upkeep](#shared-computation-and-mobile-upkeep) | Verify growth past 12, snapshot identity, live link parity and matched maintenance experiments |
 | D3c · Next | Show why a shot changed and add parent history to the two branches | Replay the same volley with the signal muted. Undo a branch without rerolling it |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |

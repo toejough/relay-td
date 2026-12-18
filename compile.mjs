@@ -1,4 +1,4 @@
-import {compileDuel} from './duel-network.mjs'
+import {compileDuel,shapeSource} from './duel-network.mjs'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
@@ -1089,6 +1089,6 @@ return model
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const model=compile()
- writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n')
+ writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n'+shapeSource()+'\n')
  console.log(model.rows.length,'units',model.rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')
 }

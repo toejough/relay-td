@@ -49,9 +49,77 @@ globalThis.createDefender=(model,policy='responsive',values=blankProfile(model))
   return decide
 }
 
+// Sparse calls reuse a single private scratch vector per kernel. Recurrent
+// outputs remain in the calling lane, never in the shared scratch space.
+function kernelRunner(model){
+  const work=model.kernels.map(k=>new Float32Array(k.arity+k.bank.length))
+  return (rows,x,base)=>{
+    for(let i=0;i<rows.length;){
+      const row=rows[i]
+      if(row[0]!==null){
+        let z=row[0]
+        for(let j=1;j<row.length;j+=2)z+=x[row[j]]*row[j+1]
+        x[base+i++]=Math.max(0,z)
+        continue
+      }
+      const k=model.kernels[row[1]],v=work[row[1]]
+      for(let j=0;j<k.arity;j++)v[j]=x[row[2+j]]
+      for(let n=0;n<k.repeat;n++){
+        evaluateRows(k.bank,v,k.arity)
+        if(n+1===k.repeat)break
+        // Recurrent kernels feed their output prefix back into their inputs.
+        // The remaining inputs stay fixed throughout the iteration.
+        let stable=true
+        for(let j=0;j<k.outputs.length;j++){
+          const value=v[k.outputs[j]]
+          if(v[j]!==value)stable=false
+          v[j]=value
+        }
+        if(stable)break
+      }
+      for(const index of k.outputs)x[base+i++]=v[index]
+    }
+  }
+}
+
+// The graph requests more lanes. Move named registers without taking an
+// extra simulation step. A larger snapshot can resume in a fresh instance.
+function elasticCell(root,observe){
+  let graph=root,cell=createCell(root,observe,true)
+  function change(next){
+    graph=next
+    cell=createCell(next,observe,true)
+  }
+  function expand(state){
+    if(!state[graph.elastic.when])return state
+    const next=root.reshape(Math.ceil(graph.elastic.size*1.5))
+    const snapshot=cell.snapshot()
+    snapshot.state=next.keys.map(k=>k===graph.elastic.when?0:state[k]??0)
+    change(next)
+    return cell.restore(snapshot)
+  }
+  function infer(token){
+    const state=expand(cell(token))
+    return state
+  }
+  infer.stages=function*(token){return infer(token)}
+  infer.state=()=>cell.state()
+  infer.snapshot=()=>({...cell.snapshot(),size:graph.elastic.size})
+  infer.restore=s=>{
+    if(s.hash!==root.hash||!Number.isSafeInteger(s.size)||s.size<root.elastic.size||s.size>s.state.length)
+      throw Error('Incompatible replay dimensions')
+    if(graph.elastic.size!==s.size)change(s.size===root.elastic.size?root:root.reshape(s.size))
+    return expand(cell.restore(s))
+  }
+  Object.defineProperty(infer,'graph',{get:()=>graph})
+  return infer
+}
+
 // Sparse recurrent inference. Each instance owns its writable rows.
 // A rollout runs the same graph on a private copy and returns one scalar.
-globalThis.createCell = (model,observe=()=>{})=>{
+globalThis.createCell = (model,observe=()=>{},fixed=false)=>{
+  if(model.elastic&&!fixed)return elasticCell(model,observe)
+  const run=model.kernels?kernelRunner(model):evaluateRows
   const {tokens,keys,rows,outputs,writes=[],searches=[]}=model
   const bank=rows.slice(), base=tokens.length+keys.length
   const v=new Float32Array(base+rows.length)
@@ -63,7 +131,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
     x.fill(0,0,tokens.length)
     if(Array.isArray(t)){for(const i of t)x[i]=1}
     else x[t]=1
-    evaluateRows(bank,x,base)
+    run(bank,x,base)
     for(let j=0;j<outputs.length;j++)x[tokens.length+j]=x[outputs[j]]
     sync(x)
   }

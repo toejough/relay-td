@@ -1367,7 +1367,8 @@ setupObservatory()
 // Duel presents one observer's model outputs. Only the public base split
 // crosses the rival boundary. Intelligence comes from our own reports.
 ;(()=>{
- const graph=model.duel, field=$('arena'), ctx=field.getContext('2d')
+ let graph=model.duel
+ const field=$('arena'), ctx=field.getContext('2d')
  const infer=createCell(graph),W=graph.width,N=graph.sites.length
  const aqua='#74fadd',red='#ff907b',amber='#efba70',ink='#071823'
  // The compiler exports exactly the coordinates and reach masks it wired.
@@ -1379,7 +1380,10 @@ setupObservatory()
    return [x+(u-x)*(t-j),y+(v-y)*(t-j)+offset]
  }
  const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
- const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
+ const state=v=>{
+   graph=infer.graph
+   return Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
+ }
  let producer=graph.core[0]
  let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
@@ -1761,7 +1765,7 @@ setupObservatory()
      row.textContent=message
      lines.push(row)
    }
-   const messages=[avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
+   const messages=[!battle&&read('lastUpkeep')?'Paid '+read('lastUpkeep')+' ⚡ upkeep':'',avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
    if(messages.length)add(messages.join(' · '),'ours')
    if(losses.length)add('Rival units destroyed '+losses.map(j=>'tower '+site(j)).join(', '),'loss')
    report.replaceChildren(...lines)
@@ -1796,7 +1800,9 @@ setupObservatory()
        button('siteOrders','repair','Repair','+12 HP',i)
      }
    }
-   show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('income')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
+   show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('gross')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
+   $('duelUpkeep').hidden=!read('queue')
+   show('duelUpkeep','If all return: −'+read('upkeep')+' upkeep · +'+read('income')+' net income')
    show('duelForces',read('queue')+' queued')
    const list=$('unitQueue'),sites=$('launchSites')
    list.hidden=!read('queue')
@@ -1835,7 +1841,7 @@ setupObservatory()
    $('passOrder').hidden=!end
    $('armyOrders').hidden=forced
    const hint=forced?'Saving '+read('energy')+' ⚡ for next round':
-     !towers.length?'Build a tower to queue new units':read('queue')===graph.mobile.length?'Mobile force full':
+     !towers.length?'Build a tower to queue new units':
      armed?'Tap a glowing + to build':world.custom?(world.padDesign?'Place your tower on a +':'Queue your design for combat'):
      world.round===1?'Choose one · defend or attack':''
    show('orderHelp',hint)

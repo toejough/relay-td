@@ -27,7 +27,7 @@ if(menu){
        result.shared+=s['0sharing']
        result.skipped+=s['0coordinated']
      }else{
-       for(let i=0;i<g.sites.length+g.mobile.length;i++)if(!old['0hp'+i]&&s['0hp'+i]){
+       for(let i=0;i<g.sites.length+f.graph.mobile.length;i++)if(!old['0hp'+i]&&s['0hp'+i]){
          result.units++
          result.processors+=Number(s['0logic'+i]===2)
          const cost=g.traits.reduce((v,t,j)=>v+s['0'+t+i]*g.prices[j],0)

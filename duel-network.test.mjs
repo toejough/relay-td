@@ -21,7 +21,7 @@ function patch(f,changes){
    if(m&&n&&+m[2]<g.sites.length&&!g.core.includes(+m[2]))changes[m[1]+'maxHP'+m[2]]??=18
  }
  for(const [key,n] of Object.entries(changes)){
-   const i=g.keys.indexOf(key)
+   const i=f.graph.keys.indexOf(key)
    assert(i>=0,key)
    snap.state[i]=n
  }
@@ -60,7 +60,7 @@ function patch(f,changes){
    const pad=i%2?9:0,s=pair(f,'from'+pad)
    assert.equal(s.clock,0)
    assert.equal(s.round,1)
-   assert.equal(s['0source'+g.mobile[i]],pad+1)
+   assert.equal(s['0source'+f.graph.mobile[i]],pad+1)
    assert.equal(s['0energy'],200-(i+1)*16)
  }
  assert.equal(f.state()['0waiting9'],6)
@@ -68,7 +68,7 @@ function patch(f,changes){
  assert.equal(f.state()['0canattack'],0)
  const s=pair(f)
  assert.equal(s.clock,1)
- for(const [i,j] of g.mobile.entries()){
+ for(const [i,j] of f.graph.mobile.slice(0,12).entries()){
    assert.equal(s['0pos'+j],g.entries[0][i%2?9:0]+1)
    assert.equal(s['0delay'+j],Math.floor(i/2))
    assert.equal(s['0source'+j],0)
@@ -400,4 +400,58 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  }
  assert(variants.size>4)
 }
-console.log('Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')
+{
+ // No funding changes after this fixture. The first twelve scouts really
+ // travel the whole road and return. Their payout funds number thirteen.
+ const f=start()
+ patch(f,{'0cap':200,'0energy':200,'1gun31':0})
+ for(const token of ['lessgun','lessgun','lessgun','moredrive'])f(token)
+ const initial=f.snapshot()
+ for(let i=0;i<12;i++)pair(f,'from0')
+ const expanded=f.snapshot()
+ assert(expanded.size>12)
+ assert.equal(f.state()['0queue'],12)
+ assert.equal(f.state()['0upkeep'],24)
+ assert.deepEqual(f.graph.kernels.filter(k=>k.name!=='relay'),g.kernels.filter(k=>k.name!=='relay'))
+ const copy=createCell(g)
+ assert.deepEqual(copy.restore(expanded),f.state())
+ assert.deepEqual(pair(f),pair(copy))
+ finish(f)
+ let s=f.state()
+ assert.deepEqual([s['0lastUpkeep'],s['0queue'],s['0energy'],s.round],[24,12,24,2])
+ assert.equal(f('lessarmor')['0energy'],24)
+ s=pair(f,'from0')
+ assert.deepEqual([s['0queue'],s['0energy'],s['0upkeep'],s['0income']],[13,8,26,14])
+ assert.equal(s['0hp44'],14)
+ for(let i=32;i<44;i++)assert.equal(s['0hp'+i],18)
+ const saved=f.snapshot()
+ assert.deepEqual(copy.restore(saved),s)
+ assert.deepEqual(pair(f),pair(copy))
+ finish(f)
+ assert.deepEqual([f.state()['0lastUpkeep'],f.state()['0energy'],f.state()['0queue']],[26,22,13])
+ // Changed output size and scratch reuse cannot contaminate a snapshot.
+ f.restore(initial)
+ assert.deepEqual(f.snapshot(),initial)
+ assert.equal(copy.state()['0queue'],0)
+}
+{
+ // Partial defeat reduces the charge. A terminal volley never pays out.
+ const f=start()
+ patch(f,{clock:1,'0energy':15,'0hp32':3,'0pos32':48,'0hp33':8,'0pos33':2,'0back33':1})
+ const s=f('tick')
+ assert.deepEqual([s['0hp32'],s['0hp33'],s['0energy'],s['0lastUpkeep']],[0,8,53,2])
+ const lost=patch(f,{clock:1,'0hp0':0,'0hp33':3,'0pos33':48,'0back33':0})
+ const end=f('tick')
+ assert.equal(end.ended,1)
+ assert.equal(end['0energy'],lost['0energy'])
+}
+{
+ // A cut to generation cannot spend reserves, generate debt or kill a unit.
+ const f=createCell(compileDuel({maintenance:12}))
+ f('reset')
+ f('difficulty30')
+ patch(f,{clock:1,'0energy':17,'0hp32':8,'0pos32':2,'0back32':1})
+ const s=f('tick')
+ assert.deepEqual([s['0queue'],s['0income'],s['0energy'],s['0lastUpkeep']],[1,0,17,10])
+}
+console.log('Shared kernels, expansion, upkeep, Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

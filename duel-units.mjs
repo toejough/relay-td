@@ -22,7 +22,7 @@ const measure=seed=>{
      for(const k of names)t.counts[k]+=s[p+k]
      if(s[p+'delivered']&&!t.firstReport)t.firstReport=[s.round,s.time]
      if(before.clock){
-       for(const i of g.mobile){
+       for(const i of f.graph.mobile){
          if(!before[p+'hp'+i]||before[p+'gun'+i])continue
          const event=t.unarmed.findLast(e=>e.slot===i)
          if(!event)continue
@@ -36,7 +36,7 @@ const measure=seed=>{
      }
      const a=g.actions[s[p+'chosen']-1]
      if(a!=='attack'&&!a.startsWith('build')||s.clash)continue
-     const i=a==='attack'?g.mobile.find(j=>!before[p+'hp'+j]):Number(a.slice(5))
+     const i=a==='attack'?f.graph.mobile.find(j=>!before[p+'hp'+j]):Number(a.slice(5))
      const v=g.traits.map(k=>s[p+k+i])
      assert(v.reduce((a,b,j)=>a+b*g.prices[j],0)<=g.budget)
      assert.equal(v[1]>0,a==='attack')

@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore two generated branches, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Tap a tower to queue units there. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore two generated branches, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Tap a tower to queue units there. Mobile armies have no fixed headcount cap. Each returning unit costs 2 energy from the round’s income. Spend your energy or save it and tap **Fight now**. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first purchase of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -70,6 +70,16 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
 
 ### Duel self-play
+
+[Shared computation and mobile upkeep](DESIGN.md#shared-computation-and-mobile-upkeep) explains the reusable neural kernels, growth of per-unit state and price trials. The bundled shape compiler generates larger weight graphs locally when requested by the model. Use `cell.graph.mobile` for the active dimensions after inference.
+
+```sh
+for pair in current mixed scout patrol; do
+  node duel-maintenance.mjs search "$pair"
+  node duel-maintenance.mjs check "$pair"
+done
+node duel-maintenance.mjs long patrol
+```
 
 [duel-network.mjs](duel-network.mjs) compiles both seats into a second recurrent graph inside `weights.js`. Both sides share [18 coefficients](duel-policy.mjs) evolved through [self-play](DESIGN.md#learning-by-self-play). The existing [duel.mjs](duel.mjs) command benchmarks the older Iris and Echo modes. For the shared battlefield use the following commands.
 
