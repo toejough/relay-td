@@ -4,7 +4,16 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {routes,pads,slots,towers,maps} from './board.mjs'
 import {pathToFileURL} from 'node:url'
 import {schedule,liveGrowth,playerTargets} from './economy.mjs'
-export function compile(growth=liveGrowth,smooth=true,{irisReply=false,custom=false,generator=50,conversion=40,investA=true,investD=true}={}){
+function parameters(growth,smooth){
+ const director=JSON.parse(readFileSync(new URL('director.json',import.meta.url),'utf8'))
+ return {director,curve:schedule(growth,smooth),routes,pads,slots,towers,maps,playerTargets}
+}
+export function compile(growth=liveGrowth,smooth=true,options={}){
+ const model=build(parameters(growth,smooth),compileDuel(),options)
+ model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
+ return model
+}
+function build({director:directorWeights,curve,routes,pads,slots,towers,maps,playerTargets},duel,{irisReply=false,custom=false,generator=50,conversion=40,investA=true,investD=true}={}){
 if(!Number.isInteger(generator)||generator<30||generator>100||generator%10||
    !Number.isInteger(conversion)||conversion<10||conversion>140)throw Error('Invalid core pricing')
 const core={generator,battery:30,gain:10,capacity:80,maxRate:80,maxCap:200,minimum:20,step:10,conversion}
@@ -535,7 +544,7 @@ out.pressure=pick('pressure',pressure,clear)
 // One allowance for both roles. The last marginal rate continues
 // beyond the calibration horizon until the HP cap is reached.
 function sharedBudget(){
- const curve=schedule(growth,smooth)
+
  const slopes=curve.slice(1).map((x,i)=>x-curve[i])
  const terms=slopes.flatMap((rate,i)=>{
    const change=rate-(slopes[i-1]??0)
@@ -867,7 +876,7 @@ defenseSignals()
 // Read-only director. Train on completed waves, then hold the estimate
 // through shopping and combat. Only private probes feed the selector.
 function director(){
- const {width,w}=JSON.parse(readFileSync(new URL('director.json',import.meta.url),'utf8'))
+ const {width,w}=directorWeights
  const spent=pick(r(0,...positions.map(j=>gate('budgetHP',ge('budgetCount',j+1)))),'aPoints','coresOn')
  // Reciprocal of the wave scale, held constant beyond training support.
  const relative=r(0,[spent,1/5],...Array.from({length:34},(_,j)=>
@@ -1082,13 +1091,20 @@ const display={
   holds:formations.map((_,k)=>ids[experiments[5*k]]),
   launch:spawn,runner:swift
 }
-const model={schema:1,duel:compileDuel(),core,alternatives,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
-model.hash=createHash('sha256').update(JSON.stringify(model)).digest('hex')
+const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,action:ids.deal}],display,formations,attacks,editor,spacing,intervals,intervalPrices,controls,learning,defender,coverage,tokens,keys,rows,outputs,writes,searches,slots,shots,pads,towers,routes,maps,modes,seeds,discoveries,branches}
 return model
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const model=compile()
- writeFileSync(new URL('weights.js',import.meta.url),'globalThis.model='+JSON.stringify(model)+';\n'+shapeSource()+'\n')
+ // Ship the graph constructors once instead of millions of repeated literals.
+ // Only build-time constants enter them. No match state or dynamic eval.
+ const source=`globalThis.model=(()=>{
+ const inputs=${JSON.stringify(parameters(liveGrowth,true))}
+ const graph=(${build})(inputs,${shapeSource(model.duel.hash)})
+ graph.hash=${JSON.stringify(model.hash)}
+ return graph
+})();\n`
+ writeFileSync(new URL('weights.js',import.meta.url),source)
  console.log(model.rows.length,'units',model.rows.reduce((total,row)=>total+(row.length+1)/2,0),'parameters')
 }

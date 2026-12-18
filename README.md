@@ -56,6 +56,8 @@ node core.test.mjs
 node test.mjs
 ```
 
+The generated `weights.js` packages compact graph constructors and frozen inputs. Opening the page expands them into the sparse weights locally. Run `node core.test.mjs` to check the full graph and a resized Duel graph against the offline compiler.
+
 Keep the generated weights with the source so a checkout is playable immediately. Run `node compare.mjs` for a longer balance experiment.
 
 ## Publish a static site

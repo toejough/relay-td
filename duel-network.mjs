@@ -18,8 +18,12 @@ function attach(graph,build,options,paths,policy){
  }
  return graph
 }
-export function shapeSource(){
- return '('+attach+')(globalThis.model.duel,'+assemble+',{},globalThis.model.routes,'+JSON.stringify(champion)+');'
+export function shapeSource(hash){
+ return `((build,paths,policy)=>{
+   const graph=build({},paths,policy)
+   graph.hash=${JSON.stringify(hash)}
+   return (${attach})(graph,build,{},paths,policy)
+ })(${assemble},inputs.routes,${JSON.stringify(champion)})`
 }
 function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],mute=[],allocationBias=[],policies},routes,champion){
  policies??=[champion,champion]

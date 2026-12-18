@@ -3,9 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
+<script defer src="weights.js?v=49"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=58"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
-main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
+#loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
 header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 h1{letter-spacing:.16em;font-size:23px;margin:0}h1 span,em{color:#66f4cd;font-style:normal}
 small,aside,#status{font:12px ui-monospace,monospace;color:#a8c1d6}
@@ -264,7 +265,8 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #fieldGuide b{color:#72ebd1}
 @media(max-width:460px){.arenaActions button{font-size:13px}.arenaBox{padding:10px}#duelGame .arenaScore{font-size:12px}}
 </style>
-<main>
+<p role="status" id="loading" style="text-align:center;color:#66f4cd">◈ RELAY · Loading…</p>
+<main inert>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
 <nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button></nav>
 
@@ -405,5 +407,4 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=48"></script><script src="cell.js?v=27"></script><script src="view.js?v=57"></script>
 </html>

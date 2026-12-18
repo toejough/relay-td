@@ -2027,3 +2027,6 @@ setupObservatory()
    }
  }
 })()
+
+document.querySelector('main').removeAttribute('inert')
+$('loading').remove()

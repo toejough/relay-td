@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import './weights.js'
 import './cell.js'
 import {compile} from './compile.mjs'
-assert.equal(compile().hash,model.hash)
+import {createHash} from 'node:crypto'
+const digest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex')
+const reference=compile()
+assert.equal(digest(model),digest(reference))
+assert.equal(digest(model.duel.reshape(8)),digest(reference.duel.reshape(8)))
 function start(attack=true){
  const f=createCell(model)
  f('reset')
