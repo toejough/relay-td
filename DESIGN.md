@@ -31,6 +31,8 @@ Iris and Echo denote the player and rival seats here. Both run the same compiled
 
 Reproduce with `node duel-calibrate.mjs --presets`. No mutual destruction occurred. The cutoff is only a measurement limit. The three grids (8×8, 8×8 and 16×16) were used to select the presets. Mirrored outcomes are correlated and only three Extreme wins were observed. Equal Normal totals follow from symmetry. Human odds, different intelligence or complexity, and mid-game changes remain uncalibrated. At parity on the largest grid, Iris won 252, 241, 213 and 120 games against Rookie through Veteran respectively, with 3, 3, 9 and 16 open. The large final jump merits tuning.
 
+**Fresh-seed check after locking the presets.** Run `node duel-calibrate.mjs --independent` for 16 unseen initial RNG states paired both ways. At Veteran with Mining, Easy won 247 of 255 decisions (96.9%), Normal 115 of 230 (50%), Hard 8 of 255 (3.1%) and Extreme 0 of 254. Respectively 1, 26, 1 and 2 remained open. This tests seed sensitivity within one policy family. The gap from the calibration grid shows why the targets must remain provisional. Keep this result visible alongside the fit. Avoid chasing one small grid by repeatedly tuning against it.
+
 **Next experiment.** Hold out new opponents and maps. Measure stalled games, mine capture, link interruption, opening diversity and recovery alongside wins. Compare recurring grants with starting capital, storage, infrastructure, maintenance, efficiency and resource geography one at a time. Test purchasable computation separately. A future director could estimate a suitable handicap from human play and offer it between games. Preserve player control and visible terms.
 
 ### Constitution and freedom to discover

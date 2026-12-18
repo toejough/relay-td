@@ -78,7 +78,7 @@ node duel-league.mjs 30 > ../duel-matches.jsonl
 ATTACK_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
 
-[duel-calibrate.mjs](duel-calibrate.mjs) sweeps integer transfers by default. Run `node duel-calibrate.mjs --presets` for the [economic calibration](DESIGN.md#economic-calibration-evidence) or use `--validate` and `--audit` for alternate starts and rival intelligence comparisons.
+[duel-calibrate.mjs](duel-calibrate.mjs) sweeps integer transfers by default. Run `node duel-calibrate.mjs --presets` for the [economic calibration](DESIGN.md#economic-calibration-evidence) or use `--validate` and `--audit` for alternate starts and rival intelligence comparisons. Run `node duel-calibrate.mjs --independent` to reproduce the post-selection check.
 
 The limit applies to measurements only. Each league run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
 
