@@ -32,7 +32,7 @@ function patch(f,changes){
  const f=createCell(g)
  const s=f('reset')
  assert.deepEqual([s['0energy'],s['1energy']],[24,24])
- for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+g.core[p]]),g.defaults[0])
+ for(const p of [0,1])assert.deepEqual(g.traits.map(k=>s[p+k+g.core[p]]),g.starter)
 }
 {
  for(const opening of ['attack','build2']){
@@ -52,7 +52,7 @@ function patch(f,changes){
 {
  // Spend the maximum stored energy, assigning units independently.
  const f=start()
- patch(f,{'0energy':200,'0cap':200,'0hp9':18,'0hp16':18})
+ patch(f,{'0energy':200,'0cap':200,'0hp9':18,'0hp16':18,'0hp2':18,'0production9':1})
  const seed=f.state()
  assert.equal(pair(f,'from31')['0energy'],200)
  assert.equal(f.state().time,seed.time)
@@ -77,7 +77,7 @@ function patch(f,changes){
 }
 {
  const f=start()
- patch(f,{'1hp2':18,'1hp29':18})
+ patch(f,{'1hp2':18,'1hp29':18,'1production2':1,'1production29':1,'1hp9':18,'1hp16':18,'1hp23':18,'1hp24':18,'1hp25':18,'1hp26':18,'1hp27':18,'1hp28':18})
  pair(f,'wait','from2')
  const s=pair(f,'wait','from29')
  assert.equal(s['0foeWaiting2'],1)
@@ -106,6 +106,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(f.state().slot,0)
  f('towerBase')
  f('lessgun')
+ f('lessmining')
  f('morevision')
  f('morevision')
  assert.equal(f('refit0_0')['0visible3'],1)
@@ -123,6 +124,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  // A pair of linked networks reach the center from opposite sides.
  const f=start()
  patch(f,Object.fromEntries([2,3,4,5,26,27,28,29,19].map(i=>[(i<10?'0':'1')+'hp'+i,18])))
+ patch(f,{'0construction5':1,'1construction19':1})
  const clash=pair(f,'build12','build12')
  assert.equal(clash.clash,1)
  assert.equal(clash['0energy'],100)
@@ -131,7 +133,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const h=start()
  patch(h,Object.fromEntries([2,3,4,5,6,7,14,21].map(i=>['0hp'+i,18])))
  assert.equal(h.state()['0visible31'],0)
- patch(h,{'0vision21':2})
+ patch(h,{'0vision21':2,'0radio14':1})
  const v=pair(h,'wait','attack')
  assert.equal(v['0visible31'],1)
  assert.equal(v['0enemyQueue'],1)
@@ -376,8 +378,8 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  const f=start()
- assert.equal(patch(f,{'0hp12':18})['0mineRate'],0)
- assert.equal(patch(f,{'0hp2':18,'0hp3':18,'0hp4':18,'0hp5':18})['0mineRate'],12)
+ assert.equal(patch(f,{'0hp12':18,'0mining12':1})['0mineRate'],0)
+ assert.equal(patch(f,{'0hp2':18,'0hp3':18,'0hp4':18,'0hp5':18,'0mining2':1})['0mineRate'],12)
  assert.equal(patch(f,{'0hp3':0})['0mineRate'],6)
  assert.equal(patch(f,{'0hp2':0})['0mineRate'],0)
 }
@@ -411,7 +413,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  const f=start()
- const root=patch(f,{'0hp0':0,'0hp12':18})
+ const root=patch(f,{'0hp0':0,'0hp12':18,'0construction12':1})
  assert.equal(root['0linked12'],1)
  assert.equal(root['0canbuild13'],1)
  const lost=patch(f,{'0hp12':0})
@@ -419,7 +421,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
 }
 {
  const f=start()
- patch(f,{'0hp0':0,'0hp34':7,'0back34':1,'0pos34':2,clock:1})
+ patch(f,{'0hp0':0,'0hp34':7,'0construction34':1,'0back34':1,'0pos34':2,clock:1})
  const home=f('tick')
  assert.deepEqual([home.ended,home.round,home['0queue'],home['0hp34'],home['0canbuild0']],[0,2,1,7,1])
  pair(f,'build0')
@@ -486,6 +488,8 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  patch(f,{'0hp0':12})
  f('towerBase')
  f('lessarmor')
+ f('lessmining')
+ f('moregun')
  f('moregun')
  assert.equal(f.state()['0canRefit0'],1)
  const changed=f('refit0_0')
@@ -553,5 +557,67 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  patch(f,{clock:1,'0energy':17,'0hp32':8,'0pos32':2,'0back32':1})
  const s=f('tick')
  assert.deepEqual([s['0queue'],s['0income'],s['0energy'],s['0lastUpkeep']],[1,0,17,10])
+}
+{
+ // No part means no permission, even with energy, proximity and a link.
+ for(const p of [0,1]){
+   const f=start(),q=1-p,home=g.core[p],near=p?29:2
+   const buy=a=>p?pair(f,'wait',a):pair(f,a)
+   const s=patch(f,{[p+'production'+home]:0,[p+'construction'+home]:0})
+   assert.equal(s[p+'canbuild'+near],0)
+   assert.equal(s[p+'canfrom'+home],0)
+   assert.equal(buy('from'+home)[p+'energy'],100)
+   const dock=patch(f,{[p+'hp32']:7,[p+'maxHP32']:18,[p+'drive32']:1,[p+'armor32']:3,
+     [p+'back32']:1,[p+'pos32']:p?g.width:1,[p+'production32']:1,[p+'construction32']:1,[p+'queue']:1})
+   assert.equal(dock[p+'canbuild'+near],1)
+   assert.equal(dock[p+'canfrom32'],1)
+   assert.equal(dock[p+'canrepair32'],1)
+   const repaired=buy('repair32')
+   assert.equal(repaired[p+'hp32'],18)
+   assert.equal(repaired[p+'energy'],80)
+   assert.equal(repaired[p+'canrepair32'],0)
+   const queued=buy('from32')
+   assert.equal(queued[p+'source33'],33)
+   assert.equal(queued[p+'waiting32'],1)
+   f('mobileBase');f('lessgun');f('moreproduction')
+   assert.equal(f.state()[p+'canRefit33'],1)
+   const fitted=f('refit'+p+'_33')
+   assert.equal(fitted[p+'production33'],1)
+   assert.equal(fitted[p+'canfrom33'],0)
+   assert.equal(fitted[p+'energy'],64)
+   assert.equal(fitted[p+'source33'],33)
+   patch(f,{[p+'hp32']:10,[p+'maxHP32']:18})
+   const changed=f('refit'+p+'_32')
+   assert.equal(changed[p+'hp32'],10)
+   assert.equal(changed[p+'construction32'],0)
+   assert.equal(changed[p+'canbuild'+near],0)
+   f('towerBase')
+   assert.equal(f('refit'+p+'_32')[p+'drive32'],1)
+   const battle=pair(f)
+   assert.equal(battle[p+'pos33'],p?g.width:1)
+   assert.equal(battle[p+'canrepair32'],0)
+   assert.equal(battle[p+'canRefit32'],0)
+   assert.equal(battle[q+'energy'],100)
+ }
+}
+{
+ // A mobile miner works B3 from B2. Overlap, waiting and repeated passes
+ // cannot duplicate a claim. It settles even after contact is lost.
+ const f=start()
+ const blank=patch(f,{'0hp2':18,'0hp32':10,'0drive32':2,'0pos32':2,clock:1,'0energy':0})
+ assert.equal(blank['0mineRate'],0)
+ const live=patch(f,{'0mining32':1})
+ assert.equal(live['0worked2'],1)
+ assert.equal(live['0mineRate'],6)
+ assert.equal(patch(f,{'0mining2':1})['0mineRate'],6)
+ const snap=f.snapshot()
+ for(const k of ['0hp2','0hp32'])snap.state[g.keys.indexOf(k)]=0
+ f.restore(snap)
+ const end=f('tick')
+ assert.equal(end['0lastMine'],6)
+ assert.equal(end['0energy'],46)
+ assert.equal(end['0worked2'],0)
+ assert.equal(f('sense')['0mineRate'],0)
+ assert.equal(pair(f)['0energy'],86)
 }
 console.log('Shared kernels, expansion, upkeep, Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

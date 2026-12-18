@@ -1384,7 +1384,9 @@ setupObservatory()
    graph=infer.graph
    return Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|bank|force)/.test(k)))
  }
- let producer=graph.core[0]
+ let mobileFocus=-1,producer=graph.core[0]
+ const unitName=i=>i<N?site(i):'Unit '+(i-N+1)
+ const selectedUnit=()=>mobileFocus>=0?mobileFocus:selectedSite
  let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
  const read=(k,i='')=>world['0'+k+i]
@@ -1394,6 +1396,7 @@ setupObservatory()
  const labels={
    armor:['Armor','Health'],drive:['Movement','Speed'],gun:['Weapon','Damage per hit'],
    vision:['Vision','Sight radius'],radio:['Radio','Link radius'],
+   production:['Production','Launch units'],mining:['Mining','Collect gold'],construction:['Construction','Enable sites'],
    memory:['Memory','Report lifetime'],logic:['Neurons','Targeting and retreat']
  }
  for(const k of graph.traits){
@@ -1417,10 +1420,15 @@ setupObservatory()
    $('arena').scrollIntoView({block:'start',behavior:'smooth'})
  }
  const favoriteKey='relay.duel.design.'+graph.prices.join('-')
+ const equipment=readPart=>graph.equipment.filter(readPart).map(k=>labels[k][0]).join(' · ')
  const allocation=prefix=>graph.traits.map(k=>world[prefix+k])
  function favorite(){
    try{
-     const v=JSON.parse(localStorage.getItem(favoriteKey))
+     let v=JSON.parse(localStorage.getItem(favoriteKey))
+     if(!v){
+       const legacy=JSON.parse(localStorage.getItem('relay.duel.design.'+graph.prices.slice(0,7).join('-')))
+       if(Array.isArray(legacy)&&legacy.length===7)v=[...legacy,0,0,0]
+     }
      if(Array.isArray(v)&&v.length===graph.traits.length&&v.every((n,j)=>Number.isInteger(n)&&n>=0&&n<=graph.limits[j]))return v
    }catch{}
  }
@@ -1454,8 +1462,9 @@ setupObservatory()
    return b
  })
  $('refitTower').onclick=()=>{
-   edit('refit0_'+selectedSite)
-   show('unitNotice',site(selectedSite)+' refitted · '+read('hp',selectedSite)+' HP')
+   const j=selectedUnit()
+   edit('refit0_'+j)
+   show('unitNotice',unitName(j)+' refitted · '+read('hp',j)+' HP')
  }
  $('saveUnit').onclick=()=>{
    try{
@@ -1468,7 +1477,8 @@ setupObservatory()
  function renderDesign(){
    designer.hidden=world.complexity<graph.unlock.design
    const v=k=>world['draft'+k]
-   const result={armor:world.draftHP+' HP',drive:['Stationary','Every other tick','Every tick'][v('drive')],
+   const result={production:'Queue units here during preparation',construction:'Open build sites within 2 spaces',
+     mining:'Earn +'+graph.yieldPerMine+' within 1 space of gold'+(world.mining?'':' · Enable Mining in Settings'),armor:world.draftHP+' HP',drive:['Stationary','Every other tick','Every tick'][v('drive')],
      gun:v('gun')?v('gun')+' damage':'Unarmed',vision:'Sight '+world.draftSight,radio:'Reach '+world.draftRadio,
      memory:world.draftLife?world.draftLife+' steps':'Live only',logic:['First target','Finishes wounded',v('radio')?'Shares targeting over radio':'Avoids wasted linked shots'][v('logic')]}
    show('unitTitle',world.custom?'Tech tree · '+(world.padDesign?'Tower':'Mobile'):'Design a unit · Tech tree')
@@ -1478,7 +1488,7 @@ setupObservatory()
      $('less'+k).disabled=!world['minus'+k]
      $('more'+k).disabled=!world['plus'+k]
    }
-   show('unitSummary',world.draftHP+' HP · '+result.gun+' · '+result.vision+' · Radio '+world.draftRadio+' · '+result.logic+' · '+result.memory+' · '+result.drive)
+   show('unitSummary',world.draftHP+' HP · '+result.gun+' · '+result.vision+' · Radio '+world.draftRadio+' · '+result.logic+' · '+result.memory+' · '+result.drive+(equipment(v)?' · '+equipment(v):''))
    const path=new Set()
    for(let n=world.selectedNode;n>=0;n=graph.tree[n].parent)path.add(n)
    show('treePoints',world.free+' pts left')
@@ -1492,17 +1502,18 @@ setupObservatory()
      const changes=next.map((n,j)=>n-prev[j])
      const label=d=>labels[graph.traits[changes.indexOf(d)]]?.[0]
      b.textContent='+ '+label(1)
+     b.classList.toggle('longPart',[label(1),label(-1)].includes('Construction'))
      const detail=document.createElement('small')
      detail.textContent=label(-1)?'− '+label(-1):graph.prices[changes.indexOf(1)]+' pts'
      b.append(detail)
      b.setAttribute('aria-label','Step '+Math.floor(Math.log2(id+1))+', add '+label(1)+(label(-1)?', remove '+label(-1):''))
    }
-   const refit=$('refitTower')
-   refit.hidden=!inspecting||roadFocus>=0||!read('hp',selectedSite)||!world.custom
-   refit.disabled=!read('canRefit',selectedSite)
-   const identical=graph.traits.every(k=>read(k,selectedSite)===v(k))
-   refit.textContent=!world.padDesign?'Choose a tower design to refit':identical?'Already fitted at '+site(selectedSite):
-     refit.disabled?'Needs a link and enough armor':'Refit '+site(selectedSite)+' · Keep damage'
+   const refit=$('refitTower'),j=selectedUnit()
+   refit.hidden=!(mobileFocus>=0||inspecting&&roadFocus<0)||!read('hp',j)||!world.custom
+   refit.disabled=!read('canRefit',j)
+   const identical=graph.traits.every(k=>read(k,j)===v(k))
+   refit.textContent=!!read('drive',j)!==!!v('drive')?'Choose a '+(j<N?'tower':'mobile')+' design to refit':identical?'Already fitted at '+unitName(j):
+     refit.disabled?'Needs a link and enough armor':'Refit '+unitName(j)+' · Keep damage'
    const saved=favorite()
    $('loadUnit').disabled=!saved
    $('saveUnit').textContent=saved?'Replace favorite':'Save design'
@@ -1548,13 +1559,14 @@ setupObservatory()
      label.textContent=key[0].toUpperCase()+key.slice(1)+' · '+name
      note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates '+(Math.floor(Math.abs(value))*2)+' and '+(Math.ceil(Math.abs(value))*2)):
        key==='intelligence'?['Rival experiments freely','Rival values threats and mines','Rival also uses position reports','Rival follows its estimates more closely'][value]:
-       ['Build and deploy','Adds repairs','Adds economy upgrades','Adds custom unit designs','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
+       ['Build and deploy','Adds repairs','Adds economy upgrades','Adds custom unit designs','Enables miners · +'+graph.yieldPerMine+' each'][value]+' for both sides'
    }
    show('duelSummary','Settings · '+names.join(' · '))
  }
  function fresh(){
    clearPlacement()
    roadFocus=-1
+   mobileFocus=-1
    inspecting=false
    losses=[];progress=1
    returns=received=lost=avoided=0
@@ -1764,9 +1776,10 @@ setupObservatory()
    $('duelInspector').hidden=!inspecting||!!end
    const visible=read('inView',i),ours=read('hp',i),enemy=read('viewHP',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
-   const towers=graph.sites.flatMap((_,j)=>read('hp',j)?[j]:[])
-   if(!towers.includes(producer))producer=towers[0]??-1
-   if(inspecting&&roadFocus<0&&ours&&!battle)producer=i
+   if(inspecting||battle||end||!read('hp',mobileFocus))mobileFocus=-1
+   const producers=[...graph.sites.keys(),...graph.mobile].filter(j=>read('producer',j))
+   if(!producers.includes(producer))producer=producers[0]??-1
+   if(inspecting&&roadFocus<0&&read('producer',i))producer=i
    $('duelGame').classList.toggle('finished',!!end)
    $('duelSettings').hidden=!!end
    $('duelResult').hidden=!end
@@ -1794,12 +1807,12 @@ setupObservatory()
      row.textContent=message
      lines.push(row)
    }
-   const messages=[!battle&&read('lastUpkeep')?'Paid '+read('lastUpkeep')+' ⚡ upkeep':'',avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
+   const messages=[!battle&&read('lastMine')?'Mined +'+read('lastMine')+' ⚡':'',!battle&&read('lastUpkeep')?'Paid '+read('lastUpkeep')+' ⚡ upkeep':'',avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
    if(messages.length)add(messages.join(' · '),'ours')
    if(losses.length)add('Rival units destroyed '+losses.map(j=>'tower '+site(j)).join(', '),'loss')
    report.replaceChildren(...lines)
    report.hidden=!!end||!lines.length
-   show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
+   show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' with Mining':''))
    const age=world.time-read('stamp',i)
    show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+read('sight',i)+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+(read('logic',i)===1?' neuron':' neurons'):'Isolated · Sight '+read('sight',i)):
      visible?(enemy?enemy+' HP':can('build'+i)?'Build here':'Within sight'):
@@ -1823,43 +1836,64 @@ setupObservatory()
        wireTower(b)
      }else b.disabled=!can(k==='attack'?'from'+producer:k+suffix)
    }
-   if(!end&&!battle&&roadFocus<0){
-     if(ours){
-       if(world.complexity>=graph.unlock.design)action('siteOrders','Tech tree','Refit tower',()=>{
-         if(!world.custom||graph.traits.some(k=>world['draft'+k]!==read(k,i)))loadDesign(graph.traits.map(k=>read(k,i)))
-         designer.open=true
-         designer.scrollIntoView({block:'start',behavior:'smooth'})
-       })
-       button('siteOrders','repair','Repair','+12 HP',i)
-     }
+   const service=(panel,j)=>{
+     if(world.complexity>=graph.unlock.design)action(panel,'Tech tree','Refit '+unitName(j),()=>{
+       if(!world.custom||graph.traits.some(k=>world['draft'+k]!==read(k,j)))loadDesign(graph.traits.map(k=>read(k,j)))
+       designer.open=true
+       designer.scrollIntoView({block:'start',behavior:'smooth'})
+     })
+     button(panel,'repair','Repair','+12 HP',j)
+   }
+   if(!end&&!battle&&roadFocus<0&&ours){
+     const parts=equipment(k=>read(k,i))
+     if(parts)$('siteInfo').textContent+=' · '+parts
+     service('siteOrders',i)
+   }
+   const panel=$('mobileService')
+   panel.hidden=mobileFocus<0
+   $('mobileOrders').replaceChildren()
+   if(mobileFocus>=0){
+     const j=mobileFocus
+     show('mobileStats',[unitName(j),read('hp',j)+'/'+read('maxHP',j)+' HP',equipment(k=>read(k,j))].filter(Boolean).join(' · '))
+     service('mobileOrders',j)
    }
    show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('gross')+(read('mineRate')?' (mines +'+read('mineRate')+')':''))
    $('duelUpkeep').hidden=!read('queue')
    show('duelUpkeep','If all return: −'+read('upkeep')+' upkeep · +'+read('income')+' net income')
-   show('duelForces',read('queue')+' queued')
+   show('duelForces',read('queue')+(read('queue')?' queued · Tap to edit':' queued'))
    const list=$('unitQueue'),sites=$('launchSites')
    list.hidden=!read('queue')
-   sites.hidden=!!(world.onlyHold||towers.length<2||!world.mobileDesign)
+   sites.hidden=!!(world.onlyHold||producers.length<2||!world.mobileDesign)
    if(!battle&&!end){
      list.replaceChildren()
      for(const j of graph.mobile){
        if(!read('hp',j))continue
-       const tag=document.createElement('div'),origin=read('source',j)-1
+       const tag=document.createElement('button'),origin=read('source',j)-1
        tag.className='queued'
        const name=document.createElement('b')
-       name.textContent=origin<0?'↩ Home':'▶ '+site(origin)
+       name.textContent=unitName(j)+(origin<0?' · ↩ Home':' · '+unitName(origin))
+       tag.setAttribute('aria-pressed',String(j===mobileFocus))
+       tag.onclick=()=>{
+         inspecting=false
+         roadFocus=-1
+         mobileFocus=mobileFocus===j?-1:j
+         if(read('producer',j))producer=j
+         render()
+       }
        tag.append(name,read('hp',j)+' HP · '+read('gun',j)+' dmg')
        list.append(tag)
      }
      sites.replaceChildren('Launch from')
-     for(const j of towers){
+     for(const j of producers){
        const b=document.createElement('button')
-       b.textContent=site(j)
+       b.textContent=unitName(j)
        b.setAttribute('aria-pressed',String(producer===j))
        b.onclick=()=>{
          clearPlacement()
-         producer=selectedSite=j
-         inspecting=true
+         producer=j
+         inspecting=j<N
+         if(inspecting)selectedSite=j
+         mobileFocus=inspecting?-1:j
          roadFocus=-1
          render()
        }
@@ -1874,7 +1908,7 @@ setupObservatory()
    $('passOrder').hidden=!end
    $('armyOrders').hidden=forced
    const hint=forced?'Saving '+read('energy')+' ⚡ for next round':
-     !towers.length?'Build a tower to queue new units':
+     !producers.length?'Equip Production on a linked unit to launch':
      armed?'Tap a glowing + to build':world.custom?(world.padDesign?'Place your tower on a +':'Queue your design for combat'):
      world.round===1?'Choose one · defend or attack':''
    show('orderHelp',hint)
@@ -1883,12 +1917,12 @@ setupObservatory()
    $('duelMessage').hidden=!!end||forced&&!world.clash
    if(!battle&&!end){
      if(world.padDesign)button('armyOrders','build',marks[0]+' Build tower',inspecting&&roadFocus<0&&can('build'+i)?'Build at '+site(i):armed?'Tap a +':'Drag to a + or tap')
-     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',producer<0?'Build a tower first':'From '+site(producer)+(world.custom?' · '+world.draftHP+' HP':''))
+     if(world.mobileDesign)button('armyOrders','attack','▶ Queue unit',producer<0?'Needs Production':'From '+unitName(producer)+(world.custom?' · '+world.draftHP+' HP':''))
      button('investOrders','generator','Generator','+10 per round')
      button('investOrders','battery','Battery','+80 storage')
    }
    show('duelMessage',end?'':world.clash?'Contested site · Both purchases refunded':battle?'Both sides fire together. Damage persists.':
-      towers.length>1?'Tap a tower to launch from it.':'Unspent energy carries over.')
+      producers.length>1?'Choose a launch point above.':'Unspent energy carries over.')
    paint(progress)
  }
  function line(x,y,u,v,color,w=3,dashed=false){
@@ -1985,10 +2019,10 @@ setupObservatory()
        circle(x,y,12,'#18293c',old?(read('known',i)?amber:'#33465b'):'#547e85',1.5)
        text(old?'·':'×',x,y,old?'#627991':'#879db2',16)
      }
-     if(mine)text('♦',x+21,y+12,'#ffd274',23)
+     if(mine)text('♦',x+21,y+12,read('extract',i)?aqua:'#ffd274',23)
    }
    if(!world.clock&&!world.ended&&!preview&&!armed){
-     if(producer>=0&&world.mobileDesign&&can('from'+producer)){
+     if(producer>=0&&producer<N&&world.mobileDesign&&can('from'+producer)){
        const x=X(producer),y=Y(producer)
        const [u,v]=road(graph.entries[0][producer])
        circle(x,y,28,'transparent','#8cbfff',3)
@@ -2024,7 +2058,7 @@ setupObservatory()
      if(!end)return null
      const point=road((source===world?pathPosition(i,rival):end)-1,rival?-10:10)
      const from=prior?.['0source'+i]-1
-     if(source===world&&!rival&&from>=0&&!prior.clock&&world.clock)
+     if(source===world&&!rival&&from>=0&&from<N&&!prior.clock&&world.clock)
        return [X(from)+(point[0]-X(from))*progress,Y(from)+(point[1]-Y(from))*progress]
      return point
    }

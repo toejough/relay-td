@@ -25,7 +25,7 @@ export function shapeSource(hash){
    return (${attach})(graph,build,{},paths,policy)
  })(${assemble},inputs.routes,${JSON.stringify(champion)})`
 }
-function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],mute=[],allocationBias=[],policies},routes,champion){
+function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -51,16 +51,19 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
  // and leave one forward step from the far endpoint.
  const entries=sides.map(p=>cells.map(i=>lane.slice(p?1:0,p?width:width-1)
    .sort((a,b)=>roadDist(i,a)-roadDist(i,b)||(p?b-a:a-b))[0]))
- const traits=['armor','drive','gun','vision','radio','memory','logic']
- const limits=[5,2,5,2,2,2,2], budget=32
- const defaults=[[3,0,3,0,1,0,1],[3,1,3,0,0,0,1]]
+ const equipment=['production','mining','construction']
+ if(prices.length===7)prices=[...prices,...industry]
+ const traits=['armor','drive','gun','vision','radio','memory','logic',...equipment]
+ const limits=[5,2,5,2,2,2,2,1,1,1], budget=32
+ const defaults=[[3,0,2,0,0,0,0,1,1,1],[3,1,3,0,0,0,1,0,0,0]]
+ const starter=[3,0,coreDamage,0,0,0,0,1,0,1]
  if(prices.length!==traits.length||prices.some(v=>![2,3,4].includes(v))||
     defaults.some(v=>v.reduce((n,x,j)=>n+x*prices[j],0)>budget))throw Error('Invalid prices')
  const tree=Array.from({length:15},(_,i)=>({id:i,parent:Math.floor((i-1)/2)}))
  const edits=['standard','mobileBase','towerBase',...tree.map(n=>'node'+n.id),
-   ...sides.flatMap(p=>cells.map(i=>'refit'+p+'_'+i)),...traits.flatMap(k=>['more'+k,'less'+k])]
+   ...sides.flatMap(p=>all.map(i=>'refit'+p+'_'+i)),...traits.flatMap(k=>['more'+k,'less'+k])]
  const siteActions=['build','repair']
- const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait']
+ const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait',...mobile.map(i=>'repair'+i)]
  const starts=Array.from({length:64},(_,i)=>'start'+i)
  const mines=[2,12,19,29],yieldPerMine=6
  const axes={
@@ -76,13 +79,13 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
  const unlock={repair:1,generator:2,battery:2,design:axes.complexity.presets.Design}
  const validation=starts.map((_,i)=>'validation'+i)
  const settings=Object.entries(axes).flatMap(([key,a])=>a.values.map(x=>key+x))
- const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto',...cells.map(i=>'from'+i)].map(a=>p+':'+a))]
+ const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto',...all.map(i=>'from'+i)].map(a=>p+':'+a))]
  const keys=['expand','alternate','onlyHold','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','maxHP','linked','shot','pos','back','delay','held','cargo','when','data','bank','force',...traits]
  const reports=['visible','known','report','stamp']
  keys.push('branchSeed','selectedNode',...tree.flatMap(n=>traits.map(k=>'node'+n.id+k)),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
-   for(const k of ['energy','rate','baseRate','mineRate','income','gross','upkeep','lastUpkeep','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
+   for(const k of ['energy','rate','baseRate','mineRate','lastMine','income','gross','upkeep','lastUpkeep','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
       'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
@@ -90,7 +93,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i)
    for(const i of all)keys.push(p+'sight'+i)
    for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
-   for(const i of cells)keys.push(p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
+   for(const i of all)keys.push(p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'producer'+i)
+   for(const i of cells)keys.push(p+'foeWaiting'+i)
+   for(const i of mines)keys.push(p+'worked'+i,p+'extract'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
    for(const a of actions)keys.push(p+'can'+a)
@@ -154,7 +159,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
  const towards=(p,x)=>p?width-1-x:x
  const idx=(p,i)=>p?sites.length-1-i:i
  const group=(p,k)=>all.map(i=>p+k+i)
- const old=sides.map(p=>Object.fromEntries(units.concat(reports).map(k=>[k,group(p,k)])))
+ const old=sides.map(p=>Object.fromEntries(units.concat(reports,'source').map(k=>[k,group(p,k)])))
  // Editing the point budget is a model input, independent of paired orders.
  const design=ge(out.complexity,unlock.design)
  const editable=and(idle,design)
@@ -243,19 +248,23 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
  out.draftSight=r(range.sight,out.draftvision)
  out.draftRadio=r(range.radio,out.draftradio)
  out.draftLife=r(0,[out.draftmemory,64])
+ // Only linked, positioned units can operate. A mobile present during
+ // preparation is docked at home. Queued purchases use their origin for service.
+ const operates=(s,i,k)=>and(s.linked[i],ge(s.hp[i]),ge(s[k][i]))
+ const service=(s,i)=>fixed(i)?s.linked[i]:or(s.linked[i],...all.map(j=>
+   and(eq(s.source[i],j+1),s.linked[j])))
  const legal=(p,s,other,stock,rate,capacity,human=zero)=>{
    const m={},pay=k=>ge(stock,costs[k])
    const manual=and(out.custom,human)
-   const rebuild=and(not(or(...cells.map(j=>s.hp[j]))),
-     or(...mobile.map(j=>and(s.linked[j],eq(s.pos[j],towards(p,0)+1)))))
+   const builders=all.map(i=>operates(s,i,'construction'))
+   const dock=or(...mobile.map(i=>builders[i]))
    for(const i of cells){
-     const near=or(...around(i,range.build).map(j=>s.linked[j]),
-       dist(i,core[p])<=range.build?rebuild:zero)
+     const near=or(...around(i,range.build).map(j=>builders[j]),dist(i,core[p])<=range.build?dock:zero)
      const empty=not(or(s.hp[i],other.hp[i]))
      m['build'+i]=and(near,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
-     m['repair'+i]=and(ge(out.complexity,unlock.repair),s.linked[i],ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
    }
-   m.attack=and(or(...cells.map(j=>s.hp[j])),pay('attack'),not(and(manual,not(ge(out.draftdrive)))))
+   for(const i of all)m['repair'+i]=and(ge(out.complexity,unlock.repair),service(s,i),ge(s.hp[i]),ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
+   m.attack=and(or(...all.map(j=>operates(s,j,'production'))),pay('attack'),not(and(manual,not(ge(out.draftdrive)))))
    m.generator=and(ge(out.complexity,unlock.generator),pay('generator'),not(ge(rate,80)))
    m.battery=and(ge(out.complexity,unlock.battery),pay('battery'),not(ge(capacity,200)))
    m.wait=one
@@ -281,6 +290,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
        [not(ge(count,2)),39],[threat,20],[danger,11],[ge(count,4),-24])
      scores['repair'+i]=r(46+w[11],neg(s.hp[i]),[danger,13])
    }
+   for(const i of mobile)scores['repair'+i]=r(46+w[11],neg(s.hp[i]),[threat,13])
    scores.attack=r(51+w[12],[exposed,11+w[13]],[ge(count,3),10],[ge(p+'queue',2),-12],[ge(p+'rate',60),6])
    scores.generator=r(46+w[14],[ge(p+'rate',60),-12],[threat,-26],[exposed,-14])
    scores.battery=r(12,[ge(p+'energy',105),55])
@@ -307,13 +317,13 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    }
    const flags=Object.fromEntries(actions.map((a,i)=>[a,and(m[a],or(p+':'+a,and(p+':auto',eq(choice,i+1))))]))
    // Explicit origin inputs are purchases, never separate planning steps.
-   const requested=cells.map(i=>and(p+':from'+i,ge(s.hp[i])))
+   const requested=all.map(i=>and(p+':from'+i,operates(s,i,'production')))
    const explicit=or(...requested)
    flags.attack=or(flags.attack,and(m.attack,explicit))
    let source=zero,top=zero
-   for(const i of cells.map(j=>idx(p,j))){
-     const progress=towards(p,entries[p][i])
-     const score=gate(r(1+progress,[s.linked[i],4],[p+'waiting'+i,-5],s.hp[i]),ge(s.hp[i]))
+   for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
+     const progress=fixed(i)?towards(p,entries[p][i]):0
+     const score=gate(r(1+progress,[s.linked[i],4],[p+'waiting'+i,-5],s.hp[i]),operates(s,i,'production'))
      const better=ge(r(0,score,neg(top)))
      source=pick(source,r(i+1),better)
      top=pick(top,score,better)
@@ -321,15 +331,18 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    source=pick(source,r(0,...requested.map((on,i)=>[on,i+1])),explicit)
    // Buy one point at a time by marginal value. No list of unit classes.
    const move=flags.attack
+   const mineSite=or(...mines.map(i=>flags['build'+i]))
    const utility=[
      r(23,[threat,4]),r(16,[not(explored),6]),r(24,[exposed,5]),
      r(10,[not(explored),7]),r(12,[ge(count,2),5]),
-     r(9,[not(explored),8]),r(14,[threat,3])
+     r(9,[not(explored),8]),r(14,[threat,3]),
+     r(2,[not(move),17],[exposed,4]),gate(r(3,[mineSite,24],[move,6]),out.mining),
+     r(2,[not(move),19],[not(ge(count,3)),4])
    ]
    let buys=traits.map(k=>k==='drive'?move:zero)
    const priority=utility.map((u,k)=>{
      seed=roll(seed)
-     const bias=allocationBias[p]?.[k]??w[k]
+     const bias=allocationBias[p]?.[k]??(k<7?w[k]:0)
      if(!Number.isInteger(bias)||Math.abs(bias)>12)throw Error('Invalid allocation bias')
      return r(bias,u,...Array.from({length:10},(_,j)=>[ge(seed,23*(j+1)),2]))
    })
@@ -365,7 +378,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
  const position=s=>all.map(i=>fixed(i)?null:lane.map(x=>eq(s.pos[i],x+1)))
  const squared=x=>r(0,x,...Array.from({length:14},(_,k)=>[r(-k-1,x),2]))
  const delta=(a,b)=>r(0,r(0,a,neg(b)),r(0,b,neg(a)))
- const canRefit=(i,life,damage,linked,parts,planning=idle)=>and(planning,design,out.custom,out.padDesign,linked,ge(life),
+ const canRefit=(i,life,damage,linked,parts,planning=idle)=>and(planning,design,out.custom,not(delta(ge(parts.drive[i]),ge(out.draftdrive))),linked,ge(life),
    ge(r(0,out.draftHP,neg(damage))),or(...traits.map(k=>not(eq(delta(parts[k][i],out['draft'+k]),0)))))
  const coordinates=mask=>mask.map(row=>row&&[0,1].map(d=>r(0,...row.map((on,x)=>[on,route[x][d]]))))
  // Integer ceil of Euclidean distance supports exact integer radii.
@@ -479,8 +492,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    // Production orders bind immediately. A returning survivor has no
    // producer and departs from its existing dock at home.
    const origins=mobile.map(i=>pick(p+'source'+i,proposals[p].source,births[i]))
-   const assigned=origins.map(source=>cells.map(j=>eq(source,j+1)))
-   t.waiting=cells.map(j=>out[p+'waiting'+j]=gate(r(0,...assigned.map(row=>row[j])),not(launch)))
+   t.source=all.map(i=>fixed(i)?zero:gate(origins[i-sites.length],not(launch)))
+   const assigned=origins.map(source=>all.map(j=>eq(source,j+1)))
+   t.waiting=all.map(j=>out[p+'waiting'+j]=gate(r(0,...assigned.map(row=>row[j])),not(launch)))
    const fallen=[],returns=[],turns=[],holds=[]
    for(const k of [...traits,'hp','maxHP','pos','back','delay','held'])t[k]=[]
    for(const i of all){
@@ -488,9 +502,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
      const set=(k,v)=>out[p+k+i]=t[k][i]=v
      // Exchange parts at equal point value. Damage follows the chassis.
      const wounds=r(0,s.maxHP[i],neg(s.hp[i]))
-     const refit=fixed(i)?and('refit'+p+'_'+i,canRefit(i,s.hp[i],wounds,s.linked[i],s)):zero
+     const refit=and('refit'+p+'_'+i,canRefit(i,s.hp[i],wounds,service(s,i),s))
      for(const [j,k] of traits.entries())set(k,pick(pick(s[k][i],proposals[p].allocation[j],born),out['draft'+k],refit))
-     const repair=fixed(i)?act('repair'+i):zero
+     const repair=act('repair'+i)
      const [maximum,hp]=shared('damage',[pick(s.maxHP[i],out.draftHP,refit),t.armor[i],born,pick(s.hp[i],r(0,out.draftHP,neg(wounds)),refit),repair,r(0,...hits[p][i])],
        (old,armor,birth,life,fix,damage)=>{
          const max=pick(old,r(6,[armor,4]),birth)
@@ -510,8 +524,8 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
        const retreat=and(moving,returning)
        const depart=and(launch,ge(alive))
        const k=i-sites.length
-       out[p+'source'+i]=gate(origins[k],not(launch))
-       const entry=r(0,[eq(origins[k],0),towards(p,0)+1],...assigned[k].map((on,j)=>[on,entries[p][j]+1]))
+       out[p+'source'+i]=t.source[i]
+       const entry=r(0,[eq(origins[k],0),towards(p,0)+1],...assigned[k].map((on,j)=>[on,fixed(j)?entries[p][j]+1:towards(p,0)+1]))
        const stagger=r(0,...mobile.slice(0,k).map((j,h)=>and(ge(t.hp[j]),eq(delta(origins[k],origins[h]),0))))
        const motion=shared('motion',
          [s.pos[i],s.delay[i],s.drive[i],s.back[i],s.held[i],depart,entry,step,retreat,ge(alive),fight,moving,stagger,returning,hold,born,p?one:zero],
@@ -528,8 +542,8 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
        holds.push(and(fight,hold))
      }
    }
-   // Same allocation as the quick-build tower. Lab runs can vary its gun.
-   for(const [j,k] of traits.entries())init[p+k+core[p]]=k==='gun'?coreDamage:defaults[0][j]
+   // The first tower trades the quick build's miner for an extra weapon.
+   for(const [j,k] of traits.entries())init[p+k+core[p]]=starter[j]
    init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=6+4*init[p+'armor'+core[p]]
    out[p+'coreHP']=t.hp[core[p]]
    out[p+'lostIntel']=r(0,...fallen)
@@ -599,22 +613,36 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
      return Number.isInteger(d)?[selected,amount]:r(0,[selected,amount],[and(selected,parity),sign*Math.sign(d)])
    }))
    out[p+'baseRate']=grant(out.alternate)
-   const production=gate(r(0,...mines.map(i=>[t.linked[i],yieldPerMine])),out.mining)
-   out[p+'mineRate']=production
-   const gross=baseGrant=>r(-40,baseGrant,out[p+'rate'],production)
+   // A deposit pays once. Preview current coverage while planning,
+   // latch actual extraction during combat and clear it at settlement.
+   const miners=all.map(i=>operates(t,i,'mining'))
+   const preview=[]
+   const harvest=mines.map(j=>{
+     const near=or(...around(j,1).map(i=>miners[i]),...mobile.map(i=>
+       and(miners[i],or(...lane.filter(x=>roadDist(j,x)<=1).map(x=>t.mask[i][x])))))
+     const active=and(out.mining,near)
+     const worked=or(p+'worked'+j,active)
+     out[p+'worked'+j]=and(worked,ge(out.clock))
+     preview.push(out[p+'extract'+j]=or(active,out[p+'worked'+j]))
+     return worked
+   })
+   const production=r(0,...harvest.map(on=>[on,yieldPerMine]))
+   const forecast=out[p+'mineRate']=r(0,...preview.map(on=>[on,yieldPerMine]))
+   out[p+'lastMine']=pick(p+'lastMine',production,finish)
+   const gross=(baseGrant,extra)=>r(-40,baseGrant,out[p+'rate'],extra)
    // During planning this is the all-return estimate. Only finish transfers
    // funds. Fees can consume generation but cannot raid stored energy.
    const due=r(0,...mobile.map(i=>[ge(t.hp[i]),maintenance]))
-   const earned=gross(grant('alternate'))
+   const earned=gross(grant('alternate'),production)
    const income=r(0,earned,neg(due))
    out[p+'lastUpkeep']=pick(p+'lastUpkeep',min(earned,due),finish)
-   out[p+'gross']=gross(out[p+'baseRate'])
+   out[p+'gross']=gross(out[p+'baseRate'],forecast)
    out[p+'upkeep']=min(out[p+'gross'],due)
    out[p+'income']=r(0,out[p+'gross'],neg(due))
    out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
    const planning=and(not(out.ended),not(ge(out.clock)))
-   for(const i of cells){
-     out[p+'canRefit'+i]=canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),t.linked[i],t,planning)
+   for(const i of all){
+     out[p+'canRefit'+i]=canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),service(t,i),t,planning)
    }
    init[p+'canwait']=1
  }
@@ -629,9 +657,10 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    // purchase just because the player is editing a different unit type.
    if(!p)out.onlyHold=and(prep,not(ge(out[p+'energy'],Math.min(...Object.values(costs).filter(x=>x>0)))))
    for(const a of actions)out[p+'can'+a]=and(prep,can[a])
-   for(const i of cells){
-     out[p+'canfrom'+i]=and(prep,can.attack,ge(t.hp[i]))
-     out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.inView[i])
+   for(const i of all){
+     const producer=out[p+'producer'+i]=and(prep,operates(t,i,'production'))
+     out[p+'canfrom'+i]=and(producer,can.attack)
+     if(fixed(i))out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.inView[i])
    }
    const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
    // Once elimination is settled, publish the actual final board. Do not
@@ -711,6 +740,6 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairP
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,sites,mobile,tree,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 }
