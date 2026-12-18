@@ -384,21 +384,54 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
  const variants=new Set()
  for(let seed=0;seed<16;seed++){
    const f=start(seed)
-   for(let i=0;i<10;i++){
-     const s=f.state(),get=k=>g.traits.map(t=>s[k+t])
-     const a=get('offer0'),b=get('offer1')
-     if(!i)variants.add(JSON.stringify([a,b]))
-     assert.notDeepEqual(a,b)
-     for(const v of [a,b]){
+   for(const base of ['mobileBase','towerBase']){
+     const start=f(base)
+     const tree=s=>g.tree.map(n=>g.traits.map(k=>s['node'+n.id+k]))
+     const nodes=tree(start)
+     variants.add(JSON.stringify(nodes))
+     for(const {id,parent} of g.tree){
+       const v=nodes[id]
        assert(v.every((x,j)=>x>=0&&x<=g.limits[j]))
        assert(v.reduce((n,x,j)=>n+x*g.prices[j],0)<=g.budget)
+       assert.equal(!!v[1],base==='mobileBase')
+       if(id){
+         assert.notDeepEqual(v,nodes[parent])
+         if(id%2===0)assert.notDeepEqual(v,nodes[id-1])
+       }
+       const t=f('node'+id)
+       assert.deepEqual(tree(t),nodes)
+       assert.deepEqual(g.traits.map(k=>t['draft'+k]),v)
+       for(const k of ['time','slot','0energy','0seed','1seed'])assert.equal(t[k],start[k])
      }
-     const t=f('fork'+(i%2))
-     assert.deepEqual(g.traits.map(k=>t['draft'+k]),i%2?b:a)
-     for(const k of ['time','slot','0energy','0seed','1seed'])assert.equal(t[k],s[k])
+     assert.deepEqual(tree(f('node0')),nodes)
+     assert.equal(f.state().free,start.free)
    }
  }
  assert(variants.size>4)
+}
+{
+ const f=start()
+ pair(f,'scan0')
+ assert.equal(f.state()['0energy'],80)
+ assert.equal(f('sellLens0_0')['0energy'],100)
+ assert.equal(f('sellLens0_0')['0energy'],100)
+ assert.equal(f.state()['0lens0'],0)
+ patch(f,{'0hp0':12})
+ f('towerBase')
+ f('lessarmor')
+ f('moregun')
+ assert.equal(f.state()['0canRefit0'],1)
+ const changed=f('refit0_0')
+ assert.equal(changed['0hp0'],8)
+ assert.equal(changed['0gun0'],4)
+ assert.equal(changed['0energy'],100)
+ f('towerBase')
+ assert.equal(f('refit0_0')['0hp0'],12)
+ f('mobileBase')
+ assert.equal(f('refit0_0')['0drive0'],0)
+ f('towerBase')
+ for(let i=0;i<3;i++)f('lessarmor')
+ assert.equal(f('refit0_0')['0hp0'],12)
 }
 {
  // No funding changes after this fixture. The first twelve scouts really

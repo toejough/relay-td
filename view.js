@@ -1437,10 +1437,26 @@ setupObservatory()
    show('unitNotice',allocation('draft').every((x,j)=>x===v[j])?'':'Some parts no longer fit.')
    render()
  }
- $('unitTower').onclick=()=>loadDesign(graph.defaults[0])
- $('unitMobile').onclick=()=>loadDesign(graph.defaults[1])
- $('fork0').onclick=()=>edit('fork0')
- $('fork1').onclick=()=>edit('fork1')
+ $('unitTower').onclick=()=>edit('towerBase')
+ $('unitMobile').onclick=()=>edit('mobileBase')
+ $('treeBase').onclick=()=>edit('node0')
+ $('treeBack').onclick=()=>edit('node'+graph.tree[world.selectedNode].parent)
+ const treeButtons=graph.tree.map(({id})=>{
+   if(!id)return $('treeBase')
+   const b=document.createElement('button')
+   const depth=Math.floor(Math.log2(id+1)),span=2**(3-depth)
+   b.id='fork'+(id-1)
+   b.style.gridColumn=depth
+   b.style.gridRow=(1+(id+1-2**depth)*span)+' / span '+span
+   b.style.setProperty('--span',span*26+'px')
+   b.onclick=()=>edit('node'+id)
+   $('techTree').append(b)
+   return b
+ })
+ $('refitTower').onclick=()=>{
+   edit('refit0_'+selectedSite)
+   show('unitNotice',site(selectedSite)+' refitted · '+read('hp',selectedSite)+' HP')
+ }
  $('saveUnit').onclick=()=>{
    try{
      localStorage.setItem(favoriteKey,JSON.stringify(allocation('draft')))
@@ -1455,25 +1471,38 @@ setupObservatory()
    const result={armor:world.draftHP+' HP',drive:['Stationary','Every other tick','Every tick'][v('drive')],
      gun:v('gun')?v('gun')+' damage':'Unarmed',vision:'Sight '+world.draftSight,radio:'Reach '+world.draftRadio,
      memory:world.draftLife?world.draftLife+' steps':'Live only',logic:['First target','Finishes wounded',v('radio')?'Shares targeting over radio':'Avoids wasted linked shots'][v('logic')]}
-   show('unitTitle',world.custom?(world.padDesign?'Stationary':'Mobile')+' · '+world.free+' points left':'Design a unit · '+graph.budget+' points')
+   show('unitTitle',world.custom?'Tech tree · '+(world.padDesign?'Tower':'Mobile'):'Design a unit · Tech tree')
    for(const k of graph.traits){
      show('points-'+k,v(k))
      show('trait-'+k,result[k])
      $('less'+k).disabled=!world['minus'+k]
      $('more'+k).disabled=!world['plus'+k]
    }
-   const base=allocation('draft')
-   const description=a=>a.map((x,j)=>x?x+' '+labels[graph.traits[j]][0].toLowerCase():'').filter(Boolean).join(' · ')
-   show('unitSummary',description(base)||'Unarmed tower')
-   for(const i of [0,1]){
-     const next=allocation('offer'+i),button=$('fork'+i)
-     const changes=next.map((n,j)=>n-base[j])
+   show('unitSummary',world.draftHP+' HP · '+result.gun+' · '+result.vision+' · Radio '+world.draftRadio+' · '+result.logic+' · '+result.memory+' · '+result.drive)
+   const path=new Set()
+   for(let n=world.selectedNode;n>=0;n=graph.tree[n].parent)path.add(n)
+   show('treePoints',world.free+' pts left')
+   $('treeBack').disabled=!world.selectedNode
+   for(const {id,parent} of graph.tree){
+     const b=treeButtons[id]
+     b.setAttribute('aria-pressed',String(world.selectedNode===id))
+     b.classList.toggle('route',path.has(id))
+     if(!id)continue
+     const prev=allocation('node'+parent),next=allocation('node'+id)
+     const changes=next.map((n,j)=>n-prev[j])
      const label=d=>labels[graph.traits[changes.indexOf(d)]]?.[0]
-     button.textContent='+ '+label(1)
+     b.textContent='+ '+label(1)
      const detail=document.createElement('small')
-     detail.textContent=(label(-1)?'− '+label(-1)+' · ':'')+(next[1]?'Mobile':'Tower')
-     button.append(detail)
+     detail.textContent=label(-1)?'− '+label(-1):graph.prices[changes.indexOf(1)]+' pts'
+     b.append(detail)
+     b.setAttribute('aria-label','Step '+Math.floor(Math.log2(id+1))+', add '+label(1)+(label(-1)?', remove '+label(-1):''))
    }
+   const refit=$('refitTower')
+   refit.hidden=!inspecting||roadFocus>=0||!read('hp',selectedSite)||!world.custom
+   refit.disabled=!read('canRefit',selectedSite)
+   const identical=graph.traits.every(k=>read(k,selectedSite)===v(k))
+   refit.textContent=!world.padDesign?'Choose a tower design to refit':identical?'Already fitted at '+site(selectedSite):
+     refit.disabled?'Needs a link and enough armor':'Refit '+site(selectedSite)+' · Keep damage'
    const saved=favorite()
    $('loadUnit').disabled=!saved
    $('saveUnit').textContent=saved?'Replace favorite':'Save design'
@@ -1796,7 +1825,13 @@ setupObservatory()
    }
    if(!end&&!battle&&roadFocus<0){
      if(ours){
-       button('siteOrders','scan','Lens','+2 sight',i)
+       if(world.complexity>=graph.unlock.design)action('siteOrders','Tech tree','Refit tower',()=>{
+         if(!world.custom||graph.traits.some(k=>world['draft'+k]!==read(k,i)))loadDesign(graph.traits.map(k=>read(k,i)))
+         designer.open=true
+         designer.scrollIntoView({block:'start',behavior:'smooth'})
+       })
+       if(read('lens',i))action('siteOrders','Sell lens · +'+graph.costs.scan+' ⚡',read('canSellLens',i)?'−2 sight':'Needs link and storage',()=>edit('sellLens0_'+i),!read('canSellLens',i))
+       else button('siteOrders','scan','Lens','+2 sight',i)
        button('siteOrders','repair','Repair','+12 HP',i)
      }
    }

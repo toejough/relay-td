@@ -57,7 +57,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
  const defaults=[[3,0,3,0,1,0,1],[3,1,3,0,0,0,1]]
  if(prices.length!==traits.length||prices.some(v=>![2,3,4].includes(v))||
     defaults.some(v=>v.reduce((n,x,j)=>n+x*prices[j],0)>budget))throw Error('Invalid prices')
- const edits=['standard','mobileBase','fork0','fork1',...traits.flatMap(k=>['more'+k,'less'+k])]
+ const tree=Array.from({length:15},(_,i)=>({id:i,parent:Math.floor((i-1)/2)}))
+ const edits=['standard','mobileBase','towerBase',...tree.map(n=>'node'+n.id),
+   ...sides.flatMap(p=>cells.flatMap(i=>['refit'+p+'_'+i,'sellLens'+p+'_'+i])),...traits.flatMap(k=>['more'+k,'less'+k])]
  const siteActions=['build','repair','scan']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait']
  const starts=Array.from({length:64},(_,i)=>'start'+i)
@@ -79,7 +81,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
  const keys=['expand','alternate','onlyHold','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','maxHP','lens','linked','shot','pos','back','delay','held','cargo','when','data','optic','bank','force',...traits]
  const reports=['visible','known','report','stamp','seenLens']
- keys.push('branchSeed',...traits.flatMap(k=>['offer0'+k,'offer1'+k]),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
+ keys.push('branchSeed','selectedNode',...tree.flatMap(n=>traits.map(k=>'node'+n.id+k)),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
    for(const k of ['energy','rate','baseRate','mineRate','income','gross','upkeep','lastUpkeep','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
       'coordinated','sharing','chosen','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
@@ -87,7 +89,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
    for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
-   for(const i of cells)keys.push(p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
+   for(const i of cells)keys.push(p+'canSellLens'+i,p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
    for(const a of actions)keys.push(p+'can'+a)
@@ -157,61 +159,82 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
  const editable=and(idle,design)
  const resetDesign=or(and(idle,'standard'),not(design))
  const remaining=r(budget,...traits.map((k,j)=>['draft'+k,-prices[j]]))
- const forks=[0,1].map(i=>and(editable,'fork'+i))
- const changed=[...forks]
+ const towerBase=and(editable,'towerBase')
+ const mobileBase=and(editable,'mobileBase')
+ const changed=[towerBase,mobileBase],baseParts=[]
  for(const [j,k] of traits.entries()){
    const id='draft'+k
    init[id]=defaults[1][j]
    const add=and(editable,'more'+k,ge(remaining,prices[j]),not(ge(id,limits[j])))
    const remove=and(editable,'less'+k,ge(id))
    changed.push(add,remove)
-   let value=pick(r(0,id,add,neg(remove)),r(defaults[1][j]),or(resetDesign,and(editable,'mobileBase')))
-   for(const [i,on] of forks.entries())value=pick(value,'offer'+i+k,on)
-   out[id]=value
+   const manual=r(0,id,add,neg(remove))
+   baseParts.push(pick(pick(manual,r(defaults[1][j]),or(resetDesign,mobileBase)),r(defaults[0][j]),towerBase))
+ }
+ const rebase=or(resetDesign,...changed)
+ const choose=and(editable,or(...tree.map(n=>'node'+n.id)))
+ out.selectedNode=gate(pick('selectedNode',r(0,...tree.map(n=>['node'+n.id,n.id])),choose),not(rebase))
+ out.custom=and(not(resetDesign),or('custom',choose,...changed))
+ const roll=x=>{
+   const z=r(1,[x,5])
+   return r(0,z,...[1,2,3,4].map(i=>[ge(z,i*256),-256]))
+ }
+ // Immutable seeded tree. Each branch calls the same allocation kernel.
+ const startTokens=[...starts,...validation,...audit]
+ const startTree=and(eq('time',1),or(...startTokens))
+ const root=r(0,...startTokens.map((t,i)=>[t,(73*i+17)%256]))
+ init.branchSeed=17
+ out.branchSeed=pick('branchSeed',root,startTree)
+ const nodes=[baseParts.map((x,j)=>pick('node0'+traits[j],x,rebase))]
+ for(const [j,k] of traits.entries())init['node0'+k]=defaults[1][j]
+ function children(branch,...parts){
+   const draft=parts.slice(0,traits.length)
+   const zero=r(0),free=r(budget,...draft.map((x,j)=>[x,-prices[j]])),result=[]
+   const options=[]
+   for(const [a,k] of traits.entries()){
+     const room=and(not(ge(draft[a],limits[a])),k==='drive'?ge(draft[a]):r(1))
+     const spare=ge(free,prices[a])
+     for(let b=-1;b<traits.length;b++){
+       if(a===b)continue
+       const ok=b<0?spare:and(not(spare),ge(draft[b],traits[b]==='drive'?2:1),ge(r(prices[b],free),prices[a]))
+       branch=roll(roll(branch))
+       const pair=k==='logic'?ge(draft[4]):k==='radio'?ge(draft[6],2):zero
+       // Prefer keeping previous gains and avoid buying back a sacrifice.
+       const retained=b<0?zero:ge(r(0,draft[b],neg(parts[traits.length+b])))
+       const restored=ge(r(0,parts[traits.length+a],neg(draft[a])))
+       options.push({a,b,score:gate(r(1,branch,[pair,36],[not(or(retained,restored)),320]),and(room,ok))})
+     }
+   }
+   let previous=zero
+   for(let i=0;i<2;i++){
+     let best=zero,choice=zero
+     for(const [j,{score,a}] of options.entries()){
+       const candidate=gate(score,not(eq(previous,a+1)))
+       const better=ge(r(0,candidate,neg(best)))
+       choice=pick(choice,r(j+1),better)
+       best=r(0,best,r(0,candidate,neg(best)))
+     }
+     const selected=options.map((_,j)=>eq(choice,j+1))
+     previous=r(0,...options.map(({a},j)=>[selected[j],a+1]))
+     for(const [j,k] of traits.entries())result.push(r(0,draft[j],
+       ...options.map(({a,b},z)=>[selected[z],Number(a===j)-Number(b===j)])))
+   }
+   return result
+ }
+ let seed=out.branchSeed
+ for(let i=0;i<7;i++){
+   const both=shared('branches',[seed,...nodes[i],...nodes[0]],children)
+   nodes.push(both.slice(0,traits.length),both.slice(traits.length))
+   seed=roll(roll(roll(seed)))
+ }
+ const selected=tree.map(n=>eq(out.selectedNode,n.id))
+ for(const [j,k] of traits.entries()){
+   out['draft'+k]=r(0,...nodes.map((parts,i)=>gate(out['node'+i+k]=parts[j],selected[i])))
  }
  out.free=r(budget,...traits.map((k,j)=>[out['draft'+k],-prices[j]]))
  for(const [j,k] of traits.entries()){
    out['plus'+k]=and(editable,ge(out.free,prices[j]),not(ge(out['draft'+k],limits[j])))
    out['minus'+k]=and(editable,ge(out['draft'+k]))
- }
- out.custom=and(not(resetDesign),or('custom',and(editable,'mobileBase'),...changed))
-   const roll=x=>{
-     const z=r(1,[x,5])
-     return r(0,z,...[1,2,3,4].map(i=>[ge(z,i*256),-256]))
-   }
- // Two children of the current allocation. A separate recurrent seed keeps
- // inspection, saving and branching independent of opponent exploration.
- const startTokens=[...starts,...validation,...audit]
- const startTree=and(eq('time',1),or(...startTokens))
- const root=r(0,...startTokens.map((t,i)=>[t,(73*i+17)%256]))
- init.branchSeed=17
- const forked=or(...forks)
- let branch=out.branchSeed=pick(pick('branchSeed',roll(roll(roll('branchSeed'))),forked),root,startTree)
- const options=[]
- for(const [a,k] of traits.entries()){
-   const room=not(ge(out['draft'+k],limits[a]))
-   const spare=ge(out.free,prices[a])
-   for(let b=-1;b<traits.length;b++){
-     if(a===b)continue
-     const ok=b<0?spare:and(not(spare),ge(out['draft'+traits[b]]),ge(r(prices[b],out.free),prices[a]))
-     branch=roll(roll(branch))
-     const pair=k==='logic'?ge(out.draftradio):k==='radio'?ge(out.draftlogic,2):zero
-     options.push({a,b,score:gate(r(1,branch,[pair,36]),and(room,ok))})
-   }
- }
- let previous=zero
- for(let i=0;i<2;i++){
-   let best=zero,choice=zero
-   for(const [j,{score,a}] of options.entries()){
-     const candidate=gate(score,not(eq(previous,a+1)))
-     const better=ge(r(0,candidate,neg(best)))
-     choice=pick(choice,r(j+1),better)
-     best=r(0,best,r(0,candidate,neg(best)))
-   }
-   const selected=options.map((_,j)=>eq(choice,j+1))
-   previous=r(0,...options.map(({a},j)=>[selected[j],a+1]))
-   for(const [j,k] of traits.entries())out['offer'+i+k]=r(0,out['draft'+k],
-     ...options.map(({a,b},z)=>[selected[z],Number(a===j)-Number(b===j)]))
  }
  out.mobileDesign=or(not(out.custom),ge(out.draftdrive))
  out.padDesign=or(not(out.custom),not(ge(out.draftdrive)))
@@ -347,6 +370,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
  const position=s=>all.map(i=>fixed(i)?null:lane.map(x=>eq(s.pos[i],x+1)))
  const squared=x=>r(0,x,...Array.from({length:14},(_,k)=>[r(-k-1,x),2]))
  const delta=(a,b)=>r(0,r(0,a,neg(b)),r(0,b,neg(a)))
+ const canSell=(lens,linked,energy,capacity,planning=idle)=>and(planning,lens,linked,ge(r(0,capacity,neg(energy)),costs.scan))
+ const canRefit=(i,life,damage,linked,parts,planning=idle)=>and(planning,design,out.custom,out.padDesign,linked,ge(life),
+   ge(r(0,out.draftHP,neg(damage))),or(...traits.map(k=>not(eq(delta(parts[k][i],out['draft'+k]),0)))))
  const coordinates=mask=>mask.map(row=>row&&[0,1].map(d=>r(0,...row.map((on,x)=>[on,route[x][d]]))))
  // Integer ceil of Euclidean distance supports exact integer radii.
  function separation(A,B,i,j){
@@ -461,14 +487,20 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    const origins=mobile.map(i=>pick(p+'source'+i,proposals[p].source,births[i]))
    const assigned=origins.map(source=>cells.map(j=>eq(source,j+1)))
    t.waiting=cells.map(j=>out[p+'waiting'+j]=gate(r(0,...assigned.map(row=>row[j])),not(launch)))
+   const refunds=[]
    const fallen=[],returns=[],turns=[],holds=[]
    for(const k of [...traits,'hp','maxHP','pos','back','delay','held','lens'])t[k]=[]
    for(const i of all){
      const born=births[i],{returning,attack,hold}=t.intent[i]
      const set=(k,v)=>out[p+k+i]=t[k][i]=v
-     for(const [j,k] of traits.entries())set(k,pick(s[k][i],proposals[p].allocation[j],born))
+     // Exchange parts at equal point value. Damage follows the chassis.
+     const wounds=r(0,s.maxHP[i],neg(s.hp[i]))
+     const refit=fixed(i)?and('refit'+p+'_'+i,canRefit(i,s.hp[i],wounds,s.linked[i],s)):zero
+     const sell=fixed(i)?and('sellLens'+p+'_'+i,canSell(s.lens[i],s.linked[i],p+'energy',p+'cap')):zero
+     if(fixed(i))refunds.push([sell,costs.scan])
+     for(const [j,k] of traits.entries())set(k,pick(pick(s[k][i],proposals[p].allocation[j],born),out['draft'+k],refit))
      const repair=fixed(i)?act('repair'+i):zero
-     const [maximum,hp]=shared('damage',[s.maxHP[i],t.armor[i],born,s.hp[i],repair,r(0,...hits[p][i])],
+     const [maximum,hp]=shared('damage',[pick(s.maxHP[i],out.draftHP,refit),t.armor[i],born,pick(s.hp[i],r(0,out.draftHP,neg(wounds)),refit),repair,r(0,...hits[p][i])],
        (old,armor,birth,life,fix,damage)=>{
          const max=pick(old,r(6,[armor,4]),birth)
          return [max,min(r(0,life,gate(max,birth),[fix,12],neg(damage)),max)]
@@ -479,7 +511,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
      returns.push(exit)
      fallen.push(and(s.live[i],not(ge(hp)),ge(s.cargo[i])))
      const alive=set('hp',hp)
-     set('lens',and(ge(alive),or(s.lens[i],fixed(i)?act('scan'+i):zero)))
+     set('lens',and(ge(alive),not(sell),or(s.lens[i],fixed(i)?act('scan'+i):zero)))
      if(fixed(i)){
        for(const k of ['pos','delay','back','held'])set(k,zero)
      }else{
@@ -507,6 +539,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
      }
    }
    // Same allocation as the quick-build tower. Lab runs can vary its gun.
+   t.refund=r(0,...refunds)
    for(const [j,k] of traits.entries())init[p+k+core[p]]=k==='gun'?coreDamage:defaults[0][j]
    init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=6+4*init[p+'armor'+core[p]]
    out[p+'coreHP']=t.hp[core[p]]
@@ -583,7 +616,12 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    out[p+'gross']=gross(out[p+'baseRate'])
    out[p+'upkeep']=min(out[p+'gross'],due)
    out[p+'income']=r(0,out[p+'gross'],neg(due))
-   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
+   out[p+'energy']=min(r(0,p+'energy',neg(bill),t.refund,gate(income,finish)),out[p+'cap'])
+   const planning=and(not(out.ended),not(ge(out.clock)))
+   for(const i of cells){
+     out[p+'canRefit'+i]=canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),t.linked[i],t,planning)
+     out[p+'canSellLens'+i]=canSell(t.lens[i],t.linked[i],out[p+'energy'],out[p+'cap'],planning)
+   }
    init[p+'canwait']=1
  }
  out.canTune=and(not(ge(out.clock)),eq(out.slot,0),...sides.map(p=>ge(out[p+'entities'])))
@@ -679,6 +717,6 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDam
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,sites,mobile,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,sites,mobile,tree,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 }

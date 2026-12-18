@@ -43,7 +43,11 @@ In the longer games, three cost 12 side-rounds below 16 while two produced none.
 
 **What a player sees.** Keep Quick builds. The director proposes two understandable branches. Show the change, the sacrifice and the resulting behavior before purchase. Let a curious player open the parts, edit them and follow a signal through the board. A favorite carries a recipe to another run under that run's budget. Never carry free strength. Aim for a seeded technology tree with a stable ancestry, useful names, a visual demonstration and an optional pinned starting branch. Offers should persist while a player saves up. Give both seats the same legal design space. Vary guidance separately from enemy skill and the energy handicap.
 
-**What ships first.** At Design and Mining, the model generates two different legal child allocations from the current draft. It ranks changes with a run seed and a small preference for pairing radio with compute. It spends spare points or swaps out one level. Following a branch advances a separate seed. Editing spends no order or energy and leaves opponent exploration untouched. One local favorite reloads through ordinary model inputs. This is a forward-only exploration of seven existing parts. Named inventions, persistent ancestry, undo, full technology trees and simulation-ranked offers are later milestones. The rival continues to allocate directly.
+**Playtest · disappearing choices.** Players couldn't plan for a later upgrade when each tap replaced both choices. Keep the whole path visible. A player should be able to explore a sibling, return to the exact previous build and understand what the swap costs before applying it.
+
+**Playable · reversible tech tree.** At Design and Mining, one shared allocation kernel produces two children at each of seven forks. A run seed and a base design determine all three steps. Each edge either spends available design points or trades one part for another. Prefer retaining earlier gains, preserve mobility class and favor radio paired with compute. The network exposes all 15 allocations, including the base. Selecting a descendant takes all its prerequisites. Selecting a different path replaces the allocation in one model transition. Undo selects the parent. No browsing action changes the opponent seed or spends energy. Manual edits, presets and loading a favorite establish a new base. Saving preserves the allocation only. The opponent still allocates directly.
+
+**Refits and refunds.** A linked tower can exchange its design during preparation. Keep its site, lens, launch queue and accumulated damage. Reject refits that would leave it with zero HP or make it mobile. A separate sale returns the lens price if the full refund fits in storage. Design points and energy remain separate. Queued units retain their purchased parts. Test whether free refits undermine commitment before introducing a fee. Named inventions, deeper histories and simulation-ranked offers remain open.
 
 #### Smallest useful vocabulary
 
@@ -534,7 +538,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
 | Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
-| Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare director-generated branches, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
+| Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare the reversible tree, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
 | Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
@@ -664,7 +668,8 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3a · Self-play shipped | Evolve unit allocation and controller weights across opponents | [Policy training](#learning-by-self-play), seat swaps and fresh economy grid. Next test against archived opponents and ablate intelligence |
 | D3b · Playable | [Priced neurons, shared shot information and seeded branches](#atoms-neurons-and-the-director) | Test unarmed support, link loss, saving and activation costs. Collect playtest feedback |
 | D3b · Economy shipped | [Shared computation and mobile upkeep](#shared-computation-and-mobile-upkeep) | Verify growth past 12, snapshot identity, live link parity and matched maintenance experiments |
-| D3c · Next | Show why a shot changed and add parent history to the two branches | Replay the same volley with the signal muted. Undo a branch without rerolling it |
+| D3c · Playable | Three-step technology tree, reversible allocation, tower refits and lens refunds | Test path comprehension, wound preservation and the effect of free refits on strategy |
+| D3c · Next | Show why a shot changed | Replay the same volley with the signal muted. Compare linked targeting across two paths |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |

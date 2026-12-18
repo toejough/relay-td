@@ -18,7 +18,11 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Design a unit
 
-At Design or Mining complexity, open **Design a unit**. Start from **Tower** or **Mobile** and choose a branch. Each card shows what you gain, what you give up and whether the result moves. Branch again or use **Adjust parts**. Editing costs no energy or orders. **Save design** keeps one favorite on this device. **Load favorite** lets you build it or branch from it in another run. **Quick builds** restores both shortcuts.
+At Design or Mining complexity, open **Design a unit · Tech tree**. Choose **Tower** or **Mobile** and follow the lines from left to right. Each step adds a part and shows the part you trade away or the points you spend. Tap any step to take the whole highlighted path. **Undo step** goes back one fork. **Base** returns all the way. Switching paths returns the old parts at full point value.
+
+**Adjust parts** lets you sell one level with **−** and spend its points with **+**. Each manual edit starts a new tree. **Save design** stores one favorite on this device. **Load favorite** uses it as a new base. **Quick builds** restores both shortcuts.
+
+Tap a linked tower and choose **Tech tree** to change its equipment. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts. **Sell lens** returns 20 energy if you have room to store it.
 
 Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 
