@@ -3,7 +3,7 @@
 import {champion} from './duel-policy.mjs'
 import {routes} from './board.mjs'
 import {createHash} from 'node:crypto'
-export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPrice=20,allocationBias=[],policies=[champion,champion]}={}){
+export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],mute=[],allocationBias=[],policies=[champion,champion]}={}){
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
     !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100||
@@ -25,9 +25,11 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const mobile=Array.from({length:orders},(_,i)=>sites.length+i)
  const all=cells.concat(mobile),fixed=i=>i<sites.length
  const traits=['armor','drive','gun','vision','radio','memory','logic']
- const limits=[5,2,5,2,2,2,2], budget=8
+ const limits=[5,2,5,2,2,2,2], budget=32
  const defaults=[[3,0,3,0,1,0,1],[3,1,3,0,0,0,1]]
- const edits=['standard',...traits.flatMap(k=>['more'+k,'less'+k])]
+ if(prices.length!==traits.length||prices.some(v=>![2,3,4].includes(v))||
+    defaults.some(v=>v.reduce((n,x,j)=>n+x*prices[j],0)>budget))throw Error('Invalid prices')
+ const edits=['standard','mobileBase','fork0','fork1',...traits.flatMap(k=>['more'+k,'less'+k])]
  const siteActions=['build','repair','scan']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait']
  const starts=Array.from({length:64},(_,i)=>'start'+i)
@@ -49,10 +51,10 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const keys=['alternate','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
  const units=['hp','maxHP','lens','linked','shot','pos','back','delay','held','cargo','when','data','optic','bank','force',...traits]
  const reports=['visible','known','report','stamp','seenLens']
- keys.push('custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
+ keys.push('branchSeed',...traits.flatMap(k=>['offer0'+k,'offer1'+k]),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
    for(const k of ['energy','rate','baseRate','mineRate','income','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
-      'chosen','built','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
+      'coordinated','sharing','chosen','built','last','coreHP','entities','won','lostIntel','returns','relayed','retreats','holds','casualties','contact'])keys.push(p+k)
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
@@ -100,22 +102,63 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  const design=ge(out.complexity,unlock.design)
  const editable=and(idle,design)
  const resetDesign=or(and(idle,'standard'),not(design))
- const remaining=r(budget,...traits.map(k=>neg('draft'+k)))
- const changed=[]
+ const remaining=r(budget,...traits.map((k,j)=>['draft'+k,-prices[j]]))
+ const forks=[0,1].map(i=>and(editable,'fork'+i))
+ const changed=[...forks]
  for(const [j,k] of traits.entries()){
    const id='draft'+k
    init[id]=defaults[1][j]
-   const add=and(editable,'more'+k,ge(remaining),not(ge(id,limits[j])))
+   const add=and(editable,'more'+k,ge(remaining,prices[j]),not(ge(id,limits[j])))
    const remove=and(editable,'less'+k,ge(id))
    changed.push(add,remove)
-   out[id]=pick(r(0,id,add,neg(remove)),r(defaults[1][j]),resetDesign)
+   let value=pick(r(0,id,add,neg(remove)),r(defaults[1][j]),or(resetDesign,and(editable,'mobileBase')))
+   for(const [i,on] of forks.entries())value=pick(value,'offer'+i+k,on)
+   out[id]=value
  }
- out.free=r(budget,...traits.map(k=>neg(out['draft'+k])))
+ out.free=r(budget,...traits.map((k,j)=>[out['draft'+k],-prices[j]]))
  for(const [j,k] of traits.entries()){
-   out['plus'+k]=and(editable,ge(out.free),not(ge(out['draft'+k],limits[j])))
+   out['plus'+k]=and(editable,ge(out.free,prices[j]),not(ge(out['draft'+k],limits[j])))
    out['minus'+k]=and(editable,ge(out['draft'+k]))
  }
- out.custom=and(not(resetDesign),or('custom',...changed))
+ out.custom=and(not(resetDesign),or('custom',and(editable,'mobileBase'),...changed))
+   const roll=x=>{
+     const z=r(1,[x,5])
+     return r(0,z,...[1,2,3,4].map(i=>[ge(z,i*256),-256]))
+   }
+ // Two children of the current allocation. A separate recurrent seed keeps
+ // inspection, saving and branching independent of opponent exploration.
+ const startTokens=[...starts,...validation,...audit]
+ const startTree=and(eq('time',1),or(...startTokens))
+ const root=r(0,...startTokens.map((t,i)=>[t,(73*i+17)%256]))
+ init.branchSeed=17
+ const forked=or(...forks)
+ let branch=out.branchSeed=pick(pick('branchSeed',roll(roll(roll('branchSeed'))),forked),root,startTree)
+ const options=[]
+ for(const [a,k] of traits.entries()){
+   const room=not(ge(out['draft'+k],limits[a]))
+   const spare=ge(out.free,prices[a])
+   for(let b=-1;b<traits.length;b++){
+     if(a===b)continue
+     const ok=b<0?spare:and(not(spare),ge(out['draft'+traits[b]]),ge(r(prices[b],out.free),prices[a]))
+     branch=roll(roll(branch))
+     const pair=k==='logic'?ge(out.draftradio):k==='radio'?ge(out.draftlogic,2):zero
+     options.push({a,b,score:gate(r(1,branch,[pair,36]),and(room,ok))})
+   }
+ }
+ let previous=zero
+ for(let i=0;i<2;i++){
+   let best=zero,choice=zero
+   for(const [j,{score,a}] of options.entries()){
+     const candidate=gate(score,not(eq(previous,a+1)))
+     const better=ge(r(0,candidate,neg(best)))
+     choice=pick(choice,r(j+1),better)
+     best=r(0,best,r(0,candidate,neg(best)))
+   }
+   const selected=options.map((_,j)=>eq(choice,j+1))
+   previous=r(0,...options.map(({a},j)=>[selected[j],a+1]))
+   for(const [j,k] of traits.entries())out['offer'+i+k]=r(0,out['draft'+k],
+     ...options.map(({a,b},z)=>[selected[z],Number(a===j)-Number(b===j)]))
+ }
  out.mobileDesign=or(not(out.custom),ge(out.draftdrive))
  out.padDesign=or(not(out.custom),not(ge(out.draftdrive)))
  out.draftHP=r(6,[out.draftarmor,4])
@@ -172,10 +215,6 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    scores.wait=r(1)
    // Small independent policy perturbations. The pair of seeds is public
    // to the replay harness only. Exchange octal digits to mirror a match.
-   const roll=x=>{
-     const z=r(1,[x,5])
-     return r(0,z,...[1,2,3,4].map(i=>[ge(z,i*256),-256]))
-   }
    let seed=p+'seed'
    for(const a of ['generator','attack','build','scan','repair']){
      seed=roll(roll(seed))
@@ -208,15 +247,17 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      if(!Number.isInteger(bias)||Math.abs(bias)>12)throw Error('Invalid allocation bias')
      return r(bias,u,...Array.from({length:10},(_,j)=>[ge(seed,23*(j+1)),2]))
    })
-   for(let n=0;n<budget;n++){
+   for(let n=0;n<Math.floor(budget/Math.min(...prices));n++){
+     const funds=r(budget,...buys.map((v,j)=>[v,-prices[j]]))
      let best=zero,winner=zero
      for(const j of limits.keys()){
-       const value=gate(r(10,priority[j],[buys[j],-7]),and(not(ge(buys[j],limits[j])),j===1?move:one))
+       const marginal=r(10,priority[j],[buys[j],-7])
+       const value=gate(r(0,[marginal,12/prices[j]]),and(ge(funds,prices[j]),not(ge(buys[j],limits[j])),j===1?move:one))
        const better=ge(r(0,value,neg(best)))
        winner=pick(winner,r(j+1),better)
        best=r(0,best,r(0,value,neg(best)))
      }
-     buys=buys.map((v,j)=>r(0,v,and(eq(winner,j+1),n===budget-1?not(move):one)))
+     buys=buys.map((v,j)=>r(0,v,eq(winner,j+1)))
    }
    const allocation=traits.map((k,j)=>{
      const quick=pick(r(defaults[0][j]),r(defaults[1][j]),move)
@@ -258,7 +299,15 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
  for(const p of sides){
    const q=1-p,s=old[p],enemy=old[q],t=next[p]
    t.intent=[]
-   for(const i of all){
+   // A linked radio processor can run the second target neuron for allies.
+   // Resolve reservations in mirrored site order. Damage still lands together.
+   const server=or(...all.map(i=>and(s.live[i],s.linked[i],ge(s.logic[i],2),ge(s.radio[i]))))
+   out[p+'sharing']=mute[p]?zero:server
+   const planned=all.map(()=>zero),avoided=[]
+   for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
+     const connected=mute[p]?zero:s.linked[i]
+     const processor=and(connected,or(server,ge(s.logic[i],2)))
+     const first=ge(s.logic[i])
      const self=s.live[i],armed=ge(s.gun[i])
      const carries=ge(s.cargo[i]),hurt=ge(r(0,s.maxHP[i],[s.hp[i],-2]))
      // Local recurrent controller: remembered observations, wounds and
@@ -273,14 +322,20 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      for(const j of orderFor(q)){
        if(fixed(i)&&fixed(j)&&dist(i,j)>range.fire)continue
        const close=within(separation(s,enemy,i,j),range.fire)
-       const target=and(enemy.live[j],close)
-       const weak=ge(r(0,enemy.maxHP[j],[enemy.hp[j],-2]))
-       candidates.push({j,target,priority:and(target,weak,ge(s.logic[i]))})
+       // Two hidden ReLUs reused over local candidates. Disabled channels
+       // produce zero. No remote observations enter the local target set.
+       const inRange=and(enemy.live[j],close)
+       const wounded=r(-64,enemy.maxHP[j],[enemy.hp[j],-2],[first,64])
+       const covered=r(-255,planned[j],neg(enemy.hp[j]),[processor,256])
+       const target=and(inRange,not(ge(covered)))
+       candidates.push({j,target,masked:and(inRange,ge(covered)),priority:and(target,ge(wounded))})
      }
      const priority=or(...candidates.map(a=>a.priority))
-     for(const {j,target,priority:urgent} of candidates){
+     for(const {j,target,masked,priority:urgent} of candidates){
+       avoided.push(and(ready,masked))
        const fire=and(ready,target,or(not(priority),urgent))
        hits[q][j].push(gate(s.gun[i],fire))
+       planned[j]=r(0,planned[j],gate(s.gun[i],and(fire,connected)))
        const seen=(side,z)=>fixed(z)?old[side].visible[z]:ge(side+'foePos'+z)
        const visible=and(fire,seen(p,j),s.linked[i])
        shots.push([visible,j+1])
@@ -294,8 +349,9 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
      const hold=fixed(i)?zero:and(self,not(returning),not(attack),ge(s.radio[i]),ge(s.logic[i]),not(ge(s.held[i],2)),
        s.linked[i],or(...mobile.filter(j=>j!==i).map(j=>and(s.live[j],within(separation(s,s,i,j),range.sight,s.vision[i]),
          ge(r(0,[s.pos[i],p?-1:1],[s.pos[j],p?1:-1]))))))
-     t.intent.push({returning,attack,hold})
+     t.intent[i]={returning,attack,hold}
    }
+   out[p+'coordinated']=r(0,...avoided)
  }
  for(const p of sides){
    const q=1-p,s=old[p],t=next[p],flags=proposals[p].flags
@@ -498,7 +554,7 @@ export function compileDuel({attackPrice=16,sightValue=4,coreDamage=3,repairPric
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,sites,mobile,traits,limits,budget,defaults,core,coreDamage,costs,orders,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,sites,mobile,traits,limits,budget,prices,defaults,core,coreDamage,costs,orders,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  graph.hash=createHash('sha256').update(JSON.stringify(graph)).digest('hex')
  return graph
 }

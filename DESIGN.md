@@ -2,11 +2,68 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
-**Current direction · Duel.** Build a symmetric game alongside the existing Defender and Attacker baselines. Both sides start with the same basic tower, basic attackers, energy and capabilities. Each player chooses offense, defense, investment, reconnaissance and expansion from a shared budget. The opening tower uses the same eight points as Quick Build. Victory requires eliminating every opposing entity, including mobile units. This answers the earlier open question about attacker damage for Duel. The earlier modes remain separate controls.
+**Current direction · Duel.** Build a symmetric game alongside the existing Defender and Attacker baselines. Both sides start with the same basic tower, basic attackers, energy and capabilities. Each player chooses offense, defense, investment, reconnaissance and expansion from a shared budget. The opening tower uses the same allocation as Quick Build. Victory requires eliminating every opposing entity, including mobile units. This answers the earlier open question about attacker damage for Duel. The earlier modes remain separate controls.
 
 **Important revision for future agents.** In Duel, secrecy follows from sensing and communication. The earlier blanket ban on seeing preparations applies only to the legacy roles. A starting tower senses three spaces. Extend observation through upgrades, by building a connected lookout network, or by sending a scout that remembers a remote observation and brings it back. Nearby players can see one another preparing. Never expose an unobserved order to a player policy, UI, animation, affordability check or planning oracle. Public rules and victory are common knowledge. Distinguish direct sight, last reports and unknown space. See [Duel research](#duel-research) and [Duel milestones](#duel-milestones) before continuing.
 
 ## Duel research
+
+### Atoms, neurons and the director
+
+**Decision.** Design the physical possibilities and the qualities of good play. Let the players learn how to win. Let a separate designer search for worlds with several ways to win. Preserve one board, the existing order tokens, the shared simulation and fast placement. New experiments should be reversible, one capability at a time. Begin with play against a human after each step.
+
+**What a player sees.** Keep Quick builds. The director proposes two understandable branches. Show the change, the sacrifice and the resulting behavior before purchase. Let a curious player open the parts, edit them and follow a signal through the board. A favorite carries a recipe to another run under that run's budget. Never carry free strength. Aim for a seeded technology tree with a stable ancestry, useful names, a visual demonstration and an optional pinned starting branch. Offers should persist while a player saves up. Give both seats the same legal design space. Vary guidance separately from enemy skill and the energy handicap.
+
+**What ships first.** At Design and Mining, the model generates two different legal child allocations from the current draft. It ranks changes with a run seed and a small preference for pairing radio with compute. It spends spare points or swaps out one level. Following a branch advances a separate seed. Editing spends no order or energy and leaves opponent exploration untouched. One local favorite reloads through ordinary model inputs. This is a forward-only exploration of seven existing parts. Named inventions, persistent ancestry, undo, full technology trees and simulation-ranked offers are later milestones. The rival continues to allocate directly.
+
+#### Smallest useful vocabulary
+
+Treat an atom as an operation with typed inputs, outputs, a cost, and a limit. Use a position, direction, medium and tick for space and time. Quantities include energy, integrity, range, intensity, uncertainty, age and a bounded message vector. A recipe can only use inputs the entity possesses. These are research proposals beyond the current model.
+
+| Operation | Inputs and consequence | What to vary |
+| --- | --- | --- |
+| Store and release | Accumulate a finite quantity, spend it, leak it or replenish it from an accounted source | Capacity, throughput, loss |
+| Emit and propagate | Send a pulse or sustained flux through cells, carrying energy or a signal | Direction, aperture, spectrum, speed, falloff |
+| Couple | A material or field absorbs, passes, scatters, reflects or redirects part of a flux | Fraction, medium, angle, saturation |
+| Detect | Convert incident flux into a local observation with provenance | Sensitivity, precision, noise, bearing |
+| Transform and remember | Weighted sums, thresholds and recurrent state turn observations into bounded outputs | Neurons, latency, memory, learning rate |
+| Act | Spend a quantity to move, change integrity, create a local interaction surface or emit again | Impulse, area, upkeep and decay |
+
+Start with scalar quantities on the existing Euclidean board. Add direction, travel time or a medium only when it creates a measurable choice. Keep information distinct from usable energy. Bound propagation, fan-out, storage, computation and feedback per tick. A receiver cannot acquire more energy than arrives. A generated circuit cannot peek into hidden state.
+
+| Example recipe | Composition | Counterplay |
+| --- | --- | --- |
+| Passive sight | Detect light reaching a sensor along an unobstructed path | Occlusion and poor contrast |
+| Radio | Encode a message, emit broadly, attenuate through terrain and decode above threshold | Interception, noise, distance |
+| Laser link | Same operations with narrow aperture, aiming and a strongly occluded channel | Break alignment or obstruct the path |
+| Radar | Emit a timed pulse, reflect a fraction from a surface, detect a return and remember elapsed time | Absorption, clutter, revealing the emitter |
+| Physical shield | A persistent surface intercepts incoming flux and spends finite material integrity | Flank it, wear it down or attack from another angle |
+| Force field | An emitter spends stored energy sustaining a temporary surface with the same coupling operation | Exhaust the supply, overload the surface or destroy the emitter |
+
+A useful test is whether a mirror, a relay and a decoy can reuse those operations without a new class switch. Do not build a full wave simulator to prove that test. Start with one obstruction and two paths. Charge a cost only for a capability with a visible benefit and a plausible response.
+
+#### Computing as a resource
+
+The current model reuses two optional hidden ReLU activations across candidate targets. These are logical channels in a fixed graph. Purchasing a neuron enables its contribution. It does not resize the browser model. The first detects health below half. The second detects lethal damage already committed by linked shooters. Resolve intentions in mirrored order, then apply all fire simultaneously. Only targets within the shooter's own range qualify. An allied processor with both neurons and upgraded radio shares the second calculation through a surviving link. An unarmed tower can do this. Breaking the link removes assistance. The controller also uses the neuron count in its previous hold and retreat logic. The current operations and messages are programmed. Eventually evolve which functions these channels implement, how much state they retain and which observations they transmit.
+
+#### Pricing experiment
+
+Separate the inner search for winning players from the outer search for interesting environments. Keep specialists, generalists and counters in an archive. Retrain populations under candidate prices before making strong claims. Track successful strategy diversity, cyclic counters, decision changes after observation, coordination with and without links, adaptation versus fixed plans, recovery after early losses, duration and human legibility. Use matched ablations and unseen opponents. Never score a game as good solely because players bought a part. Test longer games when infrastructure cannot pay back before elimination.
+
+The first price screen holds four spending policies fixed across eight price lists. Each ordered pair plays eight starts, then eight different starts, then repeats the latter with left-side shot coordination muted. That is 2,304 games. The archive uses the champion and three variations emphasizing neurons, radio and broader information. This is a price comparison without a new inner training run. Each unit costs 16 energy and has a 32-point design ceiling. Physical levels cost four. The table gives validation results. Purchase counts and wins with coordination enabled or muted use the left seat only.
+
+| Menu | Vision / radio / memory / neurons | Two-neuron purchases | Wins on / muted out of 96 |
+| --- | --- | --- | --- |
+| flat | 4 / 4 / 4 / 4 | 238 / 1025 | 55 / 54 |
+| compute | 4 / 2 / 4 / 2 | 1159 / 1224 | 52 / 48 |
+| information | 2 / 2 / 2 / 2 | 1379 / 1583 | 51 / 50 |
+| neuron | 4 / 4 / 4 / 2 | 1131 / 1149 | 52 / 52 |
+| middle | 4 / 3 / 4 / 3 | 742 / 1152 | 47 / 46 |
+| broad | 3 / 3 / 3 / 3 | 601 / 1179 | 46 / 45 |
+| relay | 4 / 2 / 4 / 3 | 629 / 1134 | 47 / 46 |
+| local | 4 / 4 / 4 / 3 | 584 / 1050 | 51 / 47 |
+
+Choose **broad** provisionally for simple prices and room for both low and high compute. Compute made three policies more competitive but two neurons nearly universal. Under broad, across both seats the four policies won 40, 33, 19 and 4 of 48 appearances each. The champion still wins most. One extra left win with coordination is weak evidence. Check whether information changes investments, then let policies relearn and retune grants. Keeping the existing grants, a 256-match balanced check per preset yielded 246, 127, 10 and 8 player wins respectively, with two Normal draws. The previous calibration below predates these rules.
 
 ### One unit, many roles
 
@@ -61,7 +118,7 @@ The 18 evolved coefficients adjust component allocation, build depth and support
 
 The 64 Normal starts from `node duel-units.mjs 30` produced 1,012 mobile purchases across 27 allocations and 682 tower purchases across 38 allocations. The most common mobile design was 1 armor, 2 movement and 5 weapon (214 purchases). We saw 724 mobile relay unit-ticks, 176 deaths with undelivered information and no retreats or delayed deliveries. Investigate a population of opponents before concluding information has no value.
 
-#### Elimination calibration
+#### Historical elimination calibration before priced neurons
 
 Use `node duel-check.mjs balanced` and `node duel-check.mjs pairs` for four pairings of each of the 256 possible policy RNG states per seat. These 4,096 games use Veteran and Mining. Each row excludes draws and games still open after 30 rounds from the win fraction. The game itself has no cutoff.
 
@@ -446,6 +503,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
+| Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare director-generated branches, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
 | Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
@@ -565,6 +623,10 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D2b · Physical board | Euclidean fire, links, building, sight and contact on the switchback | Test cross-bend reach, mirrored self-play and new grant presets |
 | D3 · Playable | Shared units, budgets, private memory, local decisions and relay paths | Kill a carrier, sever a chain, inspect allocations and follow a return |
 | D3a · Self-play shipped | Evolve unit allocation and controller weights across opponents | [Policy training](#learning-by-self-play), seat swaps and fresh economy grid. Next test against archived opponents and ablate intelligence |
+| D3b · Playable | [Priced neurons, shared shot information and seeded branches](#atoms-neurons-and-the-director) | Test unarmed support, link loss, saving and activation costs. Collect playtest feedback |
+| D3c · Next | Show why a shot changed and add parent history to the two branches | Replay the same volley with the signal muted. Undo a branch without rerolling it |
+| D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
+| D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
 | D5 | Learned messages over the placed network | Ablate links, memory and messages on identical starts |
 | D6 | Performance-driven prices and MAP-Elites | Validate handicaps across settings, unseen policies and human play. Measure mine denial and viable counterstrategies |

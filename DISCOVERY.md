@@ -14,19 +14,23 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Design a unit
 
-At Design or Mining complexity, open **Design a unit** and use − to free points, then + to spend them. You can change the next design between purchases without using an order. Eight points are available. Quick builds restores both default actions.
+At Design or Mining complexity, open **Design a unit**. Start from **Tower** or **Mobile** and choose a branch. Each card shows what you gain, what you give up and whether the result moves. Branch again or use **Adjust parts**. Editing costs no energy or orders. **Save design** keeps one favorite on this device. **Load favorite** lets you build it or branch from it in another run. **Quick builds** restores both shortcuts.
 
-| Attribute | Effect |
-| --- | --- |
-| Armor | 6 starting HP plus 4 per point |
-| Movement | Zero stays on a pad, one moves every other tick, two moves every tick |
-| Weapon | One damage per point per shot within three spaces. Zero is unarmed |
-| Vision | Three spaces plus one per point. A lens adds two more |
-| Radio | Two spaces plus one per point. A link works if either endpoint reaches the other |
-| Memory | Carry one observation for 64 steps per point. Zero sends only live information |
-| Judgment | Prefer wounded targets and give intelligence more weight when deciding to retreat |
+Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 
-Try removing three Weapon points from the initial design. Add one each to Movement, Memory and Judgment. This fast observer can be shot. Its controller can return when it has intelligence. Other allocations can fight and report on the same trip.
+| Part | Cost per level | Effect |
+| --- | --- | --- |
+| Armor | 4 | 6 starting HP plus 4 per level |
+| Movement | 4 | Zero stays on a pad, one moves every other tick, two moves every tick |
+| Weapon | 4 | One damage per level per shot within three spaces. Zero is unarmed |
+| Vision | 3 | Three spaces plus one per level. A lens adds two more |
+| Radio | 3 | Two spaces plus one per level. A link works if either endpoint reaches the other |
+| Memory | 3 | Carry one observation for 64 steps per level. Zero sends only live information |
+| Neurons | 3 | One prioritizes targets below half HP. Two skip enemies already covered by linked fire. Neurons also affect holding and retreat |
+
+Try **Tower → Adjust parts**. Remove one Weapon level and add one Neuron. The tower already has Radio, so its second neuron shares targeting across the linked network. Even a tower without a weapon can do this. The battle report counts covered targets that shooters skipped. Losing the link removes that help.
+
+To try a fast observer, start from **Mobile**, remove all three Weapon levels and add one each to Movement, Memory and Neurons. The unit can be shot before it delivers its report.
 
 ### Duel settings
 

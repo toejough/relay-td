@@ -143,7 +143,7 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const f=start()
  assert.equal(f('morearmor').draftarmor,3)
  assert.equal(f('lessdrive')['0canattack'],0)
- assert.equal(f('morememory').free,0)
+ assert.equal(f('morememory').free,2)
  const tower=pair(f,'build2')
  assert.equal(tower['0memory2'],1)
  assert.equal(tower['0drive2'],0)
@@ -282,5 +282,41 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
    assert.deepEqual([s['0baseRate'],s['1baseRate']],[grant,80-grant],preset)
    for(let i=0;i<5;i++)pair(f)
  }
+}
+{
+ // Two shooters and an unarmed radio processor. Neither shooter has neurons.
+ const shoot=(logic,radio,linked=true)=>{
+   const f=start()
+   const j=linked?1:12
+   patch(f,{'0logic0':0,'0hp2':18,'0gun2':3,['0hp'+j]:12,['0logic'+j]:logic,['0radio'+j]:radio,
+     '1hp32':3,'1hp33':10,'1pos32':1,'1pos33':2,clock:1})
+   return f('tick')
+ }
+ assert.equal(shoot(1,1)['1hp33'],10)
+ assert.equal(shoot(2,0)['1hp33'],10)
+ assert.equal(shoot(2,1,false)['1hp33'],10)
+ const coordinated=shoot(2,1)
+ assert.equal(coordinated['1hp33'],7)
+ assert.equal(coordinated['0coordinated'],1)
+}
+{
+ const variants=new Set()
+ for(let seed=0;seed<16;seed++){
+   const f=start(seed)
+   for(let i=0;i<10;i++){
+     const s=f.state(),get=k=>g.traits.map(t=>s[k+t])
+     const a=get('offer0'),b=get('offer1')
+     if(!i)variants.add(JSON.stringify([a,b]))
+     assert.notDeepEqual(a,b)
+     for(const v of [a,b]){
+       assert(v.every((x,j)=>x>=0&&x<=g.limits[j]))
+       assert(v.reduce((n,x,j)=>n+x*g.prices[j],0)<=g.budget)
+     }
+     const t=f('fork'+(i%2))
+     assert.deepEqual(g.traits.map(k=>t['draft'+k]),i%2?b:a)
+     for(const k of ['time','slot','0energy','0seed','1seed'])assert.equal(t[k],s[k])
+   }
+ }
+ assert(variants.size>4)
 }
 console.log('Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

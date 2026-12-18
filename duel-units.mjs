@@ -38,7 +38,7 @@ const measure=seed=>{
      if(a!=='attack'&&!a.startsWith('build')||s.clash)continue
      const i=a==='attack'?g.mobile.find(j=>!before[p+'hp'+j]):Number(a.slice(5))
      const v=g.traits.map(k=>s[p+k+i])
-     assert.equal(v.reduce((a,b)=>a+b),g.budget)
+     assert(v.reduce((a,b,j)=>a+b*g.prices[j],0)<=g.budget)
      assert.equal(v[1]>0,a==='attack')
      if(a==='attack'&&!v[2])t.unarmed.push({round:before.round,slot:i,design:v})
      const designs=t[a==='attack'?'mobile':'pads']

@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to divide eight points among seven capabilities. Give a unit movement to send it down the road. Memory lets it carry an observation home. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Eliminate every rival unit. Your first tower can fall while the rest of your force fights on. Drag Tower to a + to build within two spaces across bends, or open **Design a unit** to explore two generated branches, customize a 32-point design or load a favorite. A linked unit with two neurons and upgraded radio helps allies avoid wasting shots. Give a unit movement to send it down the road. Memory lets it carry an observation home. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -80,11 +80,16 @@ node duel-check.mjs audit
 node duel-check.mjs confirm
 node duel-check.mjs balanced
 node duel-check.mjs pairs
+node duel-prices.mjs search > ../price-search.jsonl
+node duel-prices.mjs check > ../price-check.jsonl
+node duel-prices.mjs mute > ../price-muted.jsonl
 node duel-units.mjs 30 > ../duel-units.jsonl
 node duel-selection.mjs > ../unit-selection.json
 node duel-league.mjs 30 > ../duel-matches.jsonl
 UNIT_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
+
+[The pricing experiment](DESIGN.md#pricing-experiment) compares eight price lists and four spending policies. Run the three pricing commands against the same weights. The muted control cuts only the left side’s planned-shot communication.
 
 [duel-calibrate.mjs](duel-calibrate.mjs) measures the compiled policies. Use `--sweep` for ten transfers across the 384 browser starts, `--presets` for named difficulties and `--physical-check` for the [Euclidean board check](DESIGN.md#economic-calibration-evidence) on four separate grids. Use `CORE_DAMAGE=2 node duel-league.mjs 30` to test changes to core firepower. The income presets were calibrated before universal units.
 

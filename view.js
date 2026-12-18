@@ -1381,7 +1381,7 @@ setupObservatory()
  const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
  const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
  let world,prior,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
- let progress=1,losses=[],returns=0,received=0,lost=0
+ let progress=1,losses=[],returns=0,received=0,lost=0,avoided=0
  const read=(k,i='')=>world['0'+k+i]
  const can=a=>read('can'+a)
  const show=(id,value)=>$(id).textContent=value
@@ -1389,29 +1389,63 @@ setupObservatory()
  const labels={
    armor:['Armor','Health'],drive:['Movement','Speed'],gun:['Weapon','Damage per hit'],
    vision:['Vision','Sight radius'],radio:['Radio','Link radius'],
-   memory:['Memory','Report lifetime'],logic:['Judgment','Targeting and retreat']
+   memory:['Memory','Report lifetime'],logic:['Neurons','Targeting and retreat']
  }
  for(const k of graph.traits){
    const row=document.createElement('div')
    row.className='trait'
-   row.innerHTML='<label>'+labels[k][0]+'<small id="trait-'+k+'"></small></label><button aria-label="Reduce '+labels[k][0]+'">−</button><b id="points-'+k+'"></b><button aria-label="Increase '+labels[k][0]+'">+</button>'
+   row.innerHTML='<label>'+labels[k][0]+' · '+graph.prices[graph.traits.indexOf(k)]+'<small id="trait-'+k+'"></small></label><button aria-label="Reduce '+labels[k][0]+'">−</button><b id="points-'+k+'"></b><button aria-label="Increase '+labels[k][0]+'">+</button>'
    const [minus,plus]=row.querySelectorAll('button')
    minus.id='less'+k;plus.id='more'+k
    minus.onclick=plus.onclick=e=>edit(e.currentTarget.id)
-   designer.append(row)
+   $('unitParts').append(row)
  }
  function edit(token){
    clearPlacement()
+   show('unitNotice','')
    world=state(infer(token))
    render()
  }
  $('unitReset').onclick=()=>edit('standard')
+ const favoriteKey='relay.duel.design.'+graph.prices.join('-')
+ const allocation=prefix=>graph.traits.map(k=>world[prefix+k])
+ function favorite(){
+   try{
+     const v=JSON.parse(localStorage.getItem(favoriteKey))
+     if(Array.isArray(v)&&v.length===graph.traits.length&&v.every((n,j)=>Number.isInteger(n)&&n>=0&&n<=graph.limits[j]))return v
+   }catch{}
+ }
+ function loadDesign(v){
+   if(!v)return
+   // Restore through the same edit tokens as a manual draft. No state injection.
+   clearPlacement()
+   const send=t=>{world=state(infer(t))}
+   send('mobileBase')
+   for(const sign of [-1,1])graph.traits.forEach((k,j)=>{
+     const count=sign*(v[j]-world['draft'+k])
+     for(let i=0;i<count;i++)send((sign>0?'more':'less')+k)
+   })
+   show('unitNotice',allocation('draft').every((x,j)=>x===v[j])?'':'Some parts no longer fit.')
+   render()
+ }
+ $('unitTower').onclick=()=>loadDesign(graph.defaults[0])
+ $('unitMobile').onclick=()=>loadDesign(graph.defaults[1])
+ $('fork0').onclick=()=>edit('fork0')
+ $('fork1').onclick=()=>edit('fork1')
+ $('saveUnit').onclick=()=>{
+   try{
+     localStorage.setItem(favoriteKey,JSON.stringify(allocation('draft')))
+     show('unitNotice','Saved on this device for future runs.')
+     renderDesign()
+   }catch{show('unitNotice','Storage unavailable on this device.')}
+ }
+ $('loadUnit').onclick=()=>loadDesign(favorite())
  function renderDesign(){
    designer.hidden=world.complexity<graph.unlock.design
    const v=k=>world['draft'+k]
    const result={armor:world.draftHP+' HP',drive:['Stationary','Every other tick','Every tick'][v('drive')],
      gun:v('gun')?v('gun')+' damage':'Unarmed',vision:'Sight '+world.draftSight,radio:'Reach '+world.draftRadio,
-     memory:world.draftLife?world.draftLife+' steps':'Live only',logic:['First target','Finishes wounded','More likely to return'][v('logic')]}
+     memory:world.draftLife?world.draftLife+' steps':'Live only',logic:['First target','Finishes wounded',v('radio')?'Shares targeting over radio':'Avoids wasted linked shots'][v('logic')]}
    show('unitTitle',world.custom?(world.padDesign?'Stationary':'Mobile')+' · '+world.free+' points left':'Design a unit · '+graph.budget+' points')
    for(const k of graph.traits){
      show('points-'+k,v(k))
@@ -1419,6 +1453,21 @@ setupObservatory()
      $('less'+k).disabled=!world['minus'+k]
      $('more'+k).disabled=!world['plus'+k]
    }
+   const base=allocation('draft')
+   const description=a=>a.map((x,j)=>x?x+' '+labels[graph.traits[j]][0].toLowerCase():'').filter(Boolean).join(' · ')
+   show('unitSummary',description(base)||'Unarmed tower')
+   for(const i of [0,1]){
+     const next=allocation('offer'+i),button=$('fork'+i)
+     const changes=next.map((n,j)=>n-base[j])
+     const label=d=>labels[graph.traits[changes.indexOf(d)]]?.[0]
+     button.textContent='+ '+label(1)
+     const detail=document.createElement('small')
+     detail.textContent=(label(-1)?'− '+label(-1)+' · ':'')+(next[1]?'Mobile':'Tower')
+     button.append(detail)
+   }
+   const saved=favorite()
+   $('loadUnit').disabled=!saved
+   $('saveUnit').textContent=saved?'Replace favorite':'Save design'
    $('unitReset').disabled=!world.custom
  }
  const controls={}
@@ -1469,7 +1518,7 @@ setupObservatory()
    roadFocus=-1
    inspecting=false
    losses=[];progress=1
-   returns=received=lost=0
+   returns=received=lost=avoided=0
    const previous=world
    infer('reset')
    const starts=[...graph.starts,...graph.validation,...graph.audit]
@@ -1516,7 +1565,7 @@ setupObservatory()
    prior=world
    progress=0
    world=state(infer(['0:'+action,'1:auto']))
-   if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=0}
+   if(world.clock||world.round!==prior.round){losses=[];returns=received=lost=avoided=0}
    frameTime=performance.now()
    render()
  }
@@ -1534,6 +1583,7 @@ setupObservatory()
          world=state(infer('tick'))
          returns+=read('returns')
          received+=read('delivered')
+         avoided+=read('coordinated')
          lost+=read('lostIntel')
          for(let i=0;i<N;i++)if(prior['0hp'+i]&&!read('hp',i))losses.push(i)
          render()
@@ -1683,14 +1733,14 @@ setupObservatory()
      row.textContent=message
      lines.push(row)
    }
-   const messages=[returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
+   const messages=[avoided?avoided+(avoided===1?' covered target skipped':' covered targets skipped'):'',returns?returns+' returned':'',received?received+(received===1?' report received':' reports received'):'',lost?lost+(lost===1?' report lost':' reports lost'):''].filter(Boolean)
    if(messages.length)add(messages.join(' · '),'ours')
    if(losses.length)add('Rival units destroyed '+losses.map(j=>'tower '+site(j)).join(', '),'loss')
    report.replaceChildren(...lines)
    report.hidden=!lines.length
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
-   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i)):'Isolated'):
+   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+' neurons':'Isolated'):
      visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
    if(inspecting&&roadFocus>=0){
