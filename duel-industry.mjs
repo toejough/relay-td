@@ -1,6 +1,7 @@
 // Compare two marginal preferences for one part at a time. Both seats get
 // identical prices and run the same order, movement and combat circuits.
 import './cell.js'
+import {routes} from './board.mjs'
 import {compileDuel} from './duel-network.mjs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
@@ -37,12 +38,9 @@ if(part===undefined){
      s=f(old.clock?'tick':['0:auto','1:auto'])
      for(const [p,stats] of sides.entries()){
        if(s.round>old.round)stats.mined+=s[p+'lastMine']
-       if(old.clock)continue
-       const action=g.actions[s[p+'chosen']-1]
-       if(action.startsWith('build')&&!s.clash){
-         const j=+action.slice(5)
-         if(Math.hypot(...g.sites[j].map((x,k)=>x-g.sites[g.core[p]][k]))>g.range.build)stats.expansions++
-       }
+       // Count completed structures on their arrival tick. A mobile
+       // producer launches from its current position, including at home.
+       const home=p?g.width-1:0
        for(const i of [...g.sites.keys(),...f.graph.mobile]){
          if(old[p+'hp'+i]||!s[p+'hp'+i])continue
          assert(g.traits.reduce((sum,k,j)=>sum+s[p+k+i]*g.prices[j],0)<=g.budget)
@@ -50,8 +48,10 @@ if(part===undefined){
          stats.equipped+=s[p+name+i]
          if(i>=g.sites.length){
            stats.mobile+=s[p+name+i]
-           if(s[p+'source'+i]!==g.core[p]+1)stats.launches++
-         }
+           const source=s[p+'source'+i]-1
+           const entry=g.entries[p][source]??(old[p+'pos'+source]-1)
+           if(entry!==home)stats.launches++
+         }else if(Math.hypot(...g.sites[i].map((x,k)=>x-routes[0][home][k]))>g.range.radio)stats.expansions++
        }
      }
    }

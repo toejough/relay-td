@@ -2,8 +2,51 @@ import assert from 'node:assert/strict'
 import './weights.js'
 import './cell.js'
 import {compileDuel} from './duel-network.mjs'
-const g=model.duel
-assert.equal(compileDuel().hash,g.hash)
+const live=model.duel
+assert.equal(compileDuel().hash,live.hash)
+// Small fixed coordinates isolate the combat and packet fixtures below.
+// The shipped board is tested separately at its full dimensions.
+const layout=[model.routes[0][0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],model.routes[0].at(-1)]
+const g=compileDuel({layout})
+{
+ const path=model.routes[0],all=new Set(path.map(String)),adjacent=new Set()
+ for(const [x,y] of path)for(const pt of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])
+   if(!all.has(String(pt)))adjacent.add(String(pt))
+ assert.deepEqual(new Set(live.sites.map(String)),adjacent)
+ assert.equal(live.sites.length,adjacent.size)
+ const f=createCell(live)
+ const s=f('reset')
+ const find=(x,y)=>live.sites.findIndex(([a,b])=>a===x&&b===y)
+ for(const [i,[x,y]] of live.sites.entries()){
+   const j=live.sites.length-i-1
+   assert.deepEqual(live.sites[j],[16-x,10-y])
+   assert.equal(live.approaches[0][i]+live.approaches[1][j],live.width-1)
+   for(const p of [0,1]){
+     const d=Math.hypot(x-(p?15:1),y-(p?8:2))
+     assert.equal(s[p+'canbuild'+i],1)
+     assert.equal(s[p+'inView'+i],Number(d<=3))
+     assert.equal(s[p+'radioReach'+i],Number(d<=2))
+   }
+ }
+ const remote=find(8,4),near=find(2,3),i=live.mobile[0]
+ assert.equal(s['0roadSight3'],1)
+ assert.equal(s['0roadRadio3'],0)
+ const plan=f(['0:build'+remote,'1:wait'])
+ assert.equal(plan['0job'+i],remote+1)
+ assert.equal(plan['0known'+remote],0)
+ f('clear0')
+ const snap=f.snapshot()
+ snap.state[live.keys.indexOf('0radio'+i)]=2
+ f.restore(snap)
+ const wider=f('sense')
+ assert.equal(wider['0roadRadio4'],1)
+ assert.equal(wider['0roadSight4'],0)
+ assert.equal(wider['0inView'+near],1)
+ f(['0:build'+near,'1:wait'])
+ f(['0:wait','1:wait'])
+ finish(f)
+ assert.equal(f.state()['0hp'+near],18)
+}
 const opening=(seed=0)=>{
  const f=createCell(g)
  f('reset')
@@ -651,7 +694,7 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
 }
 {
  // A cut to generation cannot spend reserves, generate debt or kill a unit.
- const f=createCell(compileDuel({maintenance:12}))
+ const f=createCell(compileDuel({maintenance:12,layout}))
  f('reset')
  f('difficulty30')
  patch(f,{clock:1,'0energy':17,'0hp32':8,'0pos32':2,'0back32':1})

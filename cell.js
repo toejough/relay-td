@@ -54,16 +54,18 @@ globalThis.createDefender=(model,policy='responsive',values=blankProfile(model))
 function kernelRunner(model){
   const work=model.kernels.map(k=>new Float32Array(k.arity+k.bank.length))
   return (rows,x,base)=>{
-    for(let i=0;i<rows.length;){
-      const row=rows[i]
-      if(row[0]!==null){
-        let z=row[0]
-        for(let j=1;j<row.length;j+=2)z+=x[row[j]]*row[j+1]
-        x[base+i++]=Math.max(0,z)
+    let output=base
+    for(const page of rows)for(let cursor=0;cursor<page.length;){
+      const code=page[cursor++]
+      if(code>=0){
+        let z=page[cursor++]
+        const end=cursor+code*2
+        while(cursor<end)z+=x[page[cursor++]]*page[cursor++]
+        x[output++]=Math.max(0,z)
         continue
       }
-      const k=model.kernels[row[1]],v=work[row[1]]
-      for(let j=0;j<k.arity;j++)v[j]=x[row[2+j]]
+      const id=-1-code,k=model.kernels[id],v=work[id]
+      for(let j=0;j<k.arity;j++)v[j]=x[page[cursor++]]
       for(let n=0;n<k.repeat;n++){
         evaluateRows(k.bank,v,k.arity)
         if(n+1===k.repeat)break
@@ -77,7 +79,7 @@ function kernelRunner(model){
         }
         if(stable)break
       }
-      for(const index of k.outputs)x[base+i++]=v[index]
+      for(const index of k.outputs)x[output++]=v[index]
     }
   }
 }
@@ -122,7 +124,7 @@ globalThis.createCell = (model,observe=()=>{},fixed=false)=>{
   const run=model.kernels?kernelRunner(model):evaluateRows
   const {tokens,keys,rows,outputs,writes=[],searches=[]}=model
   const bank=rows.slice(), base=tokens.length+keys.length
-  const v=new Float32Array(base+rows.length)
+  const v=new Float32Array(base+(model.rowCount??rows.length))
   for(const {row} of writes)bank[row]=rows[row].slice()
   function sync(x){
     for(const {row,column,key} of writes)bank[row][column]=x[key]

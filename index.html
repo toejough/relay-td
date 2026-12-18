@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=55"></script><script defer src="cell.js?v=27"></script><script defer src="view.js?v=65"></script>
+<script defer src="weights.js?v=56"></script><script defer src="cell.js?v=28"></script><script defer src="view.js?v=66"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -203,7 +203,16 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #duelGame.finished #passOrder{width:100%;padding:13px}
 #duelGame.finished footer nav{display:none}
 #duelGame b{font:inherit;font-weight:750}
-#arena{background:#0a1522;cursor:pointer;touch-action:pan-y}
+#mapKey{display:flex;align-items:center;justify-content:space-around;background:#102132;border:1px solid #293e54;border-radius:10px;padding:8px 3px;margin-top:6px;color:#cad9eb;font:600 12px system-ui}
+#mapKey span{display:flex;align-items:center;gap:5px}
+#mapKey span:before{content:"";width:10px;height:10px;display:block;border-radius:50%}
+#mapKey #mapPoint:before{content:"+";font-size:18px;line-height:8px}
+#mapKey #mapSight:before{background:#6aded0}
+#mapKey #mapSignal:before{border:2px solid #ffd274}
+#mapKey span.off{color:#92a5bc}
+#mapKey span.off:before{opacity:.32}
+#mapKey #mapPoint.road:before{content:"→";font-size:13px}
+#arena{-webkit-tap-highlight-color:transparent;background:#0a1522;cursor:pointer;touch-action:pan-y}
 #armyOrders button{color:#e3f4ff;min-height:62px}
 #armyOrders [data-order=build]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;color:#74fadd;border-color:#418e86}
 #armyOrders [aria-disabled=true]{opacity:.6}
@@ -391,6 +400,7 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
  <div id="duelField">
  <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
  <canvas id="arena" width="850" height="550" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your mobile builder starts on the left."></canvas>
+ <div id="mapKey" aria-live="polite"><span id="mapPoint"></span><span id="mapSight"></span><span id="mapSignal"></span></div>
  <div id="battleReport" role="status" hidden></div>
  </div>
  <div id="duelControls">
@@ -433,7 +443,8 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
  <p>Destroy every rival tower and mobile unit. Unit 1 is a mobile factory. Tap a +, then Build. Fight now sends it along the road. Tap a road point instead to move there and engage enemies in range. Spend your energy or keep it. Fight now ends planning. Your rival acts alongside you and can finish spending before combat.</p>
  <p><b>Queue units</b> from a linked unit with Production. Tap a tower or choose Launch from, then Queue unit. Selecting a mobile for orders leaves the launch point unchanged. A blue arrow marks the entry point. The number on a tower counts units waiting there. Switching towers only affects future purchases. There is no fixed unit limit. Each mobile unit that returns costs 2 energy from that round’s income. Towers and destroyed units cost no upkeep. Your reserve stays safe even if upkeep consumes the entire payout.</p>
  <p><b>Build</b> by dragging Tower to a +. Red cancels. Or tap a site then Tower. Hold Tower to see all your firing lanes. The teal circle shows firing range across every bend. The dashed gold circle shows radio reach. Select a mobile with Movement and Construction. It travels without firing, survives one volley beside the site, builds your chosen design and guards that point. A destroyed builder loses the investment. An occupied site or tied arrival refunds the price. Give a road destination or Return home after placing the order to add a second leg. Gray links mean a cut network. Isolated towers still fire locally.</p>
- <p><b>Observe</b> three spaces around every unit, even without radio. Each Vision level costs 3 points and adds one space, up to five. Teal sites are live, dark sites are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
+ <p><b>Read the map.</b> A + is a target, even in fog. Teal means a unit sees it now. A gold ring means a linked radio reaches it. Tap a site or road point to check both. A blind order can meet an occupied site. Isolated units still fight and see locally.</p>
+ <p><b>Observe</b> three spaces around every unit, even without radio. Each Vision level costs 3 points and adds one space, up to five. Teal sites are live, dark sites are unknown and dashed outlines are past reports. The enemy’s orders are visible wherever your network can see them.</p>
  <p><b>Design a unit</b> with 32 points. Follow the lines from left to right. Tap any step to swap paths for free. Select a tower or tap a queued unit to repair or refit it. Refitting keeps damage and movement class. Save a favorite on this device to use in another run. A stationary unit builds on a pad. Movement lets it launch from a tower. Each purchase keeps its own design. Choose Quick builds to restore both shortcuts.</p>
  <p><b>Observe and return.</b> Every unit can see and fight if armed. Give it memory to carry a report while disconnected. A link to your network delivers it. A destroyed carrier loses it. One neuron prioritizes wounded enemies. Two can skip targets already covered by linked fire. Add radio to share that calculation across the network.</p>
  <p><b>Combat</b> starts when both sides finish spending. Teal units are linked and gray units are disconnected. Red heads toward you. Circles show total HP together at that position. Each point in Weapon deals one damage. Damage persists. Units with destinations hold their ground. Units on automatic patrol return home and deploy again next round.</p>

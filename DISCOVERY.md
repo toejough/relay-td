@@ -77,11 +77,17 @@ To try a fast observer, start from **Mobile**, remove all three Weapon levels an
 
 ### Reading the field
 
+Each of the 96 tiles sharing an edge with the road can hold a tower. Both starting positions stay clear. Tap a site or road point to read the key under the map.
+
+- **+ Target** means the current builder can take an order there. A dim + in fog is still a target. Its occupant is unknown.
+- **Teal sight** shows what any friendly unit sees now. A disconnected unit still sees and fights locally.
+- **Gold ring** means a linked radio reaches that point. Radio can reach past sight without revealing enemies. A dashed gold circle previews one tower’s radio radius.
+
 The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads toward you and teal heads toward the rival. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
 
-The moving teal glow shows what your mobile units see right now. Towers have the same live sight, even without radio. Sight reaches three spaces across bends, plus one per Vision point. When the last observer leaves or dies, the live view closes. Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building and repairing. Badges on visible rival towers show the local queues. A linked observer at the rival home site can also report its reserve. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
+The moving teal glow shows what your mobile units see right now. Towers have the same live sight, even without radio. Sight reaches three spaces across bends, plus one per Vision point. When the last observer leaves or dies, the live view closes. Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building and repairing. Badges on visible rival towers show the local queues. Outside sight a dark site is unknown. A dashed tower outline marks a past report. Its age counts both paired orders and combat ticks.
 
-**Reports.** A disconnected unit with memory can record a rival structure, favoring the home site. A surviving radio chain to your network sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
+**Reports.** A disconnected unit with memory can record a rival structure. A surviving radio chain to your network sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
 
 ## Private preparation
 

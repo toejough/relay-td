@@ -25,7 +25,7 @@ export function shapeSource(hash){
    return (${attach})(graph,build,{},paths,policy)
  })(${assemble},inputs.routes,${JSON.stringify(champion)})`
 }
-function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies},routes,champion){
+function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -33,9 +33,17 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
  if(!Number.isInteger(maintenance)||maintenance<0||maintenance>16||!Number.isInteger(fleetSize)||fleetSize<1)throw Error('Invalid economy or initial width')
  const path=routes[0],width=path.length
  // A half-turn exchanges seats and reverses every index.
- const sites=[path[0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],path.at(-1)]
+ // Only edge neighbors of the road can be built on. Generate once in
+ // row order, so a half-turn maps each pad to its reverse index.
+ const sites=layout??[]
+ if(!layout)for(let y=1;y<=9;y++)for(let x=0;x<=16;x++){
+   if(path.some(([u,v])=>x===u&&y===v))continue
+   if(path.some(([u,v])=>Math.abs(u-x)+Math.abs(v-y)===1))sites.push([x,y])
+ }
  const route=path,positions=route.map((_,i)=>i)
- const core=[0,sites.length-1]
+ // An edge pad is not a home base. Only layouts with an actual
+ // on-spawn structure can provide a home reserve report.
+ const core=[path[0],path.at(-1)].map(([x,y])=>sites.findIndex(([u,v])=>u===x&&v===y))
  const costs={build:attackPrice,repair:repairPrice,attack:attackPrice,generator:50,battery:30,wait:0}
  const range={radio:2,sight:3,fire:3}
  const cells=sites.map((_,i)=>i),lane=path.map((_,i)=>i),sides=[0,1]
@@ -66,7 +74,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
  const siteActions=['build','repair']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait',...mobile.map(i=>'repair'+i)]
  const starts=Array.from({length:64},(_,i)=>'start'+i)
- const mines=[2,12,19,29],yieldPerMine=6
+ const mines=[[2,3],[8,4],[8,6],[14,7]].map(([x,y])=>sites.findIndex(([u,v])=>x===u&&y===v)).filter(i=>i>=0),yieldPerMine=6
  const axes={
    difficulty:{min:-30,max:30,initial:0,presets:{Easy:-6.5,Normal:0,Hard:6.5,Extreme:10.5}},
    intelligence:{min:0,max:3,initial:3,presets:{Rookie:0,Apprentice:1,Tactician:2,Veteran:3}},
@@ -94,28 +102,39 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
-   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i)
+   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'radioReach'+i)
    for(const i of all)keys.push(p+'sight'+i)
    for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
    for(const i of all)keys.push(p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'producer'+i)
    for(const i of cells)keys.push(p+'foeWaiting'+i)
    for(const i of mines)keys.push(p+'worked'+i,p+'extract'+i)
-   for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
+   for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i,p+'roadRadio'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
    for(const a of actions)keys.push(p+'can'+a)
  }
  const ids=Object.fromEntries([...tokens,...keys].map((k,i)=>[k,i]))
  const rows=[],out={},init={},base=tokens.length+keys.length
+ // Immutable sparse rows share contiguous pages. Each record starts
+ // with its edge count or a negative kernel ID. Never split a record.
+ let page=[],rowCount=0,capture=null
+ const reserve=()=>{
+   if(!page.length||page.length>=32768){page=[];rows.push(page)}
+   return page
+ }
  const r=(b,...xs)=>{
-   const row=[b]
+   const row=capture?[]:reserve()
+   const at=row.length
+   if(!capture)row.push(0)
+   row.push(b)
    for(const t of xs){
      const [x,w]=Array.isArray(t)?t:[t,1]
      const i=typeof x==='string'?ids[x]:x
-     if(!Number.isInteger(i)||i<0||i>=base+rows.length||!Number.isFinite(w))throw Error('Bad input '+x)
+     if(!Number.isInteger(i)||i<0||i>=base+rowCount||!Number.isFinite(w))throw Error('Bad input '+x)
      if(w)row.push(i,w)
    }
-   rows.push(row)
-   return base+rows.length-1
+   if(capture)capture.push(row)
+   else row[at]=(row.length-at-2)/2
+   return base+rowCount++
  }
  // A call stores only gather indices. Every invocation reads one shared
  // coefficient bank, returning activations to its own place in the graph.
@@ -123,23 +142,28 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
  function shared(name,inputs,define,repeat=1){
    let id=byName.get(name)
    if(id===undefined){
-     const start=base+rows.length
+     const start=base+rowCount
+     capture=[]
      const outputs=define(...inputs.map((_,i)=>i))
      const local=i=>{
        if(i<inputs.length)return i
        if(i<start)throw Error('Kernel captured external activation: '+name)
        return inputs.length+i-start
      }
-     const bank=rows.splice(start-base)
+     const bank=capture
+     capture=null
+     rowCount=start-base
      for(const row of bank)for(let j=1;j<row.length;j+=2)row[j]=local(row[j])
      id=kernels.push({name,arity:inputs.length,bank,repeat,outputs:outputs.map(local)})-1
      byName.set(name,id)
    }
    const kernel=kernels[id]
    if(inputs.length!==kernel.arity)throw Error('Kernel arity: '+name)
-   const begin=base+rows.length
-   rows.push([null,id,...inputs.map(i=>typeof i==='string'?ids[i]:i)])
-   for(let j=1;j<kernel.outputs.length;j++)rows.push(null)
+   const begin=base+rowCount
+   const row=reserve()
+   row.push(-1-id)
+   for(const i of inputs)row.push(typeof i==='string'?ids[i]:i)
+   rowCount+=kernel.outputs.length
    return kernel.outputs.map((_,j)=>begin+j)
  }
  const neg=x=>[x,-1],not=x=>r(1,neg(x))
@@ -287,7 +311,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    const ready=and(ge(builder(s,zero)),or(not(human),not(or(...mobile.map(i=>
      and(eq(selected,i+1),ge(s.hp[i]),not(available(s,i))))))))
    for(const i of cells){
-     // Unknown enemy occupancy is discovered on arrival, never at purchase.
+     // A coordinate can be targeted in fog. Occupancy stays private until observed.
      const empty=not(or(s.hp[i],s.pending[i],and(s.inView[i],ge(other.hp[i]))))
      m['build'+i]=and(ready,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
    }
@@ -307,14 +331,14 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    // how strongly its seeded exploration perturbs utility. No extra sight.
    const skill=p?out.intelligence:r(3)
    const count=r(0,...s.linked),threat=and(ge(skill,1),or(...lane.map(i=>p+'foe'+i),...cells.map(i=>p+'foeWaiting'+i),p+'enemyQueue'))
-   const exposed=and(ge(skill,2),or(...s.report.slice(0,sites.length).map((hp,i)=>and(ge(hp),dist(i,core[p])<=9?one:zero))))
+   const exposed=and(ge(skill,2),or(...s.report.slice(0,sites.length).map((hp,i)=>and(ge(hp),roadDist(i,towards(p,0))<=9?one:zero))))
    const explored=ge(r(0,...s.known.slice(0,sites.length)),22)
    const scores={},w=policies[p]
    const worker=builder(s,p+'pilot')
    const origin=r(0,...mobile.map(i=>gate(departure(s,p,i,s.source[i],
      all.map(j=>eq(s.source[i],j+1))),eq(worker,i+1))))
    for(const i of cells){
-     const depth=Math.round(dist(i,core[p])/2),near=radioLinks[i]
+     const depth=Math.round(roadDist(i,towards(p,0))/2),near=radioLinks[i]
      const support=r(0,...near.map(j=>s.linked[j]))
      const danger=and(ge(skill,2),or(...near.map(j=>s.report[j])))
      scores['build'+i]=r(25+w[7]+depth*(2+w[8])+coverage[i].length,[delta(origin,r(approaches[p][i]+1)),-2],[support,-3+w[9]],mines.includes(i)?[and(out.mining,ge(skill,1)),10+w[10]]:zero,
@@ -639,7 +663,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    count('completed',...build)
    count('blocked',and(fight,ge(t.refund)))
    count('failed',...mobile.map(i=>and(fight,ge(s.job[i]),not(ge(t.hp[i])))))
-   out[p+'coreHP']=t.hp[core[p]]
+   out[p+'coreHP']=t.hp[core[p]]??zero
    out[p+'lostIntel']=r(0,...fallen)
    out[p+'returns']=r(0,...returns)
    out[p+'retreats']=r(0,...turns)
@@ -671,20 +695,25 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    },all.length-1)
    t.linked=reached
    for(const i of all)out[p+'linked'+i]=reached[i]
-   // One live radius per entity. Radio affects reports, never local sight.
+   // A map coordinate, a live sensor and a radio path are independent.
+   // Only linked observations update shared records. Radio coverage is
+   // the union of the transmitters on the connected component.
    const maxSight=range.sight+limits[traits.indexOf('vision')]
    const sight=all.map(i=>out[p+'sight'+i]=gate(r(range.sight,t.vision[i]),t.live[i]))
    const observes=(i,d)=>and(t.live[i],within(d,0,sight[i]))
-   t.local=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>maxSight?zero:
-     observes(i,separation(t,t,i,j))))
-   t.visible=cells.map(j=>or(...all.map(i=>and(t.linked[i],t.local[i][j]))))
-   // Local observation is transient. Only network sight and delivered
-   // packets below can write to policy reports and their timestamps.
+   const distances=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>maxSight?null:separation(t,t,i,j)))
+   t.local=all.map(i=>distances[i].map(d=>d===null?zero:observes(i,d)))
+   t.visible=cells.map(j=>or(...all.filter(i=>t.local[i][j]!==zero).map(i=>and(t.linked[i],t.local[i][j]))))
    t.inView=cells.map(j=>or(...all.map(i=>t.local[i][j])))
-   t.roadSight=lane.map(x=>or(...all.map(i=>{
-     const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...positions.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
-     return observes(i,d)
-   })))
+   t.radioReach=cells.map(j=>out[p+'radioReach'+j]=or(...all.filter(i=>distances[i][j]!==null)
+     .map(i=>and(t.linked[i],within(distances[i][j],range.radio,t.radio[i])))))
+   t.roadSight=lane.map(x=>{
+     const sensors=all.filter(i=>!fixed(i)||roadDist(i,x)<=maxSight)
+     const d=sensors.map(i=>fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...positions.map(y=>
+       [t.mask[i][y],Math.ceil(distance(route[x],route[y]))])))
+     out[p+'roadRadio'+x]=or(...sensors.map((i,j)=>and(t.linked[i],within(d[j],range.radio,t.radio[i]))))
+     return or(...sensors.map((i,j)=>observes(i,d[j])))
+   })
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
    out[p+'relayed']=r(0,...mobile.map((i,j)=>and(t.linked[i],not(direct[j]))))
    out[p+'contact']=r(0,...mobile.map(i=>t.linked[i]))
@@ -749,7 +778,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
      out[p+'canRefit'+i]=and(free,canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),service(t,i),t,planning))
      if(!fixed(i)){
        out[p+'readyBuilder'+i]=and(planning,available(t,i))
-       out[p+'canAim'+i]=and(planning,free,ge(t.hp[i]))
+       out[p+'canAim'+i]=and(planning,ge(t.hp[i]))
      }
    }
    init[p+'canwait']=1
@@ -772,7 +801,9 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
      out[p+'canfrom'+i]=and(producer,can.attack)
      if(fixed(i))out[p+'foeWaiting'+i]=gate(rival.waiting[i],t.inView[i])
    }
-   const seen=and(t.visible[core[q]],ge(rival.hp[core[q]]))
+   const home=core[q]
+   const seen=home<0?zero:and(t.visible[home],ge(rival.hp[home]))
+   if(home<0)out[p+'enemyEnergy']=out[p+'enemyQueue']=zero
    // Once elimination is settled, publish the actual final board. Do not
    // grant sight to either policy or count the reveal as a delivered report.
    for(const x of lane)out[p+'roadSight'+x]=or(out.ended,t.roadSight[x])
@@ -790,10 +821,10 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    const packets=all.map(i=>{
      const active=and(t.live[i],ge(t.memory[i]))
      const valid=and(active,ge(s.cargo[i]),not(ge(r(0,out.time,neg(s.when[i]),[t.memory[i],-64]))))
-     const home=core[q],deliver=and(valid,t.linked[i])
+     const deliver=and(valid,t.linked[i])
      let ready=and(active,not(t.linked[i]),advance)
      const picks=[]
-     for(const j of [home,...cells.map(j=>idx(p,j)).filter(j=>j!==home)]){
+     for(const j of [home,...cells.map(j=>idx(p,j))].filter((j,n)=>j>=0&&(!n||j!==home))){
        if(t.local[i][j]===zero)continue
        const take=and(ready,t.local[i][j],ge(rival.hp[j]),j===home?one:not(and(valid,eq(s.cargo[i],home+1))))
        picks.push([take,j])
@@ -805,7 +836,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
      record('cargo',r(0,...picks.map(([on,j])=>[on,j+1])))
      record('when',gate(out.time,sampled))
      record('data',r(0,...picks.map(([on,j])=>gate(rival.hp[j],on))))
-     for(const [k,field] of [['bank','energy'],['force','queue']])record(k,gate(field==='queue'?rival.waiting[home]:out[q+field],and(sampled,t.local[i][home])))
+     for(const [k,field] of [['bank','energy'],['force','queue']])record(k,home<0?zero:gate(field==='queue'?rival.waiting[home]:out[q+field],and(sampled,t.local[i][home])))
      return {i,deliver}
    })
    const delivered=[]
@@ -849,7 +880,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
    if(out[k]===undefined)throw Error('Missing '+k)
    return pick(out[k],r(init[k]??0),'reset')
  })
- const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
+ const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,rowCount,learning:{outputs:[],opponent:[]},
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 }

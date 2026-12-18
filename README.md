@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** starts with a mobile factory on a winding road. Tap a + and choose **Build**, then **Fight now**. Your builder travels there under fire, builds beside the road and stays to defend. Select a unit and tap the road to order a move, or choose **Return home**. Destroy every rival unit to win.
+**[Duel](DISCOVERY.md#duel)** starts with a mobile factory on a winding road. Tap a + and choose **Build**, then **Fight now**. Teal shows live sight. Gold rings show radio coverage. You can target a + even in fog. Your builder travels there under fire, builds beside the road and stays to defend. Select a unit and tap the road to order a move, or choose **Return home**. Destroy every rival unit to win.
 
 ### Defender and Attacker
 
