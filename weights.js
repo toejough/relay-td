@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="e8b688170424dc27f8ef7a7fc1dc9015990f74c600e0ee98f4427b258e38bd67"
+   graph.hash="e09b4e6417bd89808983a2281ada6dda96e8519eadd3719fbf16435b8dd54147"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1091,19 +1091,18 @@ return model
  }
  return graph
 })(graph,build,{},paths,policy)
- })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,sightValue=4,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],mute=[],allocationBias=[],policies},routes,champion){
+ })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=3,repairPrice=20,prices=[4,4,4,3,3,3,3],mute=[],allocationBias=[],policies},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
-    !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100||
-    !Number.isInteger(sightValue)||sightValue<0||sightValue>20)throw Error('Invalid Duel parameters')
+    !Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100)throw Error('Invalid Duel parameters')
  if(!Number.isInteger(maintenance)||maintenance<0||maintenance>16||!Number.isInteger(fleetSize)||fleetSize<1)throw Error('Invalid economy or initial width')
  const route=routes[0],width=route.length
  // A half-turn exchanges seats and reverses every index.
  const sites=[route[0],[2,1],...[3,4,6,7].flatMap(y=>[2,4,6,8,10,12,14].map(x=>[x,y])),[14,9],route.at(-1)]
  const core=[0,sites.length-1]
- const costs={build:attackPrice,repair:repairPrice,scan:20,attack:attackPrice,generator:50,battery:30,wait:0}
- const range={build:2,radio:2,sight:3,extended:5,fire:3}
+ const costs={build:attackPrice,repair:repairPrice,attack:attackPrice,generator:50,battery:30,wait:0}
+ const range={build:2,radio:2,sight:3,fire:3}
  const cells=sites.map((_,i)=>i),lane=route.map((_,i)=>i),sides=[0,1]
  const distance=([x,y],[u,v])=>Math.hypot(x-u,y-v)
  const dist=(i,j)=>distance(sites[i],sites[j])
@@ -1125,28 +1124,28 @@ return model
     defaults.some(v=>v.reduce((n,x,j)=>n+x*prices[j],0)>budget))throw Error('Invalid prices')
  const tree=Array.from({length:15},(_,i)=>({id:i,parent:Math.floor((i-1)/2)}))
  const edits=['standard','mobileBase','towerBase',...tree.map(n=>'node'+n.id),
-   ...sides.flatMap(p=>cells.flatMap(i=>['refit'+p+'_'+i,'sellLens'+p+'_'+i])),...traits.flatMap(k=>['more'+k,'less'+k])]
- const siteActions=['build','repair','scan']
+   ...sides.flatMap(p=>cells.map(i=>'refit'+p+'_'+i)),...traits.flatMap(k=>['more'+k,'less'+k])]
+ const siteActions=['build','repair']
  const actions=[...siteActions.flatMap(k=>cells.map(i=>k+i)),'attack','generator','battery','wait']
  const starts=Array.from({length:64},(_,i)=>'start'+i)
  const mines=[2,12,19,29],yieldPerMine=6
  const axes={
    difficulty:{min:-30,max:30,initial:0,presets:{Easy:-6.5,Normal:0,Hard:6.5,Extreme:10.5}},
    intelligence:{min:0,max:3,initial:3,presets:{Rookie:0,Apprentice:1,Tactician:2,Veteran:3}},
-   complexity:{min:0,max:5,initial:5,presets:{Basic:0,Repairs:1,Economy:2,Lenses:3,Design:4,Mining:5}}
+   complexity:{min:0,max:4,initial:4,presets:{Basic:0,Repairs:1,Economy:2,Design:3,Mining:4}}
  }
  for(const a of Object.values(axes))a.values=Array.from({length:a.max-a.min+1},(_,i)=>a.min+i)
  axes.difficulty.values.push(-4.5,4.5,-3.5,3.5,-5.5,5.5,-6.5,6.5,-10.5,10.5)
  axes.difficulty.slider=axes.difficulty.values.filter(x=>Math.abs(x)<=10.5).sort((a,b)=>a-b)
  const seeds=[2,21,34,48,63,80,98,115,128,145,162,178,193,208,224,245]
  const audit=Array.from({length:256},(_,i)=>'audit'+i)
- const unlock={repair:1,generator:2,battery:2,scan:3,design:4}
+ const unlock={repair:1,generator:2,battery:2,design:axes.complexity.presets.Design}
  const validation=starts.map((_,i)=>'validation'+i)
  const settings=Object.entries(axes).flatMap(([key,a])=>a.values.map(x=>key+x))
  const tokens=['reset','tick','sense',...edits,...starts,...validation,...audit,...settings,...sides.flatMap(p=>[...actions,'auto',...cells.map(i=>'from'+i)].map(a=>p+':'+a))]
  const keys=['expand','alternate','onlyHold','canTune','difficulty','intelligence','complexity','mining','refresh','round','slot','clock','time','ended','draw','clash']
- const units=['hp','maxHP','lens','linked','shot','pos','back','delay','held','cargo','when','data','optic','bank','force',...traits]
- const reports=['visible','known','report','stamp','seenLens']
+ const units=['hp','maxHP','linked','shot','pos','back','delay','held','cargo','when','data','bank','force',...traits]
+ const reports=['visible','known','report','stamp']
  keys.push('branchSeed','selectedNode',...tree.flatMap(n=>traits.map(k=>'node'+n.id+k)),'custom','free','mobileDesign','padDesign','draftHP','draftSight','draftRadio','draftLife',...traits.flatMap(k=>['draft'+k,'plus'+k,'minus'+k]))
  for(const p of sides){
    for(const k of ['energy','rate','baseRate','mineRate','income','gross','upkeep','lastUpkeep','cap','queue','delivered','enemyQueue','enemyEnergy','seed','inbox',
@@ -1154,9 +1153,10 @@ return model
    for(const k of units)for(const i of all)keys.push(p+k+i)
    for(const k of reports)for(const i of cells)keys.push(p+k+i)
    for(const i of all)keys.push(p+'incoming'+i)
-   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i,p+'viewLens'+i)
-   for(const i of mobile)keys.push(p+'sight'+i,p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
-   for(const i of cells)keys.push(p+'canSellLens'+i,p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
+   for(const i of cells)keys.push(p+'inView'+i,p+'viewHP'+i)
+   for(const i of all)keys.push(p+'sight'+i)
+   for(const i of mobile)keys.push(p+'foePos'+i,p+'foeHP'+i,p+'source'+i)
+   for(const i of cells)keys.push(p+'canRefit'+i,p+'canfrom'+i,p+'waiting'+i,p+'foeWaiting'+i)
    for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'roadSight'+i)
    for(const i of all)for(const j of all)if(i<j&&(!fixed(j)||dist(i,j)<=4))keys.push(p+'wire'+i+'_'+j)
    for(const a of actions)keys.push(p+'can'+a)
@@ -1215,7 +1215,7 @@ return model
    init[key]=a.values.indexOf(a.initial)
    out[key]=pick(key,r(0,...inputs.map((t,i)=>[t,i])),and(tuning,or(...inputs)))
  }
- out.mining=ge(out.complexity,5)
+ out.mining=ge(out.complexity,axes.complexity.presets.Mining)
  const fight=and('tick',ge('clock'),not('ended'))
  const towards=(p,x)=>p?width-1-x:x
  const idx=(p,i)=>p?sites.length-1-i:i
@@ -1320,7 +1320,6 @@ return model
      const empty=not(or(s.hp[i],other.hp[i]))
      m['build'+i]=and(near,empty,pay('build'),not(and(manual,ge(out.draftdrive))))
      m['repair'+i]=and(ge(out.complexity,unlock.repair),s.linked[i],ge(r(0,s.maxHP[i],neg(s.hp[i]))),pay('repair'))
-     m['scan'+i]=and(ge(out.complexity,unlock.scan),s.linked[i],not(s.lens[i]),pay('scan'))
    }
    m.attack=and(or(...cells.map(j=>s.hp[j])),pay('attack'),not(and(manual,not(ge(out.draftdrive)))))
    m.generator=and(ge(out.complexity,unlock.generator),pay('generator'),not(ge(rate,80)))
@@ -1347,11 +1346,6 @@ return model
      scores['build'+i]=r(25+w[7]+depth*(2+w[8])+coverage[i].length,[support,-3+w[9]],mines.includes(i)?[and(out.mining,ge(skill,1)),10+w[10]]:zero,
        [not(ge(count,2)),39],[threat,20],[danger,11],[ge(count,4),-24])
      scores['repair'+i]=r(46+w[11],neg(s.hp[i]),[danger,13])
-     // Estimate marginal sight from the network's current footprint.
-     // This does not consult the contents of unseen tiles.
-     const newlyVisible=around(i,range.extended).filter(j=>dist(i,j)>range.sight)
-     const gain=r(0,...newlyVisible.map(j=>not(s.visible[j])))
-     scores['scan'+i]=r(12,[gain,sightValue],[danger,9])
    }
    scores.attack=r(51+w[12],[exposed,11+w[13]],[ge(count,3),10],[ge(p+'queue',2),-12],[ge(p+'rate',60),6])
    scores.generator=r(46+w[14],[ge(p+'rate',60),-12],[threat,-26],[exposed,-14])
@@ -1360,7 +1354,7 @@ return model
    // Small independent policy perturbations. The pair of seeds is public
    // to the replay harness only. Exchange octal digits to mirror a match.
    let seed=p+'seed'
-   for(const a of ['generator','attack','build','scan','repair']){
+   for(const a of ['generator','attack','build','repair']){
      seed=roll(roll(seed))
      const noise=r(0,...Array.from({length:8},(_,i)=>[ge(seed,(i+1)*28),3]))
      const explore=r(0,noise,gate(noise,not(ge(skill,3))),gate(noise,not(ge(skill,2))),[gate(noise,eq(skill,0)),2])
@@ -1437,7 +1431,6 @@ return model
  const position=s=>all.map(i=>fixed(i)?null:lane.map(x=>eq(s.pos[i],x+1)))
  const squared=x=>r(0,x,...Array.from({length:14},(_,k)=>[r(-k-1,x),2]))
  const delta=(a,b)=>r(0,r(0,a,neg(b)),r(0,b,neg(a)))
- const canSell=(lens,linked,energy,capacity,planning=idle)=>and(planning,lens,linked,ge(r(0,capacity,neg(energy)),costs.scan))
  const canRefit=(i,life,damage,linked,parts,planning=idle)=>and(planning,design,out.custom,out.padDesign,linked,ge(life),
    ge(r(0,out.draftHP,neg(damage))),or(...traits.map(k=>not(eq(delta(parts[k][i],out['draft'+k]),0)))))
  const coordinates=mask=>mask.map(row=>row&&[0,1].map(d=>r(0,...row.map((on,x)=>[on,route[x][d]]))))
@@ -1503,7 +1496,7 @@ return model
      for(const {j,target,masked,priority:urgent} of candidates){
        const seen=(side,z)=>fixed(z)?side+'inView'+z:ge(side+'foePos'+z)
        const [skipped,damage,reservation,visible,inbound,remaining]=shared('volley',
-         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),fixed(i)?s.linked[i]:s.live[i],seen(q,i),fixed(j)?enemy.linked[j]:enemy.live[j]],
+         [ready,masked,target,priority,urgent,s.gun[i],planned[j],connected,seen(p,j),s.live[i],seen(q,i),enemy.live[j]],
          (ready,masked,target,priority,urgent,gun,planned,connected,local,linked,remote,other)=>{
            const fire=and(ready,target,or(not(priority),urgent))
            return [and(ready,masked),gate(gun,fire),r(0,planned,gate(gun,and(fire,connected))),
@@ -1554,17 +1547,14 @@ return model
    const origins=mobile.map(i=>pick(p+'source'+i,proposals[p].source,births[i]))
    const assigned=origins.map(source=>cells.map(j=>eq(source,j+1)))
    t.waiting=cells.map(j=>out[p+'waiting'+j]=gate(r(0,...assigned.map(row=>row[j])),not(launch)))
-   const refunds=[]
    const fallen=[],returns=[],turns=[],holds=[]
-   for(const k of [...traits,'hp','maxHP','pos','back','delay','held','lens'])t[k]=[]
+   for(const k of [...traits,'hp','maxHP','pos','back','delay','held'])t[k]=[]
    for(const i of all){
      const born=births[i],{returning,attack,hold}=t.intent[i]
      const set=(k,v)=>out[p+k+i]=t[k][i]=v
      // Exchange parts at equal point value. Damage follows the chassis.
      const wounds=r(0,s.maxHP[i],neg(s.hp[i]))
      const refit=fixed(i)?and('refit'+p+'_'+i,canRefit(i,s.hp[i],wounds,s.linked[i],s)):zero
-     const sell=fixed(i)?and('sellLens'+p+'_'+i,canSell(s.lens[i],s.linked[i],p+'energy',p+'cap')):zero
-     if(fixed(i))refunds.push([sell,costs.scan])
      for(const [j,k] of traits.entries())set(k,pick(pick(s[k][i],proposals[p].allocation[j],born),out['draft'+k],refit))
      const repair=fixed(i)?act('repair'+i):zero
      const [maximum,hp]=shared('damage',[pick(s.maxHP[i],out.draftHP,refit),t.armor[i],born,pick(s.hp[i],r(0,out.draftHP,neg(wounds)),refit),repair,r(0,...hits[p][i])],
@@ -1578,7 +1568,6 @@ return model
      returns.push(exit)
      fallen.push(and(s.live[i],not(ge(hp)),ge(s.cargo[i])))
      const alive=set('hp',hp)
-     set('lens',and(ge(alive),not(sell),or(s.lens[i],fixed(i)?act('scan'+i):zero)))
      if(fixed(i)){
        for(const k of ['pos','delay','back','held'])set(k,zero)
      }else{
@@ -1606,7 +1595,6 @@ return model
      }
    }
    // Same allocation as the quick-build tower. Lab runs can vary its gun.
-   t.refund=r(0,...refunds)
    for(const [j,k] of traits.entries())init[p+k+core[p]]=k==='gun'?coreDamage:defaults[0][j]
    init[p+'hp'+core[p]]=init[p+'maxHP'+core[p]]=6+4*init[p+'armor'+core[p]]
    out[p+'coreHP']=t.hp[core[p]]
@@ -1641,17 +1629,19 @@ return model
    },all.length-1)
    t.linked=reached
    for(const i of all)out[p+'linked'+i]=reached[i]
-   t.range=all.map(i=>r(0,t.vision[i],[t.lens[i],2]))
-   t.local=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>7?zero:
-     and(t.live[i],within(separation(t,t,i,j),range.sight,t.range[i]))))
+   // One live radius per entity. Radio affects reports, never local sight.
+   const maxSight=range.sight+limits[traits.indexOf('vision')]
+   const sight=all.map(i=>out[p+'sight'+i]=gate(r(range.sight,t.vision[i]),t.live[i]))
+   const observes=(i,d)=>and(t.live[i],within(d,0,sight[i]))
+   t.local=all.map(i=>cells.map(j=>fixed(i)&&dist(i,j)>maxSight?zero:
+     observes(i,separation(t,t,i,j))))
    t.visible=cells.map(j=>or(...all.map(i=>and(t.linked[i],t.local[i][j]))))
    // Local observation is transient. Only network sight and delivered
    // packets below can write to policy reports and their timestamps.
-   t.inView=cells.map(j=>or(t.visible[j],...mobile.map(i=>t.local[i][j])))
-   for(const i of mobile)out[p+'sight'+i]=gate(r(range.sight,t.range[i]),t.live[i])
+   t.inView=cells.map(j=>or(...all.map(i=>t.local[i][j])))
    t.roadSight=lane.map(x=>or(...all.map(i=>{
      const d=fixed(i)?r(Math.ceil(roadDist(i,x))):r(0,...lane.map(y=>[t.mask[i][y],Math.ceil(distance(route[x],route[y]))]))
-     return and(fixed(i)?t.linked[i]:t.live[i],within(d,range.sight,t.range[i]))
+     return observes(i,d)
    })))
    const direct=mobile.map(i=>or(...links[i].filter(([j])=>fixed(j)).map(([j,on])=>and(on,t.linked[j]))))
    out[p+'relayed']=r(0,...mobile.map((i,j)=>and(t.linked[i],not(direct[j]))))
@@ -1687,11 +1677,10 @@ return model
    out[p+'gross']=gross(out[p+'baseRate'])
    out[p+'upkeep']=min(out[p+'gross'],due)
    out[p+'income']=r(0,out[p+'gross'],neg(due))
-   out[p+'energy']=min(r(0,p+'energy',neg(bill),t.refund,gate(income,finish)),out[p+'cap'])
+   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
    const planning=and(not(out.ended),not(ge(out.clock)))
    for(const i of cells){
      out[p+'canRefit'+i]=canRefit(i,t.hp[i],r(0,t.maxHP[i],neg(t.hp[i])),t.linked[i],t,planning)
-     out[p+'canSellLens'+i]=canSell(t.lens[i],t.linked[i],out[p+'energy'],out[p+'cap'],planning)
    }
    init[p+'canwait']=1
  }
@@ -1742,21 +1731,20 @@ return model
      const record=(k,value)=>out[p+k+i]=r(0,gate(s[k][i],keep),value)
      record('cargo',r(0,...picks.map(([on,j])=>[on,j+1])))
      record('when',gate(out.time,sampled))
-     for(const [k,field] of [['data','hp'],['optic','lens']])record(k,r(0,...picks.map(([on,j])=>gate(rival[field][j],on))))
+     record('data',r(0,...picks.map(([on,j])=>gate(rival.hp[j],on))))
      for(const [k,field] of [['bank','energy'],['force','queue']])record(k,gate(field==='queue'?rival.waiting[home]:out[q+field],and(sampled,t.local[i][home])))
      return {i,deliver}
    })
    const delivered=[]
    for(const j of cells){
      const now=t.visible[j]
-     let stamp=s.stamp[j],hp=s.report[j],lens=s.seenLens[j],received=zero
+     let stamp=s.stamp[j],hp=s.report[j],received=zero
      let energy=p+'enemyEnergy',queue=p+'enemyQueue'
      for(const {i,deliver} of packets){
        if(t.local[i][j]===zero)continue
        const fresh=and(deliver,eq(s.cargo[i],j+1),ge(r(0,s.when[i],neg(stamp))),not(now))
        stamp=pick(stamp,s.when[i],fresh)
        hp=pick(hp,s.data[i],fresh)
-       lens=pick(lens,s.optic[i],fresh)
        if(j===core[q]){
          energy=pick(energy,s.bank[i],fresh)
          queue=pick(queue,s.force[i],fresh)
@@ -1770,13 +1758,11 @@ return model
      delivered.push(received)
      const reveal=or(now,out.ended)
      out[p+'report'+j]=pick(hp,rival.hp[j],reveal)
-     out[p+'seenLens'+j]=pick(lens,rival.lens[j],reveal)
      out[p+'stamp'+j]=pick(stamp,out.time,reveal)
      out[p+'known'+j]=or(s.known[j],reveal,received)
      out[p+'visible'+j]=reveal
      const liveView=out[p+'inView'+j]=or(t.inView[j],out.ended)
      out[p+'viewHP'+j]=pick(hp,rival.hp[j],liveView)
-     out[p+'viewLens'+j]=pick(lens,rival.lens[j],liveView)
    }
    out[p+'delivered']=r(0,...delivered)
    out[p+'inbox']=or(ge(out[p+'delivered']),and(p+'inbox',not(order)))
@@ -1794,6 +1780,6 @@ return model
    width,sites,mobile,tree,traits,limits,budget,prices,defaults,core,coreDamage,costs,entries,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="ef0ad6b02671e559f47bc3fccffc79f8778e95d7ad7569e7248686bde2d54641"
+ graph.hash="b686744603ca437b80f759379beabc3c10a89306d0aa71d64c7f35937ec039d7"
  return graph
 })();

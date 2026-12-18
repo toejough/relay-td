@@ -104,14 +104,19 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.throws(()=>f(['0:wait','0:attack']))
  assert.equal(pair(f,'build9','generator')['1energy'],100)
  assert.equal(f.state().slot,0)
- assert.equal(pair(f,'scan0')['0visible3'],1)
+ f('towerBase')
+ f('lessgun')
+ f('morevision')
+ f('morevision')
+ assert.equal(f('refit0_0')['0visible3'],1)
+ assert.equal(f.state()['0sight0'],5)
  assert.equal(f.state()['0visible4'],0)
  assert.equal(pair(f,'generator')['0rate'],50)
  assert.equal(f.state()['0canbattery'],1)
  pair(f)
  assert.equal(f.state().clock,0)
  assert.equal(f.state().round,2)
- assert.equal(f.state()['0energy'],80)
+ assert.equal(f.state()['0energy'],100)
  assert.equal(pair(f,'battery')['0cap'],200)
 }
 {
@@ -126,7 +131,8 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  const h=start()
  patch(h,Object.fromEntries([2,3,4,5,6,7,14,21].map(i=>['0hp'+i,18])))
  assert.equal(h.state()['0visible31'],0)
- const v=pair(h,'scan21','attack')
+ patch(h,{'0vision21':2})
+ const v=pair(h,'wait','attack')
  assert.equal(v['0visible31'],1)
  assert.equal(v['0enemyQueue'],1)
  assert.equal(v['0enemyEnergy'],84)
@@ -155,6 +161,40 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(v['0canbuild17'],1)
 }
 {
+ // Compare isolated towers and mobile units from the exact same point.
+ // The enemy home site lies on the road, so move its owner elsewhere.
+ assert(!g.tokens.some(k=>/lens|scan/i.test(k)))
+ for(const p of [0,1]){
+   const q=1-p,site=g.core[q],pos=p?1:model.routes[0].length
+   for(const level of [0,1,2]){
+     const screens=[]
+     for(const mobile of [false,true]){
+       const f=start(),i=mobile?32:site
+       const s=patch(f,{[q+'hp'+site]:0,[q+'hp12']:18,[p+'hp'+i]:18,[p+'maxHP'+i]:18,[p+'vision'+i]:level,
+         [p+'pos32']:mobile?pos:0,[p+'drive32']:mobile?1:0,clock:1})
+       assert.equal(s[p+'linked'+i],0)
+       assert.equal(s[p+'sight'+i],3+level)
+       assert.equal(s[p+'inView'+site],1)
+       assert.equal(s[p+'visible'+site],0)
+       assert.equal(s[p+'known'+site],0)
+       screens.push([...g.sites.map((_,j)=>s[p+'inView'+j]),...model.routes[0].map((_,j)=>s[p+'roadSight'+j])])
+     }
+     assert.deepEqual(...screens)
+   }
+ }
+ for(const preset of ['towerBase','mobileBase']){
+   const f=start()
+   f(preset)
+   f('lessgun'); const base=f('lessgun')
+   const plus=f('morevision')
+   assert.equal(base.draftSight,3)
+   assert.equal(plus.draftSight,4)
+   assert.equal(base.free-plus.free,3)
+   assert.equal(f('morevision').draftSight,5)
+   assert.equal(f('morevision').draftSight,5)
+ }
+}
+{
  // Walk across a bend without radio or memory. Live view supersedes,
  // but does not overwrite, even an older report of an occupied site.
  for(const p of [0,1]){
@@ -162,20 +202,18 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
    const path=model.routes[0],at=(a,b)=>path.findIndex(([x,y])=>x===a&&y===b)+1
    const j=g.sites.findIndex(([x,y])=>x===8&&y===4)
    const fields={clock:1,[p+'hp32']:14,[p+'pos32']:at(8,2),[q+'hp32']:9,[q+'pos32']:at(8,5),
-     [q+'hp'+j]:11,[q+'lens'+j]:1,[p+'report'+j]:7,[p+'known'+j]:1}
+     [q+'hp'+j]:11,[p+'report'+j]:7,[p+'known'+j]:1}
    const s=patch(f,fields)
    assert.equal(s[p+'linked32'],0)
    assert.equal(s[p+'sight32'],3)
    assert.equal(s[p+'foeHP32'],9)
    assert.equal(s[p+'viewHP'+j],11)
-   assert.equal(s[p+'viewLens'+j],1)
    assert.equal(s[p+'report'+j],7)
    assert.equal(s[p+'stamp'+j],0)
    const outside=patch(f,{[p+'pos32']:at(5,2)})
    assert.equal(outside[p+'foeHP32'],0)
    assert.equal(outside[p+'inView'+j],0)
    assert.equal(outside[p+'viewHP'+j],7)
-   assert.equal(outside[p+'viewLens'+j],0)
    const improved=patch(f,{[p+'vision32']:2})
    assert.equal(improved[p+'foeHP32'],9)
    assert.equal(improved[p+'viewHP'+j],11)
@@ -329,10 +367,10 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.deepEqual([next['0baseRate'],next['1baseRate']],[45,35])
  const basic=f('complexity0')
  assert.deepEqual([basic['0mineRate'],basic['1mineRate'],basic['0hp2'],basic['0income']],[0,0,18,45])
- for(const p of [0,1])for(const a of ['generator','battery','scan'+g.core[p]])assert.equal(basic[p+'can'+a],0)
+ for(const p of [0,1])for(const a of ['generator','battery'])assert.equal(basic[p+'can'+a],0)
  const rookie=f('intelligence0')
  for(const k of Object.keys(basic))if(k!=='intelligence')assert.equal(rookie[k],basic[k],k)
- assert.equal(f('complexity5')['1mineRate'],6)
+ assert.equal(f('complexity'+g.axes.complexity.presets.Mining)['1mineRate'],6)
  const change=f('difficulty7')
  assert.deepEqual([change['0energy'],change['1energy'],change['0income'],change['1income']],[120,120,39,53])
 }
@@ -445,11 +483,6 @@ for(const [preset,odd,even] of [['Easy',46,47],['Normal',40,40],['Hard',34,33],[
 }
 {
  const f=start()
- pair(f,'scan0')
- assert.equal(f.state()['0energy'],80)
- assert.equal(f('sellLens0_0')['0energy'],100)
- assert.equal(f('sellLens0_0')['0energy'],100)
- assert.equal(f.state()['0lens0'],0)
  patch(f,{'0hp0':12})
  f('towerBase')
  f('lessarmor')

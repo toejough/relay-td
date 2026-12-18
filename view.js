@@ -1382,7 +1382,7 @@ setupObservatory()
  const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
  const state=v=>{
    graph=infer.graph
-   return Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|optic|bank|force)/.test(k)))
+   return Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!/^0(cargo|when|data|bank|force)/.test(k)))
  }
  let producer=graph.core[0]
  let world,prior,older,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
@@ -1548,7 +1548,7 @@ setupObservatory()
      label.textContent=key[0].toUpperCase()+key.slice(1)+' · '+name
      note.textContent=key==='difficulty'?'Base per round · You +'+read('baseRate')+' / Rival +'+world['1baseRate']+(Number.isInteger(value)?'':' · Lead alternates '+(Math.floor(Math.abs(value))*2)+' and '+(Math.ceil(Math.abs(value))*2)):
        key==='intelligence'?['Rival experiments freely','Rival values threats and mines','Rival also uses position reports','Rival follows its estimates more closely'][value]:
-       ['Build and deploy','Adds repairs','Adds economy upgrades','Adds longer sight','Adds custom unit designs','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
+       ['Build and deploy','Adds repairs','Adds economy upgrades','Adds custom unit designs','Adds linked mines · +'+graph.yieldPerMine+' each'][value]+' for both sides'
    }
    show('duelSummary','Settings · '+names.join(' · '))
  }
@@ -1801,8 +1801,8 @@ setupObservatory()
    report.hidden=!!end||!lines.length
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))
    const age=world.time-read('stamp',i)
-   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+(graph.range.sight+read('vision',i)+2*read('lens',i))+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+(read('logic',i)===1?' neuron':' neurons'):'Isolated'):
-     visible?(enemy?enemy+' HP'+(read('viewLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
+   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?read('gun',i)+' dmg · Sight '+read('sight',i)+' · Radio '+(graph.range.radio+read('radio',i))+' · '+read('logic',i)+(read('logic',i)===1?' neuron':' neurons'):'Isolated · Sight '+read('sight',i)):
+     visible?(enemy?enemy+' HP':can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
    if(inspecting&&roadFocus>=0){
      show('siteName','Road · '+(roadFocus+1))
@@ -1830,8 +1830,6 @@ setupObservatory()
          designer.open=true
          designer.scrollIntoView({block:'start',behavior:'smooth'})
        })
-       if(read('lens',i))action('siteOrders','Sell lens · +'+graph.costs.scan+' ⚡',read('canSellLens',i)?'−2 sight':'Needs link and storage',()=>edit('sellLens0_'+i),!read('canSellLens',i))
-       else button('siteOrders','scan','Lens','+2 sight',i)
        button('siteOrders','repair','Repair','+12 HP',i)
      }
    }
@@ -1919,7 +1917,7 @@ setupObservatory()
        c.setLineDash([5,6])
        circle(X(i),Y(i),radio*50,'transparent','#ffd274ac',1.6)
        c.setLineDash([])
-       if(read('lens',i)||read('vision',i))circle(X(i),Y(i),(graph.range.sight+read('vision',i)+2*read('lens',i))*50,'transparent','#a4bfff96',1.5)
+       if(read('vision',i))circle(X(i),Y(i),read('sight',i)*50,'transparent','#a4bfff96',1.5)
      }
      if(gun)drawCoverage(c,route,graph.coverage[i],aqua)
      c.restore()
@@ -1969,7 +1967,6 @@ setupObservatory()
        if(old)c.setLineDash([5,5])
        circle(x,y,core?23:18,core?(own?'#1f726d':'#783c41'):'#152739',hue,2)
        c.setLineDash([])
-       if(read(own?'lens':'viewLens',i))circle(x,y,22,'transparent',hue,1.5)
        c.save()
        c.shadowColor=hue;c.shadowBlur=12
        text(core?'◈':marks[0],x,y,hue,core?32:20)

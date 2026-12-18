@@ -11,7 +11,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 1. Each side starts with one ordinary 18 HP tower, 24 energy, 120 storage and the same prices. Open **Settings** before the first purchase of any round. Restart keeps your choices.
 2. Spend as much energy as you want. The rival chooses independently alongside each purchase. Tap **Fight now** when ready, even if you bought nothing. Your rival finishes spending, then combat begins. Unspent energy carries over up to your storage limit.
 3. Drag **Build tower** onto a **+** or tap the card and the site in either order. Release over red to cancel for free. Hold the card to see all friendly firing lanes. Select a tower to see its own coverage. Each unit costs 16. Build within two spaces of a connected friendly tower. The dashed gold circle shows radio reach, which can be wider. Use the + marks to find legal sites. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
-4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 20. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. You can buy multiple upgrades in a round. Income arrives after combat.
+4. Select an owned structure to repair up to 12 HP for 20. Under **Economy**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. You can buy multiple upgrades in a round. Income arrives after combat.
 5. Tap any tower you own or choose its label under **Launch from**. The blue arrow marks its entry onto the nearest stretch of road. Tap **Queue unit**. The badge counts units at that tower and each card shows the source, HP and damage. Switching towers affects future purchases. Units at different towers launch together, one per tower per tick. Combat ends when all mobile units are destroyed or home, or a side loses its last unit. When neither side deploys, the next round begins immediately. Survivors keep their damage. Returning units redeploy from home without another purchase. Your first surviving tower in site order from home anchors the network. If you lose every tower, a returning survivor lets you rebuild within two spaces of home.
 
 **Upkeep.** You can field more than twelve units. Every mobile that comes home costs 2 energy from that round’s production. Towers and destroyed units cost nothing to maintain. The queue estimates net income if all units return. After combat the report shows what you paid. Upkeep can consume your entire income but never drains saved energy. For example, with 40 production and 13 returning units you earn 14 before storage limits.
@@ -22,7 +22,7 @@ At Design or Mining complexity, open **Design a unit · Tech tree**. Choose **To
 
 **Adjust parts** lets you sell one level with **−** and spend its points with **+**. Each manual edit starts a new tree. **Save design** stores one favorite on this device. **Load favorite** uses it as a new base. **Quick builds** restores both shortcuts.
 
-Tap a linked tower and choose **Tech tree** to change its equipment. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts. **Sell lens** returns 20 energy if you have room to store it.
+Tap a linked tower and choose **Tech tree** to change its equipment. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts.
 
 Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 
@@ -31,7 +31,7 @@ Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
 | Armor | 4 | 6 starting HP plus 4 per level |
 | Movement | 4 | Zero stays on a pad, one moves every other tick, two moves every tick |
 | Weapon | 4 | One damage per level per shot within three spaces. Zero is unarmed |
-| Vision | 3 | Three spaces plus one per level. A lens adds two more |
+| Vision | 3 | All units see three spaces plus one per level, up to five |
 | Radio | 3 | Two spaces plus one per level. A link works if either endpoint reaches the other |
 | Memory | 3 | Carry one observation for 64 steps per level. Zero sends only live information |
 | Neurons | 3 | One prioritizes targets below half HP. Two skip enemies already covered by linked fire. Neurons also affect holding and retreat |
@@ -51,7 +51,7 @@ To try a fast observer, start from **Mobile**, remove all three Weapon levels an
 
 The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads toward you and teal heads toward the rival. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
 
-The moving teal glow shows what your mobile units see right now, even without radio. Sight reaches three spaces across bends, plus one per Vision point. When the last observer leaves or dies, the live view closes. Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. Badges on visible rival towers show the local queues. A linked observer at the rival home site can also report its reserve. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
+The moving teal glow shows what your mobile units see right now. Towers have the same live sight, even without radio. Sight reaches three spaces across bends, plus one per Vision point. When the last observer leaves or dies, the live view closes. Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building and repairing. Badges on visible rival towers show the local queues. A linked observer at the rival home site can also report its reserve. Outside sight a dark site is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
 
 **Reports.** A disconnected unit with memory can record a rival structure, favoring the home site. A surviving radio chain to your network sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
 

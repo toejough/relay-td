@@ -8,7 +8,24 @@
 
 ## Duel research
 
-**Playtest · live mobile sight.** A player should be able to watch a mobile unit fight beyond its radio network. Every living, deployed unit reveals its Euclidean sight radius (three plus Vision) on the road and at sites, including targets on other stretches. Overlapping observers share a single glow. Loss of the last observer closes that view immediately. The model projects local tower health, lenses, queues, enemies and beam endpoints for display separately from policy inputs. Local sight alone never updates the archive, grants a reserve readout or delivers a packet. Only links and successfully delivered memories can leave dated reports. Queued units have no footprint. The final board reveal remains separate.
+### One entity, one price list
+
+**Design principle.** A tower is a unit with zero Movement. Any two entities with the same parts, damage, location and connections should have the same capabilities at the same prices. Derive differences from physical state, resources, equipment and connectivity. A storage index, drawing symbol or purchase shortcut must never confer a special power. Apply this to both seats and the starting tower. Keep eligibility, pricing, effects and observation in the compiled weights. Test by changing only Movement and comparing the resulting observations and actions.
+
+**Shipped · Vision.** Removed the tower-only Lens purchase, refund, AI action, complexity tier and report fields. Sight is three spaces plus one per Vision level, up to five, at three design points per level. All active entities project live sight locally, even when disconnected. Only connected observations and delivered packets update shared reports. The previous Lens experiments below describe a retired action space. Recheck the economy before drawing conclusions from those results.
+
+**Audit · remaining differences.** The shared entity model is a goal. Current exceptions are research questions, not permanent rules.
+
+| Area | Current behavior | Next comparison |
+|---|---|---|
+| Cost and lifetime | Both quick builds cost 16 energy and have the same 32-point design budget. The tower preset spends on Radio where the mobile spends on Movement. Only returning mobiles pay 2 upkeep. | Compare cost by actual movement or active parts against the current survivor fee. Rerun matched self-play before changing prices. |
+| Repair and refit | Only linked towers can repair or refit. Queued and returned units retain their parts. Generated paths preserve the starting mobility class. | Test the same service eligibility for any docked or connected unit, keeping wounds and preventing duplicate launches. |
+| Production and territory | Only towers launch units, anchor ordinary construction and collect mine income. A returned unit can restart construction after all towers fall. The first surviving tower anchors radio before docked units. | Test proximity, time on site, power and fabrication parts as explicit requirements. |
+| Initiative | Both use the same target and damage kernels. Target ties currently examine mobile enemies first. Shared shot reservations process towers first. | Permute storage order on mirrored boards and compare with a policy using observed target properties. |
+| Spatial representation | Towers occupy sites. Mobiles use the road, can hold, retreat and dock, and determine when combat ends. Unlaunched units have no position or sight. | Preserve consequences of motion. Test whether stopping, deploying and moving again can be expressed by one position and movement model. |
+
+
+**Playtest · live mobile sight.** A player should be able to watch a mobile unit fight beyond its radio network. Every living, deployed unit reveals its Euclidean sight radius (three plus Vision) on the road and at sites, including targets on other stretches. Overlapping observers share a single glow. Loss of the last observer closes that view immediately. The model projects local tower health, queues, enemies and beam endpoints for display separately from policy inputs. Local sight alone never updates the archive, grants a reserve readout or delivers a packet. Only links and successfully delivered memories can leave dated reports. Queued units have no footprint. The final board reveal remains separate.
 
 ### Shared computation and mobile upkeep
 
@@ -49,7 +66,7 @@ In the longer games, three cost 12 side-rounds below 16 while two produced none.
 
 **Playable · reversible tech tree.** At Design and Mining, one shared allocation kernel produces two children at each of seven forks. A run seed and a base design determine all three steps. Each edge either spends available design points or trades one part for another. Prefer retaining earlier gains, preserve mobility class and favor radio paired with compute. The network exposes all 15 allocations, including the base. Selecting a descendant takes all its prerequisites. Selecting a different path replaces the allocation in one model transition. Undo selects the parent. No browsing action changes the opponent seed or spends energy. Manual edits, presets and loading a favorite establish a new base. Saving preserves the allocation only. The opponent still allocates directly.
 
-**Refits and refunds.** A linked tower can exchange its design during preparation. Keep its site, lens, launch queue and accumulated damage. Reject refits that would leave it with zero HP or make it mobile. A separate sale returns the lens price if the full refund fits in storage. Design points and energy remain separate. Queued units retain their purchased parts. Test whether free refits undermine commitment before introducing a fee. Named inventions, deeper histories and simulation-ranked offers remain open.
+**Refits and refunds.** A linked tower can exchange its design during preparation. Keep its site, launch queue and accumulated damage. Reject refits that would leave it with zero HP or make it mobile. Design points and energy remain separate. Queued units retain their purchased parts. Test whether free refits undermine commitment before introducing a fee. Named inventions, deeper histories and simulation-ranked offers remain open.
 
 #### Smallest useful vocabulary
 
@@ -135,7 +152,7 @@ The 49 positions are the actual points of the original switchback. The number of
 
 * **Difficulty** divides 80 recurring base energy. Both players open with 24, store 120 and use identical prices, stats, sight and victory rules. Normal is even. Easy and Hard exchange the same advantage. Alternating integer payments achieve a half-point average without rounding drift. The schedule follows round parity even after a change. Extreme favors the rival. No hidden correction when a player does well.
 * **Intelligence** changes the rival’s scoring policy. Rookie explores heavily. Apprentice accounts for threats and mines. Tactician also reacts to reported positions. Veteran trusts the scores most. All four use the same sensors and action permissions. The evolved policy shares a hand-programmed exploration and perception circuit. Future experiments can vary planning depth, memory and learned policy maturity while holding the economy fixed.
-* **Complexity** starts with Basic construction and deployment. Repairs, Economy, Lenses, Design and Mining cumulatively add capabilities to both seats. Lowering complexity closes future purchases, preserves existing upgrades and units, and suspends mine income below Mining. Default to Normal, Veteran and Mining.
+* **Complexity** starts with Basic construction and deployment. Repairs, Economy, Design and Mining cumulatively add capabilities to both seats. Lowering complexity closes future purchases, preserves existing upgrades and units, and suspends mine income below Mining. Default to Normal, Veteran and Mining.
 
 **Territory produces energy.** B3 and N7 are close to home. H4 and H6 invite competition. A linked tower on a gold diamond earns six extra energy after the final volley, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with destroying the remaining units. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
 
@@ -540,6 +557,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
 | Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
+| Duel · Entity parity | [Audit movement-based exceptions](#one-entity-one-price-list) with identical equipment, position and connections. Record any remaining differences before shipping new atoms. |
 | Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare the reversible tree, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
 | Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
@@ -654,7 +672,7 @@ The [current rules](DISCOVERY.md#duel) use 32 sites including two opening towers
 
 The sparse compiled Duel cell handles action legality, shared budgets, simultaneous construction and refunds, reachability, sight, delayed packet delivery, movement, combat, repairs, victory and both decision policies. The runtime presents one token per seat together. The browser provides a starting seed, order inputs, animation timing and a view of the observer's outputs. The current opponent uses a policy evolved offline with seeded score variation. Learned message contents, independently trained micro-networks and evolving technologies remain future experiments.
 
-**First probe.** Across the 64 ordered pairs of eight policy seeds, the initial depth-based lens heuristic never bought a lens. Scoring marginal new coverage at four utility units per tile produced 118 lens orders. At attack price 17, 16 left wins, 16 right wins and 32 still open at 30 rounds all mirrored exactly. All eight identical-seed pairings necessarily start symmetric. At prices 15, 16 and 18, respectively 20, 22 and 32 games remained open. At 15 a probe that only bought attacks won all eight opponent seeds. These are in-sample diagnostics. No price is final. Neither high lens use nor mirrored results demonstrate strategic depth. Test stalemates, varied openings and whether scouting creates actionable counterplay in human games. Keep the cutoff separate from victory.
+**Historical probe · retired Lens action.** Across the 64 ordered pairs of eight policy seeds, the initial depth-based lens heuristic never bought a lens. Scoring marginal new coverage at four utility units per tile produced 118 lens orders. At attack price 17, 16 left wins, 16 right wins and 32 still open at 30 rounds all mirrored exactly. All eight identical-seed pairings necessarily start symmetric. At prices 15, 16 and 18, respectively 20, 22 and 32 games remained open. At 15 a probe that only bought attacks won all eight opponent seeds. These are in-sample diagnostics. No price is final. Neither high lens use nor mirrored results demonstrate strategic depth. Test stalemates, varied openings and whether scouting creates actionable counterplay in human games. Keep the cutoff separate from victory.
 
 ### Duel milestones
 
@@ -670,7 +688,9 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3a · Self-play shipped | Evolve unit allocation and controller weights across opponents | [Policy training](#learning-by-self-play), seat swaps and fresh economy grid. Next test against archived opponents and ablate intelligence |
 | D3b · Playable | [Priced neurons, shared shot information and seeded branches](#atoms-neurons-and-the-director) | Test unarmed support, link loss, saving and activation costs. Collect playtest feedback |
 | D3b · Economy shipped | [Shared computation and mobile upkeep](#shared-computation-and-mobile-upkeep) | Verify growth past 12, snapshot identity, live link parity and matched maintenance experiments |
-| D3c · Playable | Three-step technology tree, reversible allocation, tower refits and lens refunds | Test path comprehension, wound preservation and the effect of free refits on strategy |
+| D3c · Playable | Three-step technology tree, reversible allocation and tower refits | Test path comprehension, wound preservation and the effect of free refits on strategy |
+| D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
+| D3c · Parity audit | Compare repairs, refits, target ties, production, mining, construction and upkeep against state-based eligibility | Start with docked repairs and refits. Test one change at a time in replay and self-play before changing the economy |
 | D3c · Next | Show why a shot changed | Replay the same volley with the signal muted. Compare linked targeting across two paths |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |

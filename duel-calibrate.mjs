@@ -55,14 +55,15 @@ if(process.argv[2]==='--run'){
  const validate=audit||process.argv.includes('--validate')
  const sweep=process.argv.includes('--sweep')
  const presets=Object.values(g.axes.difficulty.presets)
- const paired=(grids,values)=>grids.flatMap(grid=>values.map(d=>[d,3,5,grid]))
+ const mining=g.axes.complexity.presets.Mining
+ const paired=(grids,values)=>grids.flatMap(grid=>values.map(d=>[d,3,mining,grid]))
  const jobs=sweep?paired([0,1,2],[3,3.5,4,4.5,5,5.5,6,6.5,7,8]):
    process.argv.includes('--physical-check')?paired([4,5,6,7],presets):
    process.argv.includes('--fresh')?paired([8,9,10,11,12,13,14,15],presets):
    process.argv.includes('--refine')?paired([4,5,6,7],[3,3.5,4]):
    process.argv.includes('--presets')?paired([0,1,2],presets):
-   validate?paired([1],presets):Array.from({length:31},(_,d)=>[d,3,5,0])
- if(validate)for(const level of [0,1,2])jobs.push([0,level,5,1])
+   validate?paired([1],presets):Array.from({length:31},(_,d)=>[d,3,mining,0])
+ if(validate)for(const level of [0,1,2])jobs.push([0,level,mining,1])
  if(audit)for(const job of jobs)job[3]=check?3:2
  const results=[]
  async function worker(){

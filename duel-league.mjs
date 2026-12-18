@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import './weights.js'
 import './cell.js'
 import {compileDuel} from './duel-network.mjs'
-const attackPrice=Number(process.env.UNIT_PRICE??model.duel.costs.attack),sightValue=Number(process.env.SIGHT_VALUE??4)
+const attackPrice=Number(process.env.UNIT_PRICE??model.duel.costs.attack)
 const coreDamage=Number(process.env.CORE_DAMAGE??model.duel.coreDamage)
-const g=compileDuel({attackPrice,sightValue,coreDamage})
+const g=compileDuel({attackPrice,coreDamage})
 const limit=Number(process.argv[2]??30)
 assert(Number.isInteger(limit)&&limit>0)
 const matches=[]
@@ -23,7 +23,7 @@ for(const [seed,token] of g.starts.entries()){
      counts[p][kind]=(counts[p][kind]??0)+1
    }
  }
- const result={hash:g.hash,attackPrice,sightValue,coreDamage,seed,rounds:Math.min(limit,s.round),result:s.draw?'draw':s.ended?s['0won']?'left':'right':'open',counts}
+ const result={hash:g.hash,attackPrice,coreDamage,seed,rounds:Math.min(limit,s.round),result:s.draw?'draw':s.ended?s['0won']?'left':'right':'open',counts}
  matches.push(result)
  console.log(JSON.stringify(result))
 }
