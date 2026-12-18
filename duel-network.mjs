@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 export function compileDuel({attackPrice=17,sightValue=4}={}){
  if(!Number.isInteger(attackPrice)||attackPrice<1||attackPrice>100||
     !Number.isInteger(sightValue)||sightValue<0||sightValue>20)throw Error('Invalid Duel parameters')
- const width=11, height=3, core=[11,21], orders=5, duration=12
+ const width=11, height=3, core=[11,21], orders=5
  const costs={build:30,repair:10,scan:20,attack:attackPrice,scout:10,generator:50,battery:30,wait:0}
  const range={build:2,radio:2,sight:3,extended:5,fire:2}
  const cells=Array.from({length:width*height},(_,i)=>i)
@@ -147,12 +147,9 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    return {flags,valid:or(...Object.values(flags)),seed,initial}
  })
  const order=and(idle,...proposals.map(m=>m.valid))
- const launch=and(order,eq('slot',orders-1)),finish=and(fight,eq('clock',1))
+ const launch=and(order,eq('slot',orders-1))
  const advance=or(order,fight)
  out.slot=r(0,'slot',order,[launch,-orders])
- out.clock=r(0,'clock',[launch,duration],neg(fight))
- out.alternate=pick('alternate',not('alternate'),finish)
- out.round=cap(r(0,'round',finish),9999)
  out.time=cap(r(0,'time',advance),60000)
  init.round=init.time=1
  const conflict=cells.map(i=>and(order,...proposals.map(q=>q.flags['build'+i])))
@@ -188,7 +185,8 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    out[p+'rate']=r(0,p+'rate',[gen,10])
    out[p+'cap']=r(0,p+'cap',[battery,80])
 
-   out[p+'built']=and(not(finish),or(p+'built',gen,battery))
+   t.invested=or(p+'built',gen,battery)
+   t.bill=bill
    const queued=r(0,p+'queue',act('attack'))
    out[p+'queue']=gate(queued,not(launch))
    out[p+'last']=pick(p+'last',queued,launch)
@@ -262,6 +260,18 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    out[p+'home']=and(not(returned),back)
    t.at=lane.map(x=>eq(out[p+'scout'],1+towards(p,x)))
    out[p+'contact']=or(...lane.map(x=>and(t.at[x],or(...around(x+width,range.radio).map(i=>t.linked[i])))))
+ }
+ // Both volleys and both moves resolve before deciding whether to pay out.
+ // Scouts never hold combat open. Empty launches settle on the fifth order.
+ out.ended=or(...sides.map(p=>not(ge(out[p+'coreHP']))))
+ const occupied=or(...sides.flatMap(p=>lane.map(x=>out[p+'army'+x])))
+ const finish=and(or(launch,fight),not(occupied),not(out.ended))
+ out.clock=and(or(launch,ge('clock')),occupied,not(out.ended))
+ out.alternate=pick('alternate',not('alternate'),finish)
+ out.round=cap(r(0,'round',finish),9999)
+ for(const p of sides){
+   const t=next[p],bill=t.bill
+   out[p+'built']=and(not(finish),t.invested)
    // Income is computed from surviving structures after the final volley.
    const grant=parity=>r(0,...axes.difficulty.values.map((d,i)=>{
      const selected=eq(out.difficulty,i),sign=p?1:-1
@@ -273,12 +283,11 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    out[p+'mineRate']=production
    const income=r(-40,grant('alternate'),out[p+'rate'],production)
    out[p+'income']=r(-40,out[p+'baseRate'],out[p+'rate'],production)
-   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),p+'cap')
+   out[p+'energy']=min(r(0,p+'energy',neg(bill),gate(income,finish)),out[p+'cap'])
    init[p+'canwait']=1
  }
  out.canTune=and(not(ge(out.clock)),eq(out.slot,0),...sides.map(p=>ge(out[p+'coreHP'])))
  out.draw=and(...sides.map(p=>not(ge(out[p+'coreHP']))))
- out.ended=or(...sides.map(p=>not(ge(out[p+'coreHP']))))
  for(const p of sides){
    const q=1-p,t=next[p],rival=next[q],s=old[p]
    out[p+'won']=and(out.ended,ge(out[p+'coreHP']))
@@ -324,7 +333,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,learning:{outputs:[],opponent:[]},
-   width,height,core,costs,orders,duration,range,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+   width,height,core,costs,orders,range,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  graph.hash=createHash('sha256').update(JSON.stringify(graph)).digest('hex')
  return graph
 }

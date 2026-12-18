@@ -1455,7 +1455,7 @@ setupObservatory()
    prior=world
    progress=0
    world=state(infer(['0:'+action,'1:auto']))
-   if(world.clock)losses=[]
+   if(world.clock||world.round!==prior.round)losses=[]
    at=performance.now()
    render()
  }
@@ -1500,7 +1500,7 @@ setupObservatory()
    const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
    const core=graph.core[1],watch=read('visible',core),known=read('known',core)
    const remaining=graph.orders-world.slot
-   show('duelPhase',end?'Duel over':battle?'Combat · '+world.clock:'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
+   show('duelPhase',end?'Duel over':battle?'Round '+world.round+' · Combat':'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
    $('pips').innerHTML=world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
    show('duelHealth',read('coreHP')+' HP')
    show('duelPower',read('energy')+' ⚡')
@@ -1520,14 +1520,6 @@ setupObservatory()
      lines.push(row)
    }
    if(losses.length)add('Rival squads destroyed '+losses.map(j=>(j===graph.core[0]?'core ':'tower ')+site(j)).join(', '),'loss')
-   if(!battle&&!end){
-     for(const [key,name,style] of [['foe','← Rival squad','ember'],['army','Your squad →','ours']]){
-       const groups=[]
-       for(let x=0;x<W;x++)if(read(key,x))groups.push(site(x+W)+' · '+read(key,x)+' HP')
-       if(groups.length)add(name+' · '+groups.join(' / '),style)
-     }
-     if(lines.length>Number(!!losses.length))add('Squads resume when combat starts.','')
-   }
    report.replaceChildren(...lines)
    report.hidden=!lines.length
    show('siteName',site(i)+' · '+title+(world.mining&&graph.mines.includes(i)?' · Mine +'+graph.yieldPerMine+' if linked':''))

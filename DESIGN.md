@@ -20,6 +20,12 @@
 
 ### Economic calibration evidence
 
+**Current rules · fight to completion.** After five paired orders, the model resolves simultaneous volleys and moves until no squad remains anywhere or a core falls. This includes squads beyond sight. Scouts keep moving on orders and ticks but never delay a level. An empty launch settles immediately. Credit one payout on a cleared road with both cores intact, then reopen settings. A fallen core ends the game without another payout.
+
+At the original grants, Veteran and Mining, the 384 starts per preset gave 353, 176, 31 and 0 player wins respectively. The 256 additional starts gave 247, 119, 9 and 0. Across all starts Normal had 50 games open at 30 rounds and Extreme had one. No draws. Reproduce with `node duel-calibrate.mjs --presets` and `--independent`. Revisit Extreme before claiming a 1% win rate.
+
+#### Historical calibration under the twelve-tick limit
+
 Iris and Echo denote the player and rival seats here. Both run the same compiled Duel policy at Veteran with Mining. We varied grants, without training new policies. A sweep of 31 integer transfers on 64 paired starts exposed steep purchase thresholds. A three-point transfer gave the weaker side 6 wins in 64 alternate starts but 46 in 256 more. Five points gave 15 wins in those 256. Testing alternating transfers of four and five got closer to the target across all three grids.
 
 | Preset | Your base / rival, odd then even | Target | Wins | Losses | Open after round 30 | Wins among decisions |
@@ -451,9 +457,9 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ### Duel prototype evidence
 
-**Human playtest · combat readability.** A player saw C2 disappear and a red 12 sitting still in planning. The old renderer showed tower fire alone and compressed movement into part of each tick. Seed 24 reproduces the visible outcome with towers at B1, C2 and E2, then Scout and Hold. The player’s precise order history is unknown. Show squad volleys from sensor-limited model traces, interpolate throughout each tick and retain losses, squad identity, HP and pause state through planning. Check whether players can explain a loss without opening help.
+**Human playtest · combat readability.** A player saw C2 disappear and a red 12 sitting still in planning. The old renderer showed tower fire alone and compressed movement into part of each tick. Under the previous rules seed 24 reproduced the visible outcome with towers at B1, C2 and E2, then Scout and Hold. The player’s precise order history is unknown. Show squad volleys from sensor-limited model traces, interpolate throughout each tick and retain losses through planning. The player prefers each level to resolve completely. Seed 24 now continues two more volleys, leaving B1 at 8 HP and the road clear. Check whether players can explain a loss without opening help.
 
-The first playable cut implements D1 and the D2 foundation. [Rules and controls](DISCOVERY.md#duel) cover the provisional 11 × 3 grid, Manhattan distance, five paired orders per round, twelve simultaneous combat ticks, one mobile group per side per column and noncombat scout. The public core locations are known. The contents of distant sites are hidden. Connected towers contribute live sight. Scouts buffer dated structure and core reports. The player can track the route of their own scout. Structure HP and connection state remain known for owned sites. Neither disconnected fire nor the scout's undelivered readings enter the rival planner. This is an information rule inside the local model, with no browser tamper protection.
+The first playable cut implements D1 and the D2 foundation. [Rules and controls](DISCOVERY.md#duel) cover the provisional 11 × 3 grid, Manhattan distance, five paired orders per round, simultaneous combat to completion, one mobile group per side per column and noncombat scout. The public core locations are known. The contents of distant sites are hidden. Connected towers contribute live sight. Scouts buffer dated structure and core reports. The player can track the route of their own scout. Structure HP and connection state remain known for owned sites. Neither disconnected fire nor the scout's undelivered readings enter the rival planner. This is an information rule inside the local model, with no browser tamper protection.
 
 The sparse compiled Duel cell handles action legality, shared budgets, simultaneous construction and refunds, reachability, sight, delayed packet delivery, movement, combat, repairs, victory and both decision policies. The runtime presents one token per seat together. The browser provides a starting seed, order inputs, animation timing and a view of the observer's outputs. The current opponent is a hand-programmed neural policy with seeded score variation. Learned message contents, training, independent micro-networks and evolving technologies remain future experiments.
 
@@ -466,7 +472,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | Stage | Deliverable | Evidence |
 | --- | --- | --- |
 | D1 · Playable | Constitution, mirrored battlefield, vulnerable cores, simultaneous planning and execution | Swap seats, resolve mutual destruction, test legal actions and visibility during preparation |
-| D2 · Playable | Shared energy, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
+| D2 · Playable | Shared energy, combat to completion, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
 | D2a · Playable | Three round-boundary sliders, connected mines and calibrated grant presets | [1,536 matches](#economic-calibration-evidence), mirrored grants, lock and reconnection tests |
 | D3 | Shared recurrent micro-networks on universal entities | Compare against simple compiled primitives, inspect local choices |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |

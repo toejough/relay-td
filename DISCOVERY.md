@@ -10,7 +10,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 2. Take five orders per round. Each tap commits one order alongside the rival’s independently chosen order. You can respond to whatever you saw after the previous pair. Hold spends an order and keeps your energy.
 3. Tap a **+**, then **Tower**. Construction costs 30 and grants 18 HP. Count two horizontal or vertical steps from a connected friendly tower. If both claim the same space both keep the energy. Destroying a bridge cuts the links beyond it. Gray towers still shoot locally. Restore a path to extend, observe or repair there.
 4. Select an owned structure to buy a lens for 20 or repair up to 12 HP for 10. Under **Upgrade core**, spend 50 to add 10 generation (up to four purchases), or 30 for 80 more storage up to 200. One economic upgrade per round. Income arrives after combat.
-5. **Deploy** spends 17 to add 14 HP to the group launching from your core. After five orders the road advances for 12 ticks. Groups stop to fight opposing groups, then structures in the same or next column. Each 14 HP or fraction deals 5 damage. Towers fire within two steps for 5 damage, cores for 6. Shots resolve simultaneously. Groups meeting in the same space combine up to 168 HP on each side. Surviving groups, buildings and damage persist.
+5. **Deploy** spends 17 to add 14 HP to the group launching from your core. After five orders, fight until all squads are gone or a core falls. If neither side deploys, the next round starts immediately. Scouts keep moving with orders and combat ticks. Groups stop to fight opposing groups, then structures in the same or next column. Each 14 HP or fraction deals 5 damage. Towers fire within two steps for 5 damage, cores for 6. Shots resolve simultaneously. Groups meeting in the same space combine up to 168 HP on each side. Surviving buildings retain their damage.
 
 ### Duel settings
 
@@ -21,7 +21,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Reading the field
 
-Road circles show squad HP. Red squads advance left and teal squads advance right. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists losses and surviving visible squads. Squads pause during planning and resume when combat starts.
+Road circles show squad HP. Red squads advance left and teal squads advance right. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists lost structures through the next planning phase.
 
 Teal squares are live. A linked structure sees three steps or five with a lens. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When the enemy core is visible you can also see its reserve and queued force. Outside sight a dark tile is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
 
