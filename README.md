@@ -2,6 +2,10 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Tap a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches.
+
+### Defender and Attacker
+
 Choose **Defender** or **Attacker** at the top. Switching roles pauses the other board until you return. Tap **?** to meet Iris, the attacker, and Echo, the defender.
 
 **Plan in secret.** Both sides see the last wave and available resources. The opponent’s energy is shown before either side spends. New towers and incoming enemies stay hidden until launch.
@@ -32,7 +36,7 @@ Inspired by [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/
 
 [Design intent and research roadmap](DESIGN.md) explains how Relay could evolve both threats and the tools players use to answer them, and how we could test whether adaptation pays off. The proposed playable lab connects shadow defenders, match replays and a question about [placement](DESIGN.md#placement-as-neural-network-design). Could arranging towers let players build a neural network whose members learn to cooperate?
 
-The root contains **Discovery**, the current game. [The gameplay guide](DISCOVERY.md) covers difficulty, upgrades, planning limits and simulation experiments.
+The root contains **Discovery** and **Duel** in one playable page. [The gameplay guide](DISCOVERY.md) covers difficulty, upgrades, planning limits and simulation experiments.
 
 | Question | Files |
 | --- | --- |
@@ -47,6 +51,7 @@ Use Node.js from the repository root. All scripts use built-in modules.
 
 ```sh
 node compile.mjs
+node duel-network.test.mjs
 node core.test.mjs
 node test.mjs
 ```
@@ -63,6 +68,17 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
 The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
+
+### Duel self-play
+
+[duel-network.mjs](duel-network.mjs) compiles both seats into a second recurrent graph inside `weights.js`. The existing [duel.mjs](duel.mjs) command benchmarks the older Iris and Echo modes. For the shared battlefield use the following commands.
+
+```sh
+node duel-league.mjs 30 > ../duel-matches.jsonl
+ATTACK_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
+```
+
+The limit applies to measurements only. Each run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
 
 ### Iris vs Echo
 

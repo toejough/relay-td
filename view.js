@@ -929,6 +929,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').textContent=speed+'×'}
 restart()
 // One order per animation boundary. No queued action survives a takeover.
 function frame(now){
+ if(document.body.classList.contains("duelling")){last=now;requestAnimationFrame(frame);return}
  if(planning){
    const result=planning.it.next()
    if(result.done){
@@ -1350,3 +1351,215 @@ function setupObservatory(){
  }
 }
 setupObservatory()
+
+// Duel presents one observer's model outputs. The rival's raw side of
+// the recurrent cell is never queried here, including during animations.
+;(()=>{
+ const graph=model.duel, field=$('arena'), ctx=field.getContext('2d')
+ const infer=createCell(graph),W=graph.width,N=W*graph.height
+ const aqua='#74fadd',red='#ff907b',amber='#efba70',ink='#071823'
+ const X=i=>60+120*(i%W),Y=i=>106+190*Math.floor(i/W)
+ const site=i=>String.fromCharCode(65+i%W)+(1+Math.floor(i/W))
+ const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>!k.startsWith('1')&&!k.startsWith('0packet')&&!k.startsWith('0stored')))
+ let world,prior,selectedSite=graph.core[0],active=false,rate=1,at=0,frameId
+ const read=(k,i='')=>world['0'+k+i]
+ const can=a=>read('can'+a)
+ const show=(id,value)=>$(id).textContent=value
+ function fresh(){
+   infer('reset')
+   world=state(infer(graph.starts[crypto.getRandomValues(new Uint8Array(1))[0]%graph.starts.length]))
+   prior=null
+   selectedSite=graph.core[0]
+   at=performance.now()
+   $('duelInvest').open=false
+   render()
+ }
+ function switchDuel(on){
+   if(timelineRun||planning||active===on)return
+   active=on
+   cancelDrag()
+   document.body.classList.toggle('duelling',on)
+   $('duelGame').hidden=!on
+   $('duelMode').setAttribute('aria-pressed',String(on))
+   $('attacker').setAttribute('aria-pressed',String(!on&&!!liveAttack))
+   $('defender').setAttribute('aria-pressed',String(!on&&!liveAttack))
+   if(on){
+     if(auto)setAuto(false)
+     if(!world)fresh()
+     at=performance.now()
+     render()
+     frameId=requestAnimationFrame(animate)
+   }else{
+     cancelAnimationFrame(frameId)
+     last=performance.now()
+   }
+   scrollTo(0,0)
+ }
+ $('duelMode').onclick=()=>switchDuel(true)
+ for(const id of ['attacker','defender'])$(id).addEventListener('click',()=>switchDuel(false),true)
+ $('duelGuide').onclick=()=>$('fieldGuide').showModal()
+ $('closeGuide').onclick=()=>$('fieldGuide').close()
+ $('duelReset').onclick=fresh
+ $('duelSpeed').onclick=()=>{rate=rate===1?2:rate===2?4:1;show('duelSpeed',rate+'×')}
+ $('passOrder').onclick=()=>world.ended?fresh():issue('wait')
+ function issue(action){
+   if(!active||!can(action))return
+   prior=null
+   world=state(infer(['0:'+action,'1:auto']))
+   at=performance.now()
+   render()
+ }
+ function animate(now){
+   if(!active)return
+   if(document.hidden||$('fieldGuide').open)at=now
+   else if(world.clock&&!world.ended){
+     const duration=430/rate
+     if(now-at>=duration){
+       prior=world
+       world=state(infer('tick'))
+       at=now
+       render()
+     }
+     if(!world.ended&&world.clock)paint(Math.min(1,(now-at)/duration*1.8))
+   }
+   frameId=requestAnimationFrame(animate)
+ }
+ field.onclick=e=>{
+   const box=field.getBoundingClientRect()
+   const x=Math.floor((e.clientX-box.left)*W/box.width)
+   const y=Math.round(((e.clientY-box.top)*field.height/box.height-106)/190)
+   if(x>=0&&x<W&&y>=0&&y<graph.height){selectedSite=x+W*y;render()}
+ }
+ field.onkeydown=e=>{
+   const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key]
+   if(!d)return
+   e.preventDefault()
+   selectedSite=Math.min(N-1,Math.max(0,selectedSite+d))
+   render()
+ }
+ function render(){
+   const i=selectedSite,end=world.ended,battle=world.clock&&!end
+   const visible=read('visible',i),ours=read('hp',i),enemy=read('report',i)
+   const core=graph.core[1],watch=read('visible',core),known=read('known',core)
+   const remaining=graph.orders-world.slot
+   show('duelPhase',end?'Duel over':battle?'Combat · '+world.clock:'Round '+world.round+' · '+remaining+(remaining===1?' order':' orders'))
+   $('pips').innerHTML=world.clock||end?'':'<i class="lit"></i>'.repeat(remaining)+'<i></i>'.repeat(world.slot)
+   show('duelHealth',read('coreHP')+' HP')
+   show('duelPower',read('energy')+' ⚡')
+   show('rivalHealth',end?(world.draw||read('won')?'Down':'Won'):
+     known?(watch?'':'~')+read('report',core)+' HP':'?')
+   const intel=watch?'Rival · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':
+     known?'Last core report · '+read('enemyEnergy')+' ⚡ · '+read('enemyQueue')+' queued':'Rival core out of sight'
+   const scout=read('scout')?(read('contact')?'Scout linked':read('home')?'Scout returning':'Scout out of contact'):''
+   show('intel',[scout,read('inbox')?'Scout report received':'',intel].filter(Boolean).join(' · '))
+   const title=ours?(i===graph.core[0]?'Your core':'Your tower'):enemy?(visible?'Rival':'Last seen')+(i===core?' core':' tower'):
+     visible?'Open site':read('known',i)?'Last seen empty':'Unknown'
+   show('siteName',site(i)+' · '+title)
+   const age=world.time-read('stamp',i)
+   show('siteInfo',ours?ours+' HP · '+(read('linked',i)?'Sight '+(read('lens',i)?graph.range.extended:graph.range.sight):'Isolated'):
+     visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
+     read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
+   for(const id of ['siteOrders','armyOrders','investOrders'])$(id).replaceChildren()
+   const button=(id,k,name,note,suffix='')=>{
+     const b=document.createElement('button'),small=document.createElement('small')
+     b.textContent=name+' · '+graph.costs[k]+' ⚡'
+     b.dataset.order=k
+     b.disabled=!can(k+suffix)
+     b.onclick=()=>issue(k+suffix)
+     small.textContent=note;b.append(small);$(id).append(b)
+   }
+   if(!end&&!battle){
+     if(ours){
+       button('siteOrders','scan','Lens','Sight to '+graph.range.extended,i)
+       button('siteOrders','repair','Repair','+12 HP',i)
+     }else if(!enemy&&visible)button('siteOrders','build','Tower','Within two steps of a link',i)
+   }
+   show('duelReserve',read('energy')+'/'+read('cap')+' energy · +'+read('rate'))
+   show('duelForces',read('queue')+' queued')
+   $('duelShop').hidden=!!(end||battle)
+   button('armyOrders','attack','Deploy','+14 squad HP')
+   button('armyOrders','scout','Scout',scout?'In the field':'Survey & return')
+   button('investOrders','generator','Generator','+10 per round')
+   button('investOrders','battery','Battery','+80 storage')
+   $('passOrder').disabled=!!battle
+   show('passOrder',end?'Play again':battle?'Resolving…':remaining===1?'Hold & fight':'Hold · save')
+   show('duelMessage',end?(world.draw?'Draw · Both cores fell':read('won')?'Victory · Rival core destroyed':'Defeat · Your core fell'):
+      world.clash?'Contested site · Both orders refunded':battle?'Both sides fire together. Damage persists.':
+      remaining===1?'Last order before combat.':!world.slot?'Select a + to expand. Each order also gives your rival a move.':'Teal is live sight. Amber marks past reports.')
+   paint(1)
+ }
+ function line(x,y,u,v,color,w=3,dashed=false){
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=w;ctx.strokeStyle=color
+   ctx.setLineDash(dashed?[10,9]:[]);ctx.stroke();ctx.setLineDash([])
+ }
+ function text(value,x,y,color,size=30){
+   ctx.fillStyle=color;ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+   ctx.fillText(value,x,y)
+ }
+ function circle(x,y,r,fill,stroke,width=4){
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()
+   if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+ }
+ function paint(progress){
+   const c=ctx
+   c.clearRect(0,0,field.width,field.height)
+   c.fillStyle=ink;c.fillRect(0,0,field.width,field.height)
+   for(let i=0;i<N;i++){
+     const x=X(i),y=Y(i),visible=read('visible',i)
+     c.fillStyle=visible?'#123540':read('known',i)?'#282a30':'#0e1b2a'
+     c.beginPath();c.roundRect(x-58,y-92,116,184,10);c.fill()
+     if(!visible)for(let j=-1;j<=1;j++)for(let k=-2;k<=2;k++)circle(x+j*29,y+k*29,2.4,'#314152')
+   }
+   const road=Y(W)+67
+   line(0,road,1320,road,'#081422',52)
+   line(0,road,1320,road,'#465c6c',3,true)
+   for(let i=0;i<N;i++)if(read('hp',i))for(let j=0;j<i;j++){
+     const d=Math.abs(X(i)-X(j))/120+Math.abs(Y(i)-Y(j))/190
+     if(d<=graph.range.radio&&read('hp',j))line(X(i),Y(i),X(j),Y(j),read('linked',i)?'#59cfb5':'#8c96a4',6,true)
+   }
+   for(let i=0;i<N;i++){
+     const x=X(i),y=Y(i),own=read('hp',i),hp=own||read('report',i)
+     const old=!own&&!read('visible',i),core=graph.core.includes(i)
+     if(i===selectedSite){
+       c.strokeStyle='#f1f5fc';c.lineWidth=4;c.beginPath();c.roundRect(x-55,y-89,110,178,10);c.stroke()
+     }
+     if(hp){
+       const hue=own?(read('linked',i)?aqua:'#97a6b7'):old?amber:red
+       if(old)c.setLineDash([9,6])
+       circle(x,y,core?41:32,ink,hue,5)
+       c.setLineDash([])
+       if(read(own?'lens':'seenLens',i))circle(x,y,core?49:40,'transparent',hue,2)
+       text(core?'◆':'▲',x,y-1,hue,core?48:34)
+       line(x-39,y-61,x+39,y-61,'#081422',9)
+       line(x-39,y-61,x-39+78*hp/(core?60:18),y-61,hue,8)
+     }else if(can('build'+i)){
+       circle(x,y,29,'#0f2a35','#438987',3);text('+',x,y-2,aqua,42)
+     }else if(old&&read('known',i))text('·',x,y,amber)
+     else if(i===graph.core[1]&&!read('known',i))text('?',x,y,'#8998ae',46)
+   }
+   for(let i=0;i<W;i++){
+     for(const [key,dx,hue] of [['army',1,aqua],['foe',-1,red]]){
+       const hp=read(key,i)
+       if(!hp)continue
+       const moved=prior&&!prior['0'+key+i]&&prior['0'+key+(i-dx)]
+       const x=X(i)-(moved?dx*120*(1-progress):0)
+       const y=road+(read('army',i)&&read('foe',i)?-dx*19:0)
+       circle(x,y,26,hue,ink,3);text(hp,x,y,ink,24)
+     }
+   }
+   for(const [atSite,color] of [[read('scout'),aqua],[read('enemyScout'),red]]){
+     if(!atSite)continue
+     const x=X(atSite-1),y=road-42
+     c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=color;c.fillRect(-12,-12,24,24);c.restore()
+   }
+   if(prior&&progress<1)for(let i=0;i<N;i++){
+     const target=read('shot',i)-1
+     if(target>=0)line(X(i),Y(i),X(target),road,'#aaffef',5)
+     const incoming=read('incoming',i)-1
+     if(incoming>=0)line(X(i),Y(i),X(incoming),road,red,5)
+   }
+   text('YOU',60,586,aqua,25)
+   text('RIVAL',1260,586,red,25)
+   text('→',177,586,aqua,32);text('←',1143,586,red,32)
+ }
+})()

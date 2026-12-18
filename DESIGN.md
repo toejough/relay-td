@@ -1,12 +1,64 @@
 # Relay · Design intent and research roadmap
 
+> Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
+
+**Current direction · Duel.** Build a symmetric game alongside the existing Defender and Attacker baselines. Both sides start with the same basic tower, basic attackers, energy and capabilities. Each player chooses offense, defense, investment, reconnaissance and expansion from a shared budget. A core is a tower. All structures are destructible. The opposing core can be attacked directly. This answers the earlier open question about attacker damage for Duel. The earlier modes remain separate controls.
+
+**Important revision for future agents.** In Duel, secrecy follows from sensing and communication. The earlier blanket ban on seeing preparations applies only to the legacy roles. A starting core senses three spaces. Extend observation through upgrades, by building a connected lookout network, or by sending a scout that remembers a remote observation and brings it back. Nearby players can see one another preparing. Never expose an unobserved order to a player policy, UI, animation, affordability check or planning oracle. Public rules and victory are common knowledge. Distinguish direct sight, last reports and unknown space. See [Duel research](#duel-research) and [Duel milestones](#duel-milestones) before continuing.
+
+## Duel research
+
+### Constitution and freedom to discover
+
+Protect equal starting capabilities, bounded computation and storage, accounted energy sources and sinks, legal space occupancy, a two-space construction limit from an owned tower, observation provenance, simultaneous conflict resolution and core victory. Preserve reproducibility and side-swap symmetry. Make every essential rule inspectable. Constrain mutations to explicit budgets. Check invalid state, unbounded replication, free energy, signal loops and physics exploits. Keep a match's constitution fixed. A surprising behavior counts as a candidate discovery only when the rules still hold.
+
+Separate five kinds of weights.
+
+| Layer | Scope and authority |
+| --- | --- |
+| Constitution | Protected invariants, legality, information boundaries and outcomes |
+| Physics | Compiled movement, contact, combat, communication and resource primitives with bounded parameters |
+| Entities | Shared local recurrent networks, learned communication and inherited configurations |
+| Players | A shared decision architecture with independently learned state and strategies. No access to the opponent's latent state |
+| Designer | Offline search over legal prices, opportunities, maps, capabilities and environments. Evaluate before promotion |
+
+Keep all gameplay in weights. JavaScript handles generic inference, inputs, drawing, timing and experimental orchestration. The offline Studio can search much larger populations than the browser. Export small local networks. Compare small recurrent neuroevolution against reinforcement learning on identical seeds, policies and compute. Hand-programmed ReLU scores are a useful initial control. Identify which weights were programmed, generated, trained or modified online.
+
+**Universal entity hypothesis.** Long term, allocate construction and operating budgets across durability, mobility, storage, generation, sensing, projection, transmission, computation and construction. A core has a protected identity. Generators, batteries, relays, scouts, fortresses, tanks and mobile artillery could be discovered configurations. Explore observe, store, transfer, transform, move, connect and construct on energy, integrity, position, momentum, signals and memory. Projecting destructive energy, converting energy to repair, transferring momentum, accumulating charge and sharing targeting observations could yield recognizable abilities. Teach readable names and visuals after observing stable behavior. Keep early player choices simple.
+
+**Placement is neural architecture.** Treat construction reach, firing reach, sensing and signal range as distinct. Isolated towers can fight locally. They cannot extend a core-connected network or send reports until reconnected. Investigate shared energy, distributed reasoning and tower growth through added neurons. Scouts store observations while disconnected. Test what information emerged by removing a connection, muting a channel, ablating memory or scrambling timing on the same starting board. A coordination bonus alone is insufficient evidence. Search for raiding, sieges, interception, protection, scouting, repair and attacks on communication bottlenecks without rewarding a named tactic.
+
+### Research to borrow
+
+These are precedents and proposed experiments. Their results do not establish that Relay is fun or that large training runs will transfer at this scale.
+
+| Research | Application to Relay |
+| --- | --- |
+| [OpenAI hide and seek](https://openai.com/index/emergent-tool-use/) | General tools, competition and a win objective produced a succession of tactics and exploits. Reward outcomes and test the physics. Avoid rewarding a particular build order. |
+| [AlphaStar league](https://deepmind.google/blog/alphastar-grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning/) and [open-ended symmetric games](https://arxiv.org/abs/1901.08106) | Maintain main agents, exploiters, historical champions, novelty seekers and human-derived policies. Cross-play catches forgotten counters and nontransitive cycles. Iris and Echo could become lineages. |
+| [DeepNash](https://arxiv.org/abs/2206.15378) | Investigate regularised Nash dynamics, stochastic policies and bluffing under partial observation. Evaluate predictability and exploitability. |
+| [Graph convolutional RL](https://arxiv.org/abs/1810.09202) and [DIAL](https://arxiv.org/abs/1605.06676) | Share small recurrent policies over a changing physical graph. Let messages acquire meaning. Test causality with paired interventions. |
+| [AI Economist](https://arxiv.org/abs/2108.02755) and [metagame autobalancing](https://arxiv.org/abs/2006.04419) | Let policies adapt inside a slower price search. Estimate opportunity costs and strategic matchups. Freeze prices for evaluation and test fresh opponents. |
+| [Hearthstone MAP-Elites](https://arxiv.org/abs/1904.10656) | Archive competitive diversity by spending tempo, expansion, concentration, retargeting, communication reliance and saving. Name observed archetypes afterward. |
+| [PAIRED](https://arxiv.org/abs/2012.02096) | Search solvable scenarios where an adaptive policy beats a rigid one. Check that differences survive side swaps and unseen agents. |
+| [XLand](https://arxiv.org/abs/2107.12808) and [GAVEL](https://arxiv.org/abs/2407.09388) | Expand training distributions and evolve constrained rule compositions. Try a neural circuit vocabulary for new games and mechanics without requiring an external LLM. |
+
+### Evaluate the designer
+
+A mirror match can average 50% while being a coin toss. Track side advantage, draws, skill expression, adaptation versus rigid play, discoverable counters, competitive diversity, viable economic alternatives, opponent influence, novelty, recovery from mistakes and meaningful pacing. Compare independently trained policies and preserved champions. Include human evidence for comprehension, fairness, surprise and enjoyment separately. Difficulty can vary planning quality, memory, reasoning depth and assistance within visible rules. Keep the competitive economy symmetric. Avoid live compensation for good decisions.
+
+Connect the playable lab to shadow defenders and timelines. Archive seeds, versions, policy ancestry, order tapes and observations. Let players watch, challenge, inherit, mutate and inspect a discovery. Test hypothetical discoveries like coordinated waiting outside firing range or storage networks concentrating energy before claiming them. Build the smallest useful loop on the Studio before scaling.
+
+
+## Discovery baseline
+
 **Can a small neural network constitute a game, learn to challenge its player, and eventually discover forms of play neither author explicitly programmed?** Tower defense is our first testbed.
 
 Relay's long-term direction is a co-evolving neural roguelike. The game evolves threats. The player evolves technology. The director decides how closely the opportunities fit the threats. The interesting moment is when the player sees a relationship, improvises a response, and changes what the opponent tries next.
 
 **The player designs a neural network through tower placement.** This is a design goal. A site determines what a tower can reach. We want it to determine [what the tower can think with its neighbors](#placement-as-neural-network-design), too. Enemy formations could build and break their own networks as they move.
 
-**Current experiment.** [Shared energy and core investment](#shared-energy-and-core-investment) with [private preparation](#private-preparation). Use matched self-play to infer prices from observed performance. Earlier gold and fixed-budget experiments below are historical controls.
+**Discovery baseline experiment.** [Shared energy and core investment](#shared-energy-and-core-investment) with [private preparation](#private-preparation). Use matched self-play to infer prices from observed performance. Earlier gold and fixed-budget experiments below are historical controls.
 
 ### Shared energy and core investment
 
@@ -277,6 +329,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
+| Duel · Constitution and emergence | [Duel research](#duel-research) links sensing, communication, populations, economic discovery and rule evolution. Can players infer and counter an unfamiliar strategy? | D1–D10 |
 | A · Neural infrastructure | Can the same portable model reproduce a decision across devices and backends within a fixed computation budget? | 1.5a–d, 2a, 6 |
 | B · Player intelligence | What opportunities did the human see, what did they choose and how well can a defender model their response? | 2a–c, 2d |
 | C · Experience design | Can the director pair threats with opportunities so adaptation pays without prescribing a solution? | 2a, 2d–e, 3a, 5a–c |
@@ -367,6 +420,34 @@ At each playable milestone, save the build, seed, relevant decision and what the
 Keep simulation results and human findings side by side. A positive adaptation advantage can coexist with an unreadable encounter. Investigate that disagreement before increasing pressure.
 
 ## Roadmap
+
+### Duel prototype evidence
+
+The first playable cut implements D1 and the D2 foundation. [Rules and controls](DISCOVERY.md#duel) cover the provisional 11 × 3 grid, Manhattan distance, five paired orders per round, twelve simultaneous combat ticks, one mobile group per side per column and noncombat scout. The public core locations are known. The contents of distant sites are hidden. Connected towers contribute live sight. Scouts buffer dated structure and core reports. The player can track the route of their own scout. Structure HP and connection state remain known for owned sites. Neither disconnected fire nor the scout's undelivered readings enter the rival planner. This is an information rule inside the local model, with no browser tamper protection.
+
+The sparse compiled Duel cell handles action legality, shared budgets, simultaneous construction and refunds, reachability, sight, delayed packet delivery, movement, combat, repairs, victory and both decision policies. The runtime presents one token per seat together. The browser provides a starting seed, order inputs, animation timing and a view of the observer's outputs. The current opponent is a hand-programmed neural policy with seeded score variation. Learned message contents, training, independent micro-networks and evolving technologies remain future experiments.
+
+**First probe.** Across the 64 ordered pairs of eight policy seeds, the initial depth-based lens heuristic never bought a lens. Scoring marginal new coverage at four utility units per tile produced 118 lens orders. At attack price 17, 16 left wins, 16 right wins and 32 still open at 30 rounds all mirrored exactly. All eight identical-seed pairings necessarily start symmetric. At prices 15, 16 and 18, respectively 20, 22 and 32 games remained open. At 15 a probe that only bought attacks won all eight opponent seeds. These are in-sample diagnostics. No price is final. Neither high lens use nor mirrored results demonstrate strategic depth. Test stalemates, varied openings and whether scouting creates actionable counterplay in human games. Keep the cutoff separate from victory.
+
+### Duel milestones
+
+This is the active experimental sequence. The broader Discovery roadmap below remains a reference for shared infrastructure.
+
+| Stage | Deliverable | Evidence |
+| --- | --- | --- |
+| D1 · Playable | Constitution, mirrored battlefield, vulnerable cores, simultaneous planning and execution | Swap seats, resolve mutual destruction, test legal actions and visibility during preparation |
+| D2 · Playable | Shared energy, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
+| D3 | Shared recurrent micro-networks on universal entities | Compare against simple compiled primitives, inspect local choices |
+| D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
+| D5 | Learned messages over the placed network | Ablate links, memory and messages on identical starts |
+| D6 | Performance-driven prices and MAP-Elites | Viable counterstrategies across unseen seeds and opponents |
+| D7 | Playable evolutionary lab | Replay, challenge, inspect, fork and mutate |
+| D8 | Generated technologies and mechanics | Discover bounded compositions with understandable effects |
+| D9 | Designer network for environments and rules | Validate adaptive skill, recovery, pacing, fairness and comprehension |
+| D10 | Open-ended co-evolution | Sustain novel, viable discoveries without erasing prior counters |
+
+### Discovery milestones
+
 
 **First paired experiment · 1.5a and 2a.** Implemented in the reference interpreter. [test.mjs](test.mjs) records Normal seed 3, wave 5. With 50 gold spent in each branch, the shared economy leaves six lives with Basic at B2, five at E3 and five at B4. This shows placement matters in one scripted encounter. Human comprehension, preference prediction and adaptation advantage across seeds remain unmeasured. Use the fixture for future performance comparisons.
 

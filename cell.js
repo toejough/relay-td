@@ -61,7 +61,8 @@ globalThis.createCell = (model,observe=()=>{})=>{
   }
   function forward(x,t){
     x.fill(0,0,tokens.length)
-    x[t]=1
+    if(Array.isArray(t)){for(const i of t)x[i]=1}
+    else x[t]=1
     evaluateRows(bank,x,base)
     for(let j=0;j<outputs.length;j++)x[tokens.length+j]=x[outputs[j]]
     sync(x)
@@ -165,8 +166,13 @@ globalThis.createCell = (model,observe=()=>{})=>{
     }finally{sync(v)}
   }
   function* stages(token,trace){
-    const t=tokens.indexOf(token)
-    if(t<0||searches.some(q=>q.branches.includes(t)||q.resolve===t))throw Error('Invalid input')
+    // Simultaneous inputs use disjoint one-hot groups declared by the model.
+    const groups=model.inputGroups
+    const t=Array.isArray(token)?token.map(a=>tokens.indexOf(a)):tokens.indexOf(token)
+    if(Array.isArray(t)){
+      if(!groups||groups.length!==t.length||groups.some((g,i)=>!g.includes(t[i])))throw Error('Invalid input group')
+    }else if(groups?.some(g=>g.includes(t)))throw Error('Incomplete input group')
+    if((!Array.isArray(t)&&t<0)||searches.some(q=>q.branches.includes(t)||q.resolve===t))throw Error('Invalid input')
     infer.trials=[]
     // Probe eligibility on the committed inputs, including after restore.
     // Internal activations from the preceding pass describe an older board.
@@ -211,7 +217,7 @@ globalThis.createCell = (model,observe=()=>{})=>{
     checkProfile(model,values)
     memory=values.slice()
     writeBias(bank,model.learning.opponent,memory)
-    bank[model.learning.trained]=[memory.at(-1)]
+    if(model.learning.trained!==undefined)bank[model.learning.trained]=[memory.at(-1)]
   }
   infer.weights=()=>writes.map(({row,column})=>bank[row][column])
   // Only recurrent state crosses an inference boundary. Writable coefficients

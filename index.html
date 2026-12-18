@@ -177,10 +177,40 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
 #invest{margin:0;user-select:none}
 #energy summary{min-height:32px;line-height:32px}
 #deployHint{text-align:center}
+body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{display:none!important}
+#roles button{flex:1}
+#duelGame{margin-top:14px;--amber:#efba70;--rival:#ff9581}
+#duelGame .arenaHeading{font-size:14px;gap:6px;margin-bottom:12px}
+.arenaHeading button,#duelGame footer nav button{font-size:12px;padding:8px 10px}
+#pips{display:flex;gap:4px;margin-right:auto}
+#pips i{width:10px;height:6px;border-radius:4px;background:#314759}
+#pips .lit{background:#66f4cd}
+#duelGame .arenaScore{font:600 13px system-ui;color:#74fadd;margin-bottom:8px}
+#duelGame .ember{color:var(--rival)}
+#duelPower{color:#ffda78}
+#duelGame b{font:inherit;font-weight:750}
+#arena{background:#0a1522;cursor:crosshair}
+#intel,#duelMessage{font-size:13px;line-height:1.4;min-height:1.4em;margin:8px 0;color:#b3cde1}
+#duelMessage{color:var(--amber)}
+.arenaBox{background:#102133;border:1px solid #29445b;border-radius:14px;padding:12px;margin:8px 0}
+.arenaBox .row{font-size:14px;gap:5px}
+.arenaBox span{color:#bcd1e3;font-size:12px}
+.arenaActions{display:flex;gap:7px;margin-top:9px}
+.arenaActions:empty{display:none}
+.arenaActions button{flex:1;min-width:0;padding:10px 4px;font-size:14px}
+.arenaActions small{display:block;margin-top:4px;font:12px system-ui}
+#duelInvest{margin-top:10px}
+#duelGame footer{margin-top:10px}
+#passOrder{background:#72ebd1;color:#08262a;min-width:128px}
+#fieldGuide{max-width:min(92vw,480px);max-height:86vh;line-height:1.5}
+#fieldGuide b{color:#72ebd1}
+@media(max-width:460px){.arenaActions button{font-size:13px}.arenaBox{padding:10px}#duelGame .arenaScore{font-size:12px}}
 </style>
 <main>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
-<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button></nav>
+<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button></nav>
+
+
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
 <nav id="levels" aria-label="Discovery pace"></nav>
 
@@ -253,6 +283,31 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
   </div>
 </dialog>
 
+<section id="duelGame" hidden>
+ <div class="row arenaHeading"><strong id="duelPhase"></strong><div id="pips"></div><button id="duelGuide">How to play</button></div>
+ <div class="row arenaScore"><div>◆ You <b id="duelHealth"></b></div><div id="duelPower"></div><div class="ember">Rival ◆ <b id="rivalHealth"></b></div></div>
+ <canvas id="arena" width="1320" height="624" tabindex="0" aria-label="Duel battlefield. Use arrow keys to inspect a site. Your core is on the left."></canvas>
+ <div id="intel"></div>
+ <div class="arenaBox">
+  <div class="row"><strong id="siteName"></strong><span id="siteInfo"></span></div>
+  <div class="arenaActions" id="siteOrders"></div>
+ </div>
+ <div class="arenaBox" id="duelShop">
+  <div class="row"><strong id="duelReserve"></strong><span id="duelForces"></span></div>
+  <div class="arenaActions" id="armyOrders"></div>
+  <details id="duelInvest"><summary>Upgrade core</summary><div class="arenaActions" id="investOrders"></div></details>
+ </div>
+ <div id="duelMessage" role="status"></div>
+ <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder">Hold</button></footer>
+ <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
+ <p>Destroy the rival core on the right. Protect yours on the left. Each side makes five orders per round. Your rival commits alongside you on each tap. Hold to save energy and spend one order.</p>
+ <p><b>Build</b> within two horizontal or vertical steps of a linked tower. The core counts. Both sides get a refund if they claim the same site. Gray links mean a cut network. Isolated towers still fire locally.</p>
+ <p><b>Observe</b> three steps from each linked tower. A lens extends sight to five. Teal cells are live, dark cells are unknown and dashed amber marks are past reports. The enemy’s orders are visible wherever your network can see them.</p>
+ <p><b>Scout</b> travels one column per order or combat tick, then returns. It records structures within one step. Beyond two steps of your network, its reports wait on board until it reconnects. Scouts cannot fight or be targeted in this experiment.</p>
+ <p><b>Deploy</b> adds 14 HP to your next squad. After five orders squads march for twelve ticks. They fight opposing squads first, then structures in or beside their column. Each 14 HP or fraction deals 5 damage. Towers fire within two steps. Damage and surviving units carry over.</p>
+ <p>Earn energy each round up to storage capacity. Invest once per round. A simultaneous core loss is a draw.</p>
+ </dialog>
+</section>
 </main>
 <dialog id="rolesHelp" aria-labelledby="helpTitle">
  <div class="row"><h2 id="helpTitle">Who’s playing?</h2><button id="closeRoles">Close</button></div>
@@ -261,5 +316,5 @@ select{background:#172a3e;color:#effbff;border:1px solid #38516a;border-radius:6
  <p><strong>Echo · Defender</strong><br>Echo spends energy on towers, upgrades and repairs. Autoplay lets Echo defend for you.</p>
  <p>With memory on, Echo learns from your tower orders on this device. Iris uses those predictions to test attacks.</p>
 </dialog>
-<script src="weights.js?v=34"></script><script src="cell.js?v=25"></script><script src="view.js?v=43"></script>
+<script src="weights.js?v=35"></script><script src="cell.js?v=26"></script><script src="view.js?v=44"></script>
 </html>
