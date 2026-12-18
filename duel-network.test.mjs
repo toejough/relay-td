@@ -75,6 +75,8 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  patch(f,{'0hp13':5,'1army2':14,clock:1})
  const s=f('tick')
  assert.equal(s['0hp13'],0)
+ assert.equal(s['0raid2'],14)
+ assert.equal(s['1strike2'],0) // outside rival sight
  assert.equal(s['0linked15'],0)
  assert.equal(s['0canbuild17'],0)
  assert.equal(s['0visible18'],0)
@@ -174,5 +176,19 @@ const finish=f=>{while(f.state().clock&&!f.state().ended)f('tick')}
  assert.equal(patch(f,{'0hp1':18,'0hp3':18})['0mineRate'],12)
  assert.equal(patch(f,{'0hp3':0})['0mineRate'],6)
  assert.equal(patch(f,{'0hp1':0})['0mineRate'],0)
+}
+{
+ // Round-two mobile playtest. One rival squad destroys E2, then C2.
+ const f=start(24)
+ for(const a of ['build1','build13','build15','scout','wait'])pair(f,a,'auto')
+ const hits=[]
+ while(f.state().clock){
+   const s=f('tick')
+   for(let x=0;x<g.width;x++)if(s['0raid'+x])hits.push([x,s['0raid'+x]-1,s['0hp'+(s['0raid'+x]-1)]])
+ }
+ assert.deepEqual(hits,[[5,15,3],[5,15,0],[3,13,8],[3,13,0]])
+ assert.equal(f.state()['0energy'],46)
+ assert.equal(f.state()['0foe2'],12)
+ assert.equal(pair(f)['0foe2'],12)
 }
 console.log('Duel sight, legal orders, delayed reports, economy, simultaneous damage, replay and side swaps passed')

@@ -21,6 +21,8 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ### Reading the field
 
+Road circles show squad HP. Red squads advance left and teal squads advance right. Tap a road site to inspect it. Beams from the road show attacks on structures. The report below the board lists losses and surviving visible squads. Squads pause during planning and resume when combat starts.
+
 Teal squares are live. A linked structure sees three steps or five with a lens. Tap a site to inspect it. Within sight you can see the opponent building, repairing and adding lenses. When the enemy core is visible you can also see its reserve and queued force. Outside sight a dark tile is unknown. Amber marks or a tilde indicate a previous report. Its age counts both paired orders and combat ticks.
 
 **Scout** costs 10. The diamond moves one column per order or tick, out and back. Its known route stays visible. It samples buildings within one step and records energy and queued troops when it sees the core. It cannot fight or be targeted. Outside radio range it carries the observations until it comes within two steps of a linked tower. A returned report can already be obsolete. Observe a location directly to refresh it. Mobile forces are shown in live sight only.

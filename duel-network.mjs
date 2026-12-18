@@ -36,7 +36,7 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
    for(const k of ['energy','rate','baseRate','mineRate','income','cap','queue','scout','home','contact','delivered','enemyQueue','enemyEnergy','seed','inbox','storedQueue','storedEnergy',
       'chosen','built','last','coreHP','won','enemyScout'])keys.push(p+k)
    for(const k of units)for(const i of cells)keys.push(p+k+i)
-   for(const i of lane)keys.push(p+'army'+i,p+'foe'+i)
+   for(const i of lane)keys.push(p+'army'+i,p+'foe'+i,p+'strike'+i,p+'raid'+i)
    for(const a of actions)keys.push(p+'can'+a)
  }
  const ids=Object.fromEntries([...tokens,...keys].map((k,i)=>[k,i]))
@@ -224,13 +224,18 @@ export function compileDuel({attackPrice=17,sightValue=4}={}){
      let attack=and(fight,ge(enemy(x)))
      const rivalReach=[x,x-forward].filter(j=>j>=0&&j<width)
      for(const j of rivalReach)attack=and(attack,not(ge(army(j))))
-     const volley=power(q,x)
+     const volley=power(q,x),strike=[],raid=[]
      for(const j of rivalReach)for(const y of [1,0,2]){
        const i=j+y*width
        const hit=and(attack,ge(s.hp[i]))
        hits[i].push(gate(volley,hit))
+       // Trace the actual volley using each observer's pre-hit sight.
+       raid.push([and(hit,s.visible[x+width]),i+1])
+       strike.push([and(hit,old[q].visible[i]),i+1])
        attack=and(attack,not(hit))
      }
+     out[p+'raid'+x]=r(0,...raid)
+     out[q+'strike'+x]=r(0,...strike)
    }
    for(const x of lane)out[army(x)]=cap(r(0,...moving[x],...(x===X(core[p])?[[gate(queued,launch),14]]:[])),168)
    t.hp=cells.map(i=>cap(r(0,s.hp[i],[build[i],18],[act('repair'+i),12],...hits[i].map(neg)),i===core[p]?60:18))
