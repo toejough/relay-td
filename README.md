@@ -2,7 +2,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two steps, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
+**[Duel](DISCOVERY.md#duel)** is the new experimental mode. Both players defend a core and attack along one road. Drag Tower to a + to build within two spaces across bends, extend sight with a lens or send a scout to bring back reports. Each order commits alongside your rival’s. The teal circle shows every stretch in firing range. The dashed gold circle shows link range. You can see preparations wherever your network reaches. Claim gold diamonds for energy. Open [Settings](DISCOVERY.md#duel-settings) before the first order of any round to adjust difficulty, intelligence and complexity.
 
 ### Defender and Attacker
 
@@ -78,7 +78,7 @@ node duel-league.mjs 30 > ../duel-matches.jsonl
 ATTACK_PRICE=16 SIGHT_VALUE=5 node duel-league.mjs 30 > ../duel-alternative.jsonl
 ```
 
-[duel-calibrate.mjs](duel-calibrate.mjs) sweeps integer transfers by default. Run `node duel-calibrate.mjs --presets` for the [economic calibration](DESIGN.md#economic-calibration-evidence) or use `--validate` and `--audit` for alternate starts and rival intelligence comparisons. For combat to completion, run `node duel-calibrate.mjs --sweep` to compare nine handicaps, `node duel-calibrate.mjs --refine` to compare the three closest Hard candidates, then `node duel-calibrate.mjs --fresh` to check the named presets on eight separate seed grids. The earlier `--independent` grid now contributes to the sweep.
+[duel-calibrate.mjs](duel-calibrate.mjs) measures the compiled policies. Use `--sweep` for ten transfers across the 384 browser starts, `--presets` for named difficulties and `--physical-check` for the [Euclidean board check](DESIGN.md#economic-calibration-evidence) on four separate grids. To measure firing strength use `TOWER_DAMAGE=3 node duel-league.mjs 30`. The core deals one additional damage.
 
 The limit applies to measurements only. Each league run checks all 64 ordered seed pairs and their mirrors. Read the [research and roadmap](DESIGN.md#duel-research) before interpreting equal seat totals as game balance.
 

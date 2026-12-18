@@ -1368,27 +1368,17 @@ setupObservatory()
 // crosses the rival boundary. Intelligence comes from our own reports.
 ;(()=>{
  const graph=model.duel, field=$('arena'), ctx=field.getContext('2d')
- const infer=createCell(graph),W=graph.width,N=W*graph.height
+ const infer=createCell(graph),W=graph.width,N=graph.sites.length
  const aqua='#74fadd',red='#ff907b',amber='#efba70',ink='#071823'
- // The same switchback and 50px grid as Discovery. Each group of three
- // pads belongs to one road position. The far half mirrors the near half.
- const route=routes[0]
- const sites=[
-   [[2,1],[1,2],[2,3]], [[5,1],[6.5,1],[5,3]],
-   [[8,1],[11,1],[8,3]], [[14,1],[14,3],[11,3]],
-   [[14,4],[11,4],[14,6]], [[8,4],[9.5,4],[8,6]]
- ]
- for(let j=4;j>=0;j--)sites.push(sites[j].map(([x,y])=>[16-x,10-y]))
- const points=Array.from({length:N},(_,i)=>at(sites[i%W][Math.floor(i/W)]))
+ // The compiler exports exactly the coordinates and reach masks it wired.
+ const route=routes[0],points=graph.sites.map(at)
  const X=i=>points[i][0],Y=i=>points[i][1]
- const step=(route.length-1)/(W-1)
- const laneCells=graph.coverage.map(cols=>route.flatMap((_,j)=>cols.includes(Math.round(j/step))?[j]:[]))
  function road(pos,offset=0){
-   const t=Math.min(route.length-1,Math.max(0,pos*step)),j=Math.floor(t)
+   const t=Math.min(route.length-1,Math.max(0,pos)),j=Math.floor(t)
    const [x,y]=at(route[j]),[u,v]=at(route[Math.min(j+1,route.length-1)])
    return [x+(u-x)*(t-j),y+(v-y)*(t-j)+offset]
  }
- const site=i=>String.fromCharCode(65+i%W)+(1+Math.floor(i/W))
+ const site=i=>String.fromCharCode(64+graph.sites[i][0])+graph.sites[i][1]
  const state=v=>Object.fromEntries(Object.entries(v).filter(([k])=>k==='1baseRate'||!k.startsWith('1')&&!k.startsWith('0packet')&&!k.startsWith('0stored')))
  let world,prior,selectedSite=graph.core[0],active=false,rate=1,frameTime=0,frameId
  let progress=1,losses=[]
@@ -1440,6 +1430,7 @@ setupObservatory()
  }
  function fresh(){
    clearPlacement()
+   roadFocus=-1
    inspecting=false
    losses=[];progress=1
    const previous=world
@@ -1499,9 +1490,9 @@ setupObservatory()
    if(!document.hidden&&!$('fieldGuide').open){
      const fighting=world.clock&&!world.ended
      if(progress<1||fighting){
-       progress+=dt/(prior?.clock?430/rate:180)
+       progress+=dt/(prior?.clock?128/rate:155)
        if(progress>=1&&fighting){
-         progress-=1
+         progress=Math.min(1,progress-1)
          prior=world
          world=state(infer('tick'))
          for(let i=0;i<N;i++)if(prior['0hp'+i]&&!read('hp',i))losses.push(i)
@@ -1526,12 +1517,12 @@ setupObservatory()
      }
      if(nearest<0)for(let j=0;j<W;j++){
        const [u,v]=road(j)
-       if(Math.hypot(x-u,y-v)<28)return {site:W+j,drop:-1}
+       if(Math.hypot(x-u,y-v)<26)return {site:-1,road:j,drop:-1}
      }
    }
    return {site:nearest,drop:nearest>=0&&can('build'+nearest)?nearest:-1}
  }
- let gesture=null,armed=false,inspecting=false
+ let roadFocus=-1,gesture=null,armed=false,inspecting=false
  $('closeSite').onclick=()=>{inspecting=false;clearPlacement();render()}
  function clearPlacement(){
    if(gesture)ghost.hidden=true
@@ -1547,6 +1538,7 @@ setupObservatory()
  }
  function place(i){
    if(i<0||!can('build'+i))return cancelPlacement()
+   roadFocus=-1
    selectedSite=i
    inspecting=true
    clearPlacement()
@@ -1573,7 +1565,7 @@ setupObservatory()
      if(!g.moved)return
      g.drop=locate(e).drop
      ghost.firstChild.textContent=marks[0]
-     showDragGhost(e.clientX,e.clientY,54,g.drop>=0,aqua)
+     showDragGhost(e.clientX,e.clientY,graph.range.fire*100*field.clientWidth/850,g.drop>=0,aqua)
      $('duelGame').classList.add('placing')
      show('intel',g.drop<0?'Release to cancel':site(g.drop)+' · Release to build'+(world.mining&&graph.mines.includes(g.drop)?' · Mine +'+graph.yieldPerMine:''))
      paint(progress)
@@ -1591,7 +1583,7 @@ setupObservatory()
    b.onpointercancel=b.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)cancelPlacement()}
    b.onclick=()=>{
      if(b.getAttribute('aria-disabled')==='true')return
-     if(inspecting&&can('build'+selectedSite))return place(selectedSite)
+     if(inspecting&&roadFocus<0&&can('build'+selectedSite))return place(selectedSite)
      armed=!armed
      $('duelGame').classList.toggle('placing',armed)
      render()
@@ -1603,8 +1595,9 @@ setupObservatory()
  field.onclick=e=>{
    const pos=locate(e)
    if(armed)return place(pos.drop)
-   inspecting=pos.site>=0
-   if(inspecting)selectedSite=pos.site
+   roadFocus=pos.road??-1
+   inspecting=pos.site>=0||roadFocus>=0
+   if(pos.site>=0)selectedSite=pos.site
    render()
  }
  field.onkeydown=e=>{
@@ -1613,6 +1606,7 @@ setupObservatory()
    if(!d)return
    e.preventDefault()
    inspecting=true
+   roadFocus=-1
    const [dx,dy]=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]})[e.key]
    let best=Infinity,next=selectedSite
    for(let j=0;j<N;j++){
@@ -1657,9 +1651,12 @@ setupObservatory()
    show('siteInfo',ours?ours+' HP · '+(read('linked',i)?'Sight '+(read('lens',i)?graph.range.extended:graph.range.sight):'Isolated'):
      visible?(enemy?enemy+' HP'+(read('seenLens',i)?' · Lens':''):can('build'+i)?'Build here':'Within sight'):
      read('known',i)?(enemy?enemy+' HP · ':'')+age+' steps ago':'Outside sight')
-   if(i>=W&&i<2*W){
+   if(inspecting&&roadFocus>=0){
+     show('siteName','Road · '+(roadFocus+1))
+     show('siteInfo',read('roadSight',roadFocus)?'In sight':'Outside sight')
+
      for(const [key,name] of [['foe','Rival'],['army','Your']]){
-       const hp=read(key,i-W)
+       const hp=read(key,roadFocus)
        if(hp)$('siteInfo').textContent+=' · '+name+' squad '+hp+' HP'
      }
    }
@@ -1673,7 +1670,7 @@ setupObservatory()
        wireTower(b)
      }else b.disabled=!can(k+suffix)
    }
-   if(!end&&!battle){
+   if(!end&&!battle&&roadFocus<0){
      if(ours){
        button('siteOrders','scan','Lens','Sight to '+graph.range.extended,i)
        button('siteOrders','repair','Repair','+12 HP',i)
@@ -1683,7 +1680,7 @@ setupObservatory()
    show('duelForces',read('queue')+' queued')
    $('duelInvest').hidden=world.complexity<graph.unlock.generator
    $('duelShop').hidden=!!(end||battle)
-   button('armyOrders','build',marks[0]+' Tower',inspecting&&can('build'+i)?'Build '+site(i)+' or drag':armed?'Tap a +':graph.coverage.some((_,j)=>can('build'+j))?'Drag to a +':'Hold for range')
+   button('armyOrders','build',marks[0]+' Tower',inspecting&&roadFocus<0&&can('build'+i)?'Build '+site(i)+' or drag':armed?'Tap a +':graph.coverage.some((_,j)=>can('build'+j))?'Drag to a +':'Hold for range')
    button('armyOrders','attack','Deploy','+14 squad HP')
    button('armyOrders','scout','Scout',scout?'In the field':'Survey & return')
    button('investOrders','generator','Generator','+10 per round')
@@ -1710,8 +1707,19 @@ setupObservatory()
  function paint(progress){
    const c=ctx
    drawBoard(c,route,false)
-   const preview=gesture?.moved,focus=preview?gesture.drop:inspecting?selectedSite:-1
-   const highlight=i=>drawCoverage(c,route,laneCells[i],aqua)
+   const preview=gesture?.moved,focus=preview?gesture.drop:inspecting&&roadFocus<0?selectedSite:-1
+   const highlight=i=>{
+     c.save()
+     if(!preview)circle(X(i),Y(i),graph.range.fire*50,'#74fadd10','#74fadd9c',1.6)
+     if(!gesture?.holding){
+       c.setLineDash([5,6])
+       circle(X(i),Y(i),graph.range.radio*50,'transparent','#ffd274ac',1.6)
+       c.setLineDash([])
+       if(read('lens',i))circle(X(i),Y(i),graph.range.extended*50,'transparent','#a4bfff96',1.5)
+     }
+     drawCoverage(c,route,graph.coverage[i],aqua)
+     c.restore()
+   }
    if(!world.ended){
      if(gesture?.holding){
        for(let i=0;i<N;i++)if(read('hp',i))highlight(i)
@@ -1720,12 +1728,12 @@ setupObservatory()
    // Indicate live sight along the route without identifying unseen units.
    for(let j=0;j<W;j++){
      const [x,y]=road(j)
-     const color=read('visible',W+j)?'#69e6c8':read('known',W+j)?amber:'#50657b'
-     circle(x,y,3,color)
+     const color=read('roadSight',j)?'#69e6c8':'#50657b'
+     circle(x,y,inspecting&&roadFocus===j?6:2,color)
    }
-   for(let i=0;i<N;i++)if(read('hp',i)||preview&&focus===i){
+   for(let i=0;i<N;i++)if(read('hp',i)||focus===i&&can('build'+i)){
      for(const j of graph.radioLinks[i]){
-       if(!read('hp',j)||j===i||i<j&&!(preview&&focus===i))continue
+       if(!read('hp',j)||j===i||i<j&&read('hp',i))continue
        line(X(i),Y(i),X(j),Y(j),read('linked',j)?'#64cfb680':'#8c96a4',2,true)
      }
    }
@@ -1762,8 +1770,8 @@ setupObservatory()
      }
      if(mine)text('♦',x+21,y+12,'#ffd274',23)
    }
-   text('YOU',75,34,aqua,16)
-   text('RIVAL',775,518,red,16)
+   text('YOU',53,34,aqua,16)
+   text('RIVAL',797,518,red,16)
    const moved=(key,i,dx)=>prior?.clock&&!prior['0'+key+i]&&prior['0'+key+(i-dx)]
    const along=(key,i,dx)=>i-(moved(key,i,dx)?dx*(1-progress):0)
    if(prior&&progress<1){

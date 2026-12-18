@@ -5,7 +5,8 @@ import './weights.js'
 import './cell.js'
 import {compileDuel} from './duel-network.mjs'
 const attackPrice=Number(process.env.ATTACK_PRICE??17),sightValue=Number(process.env.SIGHT_VALUE??4)
-const g=compileDuel({attackPrice,sightValue})
+const towerDamage=Number(process.env.TOWER_DAMAGE??model.duel.towerDamage)
+const g=compileDuel({attackPrice,sightValue,towerDamage})
 const limit=Number(process.argv[2]??30)
 assert(Number.isInteger(limit)&&limit>0)
 const matches=[]
@@ -22,7 +23,7 @@ for(const [seed,token] of g.starts.entries()){
      counts[p][kind]=(counts[p][kind]??0)+1
    }
  }
- const result={hash:g.hash,attackPrice,sightValue,seed,rounds:Math.min(limit,s.round),result:s.draw?'draw':s.ended?s['0won']?'left':'right':'open',counts}
+ const result={hash:g.hash,attackPrice,sightValue,towerDamage,seed,rounds:Math.min(limit,s.round),result:s.draw?'draw':s.ended?s['0won']?'left':'right':'open',counts}
  matches.push(result)
  console.log(JSON.stringify(result))
 }

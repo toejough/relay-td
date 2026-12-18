@@ -8,6 +8,14 @@
 
 ## Duel research
 
+### Duel physical geography
+
+**Player feedback.** One of the pleasures of Defender is discovering a site covering several stretches of road. A visually folded lane with linear rules lost that choice. In Duel the road constrains travel. Physical distance governs interactions. Use Euclidean radii in board units so circles, legal sites and the simulation agree. Relays can communicate across folds, observe remote stretches, collect a passing scout’s delayed report and support construction there. A single tower can connect two parts of the network while firing on several passes. Protecting or removing it should matter without an explicit chokepoint bonus.
+
+Compile site and road coordinates into the weights. Use the same geometry for preview, sensing, scout transfers, shooting, squad contact and legal construction. Preserve simultaneous fire, hidden information and exact seat symmetry. Test inclusivity at the radius, diagonal exclusions, multiple stretches, severed supply and delayed observations. Recalibrate from complete games whenever geometry changes.
+
+The 49 positions are the actual points of the original switchback. The number of combat ticks now follows that finer spacing. Thirty pads and two cores are rotationally symmetric. A pad at B4 can reach the upper and middle passes and link to B6 directly across the middle road. A core and the nearest inner pad are √2 apart. A diagonal offset of two by one is √5, outside construction and radio reach. Site names use the physical coordinate, starting at A1. The compiler exports the same target and link masks for drawing. This applies to Duel. The original Defender and Attacker baselines keep their own rules.
+
 ### Duel settings and economic handicaps
 
 **Decision.** Let a beginner face a clever rival with extra income on their own side. Let an expert play a sparse ruleset under severe economic pressure. Keep three independent choices, each with a slider and named stops. Show the current grant. The player can change any setting before the first order of each round. The graph locks settings through planning and combat. Changes cost no order, consume no policy randomness and leave previous payouts intact. Restart retains the settings. Keep a replay’s initial settings and record each change at its round boundary.
@@ -16,11 +24,28 @@
 * **Intelligence** changes the rival’s scoring policy. Rookie explores heavily. Apprentice accounts for threats and mines. Tactician also reacts to reported positions. Veteran trusts the scores most. All four use the same sensors and action permissions. These are weight-programmed heuristics. Future experiments can vary planning depth, memory and learned policy maturity while holding the economy fixed.
 * **Complexity** starts with Basic construction, deployment and holding. Repairs, Economy, Lenses, Scouts and Mining cumulatively add capabilities to both seats. Lowering complexity closes future purchases, preserves existing upgrades and units, and suspends mine income below Mining. Default to Normal, Veteran and Mining.
 
-**Territory produces energy.** B1 and J1 are close to home. F1 and F3 invite competition. A linked tower on a gold diamond earns six extra energy after the final volley, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with a direct push for the core. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
+**Territory produces energy.** B3 and N7 are close to home. H4 and H6 invite competition. A linked tower on a gold diamond earns six extra energy after the final volley, subject to storage. A severed tower can still fight. Reconnect it to resume production or destroy it and build on the vacant site. Public geography and base grants disclose no hidden occupancy or earnings. Investment, raiding and reconnecting compete with a direct push for the core. The graph computes payouts, connectivity, legality, opponent scores and all timing. The browser sends setting tokens and renders outputs.
 
 ### Economic calibration evidence
 
 **Current rules · fight to completion.** After five paired orders, the model resolves simultaneous volleys and moves until no squad remains anywhere or a core falls. This includes squads beyond sight. Scouts keep moving on orders and ticks but never delay a level. An empty launch settles immediately. Credit one payout on a cleared road with both cores intact, then reopen settings. A fallen core ends the game without another payout.
+
+#### Euclidean board calibration
+
+The longer road gives a tower repeated opportunities to fire. At the original 5 damage per tower and 6 per core all 64 initial matches remained open after ten rounds. On the first 24 paired starts at equal income, 3/4 damage left 23 open at 30 rounds, 2/3 left four, and 1/2 left three. At an eight-point transfer the weakest towers still allowed the disadvantaged seat five wins in 24 games. Start with 2/3 damage and keep the deployment and investment prices. Each 14 HP of squad strength still deals five damage. The compiled policy scores physical depth and the number of reachable road points. No named site receives a special cross-bend bonus.
+
+Iris occupies the player seat and Echo the opponent seat, both at Veteran with Mining. The same local policy plays both sides with varied initial random states. Run `node duel-calibrate.mjs --sweep` to compare transfers on the browser starts and `--presets` to check both seats. Run `--physical-check` on four separate grids of initial states. These additional seeds were used in earlier research with different rules. They check sensitivity to starting conditions, not generalization to humans. Rates exclude games still open at 30 rounds. No draws occurred.
+
+| Preset | Your base / rival | Target | Browser wins / decisions | Open | Separate starts | Open |
+| --- | --- | --- | --- | --- | --- | --- |
+| Easy | 43 / 37 then 44 / 36 | 90% | 342 / 381 (89.8%) | 3 | 884 / 985 (89.7%) | 39 |
+| Normal | 40 / 40 | 50% | 172 / 344 (50.0%) | 40 | 434 / 868 (50.0%) | 156 |
+| Hard | 37 / 43 then 36 / 44 | 10% | 39 / 381 (10.2%) | 3 | 101 / 985 (10.3%) | 39 |
+| Extreme | 33 / 47 | 1% | 3 / 383 (0.8%) | 1 | 3 / 1019 (0.3%) | 5 |
+
+Normal is symmetric by construction. Stalled matches and the small number of Extreme wins still need attention. Measure richer policies and human play before changing payouts again.
+
+#### Historical results with logical distances (commit 49d5fd3)
 
 At the original grants, Veteran and Mining, the 384 starts per preset gave 353, 176, 31 and 0 player wins respectively. The 256 additional starts gave 247, 119, 9 and 0. Across all starts Normal had 50 games open at 30 rounds and Extreme had one. No draws. These are the pre-recalibration results at commit `c9113de`.
 
@@ -377,6 +402,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 
 | Track | Question to keep asking | Checkpoints |
 | --- | --- | --- |
+| Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
 | Duel · Constitution and emergence | [Duel research](#duel-research) links sensing, communication, populations, economic discovery and rule evolution. Can players infer and counter an unfamiliar strategy? | D1–D10 |
 | A · Neural infrastructure | Can the same portable model reproduce a decision across devices and backends within a fixed computation budget? | 1.5a–d, 2a, 6 |
@@ -472,11 +498,11 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ### Duel prototype evidence
 
-**Shared interaction design.** Reuse Discovery’s card drag, free cancellation, tap placement and hold inspection in Duel. The curved road is a projection of the existing columns. The compiled firing targets and radio neighbors supply the overlay. Highlight the exact road segment in reach, since the bends change pixel distance. Keep movement, scout reports and attack beams on the same curve. Preserve fog and the calibrated costs and distances.
+**Shared interaction design.** Reuse Discovery’s card drag, free cancellation, tap placement and hold inspection in Duel. Use the same switchback coordinates for the displayed sites, road and compiled distances. The compiled firing targets and radio neighbors supply the overlay. Highlight the exact road segment in reach, since the bends change pixel distance. Keep movement, scout reports and attack beams on the same curve. Preserve fog and the calibrated costs and distances.
 
-**Human playtest · combat readability.** A player saw C2 disappear and a red 12 sitting still in planning. The old renderer showed tower fire alone and compressed movement into part of each tick. Under the previous rules seed 24 reproduced the visible outcome with towers at B1, C2 and E2, then Scout and Hold. The player’s precise order history is unknown. Show squad volleys from sensor-limited model traces, interpolate throughout each tick and retain losses through planning. The player prefers each level to resolve completely. Seed 24 now continues two more volleys, leaving B1 at 8 HP and the road clear. Check whether players can explain a loss without opening help.
+**Human playtest · combat readability.** A player saw C2 disappear and a red 12 sitting still in planning. The old renderer showed tower fire alone and compressed movement into part of each tick. Under the previous rules seed 24 reproduced the visible outcome with towers at B1, C2 and E2, then Scout and Hold. The player’s precise order history is unknown. Show squad volleys from sensor-limited model traces, interpolate throughout each tick and retain losses through planning. The player prefers each level to resolve completely. Before Euclidean geometry, seed 24 continued two more volleys, leaving B1 at 8 HP and the road clear. Check whether players can explain a loss without opening help.
 
-The first playable cut implements D1 and the D2 foundation. [Rules and controls](DISCOVERY.md#duel) cover the provisional 11 × 3 grid, Manhattan distance, five paired orders per round, simultaneous combat to completion, one mobile group per side per column and noncombat scout. The public core locations are known. The contents of distant sites are hidden. Connected towers contribute live sight. Scouts buffer dated structure and core reports. The player can track the route of their own scout. Structure HP and connection state remain known for owned sites. Neither disconnected fire nor the scout's undelivered readings enter the rival planner. This is an information rule inside the local model, with no browser tamper protection.
+The [current rules](DISCOVERY.md#duel) use 30 pads, two cores, 49 road positions, five paired orders per round, simultaneous combat to completion, one mobile group per side per road position and a noncombat scout. The public core locations are known. The contents of distant sites are hidden. Connected towers contribute live sight. Scouts buffer dated structure and core reports. The player can track the route of their own scout. Structure HP and connection state remain known for owned sites. Neither disconnected fire nor the scout's undelivered readings enter the rival planner. This is an information rule inside the local model, with no browser tamper protection.
 
 The sparse compiled Duel cell handles action legality, shared budgets, simultaneous construction and refunds, reachability, sight, delayed packet delivery, movement, combat, repairs, victory and both decision policies. The runtime presents one token per seat together. The browser provides a starting seed, order inputs, animation timing and a view of the observer's outputs. The current opponent is a hand-programmed neural policy with seeded score variation. Learned message contents, training, independent micro-networks and evolving technologies remain future experiments.
 
@@ -491,6 +517,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D1 · Playable | Constitution, mirrored battlefield, vulnerable cores, simultaneous planning and execution | Swap seats, resolve mutual destruction, test legal actions and visibility during preparation |
 | D2 · Playable | Shared energy, combat to completion, local construction, damage, repairs, sensing, reconnection and scouting | Conservation, range boundaries, stale reports, surviving isolated defenses |
 | D2a · Playable | Three round-boundary sliders, connected mines and calibrated grant presets | [Combat-to-completion calibration](#economic-calibration-evidence), mirrored grants, lock and reconnection tests |
+| D2b · Physical board | Euclidean fire, links, building, sight and contact on the switchback | Test cross-bend reach, mirrored self-play and new grant presets |
 | D3 | Shared recurrent micro-networks on universal entities | Compare against simple compiled primitives, inspect local choices |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
 | D5 | Learned messages over the placed network | Ablate links, memory and messages on identical starts |
