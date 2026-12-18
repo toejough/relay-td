@@ -33,7 +33,19 @@ F1 uses a 13 × 9 grid with Euclidean distance, straight-line moves and no presc
 
 These are the same 64 starts at two horizons. The eight unresolved games at 60 were identical-seed pairings. No timeout awards a victory. All 64 matches collected gold. By round 30, 1,094 builds occurred away from the original factory sites and 390 were stationary. F5 and H5, the tiles flanking the central deposit, accounted for 854 builds. At 60 they accounted for 1,112. The most frequent design by 60 was a stationary unit with Armor 2, Weapon 3, Vision 2, Production and Construction.
 
-The policy has a strong prior toward the opposing start, aims miners at deposits, builds when it can afford to and stops in weapon range. Its component preferences and seeded variation come from fixed weights. There is no training in these runs. The cluster around the central deposit alone cannot demonstrate learned logistics. The extra 30 rounds produced 286 more units and no more movement. Next, separate the central resource from the direct route, compare with a no-mining control, then test explicit flank and standoff goals against identical seeds. Inspect whether a player can break the resulting stalemates.
+The policy has a strong prior toward the opposing start, aims miners at deposits, builds when it can afford to and stops in weapon range. Its component preferences and seeded variation come from fixed weights. There is no training in these runs. The cluster around the central deposit alone cannot demonstrate learned logistics. The extra 30 rounds produced 286 more units and no more movement.
+
+**Control · remove only G5.** With the same 64 seeds and round-30 cutoff, removing the central deposit reduced total energy extracted from 5,512 to 992, total builds from 1,222 to 930 and builds at F5/H5 from 854 to 596. The share at those sites went from 69.9% to 64.1%. Iris and Echo each won 22 games, with 20 open. The concentration survives without G5. The center deposit amplified activity along an already favored route. Both the miner’s goal set and possible income change in this intervention. Next, move the start line off the central row and test explicit flank and standoff goals against identical seeds.
+
+To reproduce the control from the game directory without touching the shipped weights, run
+
+```sh
+control=$(mktemp -d)
+cp cell.js "$control/"
+sed 's/\[3,2\],\[6,4\],\[9,6\]/[3,2],[9,6]/' frontier-network.mjs > "$control/frontier-network.mjs"
+sed "s|import './weights.js'|import {compileFrontier} from './frontier-network.mjs'|" frontier-league.mjs > "$control/frontier-league.mjs"
+node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
+```
 
 ## Duel research
 
