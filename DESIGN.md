@@ -324,7 +324,21 @@ At 6 storage and 12 power, there were 30 openings, 1,556 complete schedules with
 
 Across 91 settings (storage 0–6, power 0–12), 203,200 candidate transitions passed including rejected orders. With 12 power, storage 3–5 permits two deliveries with access but only one after cutoff. At 11 power no schedule can afford twelve work. This is a deadline trade-off, not evidence for a balanced economy. Both extreme openings spend every available action on a single task because deadlines coincide with whole jobs. No attack, observation policy, learning or combat value was simulated.
 
-**Next question.** Can a split be strictly useful when deadlines and work requirements vary? Compare against schedules that can alternate whole tasks and idle. Look for a mixed schedule whose early and final deliveries cannot both be matched by any such schedule. Establish this before training or adding materials. Keep writable memory as a separate register ablation before offering intelligence upgrades.
+#### Split work results
+
+Run `node factory-split.mjs --details` for the alternating frontiers and one replayable witness per gain. Each order token gives access, extraction and assembly. The compiler now permits several small bodies to finish together. The comparator permits idle time and partial effort in either mode. Alternating orders can switch tasks every tick. Mixed orders can also do both together. Each plan shares its opening until the specified possible cutoff, then branches on observed access. The planner knows the possible cutoff time, never the outcome in advance.
+
+For each reachable state the search retains outcomes no other plan matches or beats on all four counts (early and final bodies in open and interrupted futures). A gain means at least one mixed outcome cannot be matched simultaneously by any alternating plan. It need not beat every plan on every count. Checks independently validate legal transitions and replay retained plans in fresh cells. An initial replay caught the search resuming from the wrong snapshot at a fork. Restoring the shared prefix before branching fixed it.
+
+With 6 raw units, 6 storage, 12 energy and 3 work per tick, horizons 4–6, early deadlines 2 through the penultimate tick and cutoffs after any nonfinal tick gave 38 settings per job size.
+
+| Work per body | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Settings gaining a delivery option | 15 | 15 | 0 | 12 | 0 | 0 |
+
+**42 of 228 settings.** For a four-work body, extract two, then extract two while assembling one, then assemble three. A body arrives by tick three even if access ends after tick two. Alternating needs at least two extraction and two assembly ticks. This timing gain survives horizons four through six. Move the early deadline to tick four and it disappears. For two-work bodies and a tick-two deadline and cutoff, splitting can deliver one early and finish three with access or two without. An alternating plan that delivers one early can finish only one after cutoff. Waiting to stockpile instead can still finish three after cutoff.
+
+Keep split allocation available to controllers. These gains depend on timing and integer work, and the settings are not sampled games. The frontier is an attainable bound. It does not establish that a learned controller finds these schedules or that players need a fractional allocation control. Preserve the unchanged three-work case as a negative control.
 
 #### Smallest useful vocabulary
 
