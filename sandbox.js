@@ -85,7 +85,7 @@ globalThis.Sandbox=(()=>{
  }
  function setup(cash=40,income=15){
    if(![cash,income].every(x=>Number.isInteger(x)&&x>=0&&x<=100))throw Error('Use whole numbers from 0 to 100')
-   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(travel(tower)),A:N.health(core),towerRange:tower.reach})
+   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(rivalTrip(tower)),A:N.health(core),towerRange:tower.reach})
    g.grants=[income,income]
    g.players=g.players.map(({side,cash})=>({side,cash,serial:1,refund:0,
      units:[{...actor(side,core,'Core',-1,false),id:1}]}))
@@ -104,8 +104,8 @@ globalThis.Sandbox=(()=>{
    }
    return chosen
  }
- function travel(x,damage=0){
-   return {...x,...N.transfer(x,damage)}
+ function rivalTrip(x,damage=0){
+   return {...x,...N.rivalTransfer(x,damage)}
  }
  function result(spec,order){
    const end=order.arrival??spec
@@ -116,7 +116,7 @@ globalThis.Sandbox=(()=>{
  }
  function legalOrder(g,side,a,spec,o){
    const end=result(spec,o)
-   if(!spec.speed||!end)return false
+   if(!end||N.movementGap(spec))return false
    if(o.kind==='track')return o.target!==a&&!o.target?.queued&&g.players.some(p=>p.units.includes(o.target))
    if(o.kind==='point')return Number.isInteger(o.cell)&&!!board[o.cell]&&
      (!!end.speed||!g.players[side].units.some(b=>b!==a&&
@@ -133,11 +133,11 @@ globalThis.Sandbox=(()=>{
  function canBuy(g,side,spec,index=-1,source=preferred(g.players[side])){
    const p=g.players[side]
    return g.status===4&&valid(spec)&&p.units.includes(source)&&!!N.source(source)&&
-     !!L.legal(p.cash,N.cost(travel(spec)),0)
+     !!L.legal(p.cash,N.cost(spec),0)
  }
  function buy(g,side,spec,name,index=-1,source=preferred(g.players[side]),order){
    if(!canBuy(g,side,spec,index,source))return
-   const x=travel(spec)
+   const x=spec
    order??=index<0?{kind:'advance'}:{kind:'point',cell:index,
      arrival:spec}
    if(!legalOrder(g,side,null,x,order))return
@@ -149,7 +149,7 @@ globalThis.Sandbox=(()=>{
    p.units.push(a)
    return a
  }
- function command(g,a,order,travelSpec=a.spec.speed||1){
+ function command(g,a,order,travelSpec=a.spec){
    const x=typeof travelSpec==='object'?travelSpec:{...a.spec,speed:travelSpec}
    if(g.status!==4||!g.players[a.side].units.includes(a)||!legalOrder(g,a.side,a,x,order))return false
    return edit(g,a,x,order)
@@ -197,7 +197,9 @@ globalThis.Sandbox=(()=>{
    if(g.status!==4)return
    for(const i of g.orders){
      const t=Lane.sites[1][i]
-     const a=buy(g,1,i<0?mob:tower,i<0?'Mob':'Tower',t?cell(t.x,t.y):-1)
+     const destination=t?cell(t.x,t.y):-1
+     const a=i<0?buy(g,1,mob,'Mob'):buy(g,1,rivalTrip(tower),'Tower',destination,undefined,
+       {kind:'point',cell:destination,arrival:tower})
      if(a)a.index=i
    }
    for(const p of g.players){
@@ -365,5 +367,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,rivalTrip,movementGap:N.movementGap,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

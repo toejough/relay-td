@@ -17,7 +17,7 @@ Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Swi
 | Total points | 5 | 5 | 14 |
 | HP | 2 | 2 | 11 |
 | Equipped value | 10 | 9 | 19 |
-| Energy to send | 10 | 9 | 19 |
+| Movement energy needed | 0 | 2 | 2 |
 
 Choose **Blueprints → + New blueprint** to start empty. Equip at least one capability. Every unit has 1 HP plus Armor. Power Attack power, Reach and Shots/sec together to fire. Unarmed units can still move or block. Without Reach, tracking uses a one-tile contact distance. Tower, Mob and Core are examples. Only the first core starts in place.
 
@@ -29,13 +29,13 @@ Choose **Blueprints → + New blueprint** to start empty. Equip at least one cap
 | Follow / Attack | On first entering range, change equipment once. Keep Movement to pursue when the target leaves the new range. Set Movement to zero to stay there. |
 | Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
 
-**Plan a journey.** First compare **Start** with **In transit**. Tap **Next** to compare **In transit** with **On arrival**. Back keeps both drafts. Green + and red − show changes from the preceding stage. Only the final button commits the order. A signed slot label means only the equipment changes. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
+**Plan a journey.** Compare **Start** with **In transit**. If Movement is missing, equip it and press + to power it. Already equipped? Power alone is enough. Cover the cost with your bank, release energy from another row, or mix both. The game leaves those choices to you. Tap **Next** to compare **In transit** with **On arrival**. Back keeps both drafts. Green + and red − show changes from the preceding stage. Only the final button commits the order. A signed slot label means only the equipment changes. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
 
 **Equip and power.** Equip costs 1 energy and leaves the slot yellow at zero. Press + to power it for another 1. Each point costs 1. Press − to release a point. At zero the slot stays equipped but inactive. Unequip returns the slot and any remaining points at once. Movement 4 returns 5. You can spend refunds in the same edit. Cancel discards changes.
 
-**Try a moving tower.** A Tower costs 9. Its Armor and Attack power each lend 1 to equip and power Movement. It travels unarmed with 1 HP. On arrival it gets both points back and can shoot again. For a safer trip, add Armor under **In transit** and check the extra energy required.
+**Try a moving tower.** The blueprint is worth 9. Equip and power Movement for 2 more to travel armed with 2 HP. With the original design on arrival, 2 returns to the bank. To stay within 9, you could instead release one point each from Armor and Attack power for travel. That leaves 1 HP and no shot until arrival.
 
-A new Core costs 19. A Core already on the board can move for free by changing Armor from 10 to 8 and back to 10. Raising arrival Armor to 11 costs 1. The original Core starts on the board for free. Powering Strategic makes a unit both an objective and a spawn point.
+**Move the Core.** Equip Movement and add one power. The starting bank goes from 40 to 38 on confirmation and back to 40 on arrival before income. Decrease transit Armor from 10 to 8 yourself to keep all 40 available instead. Raising arrival Armor to 11 costs 1 overall. The original Core starts on the board for free. Powering Strategic makes a unit both an objective and a spawn point.
 
 Missing HP stays missing. You cannot remove lethal amounts of Armor or your last Strategic. Reassign waiting launches in their editors before removing their source. Keep Movement until launch and stop on an open tile before unequipping it. Destroyed equipment is lost.
 

@@ -5,7 +5,11 @@
  const storage='relay.sandbox.blueprints.v1'
  const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
  const points=n=>n+(n===1?' point':' points')
- const buildCost=x=>S.valid(x)?S.cost(S.travel(x)):0
+ const buildCost=x=>S.valid(x)?S.cost(x):0
+ function energyChange(slot,diff){
+   const signed=n=>(n>0?'+':'−')+Math.abs(n)
+   return [slot?signed(slot)+' equip':'',diff?signed(diff)+' power':''].filter(Boolean).join(' · ')+' ⚡'
+ }
  const weapon=x=>S.armed(x)?'Armed':'Unarmed · needs '+['power','reach','rate'].filter(k=>!x[k]).map(k=>labels[k]).join(', ')
  const describe=x=>S.keys.filter(k=>S.equipped(x,k)).map(k=>labels[k]+' '+(x[k]||'inactive')).join(' · ')
  function node(tag,text){
@@ -66,7 +70,7 @@
  }
  for(const k of [...S.keys,'equipment','cost']){
    const row=node('tr','')
-   for(const t of [labels[k]||(k==='cost'?'Send ⚡':'Equipped ⚡'),...[S.mob,S.tower,S.core].map(x=>k==='cost'?buildCost(x):k==='equipment'?S.cost(x):x[k])])
+   for(const t of [labels[k]||(k==='cost'?'Blueprint ⚡':'Movement needed ⚡'),...[S.mob,S.tower,S.core].map(x=>k==='cost'?buildCost(x):k==='equipment'?S.movementGap(x):x[k])])
      row.append(node('td',t))
    $('Stats').append(row)
    if(k==='equipment')continue
@@ -183,16 +187,15 @@
          const diff=x[k]-unit.spec[k]
          const slot=S.equipped(x,k)-S.equipped(unit.spec,k)
          if(!diff&&!slot)continue
-         const change=diff+slot
-         details.push(labels[k]+' '+(change>0?'−':'+')+Math.abs(change)+' ⚡'+(slot&&diff?' ('+points(Math.abs(diff))+' + 1 slot)':''))
+         details.push(labels[k]+' '+energyChange(slot,diff))
        }
        const reserve=(q.reserve??0)-(unit.spent-S.cost(unit.spec))
-       if(reserve)details.push('Arrival reserve '+(reserve>0?'−':'+')+Math.abs(reserve)+' ⚡')
+       if(reserve)details.push('Arrival reserve '+(reserve>0?'+':'−')+Math.abs(reserve)+' ⚡')
        if(!q.reason&&details.length)bill.append(node('small',details.join(' · ')))
      }else{
        bill.append(node('strong','Build cost '+buildCost(x)+' ⚡'))
-       const fees=S.cost(x)-S.points(x),travel=buildCost(x)-S.cost(x)
-       bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' slot':' slots'):'')+(travel?' + '+travel+' for travel':'')))
+       const fees=S.cost(x)-S.points(x),gap=valid?S.movementGap(x):0
+       bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' slot':' slots'):'')+(gap?' · Movement needs '+gap+' ⚡':'')))
      }
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
@@ -273,7 +276,7 @@
    options.push({kind:'advance'})
    kind.replaceChildren(...options.map((o,i)=>new Option(orderName(o),i)))
    const start=b.spec
-   const x=resume?{...start}:S.travel(start,a?a.max-a.hp:0)
+   const x={...start}
    let arrival=false
    const end={...(resume?a.order.arrival:b.spec)}
    const grid=$('Allocation'),rows=[]
@@ -292,7 +295,7 @@
        reference.className='baseline'+(S.equipped(prior,k)&&!prior[k]?' inactive':'')
      })
      for(const spec of [x,end]){
-       const group=node('div',''),min=spec===x&&k==='speed'?1:0
+       const group=node('div',''),movement=spec===x&&k==='speed'
        const stage=spec===x?'In transit':'On arrival'
        const adjust=delta=>{Object.assign(spec,S.adjust(spec,k,delta));refresh()}
        const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1))
@@ -302,7 +305,9 @@
        minus.ariaLabel=stage+' decrease '+labels[k]
        plus.ariaLabel=stage+' increase '+labels[k]
        remove.ariaLabel=stage+' unequip '+labels[k]
-       group.append(minus,value,plus,remove)
+       const requirement=node('small','')
+       requirement.className='sbNeed'
+       group.append(requirement,minus,value,plus,delta,remove)
        row.append(group)
        rows.push(()=>{
          group.hidden=(spec===end)!==arrival
@@ -311,21 +316,24 @@
          group.classList.toggle('inactive',!locked&&!spec[k])
          group.classList.toggle('locked',locked)
          minus.hidden=value.hidden=remove.hidden=locked
-         minus.disabled=spec[k]<=min
+         const gap=movement?S.movementGap(spec):0
+         requirement.hidden=!gap
+         requirement.textContent=gap===2?'Required · Equip 1 + Power 1 ⚡':'Required · Power 1 ⚡'
+         group.classList.toggle('needed',!!gap)
+         plus.classList.toggle('needed',!!gap)
+         minus.disabled=!spec[k]
          value.textContent=spec[k]
-         remove.disabled=!!min
-         remove.textContent=min?'Required':'Unequip +'+(S.cost(spec)-S.cost(S.adjust(spec,k,0)))+' ⚡'
+         remove.textContent='Unequip +'+(S.cost(spec)-S.cost(S.adjust(spec,k,0)))+' ⚡'
          plus.disabled=!S.valid(S.adjust(spec,k,1))
          plus.textContent=locked?'Equip · 1 ⚡':'+'
+         plus.ariaLabel=stage+(locked?' equip ':' increase ')+labels[k]
          {
            const prior=arrival?x:start
            const diff=spec[k]-prior[k],slot=S.equipped(spec,k)-S.equipped(prior,k)
-           if(diff||slot){
-             delta.className='change '+((diff||slot)>0?'gain':'loss')
-             delta.textContent=diff?(diff>0?'+':'−')+Math.abs(diff):(slot>0?'+slot':'−slot')
-             delta.ariaLabel=labels[k]+' change '+delta.textContent
-             ;(locked?plus:value).append(delta)
-           }else delta.remove()
+           delta.hidden=!diff&&!slot
+           delta.className='change '+((diff||slot)>0?'gain':'loss')
+           delta.textContent=energyChange(slot,diff)
+           delta.ariaLabel=labels[k]+' change '+delta.textContent
          }
        })
      }
@@ -345,7 +353,9 @@
      $('Back').hidden=!arrival
      $('Back').onclick=()=>{arrival=false;refresh();modal.scrollTop=0}
      for(const refreshRow of rows)refreshRow()
-     const q=(a?S.quote(g,a,x,o):S.invoice(x,o))||{}
+     const gap=S.movementGap(x)
+     // A stationary draft is an incomplete journey, not an idle refit.
+     const q=(a&&!gap?S.quote(g,a,x,o):S.invoice(x,o,a?.spent??0))||{}
      if(!auto&&!S.valid(end))q.reason='Equip at least one capability on arrival.'
      const legal=S.legalOrder(g,0,a,x,o)
      during.textContent=S.cost(arrival?x:start)+' ⚡'
@@ -360,14 +370,20 @@
      const action=auto?'Seek enemy objectives.':o.target?
        'Within '+S.contactRange(x)+(S.contactRange(x)===1?' tile, ':' tiles, ')+(end.speed?'refit once and keep following.':'refit once and stop pursuing.'):
        'At '+tileName(o.cell)+', '+(end.speed?'stop with '+end.speed+' Movement.':'stop and block the tile.')
-     const note=q.reason||(!legal?'Another unit claims this tile.':action)
+     const note=gap?'Fund Movement from your bank or release energy from other equipment.':q.reason||(!legal?'Another unit claims this tile.':action)
      $('Explain').textContent=note
      const due=q.reserve?' · '+q.reserve+' reserved':q.release?' · +'+q.release+' on arrival':''
      const purchase=a?'':'Blueprint '+S.cost(start)+' ⚡ · '
-     const extra=q.travel-S.cost(start)
-     const funding=!arrival&&extra>0?'Travel needs '+extra+' ⚡ extra · ':''
-     $('Final').textContent=purchase+funding+player().cash+' ⚡'+(q.reason||q.pay>player().cash?'':' → '+(player().cash-q.cost)+' ⚡ left')+due
+     const bank=player().cash
+     const balance=q.pay>bank?' · Short '+(q.pay-bank)+' ⚡':q.cost==null?'':' → '+(bank-q.cost)+' ⚡ left'
+     $('Final').textContent=purchase+bank+' ⚡'+balance+due
      const ok=$('Confirm')
+     if(gap){
+       ok.disabled=true
+       ok.textContent='Movement needs '+gap+' ⚡'
+       ok.onclick=null
+       return
+     }
      ok.disabled=!legal||!!q.reason||q.pay>player().cash
      ok.textContent=!legal||q.reason?'Check equipment':q.pay>player().cash?'Short '+(q.pay-player().cash)+' ⚡':
        orderName(o)+' · '+(q.refund?'Return '+q.refund:q.pay?'Spend '+q.pay:'No charge')+(q.cost?' ⚡':'')
@@ -401,7 +417,7 @@
      if(e.detail===0)choose()
    })
    el.title=describe(b.spec)
-   el.append(node('span',S.cost(S.travel(b.spec))+' ⚡ · '+(mobile?'Queue':'Send')))
+   el.append(node('span',S.cost(b.spec)+' ⚡ · '+(mobile?'Queue':'Send')))
    el.disabled=g.status!==4||!S.canBuy(g,0,b.spec,-1,origin)
    el.setAttribute('aria-pressed',b===selected)
    el.oncontextmenu=e=>e.preventDefault()

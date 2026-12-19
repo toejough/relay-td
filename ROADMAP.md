@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Revised round · Show the Movement gap and let the player fund it.** Opening a move, pursuit or Advance order starts with the unit or blueprint unchanged. Reopening a journey preserves the draft from the committed order. No automatic equipment, power, deductions or donor selection. Highlight the next missing action in the Movement row using compiled requirements. Absent needs Equip 1 ⚡ and Power 1 ⚡, inactive needs Power 1 ⚡, powered needs nothing. Distinguish required energy from a bank shortfall. Keep edits reversible. Gate Next or direct confirmation until Movement is powered. Let the player use the bank, free power or unequip elsewhere, or combine sources. Keep the original arrival design editable and show its effects before the single confirmation.
 

@@ -298,7 +298,9 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sb #sbAllocation .sbStrip:disabled{color:#adc7df;opacity:1}
 #sb #sbParts .inactive,#sb #sbAllocation .inactive{background:#483b20;color:#ffdf84;box-shadow:inset 0 0 0 1px #c89c3d;border-radius:9px}
 #sb #sbParts .inactive small,#sb #sbAllocation .inactive .sbStrip{color:#ffdf84}
-#sb #sbAllocation .change{display:block;font:bold 12px/14px system-ui}
+#sb #sbAllocation .needed{color:#ffe39a;background:#42371e;box-shadow:inset 0 0 0 1px #d2af55}
+#sb #sbAllocation .sbNeed{grid-column:1/-1;font-size:12px;padding:5px 3px;color:#ffe39a}
+#sb #sbAllocation .change{grid-column:1/-1;padding:2px;display:block;font:bold 12px/14px system-ui}
 #sb #sbAllocation .gain{color:#83f6a6}
 #sb #sbAllocation .loss{color:#ff9a94}
 #sb #sbOrders #sbReadiness{display:block;margin-top:3px}
@@ -461,7 +463,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
  <p>Each side starts with a 14-point core worth 19 energy. The gold ring marks a Strategic unit. Lose your last one and you lose the match. Each unit has 1 HP plus Armor. Firing requires Attack power, Reach and Shots/sec. Without Reach, contact is one tile away. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
  <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
  <p>Drag a card or your unit to a tile or another unit. Tap a moving design to advance toward enemy objectives. Choose its origin under <strong>Spawn from</strong>. Tap a unit or queue entry to edit or redirect. Equip for 1 energy. The yellow slot stays inactive until you allocate a point. Each point costs 1 energy. Unequip to get the slot and points back. An order reserves any extra cost and returns any surplus on arrival. Saving designs is free.</p>
- <p>Edit travel and arrival equipment separately. At a tile, the trip ends. At first contact with a unit, keep Movement to continue tracking it or set Movement to zero to stop. Shots cross dividers. Units go around them, pass allies and break through enemy lines.</p>
+ <p>Equip and power Movement yourself. Spend banked energy or release it from other capabilities. Edit arrival equipment separately. At a tile, the trip ends. At first contact with a unit, keep Movement to continue tracking it or set Movement to zero to stop. Shots cross dividers. Units go around them, pass allies and break through enemy lines.</p>
  <p>One unit launches every half second across your team. Moving sources launch from their current position. If a source falls, its waiting orders are canceled and fully refunded. A queued unit can only spawn others once deployed.</p>
  <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. Advance finds another objective. A specific lock ends when that unit falls. Destroy every rival Strategic unit to win.</p>
  </details>

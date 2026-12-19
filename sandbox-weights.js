@@ -174,7 +174,16 @@ const v1=Math.max(0,1+v0*-1)
 const v2=Math.max(0,-1+v1*1+hostile*1)
 return v2
 },
-transfer(x,damage){
+movementGap(x){
+const v0=Math.max(0,x.speed+0*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,0+x.speed*1+(x.speedEquipped??0)*1)
+const v3=Math.max(0,1+v2*-1)
+const v4=Math.max(0,1+v3*-1)
+const v5=Math.max(0,0+v1*2+v4*-1)
+return v5
+},
+rivalTransfer(x,damage){
 const v0=Math.max(0,x.speed+0*-1)
 const v1=Math.max(0,1+v0*-1)
 const v2=Math.max(0,0+x.speed*1+(x.speedEquipped??0)*1)
