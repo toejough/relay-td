@@ -4,7 +4,7 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
-**Current UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Start with battlefield legibility and commands. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
+**Current UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. [Unit symbols](ROADMAP.md#workshop-a2) remain open. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
 
 **Current lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
 

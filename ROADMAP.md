@@ -6,7 +6,7 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · Workshop A comparison.** Try [the four interactive views](workshop.html) and annotate what helps or gets in the way. Decide which elements to keep, combine or defer before scheduling production changes. [Comparison criteria](#workshop-a-comparison)
+**Proposed · [Workshop A2 · Unit symbols](#workshop-a2).** Compare four visual languages on the quiet board with independent overlays, one command deck and animated routes. Keep the live game unchanged.
 
 **Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
@@ -18,9 +18,15 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Workshop A2
+
+**Awaiting Joe’s review · Step 4 of 7 · H, L and P.** Compare minimal geometry, industrial silhouettes, modular silhouettes assembled from installed atoms, and tactical symbols with capability badges. Keep the board state and controls identical. Try movement, construction, weapons, production, mining and radio in several combinations at phone scale. Use consistent forms across teams with color and orientation for allegiance. Rival equipment is private in the current model. Show only information available to the player during play. Use clearly labeled sample units for fully revealed comparisons.
+
+**Decision test.** Can Joe distinguish teams, towers and mobile units, then identify a builder and predict what an unfamiliar combination does before checking the deck? If small attachments blur together, compare a simpler board marker with details in the deck. Review the result before scheduling a live change.
+
 ### Workshop A comparison
 
-**Awaiting Joe’s feedback · H.** Test the same build and move across Quiet, Layers, Context and Motion. Compare “Start wave”, “Start round” and “Execute orders” independently. Record the preferred interaction, unresolved questions and release priority after Joe chooses. If none works, iterate before moving to B.
+**Human feedback · Direction chosen.** Keep A’s quiet board with sites revealed on Build, B’s independent sight, radio and deposit toggles, and D’s animated paths and intentions. Keep commands in one deck. Drop C’s on-map command popups. Distinctive shapes helped, but the symbols were hard to interpret. Explore these in A2. The advance label and release timing remain open.
 
 ### Workshop A
 
@@ -80,7 +86,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 ## Current work
 
 - [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
-- [ ] **H · [Comparison](#workshop-a-comparison)** Collect feedback and choose what to keep. [B–E](#ux-workshops) remain queued.
+- [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
+- [ ] **H · [Workshop A2](#workshop-a2)** Compare four symbol systems. [B–E](#ux-workshops) remain queued.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
