@@ -8,7 +8,7 @@
 
 **Combat feedback.** Joe liked the stronger towers and asked for the same destruction cue on cores. Remove the fallen core and play its team-colored tower ring at twice the radius and line width. Both rings play on a draw. Result controls remain available during the fade.
 
-**Local preview exception.** The [tower trial](#local-tower-trial-and-controller-comparison) currently overrides tower armor and fire interval on the local preview server.
+**Published Duel.** [The public game](https://td.toejough.dev/#duel) and Studio preview use the [22-armor tower configuration](#local-tower-trial-and-controller-comparison) with one shot every tick. The unmodified checkout retains the baseline for reproducible lab runs. The browser opponent and income table are unchanged. Earlier statements about local-only play refer to the original experiment.
 
 **Default Duel · armed cores and running fire.** [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Measured balance](#running-fire-balance-lab). Both the browser and [lab](running-lab.mjs) use [the same per-tick runner](running.js). The browser animates one transition at a time. The lab calls them until the wave resolves. Frozen rules and all 101 slider offsets come from [the report](running-balance.json). `node running-sweep.mjs browser` picks the mixed opening with the smallest absolute win/loss count difference against the other 15 controllers in fitting group 10462. It keeps that same rival at every difficulty. The [replay check](running-replay.test.mjs) verifies the original whole-wave lab digest across 73 grant pairs, 13 openings and up to three rounds each.
 
@@ -88,7 +88,7 @@ Run `node rush-audit.mjs` for [the report](rush-report.json). The [audit](rush-a
 
 ### Local tower trial and controller comparison
 
-**Playtest first.** Joe asked to play the 22-armor experiment while Iris and Echo trained. The local preview uses 3 damage every tick for both sides. [Trial overlay](tower-trial.mjs) changes only B and E in a separate static export. The checkout defaults and public game retain the previous rules. No new controller is selected for play. The old slider still changes income, so 50 grants 28 each. The old percentage calibration is inapplicable.
+**Playtest first.** Joe asked to play the 22-armor experiment while Iris and Echo trained. The local preview uses 3 damage every tick for both sides. [Trial overlay](tower-trial.mjs) changes only B and E in a separate static export. The checkout defaults retain the previous rules. The public game subsequently adopted the tower trial. No new controller is selected for play. The old slider still changes income, so 50 grants 28 each. The old percentage calibration is inapplicable.
 
 **Training.** Run `node counter-train.mjs` to reproduce [the controllers and results](counter-results.json). Four initialization seeds supply four Iris and four Echo policies each per group. Match starting weights, random mutation increments, six generations of six proposals, six opponents per evaluation and a 20-wave budget. Score wins minus losses. Control uses six sampled policy vectors. Diverse uses one common sampled policy, the frozen browser rival, steady spending, every-other-wave bursts and two defensive pivots. Total budget is 7,104 training matches per group. Offline [order fixtures](rush-fixtures.mjs) and the browser use the same model transitions.
 

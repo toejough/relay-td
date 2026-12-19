@@ -4,7 +4,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Play Duel](index.html#duel)** on a winding road. Drag a tower to a teal +, queue runners and start the wave. Runners fire on the move and both cores defend themselves. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#running-fire-balance-lab) · [All 101 difficulty results](running-balance.json).
+**[Play Duel online](https://td.toejough.dev/#duel)** with 22-armor towers firing every tick. [The baseline checkout](index.html#duel) uses 12-armor towers firing every other tick. Drag a tower to a teal +, queue runners and start the wave. Runners fire on the move and both cores defend themselves. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#running-fire-balance-lab) · [All 101 difficulty results](running-balance.json).
 
 ### Defender and Attacker
 
@@ -76,7 +76,7 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
-For the optional [local tower trial](DESIGN.md#local-tower-trial-and-controller-comparison), run `node tower-trial.mjs ../relay-site` on a fresh local export before serving. Open `/?tower=22#duel`. Run `node counter-train.mjs` separately to reproduce the offline controller comparison.
+To reproduce the public build with the [tower trial](DESIGN.md#local-tower-trial-and-controller-comparison), run `node tower-trial.mjs ../relay-site` on a fresh local export before serving. Open `/?tower=22#duel`. Run `node counter-train.mjs` separately to reproduce the offline controller comparison.
 
 The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js`, `running.js`, `running-weights.js` and `running-config.js`.
 

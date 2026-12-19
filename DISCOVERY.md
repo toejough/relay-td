@@ -28,12 +28,12 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 ## Duel
 
-The [local playtest](DESIGN.md#local-tower-trial-and-controller-comparison) uses 22 tower armor and 3 damage every tick for both sides. The following stats describe the default checkout.
+The [public game](https://td.toejough.dev/#duel) and Studio preview use the [stronger towers](DESIGN.md#local-tower-trial-and-controller-comparison).
 
 [Play Duel](index.html#duel). Protect your teal core and destroy the coral one. Both sides see the full road. Orders are revealed together at the start of each wave.
 
 - **Core** has 40 armor and automatically hits an enemy runner within three spaces for 6 damage each tick.
-- **Tower** costs 12 credits and has 12 armor. Drag to a teal + or tap a site. Towers hit a runner for 3 every two ticks within three spaces, including across bends. Tap a tower to inspect its range.
+- **Tower** costs 12 credits and has 22 armor in the public game. The baseline checkout has 12 armor and fires every other tick. Drag to a teal + or tap a site. Public towers hit a runner for 3 every tick within three spaces, including across bends. Tap a tower to inspect its range.
 - **Runner** costs 7 and has 20 armor. Tap to queue one. They leave one tick apart and advance one step per tick while shooting enemy runners and towers. They stop within two spaces of the opposing core and prioritize it. Each shot deals 7 damage with four ticks between shots.
 - **Undo** reverses the last planned purchase. **Start wave** commits the plan. Unspent credits carry over. When all runners fall, the next round begins with surviving structures still damaged. A destroyed core ends the duel. Simultaneous destruction is a draw.
 - Set difficulty before placing the first order. Each side earns 28 credits per round at 50. The slider only shifts income. The [calibration](DESIGN.md#running-fire-balance-lab) measures a population of computer opponents. The local opponent is deterministic. There is no overtime or round limit.

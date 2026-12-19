@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Awaiting Joe’s review · Step 4 of 7**
+**Proposed round · Diagnose missed counterattacks.** Resume the [long-game investigation](DESIGN.md#local-tower-trial-and-controller-comparison). Fork a sample of stalled controller matches, compare legal changes to saving and attack timing against responding rivals, and check if any produce wins. Distinguish missed opportunities from resilient defenses before changing training. Offline only.
 
-**Proposed round · Publish the tested tower build.** Joe wants the local 22-armor, every-tick towers and larger core death effect on the Studio OrbStack td guest and https://td.toejough.dev/. Keep the current browser opponent. The guest is running. The public page references view.js v67. The old deployment helper expects four files and the default export omits the stronger tower override. Align the release pipeline with the complete tested build, verify tests and assets, retain rollback, publish through the existing guest and route, and verify both the guest and public Duel.
-
-**Priority queue** · Publish tested build → resume counterattack replay diagnosis if approved → revisit training and calibration. Future approved playable changes include redeployment to both destinations by default.
+**Priority queue** · Counterattack diagnosis → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Studio and public release
+
+**Published · [Play Duel](https://td.toejough.dev/#duel).** The Studio td guest and public endpoint serve the tested local build with tower armor 22, damage 3 every tick and the larger core destruction effect. Browser opponent and income table unchanged. Training results remain offline. The release helper, guest allowlist and verification now cover all nine files. Verified exact content through the guest ingress socket and public HTTPS including versioned URLs. Both browser checks confirmed tower placement, undo and a completed wave. Mouse, touch, beam, replay, game tests and retired route checks passed. The guest retains the prior release at `/app/repo/.td.xgZqFhU0`. See the Studio handoff for future deployments.
 
 ### Standing release request
 
@@ -207,7 +209,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [ ] **Release** Publish the tested 22-armor build to Studio OrbStack and the public game.
+- [x] **Release** Published and verified the 22-armor build on Studio OrbStack and [the public game](https://td.toejough.dev/#duel).
 
 **Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. Armed cores and running fire are locally playable. Joe deferred forced endings. The older Duel and workshop work below remains historical or parked.
 
