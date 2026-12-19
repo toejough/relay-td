@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="9d297f755251de0953a27c5ece2c650141ec9a620feb5ab1a9ad1ab8b5f96cb6"
+   graph.hash="73531b305c64f229330f3d069b6f7d07e5fa4c6aa884dfe2deca8b79b3345804"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1091,7 +1091,12 @@ return model
  }
  return graph
 })(graph,build,{},paths,policy)
- })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false},routes,champion){
+ })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false,redeploy=[]},routes,champion){
+ // Lab-only player policy. Two affine rows score issuing an order and
+ // a signed displacement in home-relative road coordinates.
+ if(!Array.isArray(redeploy)||redeploy.length>2||redeploy.some(w=>w!=null&&
+    (!Array.isArray(w)||w.length!==18||Array.from(w).some(v=>!Number.isInteger(v)||Math.abs(v)>64))))
+   throw Error('Invalid redeployment weights')
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -1739,7 +1744,21 @@ return model
        const job=out[p+'job'+i]=gate(pick(s.job[i],site,assign),not(or(cancel,done,lost,born)))
        // A new build replaces a parked destination. A waypoint issued
        // afterwards is the next leg. Otherwise stay beside the new tower.
-       const nextGoal=pick(s.goal[i],aim,and(command,or(ge(aim),'stay'+p)))
+       let nextGoal=pick(s.goal[i],aim,and(command,or(ge(aim),'stay'+p)))
+       const weights=redeploy[p]
+       if(weights){
+         // Decide once on the paired wait that launches combat. Only own
+         // idle, parked mobiles qualify. No opponent orders or live targets.
+         const parked=and(launch,p+':auto',s.live[i],aimed,reached,not(work),not(s.back[i]),not(assign))
+         const progress=delta(s.pos[i],r(towards(p,0)+1))
+         const [send,goalIndex]=shared('redeploy/'+p,[progress,s.hp[i],s.maxHP[i],s.gun[i],s.linked[i],s.construction[i],p+'entities',p+'energy'],
+           (...x)=>{
+             const terms=n=>x.map((v,k)=>[v,weights[n+k+1]])
+             return [ge(r(weights[0],...terms(0))),cap(r(weights[9],x[0],...terms(9)),width-1)]
+           })
+         const waypoint=p?r(width,neg(goalIndex)):r(1,goalIndex)
+         nextGoal=pick(nextGoal,waypoint,and(parked,send))
+       }
        const rest=pick(zero,s.pos[i],ge(s.construction[i]))
        const cleared=pick(nextGoal,rest,cancel)
        const goal=pick(cleared,approach,and(done,not(ge(nextGoal))))
@@ -2022,7 +2041,7 @@ return model
  if(inspect)graph.probes=probes
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="3d6f9bbdcbeb5236791270211e23acefb5b232cfa98cc3b413ba0af4a79a44bd"
+ graph.hash="53facc577ea287a45e5e73ee2a2b37454ecab3d83c4175540282d0c3f6498a69"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

@@ -1,0 +1,1248 @@
+{
+  "history": [
+    {
+      "seed": 10,
+      "trials": [
+        {
+          "weights": [
+            13,
+            -1,
+            0,
+            0,
+            -3,
+            0,
+            4,
+            -1,
+            0,
+            30,
+            -1,
+            1,
+            1,
+            2,
+            3,
+            0,
+            0,
+            1
+          ],
+          "games": [
+            {
+              "seed": 10,
+              "mirror": 0,
+              "result": "open",
+              "round": 31,
+              "ticks": 379,
+              "shots": 212,
+              "late": 61,
+              "last": 28,
+              "deaths": 56,
+              "orders": [
+                1,
+                0
+              ]
+            },
+            {
+              "seed": 10,
+              "mirror": 1,
+              "result": "open",
+              "round": 31,
+              "ticks": 379,
+              "shots": 212,
+              "late": 61,
+              "last": 28,
+              "deaths": 56,
+              "orders": [
+                1,
+                0
+              ]
+            }
+          ],
+          "score": 0
+        },
+        {
+          "weights": [
+            2,
+            0,
+            1,
+            0,
+            0,
+            -5,
+            -3,
+            -1,
+            0,
+            -34,
+            1,
+            0,
+            0,
+            -2,
+            8,
+            2,
+            -3,
+            1
+          ],
+          "games": [
+            {
+              "seed": 10,
+              "mirror": 0,
+              "result": "open",
+              "round": 31,
+              "ticks": 281,
+              "shots": 180,
+              "late": 53,
+              "last": 30,
+              "deaths": 47,
+              "orders": [
+                0,
+                0
+              ]
+            },
+            {
+              "seed": 10,
+              "mirror": 1,
+              "result": "open",
+              "round": 31,
+              "ticks": 281,
+              "shots": 180,
+              "late": 53,
+              "last": 30,
+              "deaths": 47,
+              "orders": [
+                0,
+                0
+              ]
+            }
+          ],
+          "score": 0
+        },
+        {
+          "weights": [
+            12,
+            -1,
+            -1,
+            1,
+            -1,
+            -4,
+            1,
+            1,
+            0,
+            -18,
+            0,
+            0,
+            0,
+            0,
+            -8,
+            -1,
+            2,
+            1
+          ],
+          "games": [
+            {
+              "seed": 10,
+              "mirror": 0,
+              "result": "win",
+              "round": 23,
+              "ticks": 371,
+              "shots": 303,
+              "late": 83,
+              "last": 23,
+              "deaths": 80,
+              "orders": [
+                34,
+                0
+              ]
+            },
+            {
+              "seed": 10,
+              "mirror": 1,
+              "result": "win",
+              "round": 23,
+              "ticks": 371,
+              "shots": 303,
+              "late": 83,
+              "last": 23,
+              "deaths": 80,
+              "orders": [
+                34,
+                0
+              ]
+            }
+          ],
+          "score": 2
+        },
+        {
+          "weights": [
+            -1,
+            -1,
+            2,
+            1,
+            -3,
+            -4,
+            4,
+            3,
+            0,
+            18,
+            -2,
+            0,
+            -1,
+            2,
+            -2,
+            4,
+            -2,
+            0
+          ],
+          "games": [
+            {
+              "seed": 10,
+              "mirror": 0,
+              "result": "open",
+              "round": 31,
+              "ticks": 400,
+              "shots": 262,
+              "late": 74,
+              "last": 30,
+              "deaths": 38,
+              "orders": [
+                19,
+                0
+              ]
+            },
+            {
+              "seed": 10,
+              "mirror": 1,
+              "result": "open",
+              "round": 31,
+              "ticks": 400,
+              "shots": 262,
+              "late": 74,
+              "last": 30,
+              "deaths": 38,
+              "orders": [
+                19,
+                0
+              ]
+            }
+          ],
+          "score": 0
+        }
+      ],
+      "parent": [
+        12,
+        -1,
+        -1,
+        1,
+        -1,
+        -4,
+        1,
+        1,
+        0,
+        -18,
+        0,
+        0,
+        0,
+        0,
+        -8,
+        -1,
+        2,
+        1
+      ]
+    },
+    {
+      "seed": 28,
+      "trials": [
+        {
+          "weights": [
+            20,
+            -2,
+            -3,
+            3,
+            -3,
+            -2,
+            -3,
+            2,
+            1,
+            14,
+            -2,
+            -1,
+            -1,
+            1,
+            -14,
+            5,
+            3,
+            1
+          ],
+          "games": [
+            {
+              "seed": 28,
+              "mirror": 0,
+              "result": "loss",
+              "round": 16,
+              "ticks": 207,
+              "shots": 202,
+              "late": 0,
+              "last": 16,
+              "deaths": 53,
+              "orders": [
+                4,
+                18
+              ]
+            },
+            {
+              "seed": 28,
+              "mirror": 1,
+              "result": "loss",
+              "round": 16,
+              "ticks": 207,
+              "shots": 202,
+              "late": 0,
+              "last": 16,
+              "deaths": 53,
+              "orders": [
+                4,
+                18
+              ]
+            }
+          ],
+          "score": -2
+        },
+        {
+          "weights": [
+            15,
+            -2,
+            -2,
+            2,
+            0,
+            -1,
+            5,
+            3,
+            0,
+            -45,
+            2,
+            1,
+            -1,
+            5,
+            -20,
+            -13,
+            4,
+            0
+          ],
+          "games": [
+            {
+              "seed": 28,
+              "mirror": 0,
+              "result": "loss",
+              "round": 24,
+              "ticks": 322,
+              "shots": 369,
+              "late": 72,
+              "last": 24,
+              "deaths": 107,
+              "orders": [
+                14,
+                34
+              ]
+            },
+            {
+              "seed": 28,
+              "mirror": 1,
+              "result": "loss",
+              "round": 24,
+              "ticks": 322,
+              "shots": 369,
+              "late": 72,
+              "last": 24,
+              "deaths": 107,
+              "orders": [
+                14,
+                34
+              ]
+            }
+          ],
+          "score": -2
+        },
+        {
+          "weights": [
+            6,
+            -2,
+            1,
+            -1,
+            0,
+            -2,
+            0,
+            2,
+            -1,
+            -42,
+            1,
+            0,
+            0,
+            -2,
+            -15,
+            -5,
+            3,
+            2
+          ],
+          "games": [
+            {
+              "seed": 28,
+              "mirror": 0,
+              "result": "loss",
+              "round": 18,
+              "ticks": 253,
+              "shots": 296,
+              "late": 0,
+              "last": 18,
+              "deaths": 70,
+              "orders": [
+                3,
+                38
+              ]
+            },
+            {
+              "seed": 28,
+              "mirror": 1,
+              "result": "loss",
+              "round": 18,
+              "ticks": 253,
+              "shots": 296,
+              "late": 0,
+              "last": 18,
+              "deaths": 70,
+              "orders": [
+                3,
+                38
+              ]
+            }
+          ],
+          "score": -2
+        },
+        {
+          "weights": [
+            26,
+            0,
+            1,
+            2,
+            -3,
+            -5,
+            0,
+            3,
+            0,
+            -21,
+            -1,
+            2,
+            1,
+            -4,
+            -20,
+            3,
+            3,
+            1
+          ],
+          "games": [
+            {
+              "seed": 28,
+              "mirror": 0,
+              "result": "loss",
+              "round": 18,
+              "ticks": 227,
+              "shots": 295,
+              "late": 0,
+              "last": 18,
+              "deaths": 70,
+              "orders": [
+                15,
+                19
+              ]
+            },
+            {
+              "seed": 28,
+              "mirror": 1,
+              "result": "loss",
+              "round": 18,
+              "ticks": 227,
+              "shots": 295,
+              "late": 0,
+              "last": 18,
+              "deaths": 70,
+              "orders": [
+                15,
+                19
+              ]
+            }
+          ],
+          "score": -2
+        }
+      ],
+      "parent": [
+        12,
+        -1,
+        -1,
+        1,
+        -1,
+        -4,
+        1,
+        1,
+        0,
+        -18,
+        0,
+        0,
+        0,
+        0,
+        -8,
+        -1,
+        2,
+        1
+      ]
+    }
+  ],
+  "selected": [
+    12,
+    -1,
+    -1,
+    1,
+    -1,
+    -4,
+    1,
+    1,
+    0,
+    -18,
+    0,
+    0,
+    0,
+    0,
+    -8,
+    -1,
+    2,
+    1
+  ],
+  "validation": {
+    "paired": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "loss",
+        "round": 25,
+        "ticks": 302,
+        "shots": 242,
+        "late": 0,
+        "last": 25,
+        "deaths": 75,
+        "orders": [
+          7,
+          18
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "loss",
+        "round": 25,
+        "ticks": 302,
+        "shots": 242,
+        "late": 0,
+        "last": 25,
+        "deaths": 75,
+        "orders": [
+          7,
+          18
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "win",
+        "round": 15,
+        "ticks": 239,
+        "shots": 184,
+        "late": 0,
+        "last": 15,
+        "deaths": 52,
+        "orders": [
+          24,
+          17
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "win",
+        "round": 15,
+        "ticks": 239,
+        "shots": 184,
+        "late": 0,
+        "last": 15,
+        "deaths": 52,
+        "orders": [
+          24,
+          17
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "win",
+        "round": 30,
+        "ticks": 428,
+        "shots": 401,
+        "late": 0,
+        "last": 30,
+        "deaths": 120,
+        "orders": [
+          37,
+          53
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "win",
+        "round": 30,
+        "ticks": 428,
+        "shots": 401,
+        "late": 0,
+        "last": 30,
+        "deaths": 120,
+        "orders": [
+          37,
+          53
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "loss",
+        "round": 22,
+        "ticks": 286,
+        "shots": 213,
+        "late": 0,
+        "last": 22,
+        "deaths": 67,
+        "orders": [
+          17,
+          34
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "loss",
+        "round": 22,
+        "ticks": 286,
+        "shots": 213,
+        "late": 0,
+        "last": 22,
+        "deaths": 67,
+        "orders": [
+          17,
+          34
+        ]
+      }
+    ],
+    "againstControl": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "win",
+        "round": 33,
+        "ticks": 510,
+        "shots": 617,
+        "late": 0,
+        "last": 33,
+        "deaths": 129,
+        "orders": [
+          55,
+          0
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "win",
+        "round": 33,
+        "ticks": 510,
+        "shots": 617,
+        "late": 0,
+        "last": 33,
+        "deaths": 129,
+        "orders": [
+          55,
+          0
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "win",
+        "round": 20,
+        "ticks": 348,
+        "shots": 335,
+        "late": 0,
+        "last": 20,
+        "deaths": 75,
+        "orders": [
+          30,
+          0
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "win",
+        "round": 20,
+        "ticks": 348,
+        "shots": 335,
+        "late": 0,
+        "last": 20,
+        "deaths": 75,
+        "orders": [
+          30,
+          0
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "win",
+        "round": 38,
+        "ticks": 501,
+        "shots": 549,
+        "late": 0,
+        "last": 38,
+        "deaths": 123,
+        "orders": [
+          60,
+          0
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "win",
+        "round": 38,
+        "ticks": 501,
+        "shots": 549,
+        "late": 0,
+        "last": 38,
+        "deaths": 123,
+        "orders": [
+          60,
+          0
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "win",
+        "round": 25,
+        "ticks": 300,
+        "shots": 262,
+        "late": 0,
+        "last": 25,
+        "deaths": 69,
+        "orders": [
+          37,
+          0
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "win",
+        "round": 25,
+        "ticks": 300,
+        "shots": 262,
+        "late": 0,
+        "last": 25,
+        "deaths": 69,
+        "orders": [
+          37,
+          0
+        ]
+      }
+    ],
+    "control": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 474,
+        "shots": 168,
+        "late": 0,
+        "last": 49,
+        "deaths": 51,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 474,
+        "shots": 168,
+        "late": 0,
+        "last": 49,
+        "deaths": 51,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 507,
+        "shots": 447,
+        "late": 39,
+        "last": 58,
+        "deaths": 67,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 507,
+        "shots": 447,
+        "late": 39,
+        "last": 58,
+        "deaths": 67,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 395,
+        "shots": 189,
+        "late": 6,
+        "last": 51,
+        "deaths": 56,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 395,
+        "shots": 189,
+        "late": 6,
+        "last": 51,
+        "deaths": 56,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 487,
+        "shots": 181,
+        "late": 21,
+        "last": 55,
+        "deaths": 42,
+        "orders": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 487,
+        "shots": 181,
+        "late": 21,
+        "last": 55,
+        "deaths": 42,
+        "orders": [
+          0,
+          0
+        ]
+      }
+    ],
+    "echoOnly": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "loss",
+        "round": 26,
+        "ticks": 301,
+        "shots": 322,
+        "late": 0,
+        "last": 26,
+        "deaths": 82,
+        "orders": [
+          0,
+          42
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "loss",
+        "round": 26,
+        "ticks": 301,
+        "shots": 322,
+        "late": 0,
+        "last": 26,
+        "deaths": 82,
+        "orders": [
+          0,
+          42
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "loss",
+        "round": 33,
+        "ticks": 508,
+        "shots": 616,
+        "late": 0,
+        "last": 33,
+        "deaths": 137,
+        "orders": [
+          0,
+          71
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "loss",
+        "round": 33,
+        "ticks": 508,
+        "shots": 616,
+        "late": 0,
+        "last": 33,
+        "deaths": 137,
+        "orders": [
+          0,
+          71
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "loss",
+        "round": 55,
+        "ticks": 714,
+        "shots": 1082,
+        "late": 106,
+        "last": 55,
+        "deaths": 225,
+        "orders": [
+          0,
+          101
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "loss",
+        "round": 55,
+        "ticks": 714,
+        "shots": 1082,
+        "late": 106,
+        "last": 55,
+        "deaths": 225,
+        "orders": [
+          0,
+          101
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 625,
+        "shots": 1359,
+        "late": 309,
+        "last": 60,
+        "deaths": 206,
+        "orders": [
+          0,
+          47
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 625,
+        "shots": 1359,
+        "late": 309,
+        "last": 60,
+        "deaths": 206,
+        "orders": [
+          0,
+          47
+        ]
+      }
+    ],
+    "vsAssault": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "win",
+        "round": 52,
+        "ticks": 944,
+        "shots": 654,
+        "late": 17,
+        "last": 52,
+        "deaths": 199,
+        "orders": [
+          77,
+          49
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "win",
+        "round": 52,
+        "ticks": 944,
+        "shots": 654,
+        "late": 17,
+        "last": 52,
+        "deaths": 199,
+        "orders": [
+          77,
+          49
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "win",
+        "round": 21,
+        "ticks": 354,
+        "shots": 298,
+        "late": 0,
+        "last": 21,
+        "deaths": 98,
+        "orders": [
+          28,
+          12
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "win",
+        "round": 21,
+        "ticks": 354,
+        "shots": 298,
+        "late": 0,
+        "last": 21,
+        "deaths": 98,
+        "orders": [
+          28,
+          12
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 1241,
+        "shots": 893,
+        "late": 177,
+        "last": 60,
+        "deaths": 252,
+        "orders": [
+          31,
+          77
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 1241,
+        "shots": 893,
+        "late": 177,
+        "last": 60,
+        "deaths": 252,
+        "orders": [
+          31,
+          77
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "win",
+        "round": 55,
+        "ticks": 1310,
+        "shots": 781,
+        "late": 79,
+        "last": 55,
+        "deaths": 227,
+        "orders": [
+          89,
+          68
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "win",
+        "round": 55,
+        "ticks": 1310,
+        "shots": 781,
+        "late": 79,
+        "last": 55,
+        "deaths": 227,
+        "orders": [
+          89,
+          68
+        ]
+      }
+    ],
+    "assaultVsEcho": [
+      {
+        "seed": 1,
+        "mirror": 0,
+        "result": "loss",
+        "round": 34,
+        "ticks": 607,
+        "shots": 428,
+        "late": 0,
+        "last": 34,
+        "deaths": 128,
+        "orders": [
+          27,
+          43
+        ]
+      },
+      {
+        "seed": 1,
+        "mirror": 1,
+        "result": "loss",
+        "round": 34,
+        "ticks": 607,
+        "shots": 428,
+        "late": 0,
+        "last": 34,
+        "deaths": 128,
+        "orders": [
+          27,
+          43
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 0,
+        "result": "win",
+        "round": 8,
+        "ticks": 241,
+        "shots": 98,
+        "late": 0,
+        "last": 8,
+        "deaths": 28,
+        "orders": [
+          7,
+          7
+        ]
+      },
+      {
+        "seed": 19,
+        "mirror": 1,
+        "result": "win",
+        "round": 8,
+        "ticks": 241,
+        "shots": 98,
+        "late": 0,
+        "last": 8,
+        "deaths": 28,
+        "orders": [
+          7,
+          7
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 0,
+        "result": "win",
+        "round": 35,
+        "ticks": 776,
+        "shots": 486,
+        "late": 0,
+        "last": 35,
+        "deaths": 143,
+        "orders": [
+          38,
+          43
+        ]
+      },
+      {
+        "seed": 37,
+        "mirror": 1,
+        "result": "win",
+        "round": 35,
+        "ticks": 776,
+        "shots": 486,
+        "late": 0,
+        "last": 35,
+        "deaths": 143,
+        "orders": [
+          38,
+          43
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 0,
+        "result": "open",
+        "round": 61,
+        "ticks": 1408,
+        "shots": 788,
+        "late": 134,
+        "last": 60,
+        "deaths": 253,
+        "orders": [
+          70,
+          70
+        ]
+      },
+      {
+        "seed": 55,
+        "mirror": 1,
+        "result": "open",
+        "round": 61,
+        "ticks": 1408,
+        "shots": 788,
+        "late": 134,
+        "last": 60,
+        "deaths": 253,
+        "orders": [
+          70,
+          70
+        ]
+      }
+    ]
+  }
+}

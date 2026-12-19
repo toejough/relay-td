@@ -4,7 +4,7 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
-**Current lab · [Causal replay inspector](#causal-replay-inspector).** Test automatic orders for parked builders and isolate slot priority before promoting targeting changes. Live Duel retains its original controller and 32-point system.
+**Current lab · [Automatic orders](#a04a-automatic-orders).** Test the learned redeployment policy across opponents and isolate slot priority before promoting changes. Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
@@ -129,6 +129,29 @@ See the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) for the full
 In encounter 1000 against the original controller, reversing slots while retaining physical identity changed the first volley. Original seat 1 shooter 1 changed targets from identity 0 to 2 (zero-based). Iris’s targets were unchanged that tick. Isolate equal-key ties from reservation order in evolved-versus-evolved games before attributing their differences to the same mechanism.
 
 **[Priority change](ROADMAP.md#priority-change-after-the-observatory).** B tests automatic redeployment (A04a) before memory and messages. M checks contact. O keeps local execution (A04b) separate until after both. K isolates target and shooter ordering separately. D repeats the mirrored comparison before N changes prices. H tests whether people can explain a target switch and a parked army without prompting. No human playtest result yet.
+
+### A04a automatic orders
+
+**Lab only.** [The compiler](duel-network.mjs) accepts optional redeployment weights per player. At launch, a player using auto can issue a new road waypoint to each living mobile parked at its existing goal. Busy builders, return trips and outstanding journeys stay untouched. All decisions use the pre-launch state. The ordinary movement and combat networks execute the orders. A04b remains separate.
+
+Two affine rows share eight inputs across all owned mobiles. They see progress from home, HP, maximum HP, gun, link, Construction, own entity count and own energy. A positive first row issues an order. The second adds a signed displacement to progress, clamped to the road. No enemy preparation, slot index or hidden information enters these rows. Automatic orders use the same physical destinations as manual orders. The lab shares a learned policy across the two roles, with independent controls for disabling it.
+
+**[Search](duel-orders.mjs) and [results](duel-orders.json).** Two generations, four mutations each, starts 10 and 28 respectively with seat mirrors, 30 rounds. Iris challenged the incumbent on Echo. Wins minus losses determined selection. The first generation produced one winner and none of the second generation displaced it. Four different validation starts used 60 rounds. Each row below lists independent starts in order 1, 19, 37, 55. Seat mirrors reproduced the same results and counts. Open means unresolved at the cutoff. I and E identify the winner with the round of elimination.
+
+| Iris orders | Echo orders | 1 | 19 | 37 | 55 |
+| --- | --- | --- | --- | --- | --- |
+| Original | Original | Open | Open | Open | Open |
+| Learned | Original | I 33 | I 20 | I 38 | I 25 |
+| Original | Learned | E 26 | E 33 | E 55 | Open |
+| Learned | Learned | E 25 | I 15 | I 30 | E 22 |
+| Learned | Always assault | I 52 | I 21 | Open | I 55 |
+| Always assault | Learned | E 34 | I 8 | I 35 | Open |
+
+**Interpretation.** Across the four paired learned starts, 1,040 reported shots and 314 casualties occurred before elimination, compared with 985 and 216 through round 60 in the unchanged control. The learned policy beat always assault four times, lost twice and left two games open across the two assignments. The advantage varied by role. These four starts cannot establish balance or generalization.
+
+**What changed.** In the selected weights, the order score rises with missing HP and army size and falls with progress, gun strength and a live link. The displacement increases with energy and army size, and decreases with a live link. For a linked builder it equals twice the entity count plus energy minus 27, before clamping. This makes a short retreat possible with a small, depleted force. The coefficients describe the circuit. Testing whether those responses actually help requires ablations.
+
+**Handoff to D and M.** Compare role-reversed training, more unseen starts, archived targeting policies and always assault. Check for repeated trips to the same location and inspect isolated wins in G. Keep K's slot-order investigation independent. Leave manual play and N’s prices unchanged until these comparisons and human playtests.
 
 ### One entity, one price list
 
@@ -817,7 +840,7 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
-Follow the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) alongside the milestones. A01 is in the lab. A02–A04 are the next intelligence experiments.
+Follow the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) alongside the milestones. A01 and A04a are in the lab. A02, A03 and A04b remain the local intelligence sequence.
 
 ### Duel orders
 
@@ -883,6 +906,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
 | D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
 | D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
+| D3c · Lab implemented | [A04a player orders](#a04a-automatic-orders) | Compare with always assault and archived opponents. Keep A04b local movement separate. |
 | D3c · Lab implemented | [Evolving local targeting](#evolving-local-targeting) | Test full-board stalls, tie dependence and archived opponents before adding one register, then one message channel |
 | D3c · After the probe | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
 | D3c · Parallel economy lab | Price parts in energy and compare with the 32-point baseline | Verify explicit swaps and refunds. Train on both economies, measure concentration versus swarms and feed held-out results into D6 |

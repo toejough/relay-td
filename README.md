@@ -83,6 +83,10 @@ node frontier-league.mjs 30 > ../frontier-sites.jsonl
 node frontier-league.mjs 60 > ../frontier-sites-long.jsonl
 ```
 
+### Automatic orders experiment
+
+Run `node duel-orders.test.mjs` to verify eligibility, manual controls, bounds, expansion and saved result symmetry. Run `node duel-orders.mjs` to repeat the [offline search](DESIGN.md#a04a-automatic-orders) and regenerate [duel-orders.json](duel-orders.json). This runs eight concurrent full-board simulations per batch. The live game uses the original order policy.
+
 ### Duel Observatory
 
 Open **Duel → Observatory** for [recorded decisions and matched interventions](DESIGN.md#causal-replay-inspector). The offline recorder reads compiled activations. The browser loads recordings only when opened. After changing the targeting model or saved genomes, regenerate and verify the examples.

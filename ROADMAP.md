@@ -2,9 +2,9 @@
 
 [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
 
-**Now · Can Iris and Echo decide when to send parked units back into combat?** All 24 control matches remained open after 60 rounds. In one replay, 39 assault orders restored contact. See [Duel Observatory evidence](DESIGN.md#causal-replay-inspector).
+**Now · [A04a lab results](DESIGN.md#a04a-automatic-orders).** All four starts finished with learned redeployment on both sides. The unchanged controls stayed open through round 60. Seat mirrors agreed. No live changes.
 
-**Next · Automated orders and slot parity.** Test an early slice of A04 before memory and messages. Preserve the human choice to stay put. The [atom discovery tracker](#atom-discovery-tracker) keeps all 26 decisions visible.
+**Next · D and M.** Test more opponents and reverse the training roles. The learned policy had mixed results against always assault. Keep K’s parity work independent and preserve manual hold orders.
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
 
@@ -24,7 +24,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
 - [x] **A01 · Controls** Run original, fixed-wiring and evolved targeting on four mirrored starts. Locate a first-volley divergence against the original controller.
-- [ ] **B · A04a automatic orders** Let automatic players choose new orders for parked units. Compare contact, casualties and finishes with the unchanged policy across all starts. Keep honest observation limits.
+- [x] **B · A04a pilot** Evolve automatic orders and compare both seats with unchanged and always-assault controls. [Results](DESIGN.md#a04a-automatic-orders)
+- [ ] **D + M · A04a validation** Reverse training roles, test unseen opponents and trace when retreat or advance contributes to a win.
 - [ ] **K · Parity** Separate target ties from shooter reservation order in evolved matches. Vary one side at a time and trace the first physical divergence.
 - [ ] **H · Playtest** Can a player explain why the selected target changed and why the armies stopped?
 - [ ] **A02 · Memory** Give each unit one writable register. Clear it mid-replay to reveal what the unit remembered.
@@ -40,7 +41,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 | Stage | What changes for the player | Evidence to advance |
 | --- | --- | --- |
 | Live · D1–D3c, 1–3a | Duel has physical builders, shared parts, reversible refits and radio. Attacker and Defender have private preparation, Iris, Echo and a shared economy. | Keep testing the opening, orders, tech choices, combat readability and victory on mobile. |
-| Active · D3c, 4a | A purchased Neuron can change a decision through evolved wiring. | Resolve the targeting questions above. Audit role exceptions, ordering and upkeep. |
+| Active · D3c, 4a | A purchased Neuron can change a decision through evolved wiring. | Retest targeting with the A04a order policy. Audit role exceptions, ordering and upkeep. |
 | Next experiments · D3c–D3e, 4b–4c | Placement wires a team. Discover useful recipes and engineer reversible builds. | Test memory, communication and movement. Separately test one obstruction, one detector and one surface for signals and shields. |
 | D4–D6, 3a–3b | Face varied opponents. Intelligence, opportunity quality and economic advantage can vary independently. | Play archived opponents, test learned messages at scale and price parts by measured value. Archive diverse viable solutions with MAP-Elites. |
 | D7, 2–3a.5, 6 | Watch, challenge, take over, inspect, fork and share persistent opponents. | [Shadow defenders](DESIGN.md#shadow-defenders) and the [playable lab](DESIGN.md#playable-evolutionary-lab) reproduce the same match and counterfactuals from one replay. |
@@ -50,7 +51,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · G → B → M → D, alongside K.** Orders restored combat in seed 1. Test whether the automated player can learn when to issue them. Run the parity test independently. Return to D for mirrored comparisons before N changes prices.
+**Current handoff · B → D and M, alongside K.** All four paired starts now finish. Check whether learned order timing generalizes across targeting policies. Use G to inspect wins and losses before changing N’s prices.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
@@ -99,7 +100,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | Zero shots became 317 in a fork with new orders. Preserve player destinations. Test automated order access before changing upkeep. | Matched orders restore contact but losses still get replaced indefinitely. |
+| [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and test role dependence. | Matched orders restore contact but losses still get replaced indefinitely. |
 | [Targeting remains experimental](DESIGN.md#evolving-local-targeting) · O → G, D, N | Skirmish wins alone cannot justify a Neuron price change or a live controller swap. | Matched full games and slot tests explain the current failures. |
 | [Sight, map targets and radio are distinct](DESIGN.md#duel-orders) · M → E, K, H | Preserve independent indicators. A known destination grants neither live vision nor an instant report. | A new detector or message channel changes who knows what and when. |
 | [One entity, one price list](DESIGN.md#one-entity-one-price-list) · K → L, N, J | Compare equivalent parts across bodies before attributing value to mobility. | A service, upkeep or access rule depends on role instead of equipment and state. |
@@ -117,7 +118,7 @@ Track each decision separately, even when several belong to one purchasable part
 | A01 · Lab | Mobiles first, slot ties, wounded-target preference and allied damage reservations tied to neuron levels | [Evolve local scoring](DESIGN.md#evolving-local-targeting). Still limited to ten inputs, three hidden neurons and equipment gates. Resolve slot sensitivity and full-board stalls before promotion. |
 | A02 · Next 1 | One occupied-site record, prescribed capture and delivery, 64 extra steps of retention per Memory level | Let a circuit write, retain and read one register. Clear it in a replay to test tracking or target persistence. Preserve source and age. |
 | A03 · Next 2 | Shared observations and shot commitments have predefined meanings | Let a unit encode, forward or ignore one bounded message per hop. Shuffle payloads while retaining links to test learned coordination. |
-| A04a · First | Automatic players lack follow-up orders for parked units | Evolve when to issue a new destination using legal observations. Preserve existing execution. |
+| A04a · Lab | Automatic players lack follow-up orders for parked units | [Learned waypoint pilot](DESIGN.md#a04a-automatic-orders). Test transfer to other policies. Preserve existing execution. |
 | A04b · Third local experiment | Scripted waiting and retreat, two travel speeds, limited automatic orders | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
 | A05 · Open | Either endpoint can create a two-way link. Site order favors a tower when choosing the component. Sharing is instantaneous. | Separate transmission, reception, attenuation and delay. Cut a relay and look for rerouting or a courier. |
 | A06 · Open | Two Neurons and upgraded Radio on one connected unit grant a targeting service across the network | Meter computation, queue requests and return bounded results. Look for specialists or redundant processing when a hub dies. |

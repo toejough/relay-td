@@ -25,7 +25,12 @@ export function shapeSource(hash){
    return (${attach})(graph,build,{},paths,policy)
  })(${assemble},inputs.routes,${JSON.stringify(champion)})`
 }
-function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false},routes,champion){
+function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false,redeploy=[]},routes,champion){
+ // Lab-only player policy. Two affine rows score issuing an order and
+ // a signed displacement in home-relative road coordinates.
+ if(!Array.isArray(redeploy)||redeploy.length>2||redeploy.some(w=>w!=null&&
+    (!Array.isArray(w)||w.length!==18||Array.from(w).some(v=>!Number.isInteger(v)||Math.abs(v)>64))))
+   throw Error('Invalid redeployment weights')
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -673,7 +678,21 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
        const job=out[p+'job'+i]=gate(pick(s.job[i],site,assign),not(or(cancel,done,lost,born)))
        // A new build replaces a parked destination. A waypoint issued
        // afterwards is the next leg. Otherwise stay beside the new tower.
-       const nextGoal=pick(s.goal[i],aim,and(command,or(ge(aim),'stay'+p)))
+       let nextGoal=pick(s.goal[i],aim,and(command,or(ge(aim),'stay'+p)))
+       const weights=redeploy[p]
+       if(weights){
+         // Decide once on the paired wait that launches combat. Only own
+         // idle, parked mobiles qualify. No opponent orders or live targets.
+         const parked=and(launch,p+':auto',s.live[i],aimed,reached,not(work),not(s.back[i]),not(assign))
+         const progress=delta(s.pos[i],r(towards(p,0)+1))
+         const [send,goalIndex]=shared('redeploy/'+p,[progress,s.hp[i],s.maxHP[i],s.gun[i],s.linked[i],s.construction[i],p+'entities',p+'energy'],
+           (...x)=>{
+             const terms=n=>x.map((v,k)=>[v,weights[n+k+1]])
+             return [ge(r(weights[0],...terms(0))),cap(r(weights[9],x[0],...terms(9)),width-1)]
+           })
+         const waypoint=p?r(width,neg(goalIndex)):r(1,goalIndex)
+         nextGoal=pick(nextGoal,waypoint,and(parked,send))
+       }
        const rest=pick(zero,s.pos[i],ge(s.construction[i]))
        const cleared=pick(nextGoal,rest,cancel)
        const goal=pick(cleared,approach,and(done,not(ge(nextGoal))))
