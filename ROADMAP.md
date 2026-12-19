@@ -6,11 +6,15 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Equip capabilities once.** Joe wants explicit Equip and one-tap Unequip. Preserve + and − for individual points. Movement already costs 2 for level 1 and 1 more for level 2. The four mandatory stats currently charge the unlock at 1 → 2. Propose counting every positive capability as equipped, including mandatory stats, with one unlock in its build value. Confirm whether mandatory capabilities may reach zero before implementing. This supersedes the UI-only proposal.
+**Revised round · All six Sandbox capabilities are removable.** Joe confirmed that even the four formerly mandatory stats can reach zero. The current model uses Armor as all HP and any target as evidence of active combat. Removing those assumptions requires explicit survival and wave completion rules.
 
-**Interaction and verification** · Show Equip · 2 ⚡ only at zero, the current level and 1 ⚡ increments when equipped, and Unequip with the complete refund wherever removable. Distinguish the price of a slot from cash due across both journey columns. Explain arrival changes and refunds explicitly. Test Movement 0 → 1 → 2, Attack 1 → 2, full refunds, minimums, saved designs, starting equipment, both armies and order commitments. Review budget and opponent impact before changing prices. Verify phone and desktop, then deploy approved changes to OrbStack and the public site.
+**Proposed rules** · Give every entity 1 intrinsic HP plus Armor. Preserve missing HP and reject lethal refits. Require at least one equipped capability to prevent free blockers. Keep last-Strategic and launch dependency protections. Movement is required during travel only. Attack power, Reach and Shots/sec must all be positive to fire. Unarmed units can move, follow and block. Use adjacent contact for tracking without Reach. Blocked units unable to deal damage must let planning resume. Show incomplete weapons in the preview.
 
-**Priority queue** · Confirm equipment minimums and pricing → equipment controls → resume journeys playtest → component-aware opponents → pricing and progression.
+**Price and controls** · Equip at zero for 2 energy including the first point. Each further point costs 1. One-tap Unequip returns the level plus 1. Use explicit prices and an arrival change summary across editors. Keep starter stat allocations for the first test. Mob costs 10, Tower 9 equipped and 10 in transit, Core 19 equipped. Review the opening economy before recalibrating.
+
+**Verification** · Test unarmed couriers, Armor-only walls, zero-Armor survival, incomplete weapons, stalled encounters, damage, refunds, both journey configurations, saved copies and both armies. Keep decisions in compiled weights. Verify desktop and touch and redeploy to Studio OrbStack and td.toejough.dev. Revisit if free blockers, unwinnable combat loops or opaque prices remain.
+
+**Priority queue** · Removable capabilities → playtest new prices and journey controls → component-aware opponents → balance and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +23,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### All capabilities removable confirmed
+
+Joe confirmed removal down to zero. The previous proposal left survival without Armor and behavior without weapons undecided. B, C, H and K now depend on separating intrinsic HP from Armor and distinguishing active fire from merely having a target. Revised rules awaiting review before implementation.
 
 ### Capability pricing clarification
 
@@ -375,7 +383,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). Phone feedback prompted the [clarity proposal](#journey-editor-clarity-proposed).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. Survival and weapon rules awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
