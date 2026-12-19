@@ -1,5 +1,7 @@
 # Relay roadmap
 
+[Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
+
 **Now · Can evolved targeting finish a real Duel?** All eight extended matches were still open at round 60. Changing storage order also changed some outcomes. The controller stays in the lab. [Experiment and results](DESIGN.md#evolving-local-targeting)
 
 **Next · Memory → messages → movement.** Test one new freedom at a time. The larger [atom discovery tracker](#atom-discovery-tracker) below keeps all 26 decisions visible.
@@ -33,13 +35,60 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-- **Playability and explainability** · Keep the first turn simple. Separate discovery from fitting. Use the [Observatory](DESIGN.md#observatory) to explain choices with replay interventions. Record [human feedback](DESIGN.md#recurring-human-playtests) separately from simulations.
-- **Runtime** · Compact delivery shipped. Benchmark conditional execution, workers, batching, integer and Wasm SIMD against deterministic reference results, mobile startup and large armies. [Execution plan](DESIGN.md#neural-execution-infrastructure)
-- **Player model and director** · Test persistent observations, Echo autoplay, adaptive offers and victory forecasts without leaking private plans. Revalidate difficulty after policy or economy changes. [Director](DESIGN.md#player-model-and-adaptive-director) · [Equilibrium](DESIGN.md#competitive-equilibrium-and-player-difficulty)
-- **Physical atoms and economics** · Compare energy pricing with 32 points. Test whether [the same operations](DESIGN.md#smallest-useful-vocabulary) can produce radio, radar, shielding and logistics. Preserve quick builds.
-- **Parked · Frontier F1–F6** · Keep [open-world prototypes](DESIGN.md#frontier-milestones-parked) available for research. Duel remains the player-facing path.
+**Current handoff · O → G → D → O.** Pause adding memory to the targeting experiment. First use replay to locate the earliest physical difference after a slot shuffle. Then compare stalled games across controllers. These are proposed investigation steps. We have no evidence yet that targeting caused the stalls.
 
-[All parallel research questions](DESIGN.md#parallel-research-tracks) · [Design history and evidence](DESIGN.md#roadmap)
+| If the replay shows… | Switch to | Return to targeting when… |
+| --- | --- | --- |
+| The same model, seed, state and orders diverge on repeat | A · Runtime | The first mismatched tick reproduces across the reference and candidate runtimes. |
+| Reordering equivalent units changes who sees, fires or receives a message first | K · Parity and G · Replay | A minimal paired test identifies the ordering rule. Compare physical actions after mapping slot IDs back to units. |
+| Only the evolved controller stalls under matched conditions | O · Duel local intelligence | Muting a signal or restoring the original circuit isolates the decision. Report victories, draws and unresolved games separately. |
+| All controllers stall before making contact | M · Spatial strategy or B · Player policy | Compare a reachable encounter with identical forces and orders. Identify whether routing or the chosen orders prevent contact. |
+| Armies make contact but replace losses indefinitely | N · Duel economy and J · Scaling | A ledger of production, losses, reserves and upkeep explains the loop. Change one variable in a matched fork. |
+
+**How to use this section.** Start with the decision in front of us. Read its row and the rows named in the last column. Switch when a missing result could reverse the decision. Keep unrelated work moving. On return, record the evidence and reopen only the conclusions that depended on the changed assumption. A–I retain the design notes' IDs. J–P label the seven Duel tracks.
+
+### Simulation and evidence
+
+| Track | Switch here when | Next test and exit evidence | Decisions affected |
+| --- | --- | --- | --- |
+| **A · [Neural infrastructure](DESIGN.md#neural-execution-infrastructure)** | Mobile startup, tick time or numerical drift limits a proposed circuit. | Compare conditional execution, workers, batching and integer/Wasm paths against the compact reference. Record first divergence, startup, memory and tick cost on mobile. | J sets feasible army sizes. E sets neuron budgets. D and G need repeatable matches. |
+| **G · [Interpretability](DESIGN.md#observatory)** | A win, stall or apparent discovery lacks a causal explanation. | Save model, seed, state and orders. Replay the first changed action with one input muted. Produce a short before/after clip or trace. | D decides what to archive. H chooses visible cues. B and C can inspect counterfactuals. |
+| **J · Duel scaling** | More units, relays or shared computation slow inference or overwhelm upkeep. | Sweep army size with radio and upkeep varied separately. Record tick cost and whether a depleted side can recover. | A handles execution limits. E allocates shared computation. N prices usage. Avoid turning device limits into arbitrary tech caps. |
+| **K · [Entity parity](DESIGN.md#one-entity-one-price-list)** | Identically equipped bodies behave differently by role, slot or owning seat. | Match position, gear, visibility and links. Swap slots and seats. Explain each difference by physical state or retain a failing regression case. | E revisits input legality. L revisits part definitions. N repeats affected price tests. |
+| **P · [Constitution and emergence](DESIGN.md#constitution-and-freedom-to-discover)** | A mutation expands information access, energy sources, replication, victory rules or player authority. | Test hidden-state leaks, resource conservation, feedback bounds, simultaneous resolution and mirrored legality. Reject violating candidates before scoring. | D invalidates affected discoveries. F isolates alternative rules. G versions incompatible replays. |
+
+### Players, entities and evolution
+
+| Track | Switch here when | Next test and exit evidence | Decisions affected |
+| --- | --- | --- | --- |
+| **B · [Player intelligence](DESIGN.md#player-model-and-adaptive-director)** | Echo copies an unavailable action or Iris mistakes scarcity for preference. | Compare offered, affordable and observed actions with actual choices. Fork a [shadow defender](DESIGN.md#shadow-defenders) and test held-out prediction and human takeover. | C uses the revised observations. I repeats role comparisons. G preserves the opportunity history. |
+| **D · [Evolution](DESIGN.md#playable-evolutionary-lab)** | A champion beats its parent but fails on new opponents, or lineages converge. | Compare live, fixed-wiring and mutable policies against archived rivals on mirrored unseen starts. Keep diverse viable strategies, ancestry and replayable challenges. | E chooses controllers. N and I select calibration opponents. L decides which recipes merit discovery. |
+| **E · [Entity intelligence](DESIGN.md#placement-as-neural-network-design)** | A new memory, message or shared service needs a reusable circuit across modes. | Compare equal-compute controls. Clear a register, shuffle messages or cut a link separately. Show a change in behavior and its counter. | K checks access. M checks topology. J measures compute. L and N revisit unlocks and value. |
+| **O · [Duel local intelligence](DESIGN.md#evolving-local-targeting)** | A01–A09 produce a surprising choice or fail to transfer from skirmishes to full Duel. | Replay the same encounter with live, fixed and evolved controllers. Swap slots and seats. Trace the first physical difference and test it against archived rivals. | E revises the shared circuit. D retests lineages. K checks slot dependence. N waits for evidence before repricing. |
+| **L · [Technology and atoms](DESIGN.md#discovery-and-engineering)** | A proposed unlock needs an exception, a fixed role or a confusing trade-off. | Compose it from [physical operations](DESIGN.md#smallest-useful-vocabulary). Test one obstruction and detector, then one finite surface. Separate permanent discovery from reversible fitting. | E gains inputs or actions. P checks bounds. H tests legibility. N compares energy pricing with 32 points. |
+| **M · [Spatial strategy](DESIGN.md#duel-physical-geography)** | Placement, relay coverage, travel or multi-pass fire appears to dominate. | Compare identical builds across bends. Sever a link while holding sight and fire coverage constant. Measure contact and delivery. | E separates coordination from geometry. F uses viable layouts. N rechecks site and mine value. |
+
+### Balance, worlds and player experience
+
+| Track | Switch here when | Next test and exit evidence | Decisions affected |
+| --- | --- | --- | --- |
+| **C · [Director and opportunities](DESIGN.md#a-testable-director-experiment)** | Helpful offers solve the wave for the player or random offers leave no viable response. | Vary offer quality at fixed resources and intelligence. Compare adaptive and static shadows with legal private observations. | B records opportunities. I checks forecasts. H checks whether players can infer a response. |
+| **I · [Competitive equilibrium](DESIGN.md#competitive-equilibrium-and-player-difficulty)** | A win forecast, role advantage or difficulty target changes across seeds, seats or initiative. | Repeat paired Attacker and Defender runs. Separate economic grants, intelligence and complexity. Report calibration by role and unfinished outcomes. | C refits forecasts. D revisits opponent coverage. N borrows the method while keeping Duel results separate. |
+| **N · [Duel economic calibration](DESIGN.md#duel-settings-and-economic-handicaps)** | A capability, map, opponent or upkeep rule changes the return on spending. | Hold tactics fixed for a marginal price test, then allow retraining. Measure recovery after losing mines and validate grants on unseen policies. | L revisits costs. J checks army growth. H compares human difficulty with self-play. |
+| **F · [World generation](DESIGN.md#a-vocabulary-for-invention)** | A strategy works only on the switchback or a new objective changes what counts as success. | Vary one route, obstruction, resource or objective in an isolated fork. Verify reachability, counterplay and viable alternatives. | M retests placement. P reviews rules. C and N recalibrate only for admitted environments. |
+| **H · [Human experience](DESIGN.md#recurring-human-playtests)** | A player cannot predict a cost, follow an order, explain a loss or see why a choice mattered. | Observe an unaided mobile opening, build, refit and result. Record confusion separately from simulation scores. Retest with the smallest visible cue. | G exposes missing evidence. L revises branches. C adjusts pacing. Recheck before each playable release. |
+
+### Decisions that cross tracks
+
+Keep this table short. Record the assumption that changed, the work it affects and what would reopen the decision. Link detailed results in DESIGN.md.
+
+| Decision or finding | Carry forward | Reopen when |
+| --- | --- | --- |
+| [Targeting remains experimental](DESIGN.md#evolving-local-targeting) · O → G, D, N | Skirmish wins alone cannot justify a Neuron price change or a live controller swap. | Matched full games and slot tests explain the current failures. |
+| [Sight, map targets and radio are distinct](DESIGN.md#duel-orders) · M → E, K, H | Preserve independent indicators. A known destination grants neither live vision nor an instant report. | A new detector or message channel changes who knows what and when. |
+| [One entity, one price list](DESIGN.md#one-entity-one-price-list) · K → L, N, J | Compare equivalent parts across bodies before attributing value to mobility. | A service, upkeep or access rule depends on role instead of equipment and state. |
+| [Private preparation](DESIGN.md#private-preparation) · P → B, C, I | Keep unavailable plans out of Discovery policy inputs and forecasts used to choose offers. | Observation timing changes. Audit archived training examples before reusing them. |
+| [Frontier parked](DESIGN.md#frontier-milestones-parked) · H → F, M, L | Keep destination-first orders and physical builders in Duel. Open-world research stays isolated. | A playtest demonstrates clear orders and travel on a proposed new layout. |
 
 ## Atom discovery tracker
 

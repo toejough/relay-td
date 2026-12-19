@@ -1,6 +1,6 @@
 # Working on Relay
 
-Read [ROADMAP.md](ROADMAP.md) first. Update that same file in place whenever priorities, experiments, playtest findings or shipped status change. Keep the current work, milestone summary and stable atom IDs aligned with DESIGN.md. Link evidence and distinguish lab results from live behavior.
+Read [ROADMAP.md](ROADMAP.md) first. Update that same file in place whenever priorities, experiments, playtest findings or shipped status change. Keep the current work, milestone summary and stable atom IDs aligned with DESIGN.md. Link evidence and distinguish lab results from live behavior. Check the track switch guide before changing direction. When a decision affects other tracks, update the shared decisions table with affected IDs, evidence and the condition for revisiting it.
 
 Read [README.md](README.md) for the project map and [DISCOVERY.md](DISCOVERY.md) for the current rules. At the start of a fresh or resumed session, read [DESIGN.md](DESIGN.md) for player feedback, architectural intent, open experiments and the roadmap. Check the current code before treating any proposal as implemented.
 

@@ -689,6 +689,8 @@ Other probes include consecutive hits building momentum, idle cycles charging bu
 
 ## Parallel research tracks
 
+Consult the [track switch guide](ROADMAP.md#parallel-work) for dependencies, exit tests and [decisions that cross tracks](ROADMAP.md#decisions-that-cross-tracks).
+
 Use the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) to see which decisions remain prescribed across tracks.
 
 [Frontier](#frontier) tests whether local industry and unconstrained geography produce defensible routes. Follow the [Frontier milestones](#frontier-milestones) alongside the existing baselines.
