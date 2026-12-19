@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · [Workshop B comparison](technology.html).** Try fitting Memory in the five drafts. Which view makes it easiest to predict what fits, what you give up and how to recover it? Does separate discovery help? Record Joe’s preferred combination before scheduling integration. If the same costs or limits confuse across layouts, revisit A21 and A24 first. Minimal remains the battlefield choice.
+**Proposed round · Capacity and behavior (A21, A24, A01–03, A16).** Pause interface work. Write a design comparison for Neurons, Memory, production, mining and construction. For each, identify what one extra investment physically buys, what the controller can choose, which resource constrains it and how a player could see the effect. Separate simulation bounds from purchase limits. Start with a worked example of two equal-cost factories allocating throughput between fabrication and extracting different materials. Compare one resource with several. Follow inputs through storage to useful outputs. Keep multiple materials only if they change a decision. Check whether the same parts support two useful strategies without special unlocks. If they don't, revise the primitives before proposing a model experiment. Design only.
 
-**Priority queue** · C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
+**Priority queue** · Capacity review → choose one weight-based experiment → revisit Workshop B when the choices are meaningful. C economy informs resource design → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Workshop B review
+
+**All five rejected.** The layouts preserved the same arbitrary limits and bundled behaviors. Joe wants to understand why computation buys a specific target preference, why memory holds a specific report and why factories and miners cannot scale speed or vary materials. Reopen the assumptions behind the choices before drawing another tree. A01 lab results show varied targeting policies, with no clear advantage yet for mutable wiring. A02 is still pending. No gameplay changes.
 
 ### Workshop B
 
@@ -116,7 +120,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [A3](#a3-simpler-units)** Build simplified markers and activity cues.
 - [x] **H · [A3 review](#a3-review)** Minimal selected.
 - [x] **H + L · [Workshop B](#workshop-b)** Build five discovery and fitting demos.
-- [ ] **H + L · Workshop B review** Record preferred interactions and unresolved rules.
+- [x] **H + L · Workshop B review** All five rejected.
+- [ ] **L + E · Capacity and behavior** Compare scalable capabilities before another UI round.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -148,7 +153,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Use Workshop B feedback to choose how those capabilities appear there. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Review scalable capabilities before choosing how they appear. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
