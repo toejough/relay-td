@@ -271,6 +271,14 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sb dialog::backdrop{background:#030b16bd}
 #sbInfo,#sb small,#sb p{color:#b4cee1;font-size:13px;line-height:1.5}
 #sbInfo,#sbBill{margin:10px 0}
+#sbStageBar{position:sticky;top:-16px;z-index:2;background:#102235;padding:8px 0;box-shadow:0 1px #355068}
+#sbSingle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#sb #sbAddArrival{font-size:13px;color:var(--green);padding:9px}
+#sbStageTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sb #sbStageTabs button{font-size:14px;padding:10px 2px;min-height:44px;font-variant-numeric:tabular-nums}
+#sb #sbStageTabs [aria-selected=true]{background:var(--green);color:#07362f;border-color:transparent}
+#sbEditor{scroll-padding-top:84px}
+@media(max-width:480px){#sbStageBar{top:-12px}}
 #sbBill small{display:block;margin-top:5px}
 #sbBill{color:var(--gold);font-variant-numeric:tabular-nums}
 #sbMap{touch-action:none}
@@ -503,7 +511,13 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
   <div id="sbInfo"></div>
   <button id="sbJourney">Edit journey</button> <button id="sbDirect">Give order</button> <button id="sbAdvance">Advance</button>
   <label id="sbReassign">Spawn from <select id="sbEditFrom"></select></label>
-  <label id="sbStageLabel">Edit equipment <select id="sbStage"><option value="spec">In transit</option><option value="arrival">On arrival</option></select></label>
+  <div id="sbStageBar">
+   <div id="sbSingle"><strong id="sbConfiguration">Single configuration</strong><button id="sbAddArrival" type="button">Add arrival stage</button></div>
+   <div id="sbStageTabs" role="tablist" aria-label="Blueprint stages" hidden>
+    <button id="sbTransitTab" type="button" role="tab" aria-controls="sbParts">In transit</button>
+    <button id="sbArrivalTab" type="button" role="tab" aria-controls="sbParts">On arrival</button>
+   </div>
+  </div>
   <div id="sbParts"></div>
   <small id="sbBehavior"></small>
   <div id="sbBill" aria-live="polite"></div>

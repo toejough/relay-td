@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Proposed round · Make blueprint stages visible and editable.** The library opens a paired design on In transit and hides On arrival inside a dropdown. A single configuration has no stage label or way to add a second. Replace the dropdown with two visible stage tabs for paired designs, keeping the active stage clear while scrolling. Show each stage’s energy and save both together. Label one-stage records as Single configuration and offer Add arrival stage. Only on request, copy the existing configuration into a new editable pair. Require powered transit before saving a pair. Keep single-stage quick launch intact. Distinguish editing a live unit’s current equipment from Edit journey.
 

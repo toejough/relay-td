@@ -126,15 +126,48 @@
    const modal=$('Editor'),draft={spec:{...source.spec}}
    if(!unit&&source.arrival)draft.arrival={...source.arrival}
    let x=draft.spec
-   const stage=$('Stage')
-   $('StageLabel').hidden=!draft.arrival
-   stage.value='spec'
-   stage.onchange=()=>{x=draft[stage.value];update()}
+   const tabs=[$('TransitTab'),$('ArrivalTab')]
+   const parts=$('Parts')
+   $('Configuration').textContent=unit?'Current equipment':'Single configuration'
+   $('AddArrival').hidden=!!unit
+   $('AddArrival').onclick=()=>{
+     draft.arrival={...draft.spec}
+     selectStage(S.movementGap(draft.spec)?0:1)
+   }
+   function selectStage(i){
+     x=i?draft.arrival:draft.spec
+     update()
+     tabs[i].focus({preventScroll:true})
+   }
+   tabs.forEach((tab,i)=>{
+     tab.onclick=()=>selectStage(i)
+     tab.onkeydown=e=>{
+       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+       e.preventDefault()
+       selectStage(e.key==='Home'?0:e.key==='End'?1:1-i)
+     }
+   })
+   function showStages(){
+     $('Single').hidden=!!draft.arrival
+     $('StageTabs').hidden=!draft.arrival
+     if(!draft.arrival){
+       parts.removeAttribute('role')
+       parts.removeAttribute('aria-labelledby')
+       return
+     }
+     parts.setAttribute('role','tabpanel')
+     tabs.forEach((tab,i)=>{
+       const spec=i?draft.arrival:draft.spec
+       tab.textContent=(i?'On arrival':'In transit')+' · '+S.cost(spec)+' ⚡'
+       tab.setAttribute('aria-selected',String(x===spec))
+       tab.tabIndex=x===spec?0:-1
+       if(x===spec)parts.setAttribute('aria-labelledby',tab.id)
+     })
+   }
    const existing=!unit&&source.id&&!duplicate?source:null
    $('Name').value=duplicate?source.name.slice(0,31)+' copy':existing?source.name:''
    $('Name').setCustomValidity('')
    $('Name').oninput=()=>$('Name').setCustomValidity('')
-   $('Note').textContent=draft.arrival?'Both stages are saved. Choose a destination when deploying.':'Save for free. Each copy pays for its equipment.'
    $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
    $('Info').textContent='Equip for 1 ⚡, then + to power. Each point costs 1 ⚡. Yellow means equipped but inactive.'
    $('Apply').hidden=!unit
@@ -182,6 +215,7 @@
      })
    }
    function update(){
+     showStages()
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x,unit.order,selectedSource())
      const valid=S.valid(x)
@@ -208,14 +242,14 @@
      }else if(draft.arrival){
        bill.append(node('strong',ready?'Build cost '+priceLabel(draft):
          !S.valid(draft.spec,true)?'Power Movement in transit.':'Equip a capability on arrival.'))
-       bill.append(node('small','In transit '+S.cost(draft.spec)+' ⚡ · On arrival '+S.cost(draft.arrival)+' ⚡'))
      }else{
        bill.append(node('strong','Build cost '+buildCost(x)+' ⚡'))
        const fees=S.cost(x)-S.points(x),gap=valid?S.movementGap(x):0
        bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' slot':' slots'):'')+(gap?' · Movement needs '+gap+' ⚡':'')))
      }
      $('Copy').hidden=!existing
-     $('Save').textContent=existing?'Save changes':'Save blueprint'
+     if(!unit)$('Note').textContent=draft.arrival?'Choose a destination when deploying.':'Save for free. Each copy pays for its equipment.'
+     $('Save').textContent=draft.arrival?'Save both stages':existing?'Save changes':'Save blueprint'
      $('Save').disabled=!ready||!valid||!!q?.changed
      $('Copy').disabled=!ready||!valid
      if(unit){
