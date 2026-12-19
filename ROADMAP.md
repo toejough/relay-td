@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Separate stat values, upgrade prices and arrival changes.** Joe’s phone screenshot shows “1 Equip 2” for an attack the unit already has. Yellow outlines have no key. Keep the equipment economy and journey rules unchanged. Show the current value consistently, use + and − with explicit energy prices for modifications, and replace color-only differences with a short arrival summary. Use the same vocabulary in the single-unit and blueprint editors. Keep the net payment and later refund visible.
+**Revised round · Equip capabilities once.** Joe wants explicit Equip and one-tap Unequip. Preserve + and − for individual points. Movement already costs 2 for level 1 and 1 more for level 2. The four mandatory stats currently charge the unlock at 1 → 2. Propose counting every positive capability as equipped, including mandatory stats, with one unlock in its build value. Confirm whether mandatory capabilities may reach zero before implementing. This supersedes the UI-only proposal.
 
-**Verification** · Recreate the A3 Core example. Check base Attack power 1, optional Movement 0, first modification, subsequent points, refunds and a change covered by the other column. Confirm players can distinguish a stat’s price from cash due. Check sticky receipt overlap and touch controls on narrow phones and desktop. Redeploy verified changes to Studio OrbStack and td.toejough.dev. If inline prices crowd the editor, compare compact alternatives with Joe before expanding the interface.
+**Interaction and verification** · Show Equip · 2 ⚡ only at zero, the current level and 1 ⚡ increments when equipped, and Unequip with the complete refund wherever removable. Distinguish the price of a slot from cash due across both journey columns. Explain arrival changes and refunds explicitly. Test Movement 0 → 1 → 2, Attack 1 → 2, full refunds, minimums, saved designs, starting equipment, both armies and order commitments. Review budget and opponent impact before changing prices. Verify phone and desktop, then deploy approved changes to OrbStack and the public site.
 
-**Priority queue** · Editor clarity → resume journeys playtest including first contact and starting Armor → component-aware opponents → pricing and progression.
+**Priority queue** · Confirm equipment minimums and pricing → equipment controls → resume journeys playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Capability pricing clarification
+
+Joe rejected removing Equip and Unequip. The fee belongs to acquiring a capability. A one-step increase on an already equipped capability costs one. Preserve a visible action to release the entire slot. The current minimum of one on four stats leaves a design decision about removal and baseline pricing. B, C, H and K. Awaiting Joe’s review.
 
 ### Journey editor clarity proposed
 
