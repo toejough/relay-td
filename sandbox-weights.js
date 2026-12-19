@@ -112,21 +112,37 @@ const v0=Math.max(0,2+value*-1)
 const v1=Math.max(0,1+v0*-1)
 return v1
 },
-put(value,amount){
-const v0=Math.max(0,value+amount*1)
-return v0
-},
 take(value,amount){
 const v0=Math.max(0,value+amount*-1)
 return v0
 },
-arrive(hp,point,here,occupied){
-const v0=Math.max(0,1+hp*-1)
+arrive(tile,before,after){
+const v0=Math.max(0,0+tile*1+before*1+after*1)
 const v1=Math.max(0,1+v0*-1)
-const v2=Math.max(0,occupied+0*-1)
+const v2=Math.max(0,1+v1*-1)
+return v2
+},
+contact(state,locked,speed,previous){
+const v0=Math.max(0,1+state.hp*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,state.last+0*-1)
 const v3=Math.max(0,1+v2*-1)
-const v4=Math.max(0,-3+v1*1+point*1+here*1+v3*1)
-return v4
+const v4=Math.max(0,state.busy+0*-1)
+const v5=Math.max(0,1+v4*-1)
+const v6=Math.max(0,state.stranded+0*-1)
+const v7=Math.max(0,1+v6*-1)
+const v8=Math.max(0,-3+v1*1+v3*1+v5*1+v7*1)
+const v9=Math.max(0,1+speed*-1)
+const v10=Math.max(0,1+v9*-1)
+const v11=Math.max(0,-1+v8*1+v10*1)
+const v12=Math.max(0,v8+0*-1)
+const v13=Math.max(0,1+v12*-1)
+const v14=Math.max(0,-1+v13*1+previous*1)
+const v15=Math.max(0,0+v11*1+v14*1)
+const v16=Math.max(0,1+v15*-1)
+const v17=Math.max(0,1+v16*-1)
+const v18=Math.max(0,-1+locked*1+v17*1)
+return {apply:v8,pursue:v18}
 },
 chase(mobile,point,here,locked,inRange,blocked,tick){
 const v0=Math.max(0,here+0*-1)

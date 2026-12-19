@@ -6,13 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · One destination, two equipment configurations.** Joe’s playtest found Hold confusing. Today a tile order either retains all Movement or forces all of it into a split. Replace both choices with **Move to [tile]**. Reaching the tile ends the journey. Every surviving owned unit remains editable between waves, including the original Core and towers with zero Movement. Reallocate Armor or Attack power into Movement and choose another tile or target in one transaction. Preserve damage, identity and linked launches.
+**Proposed round · Playtest [journeys](https://td.toejough.dev/#sandbox) with Joe.** The [new editor](#journey-editor-shipped) passed accounting and pursuit checks. Verify that the two configurations, price and first contact are predictable on a phone before changing the rival.
 
-**Proposed interaction** · Show one editable equipment table with **In transit** and **On arrival** values for every stat, for purchases and owned units during planning. Reuse Equip and Unequip. Start from the blueprint or current equipment, suggest legal travel and default to keeping the destination design. Show which values differ, route, source, both costs, net energy due and any refund on arrival. Allow keeping some, all or none of Movement. No separate Hold, Settle, loan picker or forced split. **Target a unit.** Follow or attack that individual, even a mobile Strategic. Propose first entry into transit Reach as arrival. Apply the arrival configuration once. With Movement remaining, keep the lock and resume pursuit when the target leaves the new Reach. With zero Movement, stay where contact occurred and fire at enemies in range. A pause alone never triggers arrival. Never repeat a refit on reacquisition. Preserve Advance as automatic objective seeking.
+**Verification** · Can Joe relocate a tower twice, trade equipment without extra cash, predict a mobile target’s pursuit and explain a failed refit? Compare expected and actual blocking between tiles and check whether removing initial Armor feels like a meaningful risk. Record surprises before implementation. Switch to economy diagnosis if the opening trade dominates.
 
-**Accounting and verification** · Extend the [equipment invoice](DESIGN.md#refundable-equipment) and model circuits. Fund the higher cost once, reconcile on successful arrival or retarget, preserve damage and source dependencies. If new damage makes an arrival refit lethal or a tile is contested, retain the live equipment and explain the unresolved refit. Check Strategic changes cannot orphan launches or remove the last objective. Test moving a zero-Movement tower again on rounds two and three by trading Armor or power, partial Movement, extra spend, cancellation, blocked arrivals, death and mirrored travel. Compare two pursuers against a moving Strategic after first contact, one with Movement left and one without. Check changes in Reach and contact between tiles. Verify phone and desktop and redeploy to Studio OrbStack and the public site. Revisit if prices or arrival outcomes surprise players.
-
-**Priority queue** · Unified destination editor → resume playtest including the starting Armor trade → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -22,9 +20,23 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Journey playtest proposed
+
+B, C, H and A04b. Check whether the travel and arrival model is understandable in play. Awaiting Joe’s review.
+
+### Journey editor shipped
+
+[Live Sandbox](https://td.toejough.dev/#sandbox) deployed to Studio OrbStack and td.toejough.dev. Verified all nine assets, root and versioned scripts. [Chromium checks](sandbox.browser.cjs) passed locally and on both endpoints at 320, 390 and 1280 pixels including drag, both equipment columns, costs, reopening journeys and changing pursuit. The release suite and published 22-armor Duel checks passed. Touch was emulated. Physical phone usability remains open.
+
+B, C, H, K and A04b. [Order rules](DESIGN.md#orders-on-any-unit) · [Player guide](DISCOVERY.md#sandbox). One tile destination replaces Hold and Settle. In transit and On arrival independently price all six stats. Reopen pending orders with Edit journey. First contact with a specific target uses transit Reach. The [compiled circuit](sandbox-network.mjs) decides refit and pursuit once. Zero Movement stops at contact. Retaining Movement tracks the same target using the new Reach. The [runtime](sandbox.js) supplies observations, handles simultaneous claims and reconciles commitments. Advance continues to seek objectives automatically.
+
+[Mirrored checks](sandbox.test.mjs) passed for friendly and hostile mobile Strategic targets, changes in Reach, contact between tiles, movement on subsequent waves, two successive zero-cash trips funded from Armor and Attack power, death, lost locks, changed launch dependencies and refunds. Unsafe refits retain travel equipment and report why. Between centers the unit keeps its exact position but blocks the last tile it passed. Revisit if visual and physical blocking disagree in play.
+
+An ad hoc stress run (seed 7053, 100 starts, up to six waves each) issued 1,728 mixed orders over 303 waves. Longest wave 911 ticks. No movement safeguard, invalid HP, duplicate fixed position or mispriced survivor. There were 174 end-of-wave observations of survivors carrying a notice, including retained notices. This is a reason to check how players understand interrupted plans, not a count of distinct refit failures.
+
 ### Existing units and moving targets clarified
 
-Joe clarified that Movement governs immediate pursuit. Future reconfiguration is always available during planning. Live Sandbox already supports refitting and retargeting survivors in separate steps and following an individual. Extend the two-column proposal to first contact with a unit, including zero Movement on arrival. Revised proposal awaiting review.
+Joe clarified that Movement governs immediate pursuit. Future reconfiguration is always available during planning. Live Sandbox already supports refitting and retargeting survivors in separate steps and following an individual. Extend the two-column proposal to first contact with a unit, including zero Movement on arrival. Revised proposal approved.
 
 ### Unified destination editor proposed
 
@@ -355,7 +367,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). Playtest feedback prompted the [destination editor proposal](#unified-destination-editor-proposed).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). Playtest awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -467,6 +479,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Journey editor](DESIGN.md#orders-on-any-unit) · B, C, H, K, A04b | Future refits remain available at zero Movement. First contact applies equipment once. Keep a target only with Movement. | Players misread between-tile blocking, changed Reach, or arrival failures. |
 | [Refundable equipment](DESIGN.md#refundable-equipment) · B, C, H, K | Fund only current equipment and outstanding settlement commitments. Quote the net change before Apply. Keep historical point-only lab results separate. | Removing core Armor dominates openings, settlement surprises players or refunds create energy. |
 | [Unified orders](DESIGN.md#orders-on-any-unit) · B, H, K, A04b | Preserve explicit target identity, deployment source, Movement budget and equipment value. Fixed-tile orders and tracking have distinct arrival behavior. | Play reveals ambiguous targets, repeated conversion, blocked arrivals or pursuit interruptions. |
 | [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | The five-point transfer preserves damage and cost. Coverage depends on the launch lane. Separate starts and preview the path. | Mixed speeds, multiple objectives or closing gaps break the observed reachability or timing. |
@@ -500,7 +513,7 @@ Track each decision separately, even when several belong to one purchasable part
 | A02 · Next 1 | One occupied-site record, prescribed capture and delivery, 64 extra steps of retention per Memory level | Let a circuit write, retain and read one register. Clear it in a replay to test tracking or target persistence. Preserve source and age. |
 | A03 · Next 2 | Shared observations and shot commitments have predefined meanings | Let a unit encode, forward or ignore one bounded message per hop. Shuffle payloads while retaining links to test learned coordination. |
 | A04a · Lab | Automatic players lack follow-up orders for parked units | [Transfer tested](DESIGN.md#a04a-role-reversal-and-transfer). Isolate seed effects. Preserve existing execution. |
-| A04b · Third local experiment | Sandbox has shared orders and deterministic breach paths. Learned execution remains open | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
+| A04b · Third local experiment | Sandbox has editable travel and arrival configurations, first-contact pursuit and deterministic breach paths. Learned execution remains open | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
 | A05 · Open | Either endpoint can create a two-way link. Site order favors a tower when choosing the component. Sharing is instantaneous. | Separate transmission, reception, attenuation and delay. Cut a relay and look for rerouting or a courier. |
 | A06 · Open | Two Neurons and upgraded Radio on one connected unit grant a targeting service across the network | Meter computation, queue requests and return bounded results. Look for specialists or redundant processing when a hub dies. |
 | A07 · Open | Sight reveals a disk. Sensing and communication have separate fixed range rules. | Combine emission, reflection, detection and elapsed time. Compare passive sight, radar and narrow laser links behind one obstruction. Keep map knowledge, sight and contact distinct. |

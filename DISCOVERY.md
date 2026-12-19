@@ -24,20 +24,21 @@ Choose **Blueprints → + New blueprint** to start with one point each in Armor,
 
 | Order | What happens |
 |---|---|
-| Hold | Go to that tile and keep Movement. Fire at enemies within reach. |
-| Settle | Reach that tile and turn all Movement into Armor, Attack power, Reach or Shots per second. Use − to free a point, then + to assign it. |
-| Follow / Attack | Keep a friendly or hostile unit in range. Resume pursuit when it moves. Hold when it falls. |
+| Move to | End the trip at the chosen tile. Movement 0 blocks enemies. With Movement remaining, the unit stops and lets them through. |
+| Follow / Attack | On first entering range, change equipment once. Keep Movement to pursue when the target leaves the new range. Set Movement to zero to stay there. |
 | Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
+
+**Plan a journey.** Adjust **In transit** and **On arrival** independently. Gold outlines mark differences. Tap a value to reset it. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
 
 **Equip and unequip.** A gray row is at its base value. Equip costs 2 energy for the unlock and first extra point. Further points cost 1 each. Removing one point of Movement 4 gives back 1. Unequip returns all 5 and locks the row again. Check your remaining balance before **Apply**. You can spend a refund in the same edit. Cancel discards the changes.
 
-**Try a moving tower.** Send a Tower for 6. It travels with 1 Reach and exchanges Movement for a second Reach on arrival. Next wave drag it elsewhere. Choose Movement 2 for 3 energy and Settle. Split the points between Attack power and Reach. Settlement releases the Movement unlock. The preview reserves any extra cost and returns any surplus on arrival.
+**Try a moving tower.** Send a Tower for 6. It travels with 1 Movement and 1 Reach, then arrives with 0 Movement and 2 Reach. Next wave, drag it to another tile. The same swap pays for the next trip with no extra energy. A stationary unit can always re-equip Movement during planning.
 
 The starting Core comes equipped. A new Core borrows one Armor point for travel and needs an extra unlock for Movement. That energy returns when it settles back into Armor. A four-point design needs 2 extra energy for travel. Changing a unit leaves its saved design intact.
 
 Missing HP stays missing. You cannot remove lethal amounts of Armor or your last Strategic. Reassign waiting launches in their editors before removing their source. Keep Movement until launch and stop on an open tile before unequipping it. Destroyed equipment is lost.
 
-**Block a lane.** Shots cross thin walls. Units must travel around them. Allies pass through settled units. Enemies seek a gap or attack the blocker. A destination marker leaves the tile open until arrival. Contested arrivals wait for a survivor. Routes are estimates and can change during combat.
+**Block a lane.** Shots cross thin walls. Units must travel around them. Allies pass through settled units. Enemies seek a gap or attack the blocker. A destination marker leaves the tile open until arrival. If two units try to block the same tile at once, they keep their travel gear. If damage makes planned Armor unsafe, the same rule applies. Check the message below the board. Routes are estimates and can change during combat.
 
 **Choose where to spawn.** Pick a numbered gold ring under **Spawn from**. Every order remembers its own source. Your team releases a unit every half second from its source’s current position. Losing a source refunds the current value of its waiting orders including reserves. Deployed Strategic units can spawn, queued ones cannot. Losing both sides’ last objectives simultaneously gives a draw.
 

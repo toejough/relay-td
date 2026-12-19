@@ -42,9 +42,13 @@ export function sandboxSource(){
  n('edge','score,enemy',r=>r(-1,['score'],['enemy',-136]))
  n('obstacle','mobile,hostile',(r,ge,and)=>and(ge(0,'mobile'),'hostile'))
  n('loan','value',(r,ge)=>ge('value',2))
- n('put','value,amount',r=>r('value',['amount']))
  n('take','value,amount',r=>r('value',['amount',-1]))
- n('arrive','hp,point,here,occupied',(r,ge,and)=>and(ge('hp',1),'point','here',ge(0,'occupied')))
+ n('arrive','tile,before,after',(r,ge)=>ge(r(0,['tile'],['before'],['after']),1))
+ n('contact','state,locked,speed,previous',(r,ge,and)=>{
+   const apply=and(ge('state.hp',1),ge(0,'state.last'),ge(0,'state.busy'),ge(0,'state.stranded'))
+   const mobile=ge(r(0,[and(apply,ge('speed',1))],[and(ge(0,apply),'previous')]),1)
+   return '{apply:'+apply+',pursue:'+and('locked',mobile)+'}'
+ })
  n('chase','mobile,point,here,locked,inRange,blocked,tick',(r,ge,and)=>{
    const toward=and('point',ge(0,'here'))
    const track=and('locked',ge(0,'inRange'))
