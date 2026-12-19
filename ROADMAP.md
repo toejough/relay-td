@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Armed cores and running fire.** Joe wants runners to reach the rival core, shooting as they pass towers. Test continuous forward travel past both towers and opposing runners. Use the existing weapon and cooldown components for cores. Runners stop only on entering rival core range to attack it until destroyed or victorious. Keep armor damage across waves. No forced sacrifice or passive wear. These arrival and passing rules are proposed defaults.
+**Proposed round · Balance option 3 only.** In the isolated weight-based ECS lab, cores shoot runners. Runners keep moving while firing past towers and opposing runners, then stop within firing range of the enemy core and prioritize it. Keep persistent armor damage, simultaneous resolution, fixed rules within a match and income-only difficulty. No comparison with other rule sets.
 
-Compare the baseline, armed cores alone and armed cores with running fire in the weight-based ECS lab. Vary core firepower. Repeat the four-mob rush and tower placements against matched opposing orders and mirrored policies. Check movement during shots, volleys per site, damage traded at the core, first-round wins, match lengths and repeated no-damage cycles. Require an advantage for well-placed towers and survivable breaches. If defenses lock up, report that separately. Finite waves do not guarantee finite games. No live changes.
+Sweep income, tower and runner prices, armor, damage, firing interval and range for all three bodies, runner travel speed and launch spacing. Screen for survivable breaches, meaningful placement, competitive mixed purchases and low first-wave wins. Check for repeating defenses, ties and unresolved games separately. Reject observed loops as a failure of the no-stalemate requirement. If none qualifies, report the best trade-offs and remaining blockers. Validate finalists on held-out mirrored Iris/Echo pairs, rushes and matched site swaps. Measure the income handicap curve for the strongest candidate. No public or playable build changes this round.
 
-**Priority queue** · Armed core and movement comparison → review placement and progress evidence with Joe → address any remaining stalemates before recalibration. Keep deterioration and expendable hits parked.
+**Priority queue** · Option 3 balance sweep → review finalists and stalemate evidence → decide on integration or further tuning. Keep deterioration and expendable hits parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -25,6 +25,10 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 **Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Option 3 scope revision
+
+Joe chose armed cores with continuous running fire. The earlier three-way comparison stopped before simulation or implementation. Search parameters within the selected configuration only. The earlier passive-core calibration does not transfer.
 
 ### Running fire proposal
 
@@ -175,7 +179,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
-- [ ] **H + E · Placement and endings** Compare armed cores and running fire with the baseline.
+- [ ] **H + E · Placement and endings** Balance armed cores and running fire together using matched simulations.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
