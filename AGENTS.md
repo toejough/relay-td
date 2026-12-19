@@ -1,5 +1,7 @@
 # Working on Relay
 
+**Standing release instruction from Joe.** As part of each approved round that changes the playable game, redeploy the verified playable build to the Studio OrbStack td guest and https://td.toejough.dev/ unless Joe specifies otherwise. Include deployment in the round proposal. Verify both endpoints and record the release in ROADMAP.md. Keep lab-only experiments and documentation out of the public build. This does not require separate deployment approval after approval of that round.
+
 Read [ROADMAP.md](ROADMAP.md) first. Update that same file in place whenever priorities, experiments, playtest findings or shipped status change. Keep the current work, milestone summary and stable atom IDs aligned with DESIGN.md. Link evidence and distinguish lab results from live behavior. Check the track switch guide before changing direction. When a decision affects other tracks, update the shared decisions table with affected IDs, evidence and the condition for revisiting it.
 
 For every round of project work, including successive rounds in one session, follow the [round log](ROADMAP.md#round-log).

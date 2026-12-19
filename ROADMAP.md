@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Diagnose missed counterattacks.** Revisit [the long games](DESIGN.md#local-tower-trial-and-controller-comparison) between trained controllers. Replay delayed purchases and earlier attacks against the same responding opponents. Check whether changing timing alone converts a stalled match into a win before revising training. Lab only.
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Priority queue** · Counterattack replays if approved → review training and balance with Joe → revisit income calibration.
+**Proposed round · Publish the tested tower build.** Joe wants the local 22-armor, every-tick towers and larger core death effect on the Studio OrbStack td guest and https://td.toejough.dev/. Keep the current browser opponent. The guest is running. The public page references view.js v67. The old deployment helper expects four files and the default export omits the stronger tower override. Align the release pipeline with the complete tested build, verify tests and assets, retain rollback, publish through the existing guest and route, and verify both the guest and public Duel.
+
+**Priority queue** · Publish tested build → resume counterattack replay diagnosis if approved → revisit training and calibration. Future approved playable changes include redeployment to both destinations by default.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Standing release request
+
+Joe requested publication of the current local game and subsequent playable updates. Recorded in AGENTS.md. Existing Studio handoff is in ../ORBSTACK-HANDOFF.md. Reuse ../release/deploy.py after reconciling the export and verification manifest. No publication yet.
 
 ### Core destruction animation
 
@@ -200,6 +206,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 | E · Observatory · 1 | What am I watching and how can I use it? | Loss explanation, selected-unit thinking, what-if replay, evolutionary discovery | G, H · Identify recorded versus live play. Start with a question, reveal activations on demand and test whether the player can explain a changed target. |
 
 ## Current work
+
+- [ ] **Release** Publish the tested 22-armor build to Studio OrbStack and the public game.
 
 **Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. Armed cores and running fire are locally playable. Joe deferred forced endings. The older Duel and workshop work below remains historical or parked.
 
