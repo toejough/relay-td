@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Can a controller learn when to split? · A16–18, A23.** [Split work](DESIGN.md#split-work-results) added options in 42 of 228 settings. Train a small factory policy offline in the isolated lab. Give it the job, deadlines, possible cutoff timing and observed factory state. Keep future access hidden. Compare mixed and alternating policies on matched training budgets, held-out timing combinations and multiple seeds. Score early and final deliveries separately in both futures against attainable plans and fixed schedules. Replay a successful split and a failure if available. If gains disappear off training settings, inspect observations and incentives before considering integration. Keep decisions and settlement in weights. No live changes.
+**Proposed round · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
 
-**Priority queue** · Learned factory allocation → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
+**Priority queue** · Factory training comparison → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Learned factory allocation
+
+**Lab complete · [Scores and replays](DESIGN.md#learned-factory-allocation).** Across 78 held-out cases, seed 47 found three mixed outcomes alternating could not match. The best learned score in either mode was 508 versus 513 for mine-first and 558 attainable with mixed orders. A failed replay idled before cutoff. The teacher chose idle in 302 of 1,379 mixed decisions with alternatives. Test whether single-plan targets matter before adding controller complexity. All previous timing and transition checks passed. No deployment.
 
 ### Split work comparison
 
@@ -136,7 +140,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Capacity and behavior](DESIGN.md#capacity-and-behavior)** Compare scalable capabilities before another UI round.
 - [x] **L + E · [Factory lab](DESIGN.md#factory-lab-results)** Verify timing and conservation with one stock.
 - [x] **L + E · [Split work](DESIGN.md#split-work-results)** Compare mixed orders with alternating tasks across deadlines.
-- [ ] **L + E · Factory policy** Test learned decisions on held-out timing combinations.
+- [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
+- [ ] **L + E · Training signal** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -168,7 +173,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Test whether controllers learn to split work before resuming technology UX. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Resolve the factory training comparison before returning to writable memory. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |

@@ -340,6 +340,31 @@ With 6 raw units, 6 storage, 12 energy and 3 work per tick, horizons 4–6, earl
 
 Keep split allocation available to controllers. These gains depend on timing and integer work, and the settings are not sampled games. The frontier is an attainable bound. It does not establish that a learned controller finds these schedules or that players need a fractional allocation control. Preserve the unchanged three-work case as a negative control.
 
+#### Learned factory allocation
+
+Run `node factory-policy.mjs --details` to retrain and replay. [Frontier search](factory-frontier.mjs) provides one highest-sum demonstration per training case, retaining the first tied plan. This is offline imitation, with no combat or self-play. A shared 13-input, 16-hidden-unit ReLU scorer ranks legal one-step forecasts from the same factory cell. Inputs include a bias, order quantities, job size, relative times to deadline, possible cutoff and end, current access, and forecast energy, inventory, deposit, unfinished progress and bodies. Both futures must choose identical orders until the cutoff becomes observable. No hidden future access or teacher labels enter evaluation.
+
+Hold out all six job sizes for timing triples where (horizon + 2 × deadline + cutoff) mod 3 = 0. Both modes get 150 training and 78 held-out cases, 1,608 demonstration steps per epoch, 32 epochs and seeds 11, 23 and 47. Single-option steps need no gradient. Mixed policies score more legal candidates. Equal examples and epochs do not imply equal compute. Fixed linear rankings maximize extraction or assembly first, using the other activity to break ties.
+
+| Policy | Open early | Open final | Cut early | Cut final | Sum |
+|---|---:|---:|---:|---:|---:|
+| Mine first, either mode | 90 | 182 | 86 | 155 | 513 |
+| Assemble first, either mode | 110 | 182 | 83 | 119 | 494 |
+| Alternating 11 | 79 | 162 | 73 | 125 | 439 |
+| Alternating 23 | 93 | 179 | 85 | 140 | 497 |
+| Alternating 47 | 104 | 180 | 91 | 133 | 508 |
+| Mixed 11 | 94 | 175 | 78 | 123 | 470 |
+| Mixed 23 | 100 | 166 | 81 | 125 | 472 |
+| Mixed 47 | 107 | 181 | 89 | 131 | 508 |
+| Best attainable alternating sum | 110 | 182 | 101 | 149 | 542 |
+| Best attainable mixed sum | 122 | 180 | 110 | 146 | 558 |
+
+Each early body counts again at the end. Open and interrupted futures carry equal weight. A bound row sums one optimal plan per case, so its individual columns can be exceeded. Mixed seeds split in 0, 5 and 11 held-out cases respectively. Only seed 47 obtained outcomes beyond the alternating frontier, in three cases. The two trained modes averaged 481.3 and 483.3 points respectively. Three seeds and one timing partition give weak evidence for a general advantage.
+
+**Replayed decisions, seed 47.** With job 4, horizon 4, deadline 3 and possible cutoff after tick 2, extract 3, extract 2 while assembling 1, then assemble 3. Both futures deliver by tick 3, which alternating cannot match. With the same job and cutoff but horizon 6 and deadline 2, the controller extracts 3 and idles. After cutoff it cannot acquire the fourth input. It delivers only in the open future. Both futures could have delivered by the end. The earlier deadline is impossible in this case.
+
+**Diagnosis.** The controller has the observation needed to anticipate the risk. The objective ignores progress between checkpoints. Among 1,379 mixed training decisions with alternatives, 302 labels chose idle and 121 chose split work. Some waiting can be optimal. Imitation penalizes other equally good actions and never teaches recovery off the demonstrated path. These are hypotheses about failure, not causal findings. Keep the live game unchanged. Compare action values for all legal choices before adding inputs, materials or UI. Reserve fresh timing cases for confirmation because this split has now informed the design.
+
 #### Smallest useful vocabulary
 
 Treat an atom as an operation with typed inputs, outputs, a cost, and a limit. Use a position, direction, medium and tick for space and time. Quantities include energy, integrity, range, intensity, uncertainty, age and a bounded message vector. A recipe can only use inputs the entity possesses. These are research proposals beyond the current model.
