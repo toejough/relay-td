@@ -183,9 +183,9 @@ body.duelling main> :not(#roles,#duelGame,header),body.duelling header nav{displ
 #duelGame{max-width:min(100%,83vh);margin:12px auto;--mint:#74fadd}
 #duelGame button{padding:9px 12px}
 #laneRound{margin-right:auto}
-.laneLevel{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:#bed3e6}
+.laneLevel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;font-variant-numeric:tabular-nums;margin:12px 0;font-size:13px;color:#bed3e6}
 #laneLevel{color:var(--mint);font-weight:700}
-#laneSlider{min-width:30px;flex:1;accent-color:var(--mint)}
+#laneSlider{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0;height:28px;accent-color:var(--mint)}
 #laneLeft,#laneTower,#laneOurGrant{color:var(--mint)}
 #laneRight,#laneTheirGrant{color:#ff937f}
 #laneMoney{color:#ffda78}

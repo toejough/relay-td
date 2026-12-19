@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Steady the Duel difficulty slider.** Changing label widths can resize the track during a drag. Keep its endpoints fixed while difficulty and both incomes update live. If tracking still stutters, profile the per-input game reset. Preserve balance and reset behavior. Verify smooth mouse and touch sweeps across digit changes and endpoints at 320px, 390px and desktop widths, keyboard input and starting a wave. Redeploy and verify on Studio OrbStack and [the public site](https://td.toejough.dev/).
+**Proposed round · Diagnose missed counterattacks.** Resume the [long-game investigation](DESIGN.md#local-tower-trial-and-controller-comparison). Fork a sample of stalled controller matches, compare legal changes to saving and attack timing against responding rivals, and check if any produce wins. Distinguish missed opportunities from resilient defenses before changing training. Offline only.
 
-**Priority queue** · Slider → [missed counterattack diagnosis](DESIGN.md#local-tower-trial-and-controller-comparison) → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
+**Priority queue** · Counterattack diagnosis → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Difficulty slider shipped
+
+At 320px the slider width varied from 120 to 168px. Moving live labels above the track kept it fixed across 101 settings at 320, 390 and 1280px. Local and public Chromium checks passed for mouse and simulated touch sweeps, midpoint taps and keyboard steps. The release suite passed, including wave checks on OrbStack and public HTTPS. Physical phones remain untested. No rules or input reset changes. Resume counterattack diagnosis pending review.
 
 ### Difficulty slider feedback
 
@@ -212,6 +216,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 | E · Observatory · 1 | What am I watching and how can I use it? | Loss explanation, selected-unit thinking, what-if replay, evolutionary discovery | G, H · Identify recorded versus live play. Start with a question, reveal activations on demand and test whether the player can explain a changed target. |
 
 ## Current work
+
+- [x] **Duel controls** Stable full-width difficulty slider shipped to both sites.
 
 - [x] **Release** Published and verified the 22-armor build on Studio OrbStack and [the public game](https://td.toejough.dev/#duel).
 
