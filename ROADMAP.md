@@ -8,17 +8,28 @@
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
 
+## Priority change after the Observatory
+
+**A04a moves ahead of A02 and A03.** Issuing ordinary orders restarted combat without changing a single unit’s intelligence. Test the player’s decision to redeploy first. Keep A04b after memory and communication so the two decisions can evolve independently.
+
+| Stage | Decision owner | What would change the plan |
+| --- | --- | --- |
+| A04a · B | Iris and Echo decide whether to give a parked unit a new destination. Keep execution fixed. | G verifies order effects in replay. M checks whether destinations restore contact. D compares mirrored outcomes and held-out opponents. |
+| A04b · O | Each unit decides how to execute an existing order within the player’s intent. | Test navigation and regrouping separately once A02 and A03 supply memory and messages. |
+
+Keep the manual hold after construction. If contact returns but casualties are continually replaced, switch to N and J before changing prices. K investigates slot order independently.
+
 ## Current work
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
 - [x] **A01 · Controls** Run original, fixed-wiring and evolved targeting on four mirrored starts. Locate a first-volley divergence against the original controller.
-- [ ] **B + O · A04 pilot** Let automatic players choose new orders for parked units. Compare contact, casualties and finishes with the unchanged policy across all starts. Keep honest observation limits.
+- [ ] **B · A04a automatic orders** Let automatic players choose new orders for parked units. Compare contact, casualties and finishes with the unchanged policy across all starts. Keep honest observation limits.
 - [ ] **K · Parity** Separate target ties from shooter reservation order in evolved matches. Vary one side at a time and trace the first physical divergence.
 - [ ] **H · Playtest** Can a player explain why the selected target changed and why the armies stopped?
 - [ ] **A02 · Memory** Give each unit one writable register. Clear it mid-replay to reveal what the unit remembered.
 - [ ] **A03 · Messages** Send one bounded signal per hop. Shuffle its content without cutting the link. Does coordination break?
-- [ ] **A04 · Movement** Let units choose when to advance, wait or retreat within their orders. Look for regrouping and escorts.
+- [ ] **O · A04b movement execution** Let units choose when to advance, wait or retreat within their orders. Look for regrouping and escorts.
 
 **Before promotion** require mirrored held-out matches, a replay showing what caused the behavior, a credible counter and a human playtest. The [live game](DISCOVERY.md#duel) retains its original targeting rules.
 
@@ -39,7 +50,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · G → B and O, alongside K.** Orders restored combat in seed 1. Test whether the automated player can learn when to issue them. Run the parity test independently. Return to D for mirrored comparisons before N changes prices.
+**Current handoff · G → B → M → D, alongside K.** Orders restored combat in seed 1. Test whether the automated player can learn when to issue them. Run the parity test independently. Return to D for mirrored comparisons before N changes prices.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
@@ -106,7 +117,8 @@ Track each decision separately, even when several belong to one purchasable part
 | A01 · Lab | Mobiles first, slot ties, wounded-target preference and allied damage reservations tied to neuron levels | [Evolve local scoring](DESIGN.md#evolving-local-targeting). Still limited to ten inputs, three hidden neurons and equipment gates. Resolve slot sensitivity and full-board stalls before promotion. |
 | A02 · Next 1 | One occupied-site record, prescribed capture and delivery, 64 extra steps of retention per Memory level | Let a circuit write, retain and read one register. Clear it in a replay to test tracking or target persistence. Preserve source and age. |
 | A03 · Next 2 | Shared observations and shot commitments have predefined meanings | Let a unit encode, forward or ignore one bounded message per hop. Shuffle payloads while retaining links to test learned coordination. |
-| A04 · Pilot next, full movement third | Scripted waiting and retreat, two travel speeds, limited automatic orders | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
+| A04a · First | Automatic players lack follow-up orders for parked units | Evolve when to issue a new destination using legal observations. Preserve existing execution. |
+| A04b · Third local experiment | Scripted waiting and retreat, two travel speeds, limited automatic orders | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
 | A05 · Open | Either endpoint can create a two-way link. Site order favors a tower when choosing the component. Sharing is instantaneous. | Separate transmission, reception, attenuation and delay. Cut a relay and look for rerouting or a courier. |
 | A06 · Open | Two Neurons and upgraded Radio on one connected unit grant a targeting service across the network | Meter computation, queue requests and return bounded results. Look for specialists or redundant processing when a hub dies. |
 | A07 · Open | Sight reveals a disk. Sensing and communication have separate fixed range rules. | Combine emission, reflection, detection and elapsed time. Compare passive sight, radar and narrow laser links behind one obstruction. Keep map knowledge, sight and contact distinct. |

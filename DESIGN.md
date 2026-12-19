@@ -128,7 +128,7 @@ See the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) for the full
 
 In encounter 1000 against the original controller, reversing slots while retaining physical identity changed the first volley. Original seat 1 shooter 1 changed targets from identity 0 to 2 (zero-based). Iris’s targets were unchanged that tick. Isolate equal-key ties from reservation order in evolved-versus-evolved games before attributing their differences to the same mechanism.
 
-**Next handoff.** B and O test legal automated waypoint selection against the parked control. K isolates target and shooter ordering separately. D repeats the mirrored comparison before N changes prices. H tests whether people can explain a target switch and a parked army without prompting. No human playtest result yet.
+**[Priority change](ROADMAP.md#priority-change-after-the-observatory).** B tests automatic redeployment (A04a) before memory and messages. M checks contact. O keeps local execution (A04b) separate until after both. K isolates target and shooter ordering separately. D repeats the mirrored comparison before N changes prices. H tests whether people can explain a target switch and a parked army without prompting. No human playtest result yet.
 
 ### One entity, one price list
 
