@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · [Strategic spawn sources](DESIGN.md#strategic-spawn-sources).** Joe wants to choose any deployed Strategic unit as the origin for each mobile purchase. Link each order to a source, show it in the deck and on the board, and release from its current location. Allow drag-to-source while preserving tap-to-edit. Keep team-wide spacing for the first trial. Proposed loss rule cancels and fully refunds unreleased orders from a destroyed source before checking victory.
+**Proposed round · Playtest [Strategic spawning](https://td.toejough.dev/#sandbox) with Joe.** Compare one wave split between the starting unit and a forward site, then give the site Movement and repeat. Check whether the source numbers, drag override and canceled-order refunds make sense in play. Record feedback before changes. Explore 3–5 UX alternatives if a control causes confusion. If the choices are clear, move on to component-aware opponents. No gameplay changes or release planned for the feedback round.
 
-**Verification** · Exercise separate purchases from identical designs, moving sources, new site objectives, release timing, last-source death, refunds and visible queue attribution. Verify both sides in weights, Duel replays, desktop and mobile controls. Revisit if launches jump to home or source selection conflicts with editing. Redeploy and verify Studio OrbStack and the public site.
-
-**Priority queue** · Strategic spawning → Joe’s playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future playable rounds include OrbStack and public redeployment.
+**Priority queue** · Joe’s playtest → prioritize feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,16 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Strategic spawning playtest proposed
+
+B, C, H and K. Correct order attribution and timing passed automated checks. Whether the control is legible and forward deployment is worth the risk needs player feedback. Keep the shared cadence during this comparison. Awaiting review.
+
+### Strategic spawn sources shipped
+
+[Live Sandbox](https://td.toejough.dev/#sandbox) · [Source rules](DESIGN.md#strategic-spawn-sources). Each mobile purchase links to an eligible Strategic unit. The selector sets the default and dragging overrides one purchase. Sources release from their current position. Losing a source cancels its waiting orders and refunds the full spend before checking victory. Other slots retain team-wide spacing.
+
+[Model tests](sandbox.test.mjs) verified mirrored eligibility, identical names, connector and moving launches, cancellation with upgrades, last-source defeat and the release boundary. Seeded stress check completed 2,907 waves. Both Duel replay baselines and the release suite passed. Verified nine files, placement and a Duel wave on OrbStack and public HTTPS. [Browser checks](sandbox.browser.cjs) passed on the checkout, local export and both deployments at 320, 390 and 1280px including switching, attribution, drag override and tap editing. Touch was emulated. The basic rival can use a forward source but does not design new ones.
 
 ### Strategic spawn selection proposed
 
@@ -281,7 +289,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. Source selection awaits review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. Player feedback next.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -393,7 +401,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Objectives are components. All living objectives count, including queued reserves. | Source-linked deployment changes what happens to unreleased reserves after a source dies. |
+| [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Only deployed objectives can spawn. Refund lost-source orders before counting living objectives. | Playtests show source selection, timing or refunds create confusing outcomes. |
 | [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
 | [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
 | [Recipe evolution](DESIGN.md#offline-recipe-evolution) · B, C, E, K | Fixed prices saturate core results. Shared runners confound attribution. Track attacked but undamaged cores separately. | Independent roster trials show stable trade-offs across mirrored policies and prices. |

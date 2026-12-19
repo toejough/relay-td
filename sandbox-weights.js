@@ -91,6 +91,26 @@ const v55=Math.max(0,0+paid.strategic*1+v30*1)
 const v56=Math.max(0,0+paid.speed*1+v35*1)
 return {valid:v48,fees:v49,cost:v50,paid:{hp:v51,power:v52,reach:v53,rate:v54,strategic:v55,speed:v56}}
 },
+source(a){
+const v0=Math.max(0,1+a.hp*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,a.queued+0*-1)
+const v3=Math.max(0,1+v2*-1)
+const v4=Math.max(0,-2+a.spec.strategic*1+v1*1+v3*1)
+const v5=Math.max(0,-1000+v4*1001+a.step*1)
+return v5
+},
+release(delay){
+const v0=Math.max(0,delay+0*-1)
+const v1=Math.max(0,1+v0*-1)
+return v1
+},
+refund(hp,spent){
+const v0=Math.max(0,hp+0*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,0+v1*spent)
+return v2
+},
 delay(i){
 const v0=Math.max(0,0+i*10)
 return v0

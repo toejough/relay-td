@@ -29,10 +29,11 @@
    render()
  }
  const player=()=>g.players[0]
- let g,active=false,selected,drag,preview,fx=[],previous=new Map(),rate=1,acc=0,lastTime=0,frameId
+ let g,origin,active=false,selected,drag,preview,fx=[],previous=new Map(),rate=1,acc=0,lastTime=0,frameId
  let budget=[40,15]
  function reset(){
    g=S.setup(...budget)
+   origin=null
    selected=preview=drag=null
    fx=[];previous.clear();acc=0
    render()
@@ -109,8 +110,8 @@
  $('New').onclick=()=>editor(null,{spec:S.basic})
  function editor(unit,source=unit,duplicate=false){
    const modal=$('Editor'),x={...source.spec}
-   const existing=source.id&&!duplicate?source:null
-   $('Name').value=duplicate?source.name.slice(0,31)+' copy':source.id?source.name:''
+   const existing=!unit&&source.id&&!duplicate?source:null
+   $('Name').value=duplicate?source.name.slice(0,31)+' copy':existing?source.name:''
    $('Name').setCustomValidity('')
    $('Name').oninput=()=>$('Name').setCustomValidity('')
    $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Design for free. Each build costs the sum of its stats.'
@@ -139,8 +140,8 @@
    function update(){
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x)
-     const move=x.speed?(unit&&!unit.queued?'Moves from here':'Launches at entry'):(unit?'Stays in place':'Place on a +')
-     $('Behavior').textContent=move+' · '+(x.strategic?'Strategic objective':'Lose your last Strategic unit and you lose.')
+     const move=x.speed?(unit?.queued?'From '+sourceName(unit.source):unit?'Moves from here':'Launches from a Strategic unit'):(unit?'Stays in place':'Place on a +')
+     $('Behavior').textContent=move+' · '+(x.strategic?'Spawn point when deployed':'Lose your last Strategic unit and you lose.')
      $('Bill').textContent='Build cost '+S.cost(x)+' ⚡'+(unit?' · Available '+player().cash+' ⚡':'')
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
@@ -178,11 +179,25 @@
    modal.showModal()
    modal.scrollTop=0
  }
- function deploy(b,index){
-   const a=S.buy(g,0,b.spec,b.name,index)
+ const sourceName=a=>'#'+a.id+' '+a.name
+ $('Source').onchange=()=>{
+   origin=S.sources(player()).find(a=>a.id===Number($('Source').value))
+   selected=null
+   render()
+ }
+ function sourceAt(p){
+   let nearest=null,distance=.72
+   for(const a of S.sources(player())){
+     const d=Math.hypot(p.x-a.x/S.hz,p.y-a.y/S.hz)
+     if(d<distance||d===distance&&a===origin){nearest=a;distance=d}
+   }
+   return nearest
+ }
+ function deploy(b,index,source=origin){
+   const a=S.buy(g,0,b.spec,b.name,index,source)
    selected=preview=null
    render()
-   if(a)$('Hint').textContent=a.mobile?'Queued '+a.name+' · Tap it below to edit.':'Placed '+a.name+' · Tap it on the board to edit.'
+   if(a)$('Hint').textContent=a.mobile?'Queued '+a.name+' from '+sourceName(a.source):'Placed '+a.name+' · Tap it on the board to edit.'
  }
  function point(e){
    const r=map.getBoundingClientRect()
@@ -192,7 +207,7 @@
    return Lane.sites[0].findIndex(t=>Math.hypot(t.x-p.x,t.y-p.y)<.62)
  }
  function destination(b,p){
-   if(b.spec.speed)return p.x>=-.5&&p.y>=-.5&&p.x<14.5&&p.y<8.5?-1:null
+   if(b.spec.speed)return sourceAt(p)
    const i=site(p)
    return i>=0&&S.canBuy(g,0,b.spec,i)?i:null
  }
@@ -203,7 +218,7 @@
    })
    el.title=describe(b.spec)
    el.append(node('span',S.cost(b.spec)+' ⚡ · '+(mobile?'Queue':'Place')))
-   el.disabled=g.status!==4||!(mobile?S.canBuy(g,0,b.spec,-1):Lane.sites[0].some((_,i)=>S.canBuy(g,0,b.spec,i)))
+   el.disabled=g.status!==4||!(mobile?S.canBuy(g,0,b.spec,-1,origin):Lane.sites[0].some((_,i)=>S.canBuy(g,0,b.spec,i)))
    el.setAttribute('aria-pressed',b===selected)
    el.oncontextmenu=e=>e.preventDefault()
    function choose(){
@@ -227,7 +242,9 @@
      drag=preview=null
      if(!moved)return choose()
      const i=destination(b,point(e))
-     if(i!==null)deploy(b,i)
+     if(i===null)return
+     if(mobile)deploy(b,-1,i)
+     else deploy(b,i)
    }
    return el
  }
@@ -247,22 +264,38 @@
      $(p.side?'Other':'Own').textContent=(p.side?'Rival':'You')+' ◉ '+count+' · '+hp+' HP'
    }
  }
+ function funds(){
+   $('Cash').textContent=player().cash+' ⚡ (+'+budget[1]+')'
+   $('Refund').hidden=!player().refund
+   $('Refund').textContent='Spawn point lost · '+player().refund+' ⚡ refunded for canceled orders'
+ }
  function render(){
    const planning=g.status===4,done=g.status>0&&!planning
    $('Round').textContent=done?['','Defeat','Victory','Draw'][g.status]:'Wave '+g.round
    scores()
-   $('Cash').textContent=player().cash+' ⚡ (+'+budget[1]+')'
+   funds()
+   $('Origin').hidden=!planning
+   if(planning){
+     const choices=S.sources(player())
+     if(!choices.includes(origin))origin=choices[0]
+     $('Source').replaceChildren(...choices.map(a=>new Option(sourceName(a),a.id,false,a===origin)))
+     $('Source').disabled=choices.length===1
+   }
    $('Go').disabled=!g.status
    $('Go').textContent=done?'Play again':planning?'Start wave':'In motion'
    $('Books').disabled=!g.status
-   $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Tap a + to place '+selected.name+'.':'Tap + to build or your unit to edit. Protect the gold rings.'
+   $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Tap a + to place '+selected.name+'.':'Tap a unit to edit. Drag a mobile card to a gold ring to spawn there.'
    $('Deck').replaceChildren(...[...basics,...books.filter(b=>b.pin)].map(tile))
    const queue=$('Queue')
    queue.replaceChildren()
    if(planning){
      const units=player().units.filter(a=>a.queued)
      if(units.length)queue.append(node('small','Queue · '+units.length))
-     for(const [i,a] of units.entries())queue.append(button((i+1)+' · '+(a.spec.strategic?'◉ ':'')+a.name,()=>editor(a)))
+     for(const [i,a] of units.entries()){
+       const order=button((i+1)+' · '+(a.spec.strategic?'◉ ':'')+a.name,()=>editor(a))
+       order.append(node('span','From '+sourceName(a.source)))
+       queue.append(order)
+     }
      queue.scrollLeft=queue.scrollWidth
      // Stacked survivors can share the same coordinates.
      for(const a of player().units.filter(a=>a.mobile&&!a.queued))
@@ -306,8 +339,9 @@
      circle(x,y,24,'#163248',c,2)
      line(x-10,y,x+10,y,c,4);line(x,y-10,x,y+10,c,4)
    }
+   const hover=preview&&drag?destination(drag.b,preview):null
    if(preview&&drag){
-     const x=px(preview.x),y=px(preview.y),b=drag.b,c=destination(b,preview)===null?red:mint
+     const x=px(preview.x),y=px(preview.y),b=drag.b,c=hover===null?red:mint
      circle(x,y,b.spec.reach*80,c+'18',c+'aa')
      icon(x,y,b.spec.speed,c,b.spec.strategic)
    }
@@ -333,6 +367,15 @@
      }
      if(a.spec.strategic)circle(x,y,34,'#102538',gold,5)
      icon(x,y,a.mobile,c,a.spec.strategic)
+     if(g.status===4&&!a.side&&a.spec.strategic){
+       if(a===(preview&&drag?.b.spec.speed?hover:origin))circle(x,y,42,null,mint,5)
+       const label=String(a.id)
+       ctx.font='bold 32px system-ui'
+       const w=Math.max(40,ctx.measureText(label).width+12)
+       ctx.fillStyle=gold
+       ctx.beginPath();ctx.roundRect(x-w/2,y+21,w,36,10);ctx.fill()
+       ctx.fillStyle='#102538';ctx.textAlign='center';ctx.fillText(label,x,y+51)
+     }
      if(a.max>1){
        const top=y-(a.spec.strategic?46:34)
        line(x-19,top,x+19,top,'#30485a',6)
@@ -356,15 +399,17 @@
      acc+=delta*rate*S.hz/1000
      while(acc>=1&&!g.status){
        previous.clear()
-       for(const p of g.players)for(const a of p.units)if(a.mobile)previous.set(a,{step:a.step,join:a.join})
+       for(const p of g.players)for(const a of p.units)if(a.mobile&&!a.queued)previous.set(a,{step:a.step,join:a.join})
        S.tick(g,(a,b)=>fx.push({at:xy(a),to:xy(b),time:now,life:170,color:color(a)}),
-         a=>fx.push({at:xy(a),time:now,life:500,color:color(a),size:a.spec.strategic?125:48}))
+         a=>fx.push({at:xy(a),time:now,life:500,color:color(a),size:a.spec.strategic?125:48}),
+         a=>previous.set(a,{step:a.step,join:a.join}))
        acc--
        if(g.status){
          previous.clear()
          render()
        }else{
          scores()
+         if(player().refund)funds()
        }
      }
    }

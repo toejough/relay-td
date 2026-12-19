@@ -52,21 +52,37 @@ globalThis.Sandbox=(()=>{
    if(![cash,income].every(x=>Number.isInteger(x)&&x>=0&&x<=100))throw Error('Use whole numbers from 0 to 100')
    const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(tower),A:core.hp,towerRange:tower.reach})
    g.grants=[income,income]
-   g.players=g.players.map(({side,cash})=>({side,cash,units:[actor(side,core,'Core',-1,false)]}))
+   g.players=g.players.map(({side,cash})=>({side,cash,serial:1,refund:0,
+     units:[{...actor(side,core,'Core',-1,false),id:1}]}))
    // Plan from the last completed board, before either side reveals new orders.
    g.orders=opponent(g)
    return g
  }
- function canBuy(g,side,spec,index){
+ function sources(p){
+   return p.units.filter(a=>N.source(a)>0)
+ }
+ function preferred(p){
+   let best=0,chosen
+   for(const a of p.units){
+     const score=N.source(a)
+     if(score>best){best=score;chosen=a}
+   }
+   return chosen
+ }
+ function canBuy(g,side,spec,index,source=preferred(g.players[side])){
    const p=g.players[side],mobile=index===-1
    if(g.status!==4||!valid(spec,mobile)||(!mobile&&!Lane.sites[side][index]))return false
+   if(mobile&&(!p.units.includes(source)||!N.source(source)))return false
    const occupied=+(!mobile&&p.units.some(a=>a.join&&a.index===index))
    return !!L.legal(p.cash,N.cost(spec),occupied)
  }
- function buy(g,side,spec,name,index=-1){
-   if(!canBuy(g,side,spec,index))return
+ function buy(g,side,spec,name,index=-1,source=preferred(g.players[side])){
+   if(!canBuy(g,side,spec,index,source))return
    const p=g.players[side],a=actor(side,spec,name,index,index===-1)
-   p.cash=L.balance(p.cash,0,N.cost(spec))
+   a.id=++p.serial
+   a.spent=N.cost(spec)
+   if(a.queued)a.source=source
+   p.cash=L.balance(p.cash,0,a.spent)
    p.units.push(a)
    return a
  }
@@ -80,6 +96,7 @@ globalThis.Sandbox=(()=>{
    const q=quote(g,a,spec)
    if(!q.ok)return false
    g.players[0].cash=L.balance(g.players[0].cash,0,q.cost)
+   a.spent=L.append(a.spent??0,q.cost)
    a.hp=L.append(a.hp,L.settle(spec.hp,a.spec.hp))
    a.mobile=+(spec.speed>0)
    a.max=spec.hp
@@ -88,32 +105,48 @@ globalThis.Sandbox=(()=>{
    a.paid=q.paid
    return true
  }
+ // Copy the live route attachment once. A released unit has no dependency
+ // on its source, including if the source is killed on this same tick.
+ function release(a){
+   const {step,join,index,x,y}=a.source
+   Object.assign(a,{step,join,index,x,y,queued:false})
+   delete a.source
+ }
  function start(g){
    if(g.status!==4)return
    for(const i of g.orders)buy(g,1,i<0?mob:tower,i<0?'Mob':'Tower',i)
-   for(const {units:team} of g.players){
+   for(const p of g.players){
+     p.refund=0
      let count=0
-     for(const a of team){
+     for(const a of p.units){
        a.charge=hz
        a.hold=0
-       if(a.queued)a.delay=N.delay(count++)
-       a.queued=false
+       if(a.queued){
+         a.delay=N.delay(count++)
+         if(N.release(a.delay))release(a)
+       }
      }
    }
    g.tick=0
    g.status=0
  }
- function tick(g,beam,death){
+ function tick(g,beam,death,launch){
    if(g.status)return
    g.tick++
+   for(const p of g.players)for(const a of p.units){
+     if(a.queued&&N.release(a.delay)){
+       release(a)
+       launch?.(a)
+     }
+   }
    // All actors observe the same positions. Settle all damage before
    // counting objectives, including units waiting for their release slot.
    const turns=[]
    for(const p of g.players)for(const a of p.units){
-     if(a.delay){turns.push({a});continue}
+     if(a.queued){turns.push({a});continue}
      let target,best=0,priority=0,goal=a.step
      for(const b of g.players[1-a.side].units){
-       if(b.delay)continue
+       if(b.queued)continue
        const rank=N.rank(a,b,(a.x-b.x)**2+(a.y-b.y)**2)
        if(rank>best){best=rank;target=b}
        const guide=N.guide(a,b,end)
@@ -140,7 +173,17 @@ globalThis.Sandbox=(()=>{
        a.join=next.join
        if(a.mobile)Object.assign(a,location(a))
        if(target)a.hold=N.settled(a.hold,target.spec.strategic,target.hp)
-     }else a.delay=L.clock(a.delay)
+     }else{
+       const refund=N.refund(a.source.hp,a.spent)
+       if(refund){
+         const p=g.players[a.side]
+         p.cash=L.append(p.cash,refund)
+         p.refund=L.append(p.refund,refund)
+         a.hp=0
+         continue
+       }
+       a.delay=L.clock(a.delay)
+     }
      busy+=N.busy(a.mobile,a.hold,+!!target)
    }
    for(const p of g.players)p.units=p.units.filter(a=>a.hp)
@@ -151,5 +194,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {basic,core,tower,mob,hz,keys,position,location,objectives,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {basic,core,tower,mob,hz,keys,position,location,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

@@ -17,6 +17,14 @@ export function sandboxSource(){
    return '{valid:'+ok+',fees:'+sum(r,fees)+',cost:'+sum(r,[...changes,...fees])+',paid:{'+
      keys.map((k,i)=>k+':'+r(0,['paid.'+k],[fees[i]])).join(',')+'}}'
  })
+ // Same eligibility for both armies. The rival prefers the furthest
+ // deployed objective along its route. Ties preserve purchase order.
+ n('source','a',(r,ge,and)=>{
+   const live=and('a.spec.strategic',ge('a.hp',1),ge(0,'a.queued'))
+   return r(-1000,[live,1001],['a.step'])
+ })
+ n('release','delay',(r,ge)=>ge(0,'delay'))
+ n('refund','hp,spent',(r,ge)=>r(0,[ge(0,'hp'),'spent']))
  n('delay','i',r=>r(0,['i',10]))
  // Target projection is measured along the route, independent of firing range.
  n('guide','a,b,end',r=>{

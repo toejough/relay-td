@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=76"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
+<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=78"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -252,6 +252,10 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sb .sbStats{margin:14px 0 8px;font-size:14px;color:var(--green)}
 #sbOther{color:#ff9887}
 #sbCash{color:var(--gold);font-size:15px}
+#sbSource{flex:1;min-width:0;color:var(--gold);border-color:#957f4d}
+#sbOrigin{font-weight:600;font-size:14px}
+#sbRefund{color:var(--gold);font-size:14px;margin:8px 0}
+#sbQueue span{color:var(--gold)}
 #sbHint{margin:10px 0;font-size:14px;color:#b9d3e7;min-height:20px}
 #sbDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,48%),1fr));gap:7px;margin-bottom:12px}
 #sbDeck:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -406,13 +410,16 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
  <div class="row sbStats"><strong id="sbOwn"></strong><b id="sbCash"></b><strong id="sbOther"></strong></div>
  <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Tap a plus to build or any of your units to edit."></canvas>
  <div id="sbHint" role="status"></div>
+ <div id="sbRefund" role="status" hidden></div>
+ <label id="sbOrigin">Spawn from <select id="sbSource"></select></label>
  <div id="sbDeck"></div>
  <div id="sbQueue"></div>
  <div class="row"><button id="sbReset">Reset</button><button id="sbSpeed">1×</button><button id="sbGo">Start wave</button></div>
  <details><summary>Components &amp; costs</summary>
  <p>Each side starts with a 14-point core. The gold ring marks a Strategic unit. Lose your last one and you lose the match. Armor is health. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
  <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
- <p>Movement 0 places a unit on a +. With movement, it launches from your entry. Add movement to a placed unit and it joins the route from its site. Tap any of your units to edit it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
+ <p>Movement 0 places a unit on a +. For a moving unit, choose a deployed Strategic unit under <strong>Spawn from</strong> and tap the card. Or drag the card onto a gold ring. Each purchase keeps its own source. Add movement to a placed unit and it joins the route from its site. Tap any of your units to edit it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
+ <p>One unit launches every half second across your team. Moving sources launch from their current position. If a source falls, its waiting orders are canceled and fully refunded. A queued unit can only spawn others once deployed.</p>
  <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. After capturing an objective they hold and keep firing until the next wave. Destroy every rival Strategic unit to win.</p>
  </details>
  <dialog id="sbSettings" aria-label="Energy settings">
