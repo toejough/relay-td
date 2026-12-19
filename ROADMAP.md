@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Measure what a stronger unit costs in lost purchases.** Fixed prices rewarded maximum stats. Before full Iris and Echo training, build separate lab rosters and test one substitution per side against a shipped rival. Sweep credit prices at equal income using the same controller on both sides with mirrored seats. Compare the fast runner and longer-range tower against baseline and maximum controls. Record what purchases change, core results, wins, losses, draws and unresolved games separately. Verify identical-roster replay parity first. If policies ignore the trade-off or stalls dominate, revisit controller decisions before estimating prices. Offline only.
+**Proposed round · Diagnose missed counterattacks.** The [paired price trials](DESIGN.md#independent-roster-price-trials) left 31 of 65 fast-runner matchups open at 21 credits after 128 rounds. Fork active stalls from shipped mirrors and near the runner and tower price thresholds. Replay unchanged controls first, then vary legal saving, purchase order and attack timing for one side. Keep the rival responding from the prior board, equal budgets and mirrored seats. Measure extra purchases, core breaches, wins, losses and persistent stalls. If timing changes produce repeatable wins, train purchasing decisions next. If defenses hold, test more diverse responses before changing rules or prices. Offline only.
 
-**Priority queue** · Paired price trials → Iris and Echo self-play with independent designs → review discoveries with Joe. [Missed counterattacks](DESIGN.md#local-tower-trial-and-controller-comparison) remain open if passive play distorts outcomes. Future playable rounds include OrbStack and public redeployment.
+**Priority queue** · Counterattack forks → controller review and independent-roster self-play → retest price thresholds → review discoveries with Joe. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,14 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Counterattack investigation proposed
+
+B, C, E and K. Stalls persisted despite attacks. The browser rival skipped the upgraded tower entirely at 15 credits. Check what was achievable with the same resources before adding policy inputs or labeling unit prices fair. Awaiting review.
+
+### Independent price trials completed
+
+[32 and 128 round evidence](DESIGN.md#independent-roster-price-trials). All 65 matching policies passed replay parity before sweeps. At 128 rounds the 21-credit runner recorded 17 wins, 17 losses and 31 open. Tower results flipped above the first grant when 27 policies never bought one. These are trial thresholds only. Shipped prices and both sites unchanged.
 
 ### Independent roster and price trial proposal
 
@@ -239,7 +247,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. Independent price trials await review.
+- [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics await review.
 
 - [x] **Duel controls** Stable full-width difficulty slider shipped to both sites.
 
@@ -349,6 +357,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
 | [Recipe evolution](DESIGN.md#offline-recipe-evolution) · B, C, E, K | Fixed prices saturate core results. Shared runners confound attribution. Track attacked but undamaged cores separately. | Independent roster trials show stable trade-offs across mirrored policies and prices. |
 | [Duel recipes](DESIGN.md#minimal-ecs-duel) · A, G, K, A04b | The same display label passed with different movement speeds. Keep both replay digests as controls when testing new recipes. | A new deployment rule or mixed roster needs a different order format or changes target tie order. |
 | [Training](DESIGN.md#local-tower-trial-and-controller-comparison) · B, E, A23 | Scripted wins improved while more peer games stalled. Keep training separate from the local trial. | Replay evidence identifies a viable timing change or Joe suggests a different priority. |

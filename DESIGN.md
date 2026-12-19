@@ -115,6 +115,33 @@ Run `node rush-audit.mjs` for [the report](rush-report.json). The [audit](rush-a
 
 **Interpretation.** All 32 diverse controllers opened with two towers and none launched a bank-funded attack larger than four runners against the steady rush. One replay shows the first Iris rebuilding two towers and sending single runners with spare credits on alternate waves. It kept full armor through wave six while damaging the exposed enemy core. This works against predictable spending. Facing other defenders, the controllers rarely exploited reserves. The pivot metric misses smaller counterattacks and the cycle count is a lower bound. A 128-wave open game is not necessarily a perpetual draw. Do not promote the trained weights or refit income from these results.
 
+### Independent roster price trials
+
+[Lab adapter](price-lab.mjs) · [Sweep](price-search.mjs) · [32 rounds](price-report.json) · [128 rounds](price-128.json). Reproduce with `node price-search.mjs | cmp - price-report.json` and `node price-search.mjs 128 | cmp - price-128.json`. No live stat, controller or price changes.
+
+Each of 64 archived controllers from [counterattack training](counter-results.json) and the browser controller played an identical copy. Both receive 28 credits each round. Only one side replaces a single recipe. The other keeps both shipped units. The adapter supplies each planner with its own prices and coverage, commits each side's actual purchases separately and feeds both teams through the shared tick. Identical recipes matched the original simulator on plans and every tick through 32 rounds for all 65 controllers. Mirrored seats matched on purchases, remaining cash, core HP and results.
+
+At each horizon, 129 price/design combinations × 65 policies × two seats gave 16,770 simulations. Count a seat pair once. The longer runs repeat the same starts. Controllers share training histories, so these are descriptive counts, not independent samples or human win probabilities. The controls sweep unchanged stats and maximum attributes through the same prices. Runner prices span 7–28, tower prices 12–32, in whole credits.
+
+| Candidate at 128 rounds | Credits | Wins | Losses | Simultaneous defeats | Open | Both attacked, cores untouched | Never bought |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shipped mirror | 7 runner, 12 tower | 0 | 0 | 20 | 45 | 41 | 0 runners |
+| Fast runner | 7 | 65 | 0 | 0 | 0 | 0 | 0 |
+| Fast runner | 20 | 21 | 13 | 0 | 31 | 28 | 0 |
+| Fast runner | 21 | 17 | 17 | 0 | 31 | 23 | 0 |
+| Fast runner | 22 | 8 | 24 | 0 | 33 | 26 | 0 |
+| Long-range tower | 14 | 37 | 0 | 2 | 26 | 23 | 2 |
+| Long-range tower | 28 | 32 | 2 | 2 | 29 | 24 | 4 |
+| Long-range tower | 29 | 20 | 26 | 2 | 17 | 9 | 27 |
+
+The fast runner has 16 HP, damage 8, range 3, interval 1 and speed 2. The long-range tower has 22 HP, damage 5, range 5 and interval 1. At 21 the runner went from 11 wins, 4 losses and 50 open at round 32 to even resolved counts by round 128. Mean remaining HP at 128 was 26.1 versus 28.2. At 28 the tower side averaged 35.6 versus 18.0. At 29 it fell to 20.2 versus 22.6. Do not infer a stable price from these crossings.
+
+The browser controller opened with one long-range tower and two runners at 14 and won. At 15 it opened with four runners, never bought a tower and lost. Across the panel, 28 to 29 removed all opening towers and increased non-purchases from 4 to 27. The [policy inputs](lane-network.mjs) encode cash and coverage but omit explicit prices and unit attributes. Affordability and the order of purchases can determine results before a design sees combat.
+
+Report arrays are summed over seat pairs per group. `first`, `units` and `enemy` count runners then towers. `hp` gives candidate then rival. `changedMix` compares per-round counts to the same controller's shipped mirror over common rounds. `activeUntouched` requires both teams to have launched runners with zero core damage. An open match has no result at the cutoff. It is neither a draw nor proof of an infinite loop.
+
+**Next evidence needed.** Revisit missed counterattacks before learning prices. Fork active stalls and test whether a different legal purchase sequence breaks the defense against a responding opponent. Preserve equal income, hidden simultaneous orders and the original control. Distinguish policy limitations from structural defenses.
+
 ### Offline recipe evolution
 
 [Search](recipe-search.mjs) · [Seeded results](recipe-report.json). Reproduce with `node recipe-search.mjs | cmp - recipe-report.json`. This is a lab result. Public stats, prices and policies are unchanged.
