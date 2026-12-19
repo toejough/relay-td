@@ -33,11 +33,10 @@ export function laneSource(running=false){
  if(running){
    network('spacing','i,gap',r=>r(0,['i','gap']))
    network('rank','a,b,distance',(r,ge,and)=>{
-     const core=r(1,['b.mobile',-1],['b.stationary',-1])
      const eligible=and(ge('a.reach','distance'),ge(r(0,['a.mobile'],['b.mobile']),1))
-     return r(-1000,[eligible,1100],[core,200],['b.mobile',100],['distance',-1])
+     return r(-1000,[eligible,1100],['b.objective',200],['b.mobile',100],['distance',-1])
    })
-   network('advance','a,arrived,speed',r=>r(0,['a.mobile','speed'],['arrived',-2]))
+   network('advance','a,arrived',r=>r(0,['a.speed'],['arrived',-2]))
  }
  network('settle','hp,damage',r=>r('hp',['damage',-1]))
  network('clock','delay',r=>r(-1,['delay']))

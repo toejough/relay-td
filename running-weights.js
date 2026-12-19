@@ -23,15 +23,14 @@ const v0=Math.max(0,cash+grant*1+cost*-1)
 return v0
 },
 rank(a,b,distance){
-const v0=Math.max(0,1+b.mobile*-1+b.stationary*-1)
-const v1=Math.max(0,distance+a.reach*-1)
-const v2=Math.max(0,1+v1*-1)
-const v3=Math.max(0,0+a.mobile*1+b.mobile*1)
+const v0=Math.max(0,distance+a.reach*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,0+a.mobile*1+b.mobile*1)
+const v3=Math.max(0,1+v2*-1)
 const v4=Math.max(0,1+v3*-1)
-const v5=Math.max(0,1+v4*-1)
-const v6=Math.max(0,-1+v2*1+v5*1)
-const v7=Math.max(0,-1000+v6*1100+v0*200+b.mobile*100+distance*-1)
-return v7
+const v5=Math.max(0,-1+v1*1+v4*1)
+const v6=Math.max(0,-1000+v5*1100+b.objective*200+b.mobile*100+distance*-1)
+return v6
 },
 intent(a,found){
 const v0=Math.max(0,1+a.damage*-1)
@@ -48,8 +47,8 @@ spacing(i,gap){
 const v0=Math.max(0,0+i*gap)
 return v0
 },
-advance(a,arrived,speed){
-const v0=Math.max(0,0+a.mobile*speed+arrived*-2)
+advance(a,arrived){
+const v0=Math.max(0,0+a.speed*1+arrived*-2)
 return v0
 },
 settle(hp,damage){

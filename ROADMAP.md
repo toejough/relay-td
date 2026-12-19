@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Make Duel components interchangeable.** Define core, tower and runner as recipes. Let shared systems read ownership, position, durability, locomotion, weapon, objective and cost data. Keep gameplay decisions in weights. Prove a test-only variation can change movement independently of the entity label. Preserve the board, controls, rival, prices and balance.
+**Proposed round · Offline evolution of Duel recipes.** Use the shared simulator to vary HP, damage, range, firing interval and runner speed within supported bounds. Keep prices fixed for comparison. Test one candidate slot at a time against identical scenarios with mirrored seats. Keep designs that trade combat performance against lower stat requirements, tracking each attribute separately to avoid prescribing an exchange rate. Compare against equal-sized random search and the shipped recipes on held-out placements and waves. Report damage dealt to cores, damage prevented, survival and stalls. No archetype labels in scoring. No deployment.
 
-Before refactoring, capture deterministic traces for the published 22-armor build. Compare decisions and tick outcomes afterward and retain the original 12-armor replay digest. Investigate any divergence before release. Verify mobile and desktop play, then redeploy and check Studio OrbStack and [public Duel](https://td.toejough.dev/#duel).
-
-**Priority queue** · ECS parity → offline evolution of existing attributes → Iris and Echo self-play for design and price discovery → review discoveries together before player-facing changes. Keep [missed counterattacks](DESIGN.md#local-tower-trial-and-controller-comparison) open. Revisit before trusting prices if passive strategies distort match results. Future approved playable updates include OrbStack and public redeployment by default.
+**Priority queue** · Sandbox → Iris and Echo design and price discovery → review discoveries with Joe before player-facing changes. If maximum stats dominate or nothing transfers, revisit the search and trade-offs first. Reopen [counterattack diagnosis](DESIGN.md#local-tower-trial-and-controller-comparison) if passive play distorts results. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,16 @@ Before refactoring, capture deterministic traces for the published 22-armor buil
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Recipe evolution proposal
+
+A, G and K now have replay controls. Label independence makes bounded searches possible. It does not establish fair prices or interesting diversity. Use offline comparisons first and separate repeatable trade-offs from artifacts of particular placements. Awaiting review.
+
+### Duel recipes shipped
+
+Core, tower and runner use [shared components](DESIGN.md#minimal-ecs-duel). Target weights read the objective flag and movement reads actor speed. The historical lab digest and pre-refactor 22-armor tick traces matched for all distinct income pairs and 13 openings through up to three rounds. Identical labels passed with two speeds and a changed purchase price in the lab. Fixed objective, site and route slots remain. No balance or controller change.
+
+Local Chromium checks passed at 320, 390 and 1280px. Release tests passed. Verified nine files, placement, 22 armor and a wave on Studio OrbStack and [public Duel](https://td.toejough.dev/#duel). Touch was emulated.
 
 ### Composable Duel proposal
 
@@ -223,6 +231,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
+- [x] **Duel recipes** Shipped with baseline and published replay controls. Offline recipe exploration awaits review.
+
 - [x] **Duel controls** Stable full-width difficulty slider shipped to both sites.
 
 - [x] **Release** Published and verified the 22-armor build on Studio OrbStack and [the public game](https://td.toejough.dev/#duel).
@@ -331,6 +341,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Duel recipes](DESIGN.md#minimal-ecs-duel) · A, G, K, A04b | The same display label passed with different movement speeds. Keep both replay digests as controls when testing new recipes. | A new deployment rule or mixed roster needs a different order format or changes target tie order. |
 | [Training](DESIGN.md#local-tower-trial-and-controller-comparison) · B, E, A23 | Scripted wins improved while more peer games stalled. Keep training separate from the local trial. | Replay evidence identifies a viable timing change or Joe suggests a different priority. |
 | [Hold and pivot](DESIGN.md#sustained-rush-audit) · B, E, A23 | A winning pivot exists, but learned defenders often fail to finish. Keep the experimental stats isolated. | Matched controllers can exploit the pivot without frequent locks. |
 | Strategic balance · H, E, A23, A26 | Test pure and mixed policies over whole matches before interpreting population loss curves. | Strong defense holds and can pivot against repeated attacks in mirrored trials. |

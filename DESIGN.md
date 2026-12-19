@@ -6,6 +6,12 @@
 
 ## Minimal ECS Duel
 
+**Duel recipes.** [Lane](lane.js) builds actors from data. [Running](running.js) sets the armed core and ranges, then uses a single ordered combat list per side. A recipe supplies durability, damage, interval, range, speed, objective flag, purchase cost and display kind. Placement supplies position and owner. The [compiled network](lane-network.mjs) reads objective priority and actor speed directly. Keep the original order for tied targets and resolve all shots before removing casualties.
+
+The board still supports one fixed objective, fixed sites and a route queue. The queue accepts one shared runner recipe with speed one or two. Site and queue orders still have different placement rules. These are boundaries for future experiments. Cost comes from recipes, and current prices remain fixed. No player-facing editor or discovered designs yet.
+
+Run `node running-replay.test.mjs` for both configurations. The [published comparison](running-published.test.mjs) records orders, shots and per-tick positions, HP, cooldowns, delays, balances and status for up to three rounds. A separate check labels every actor identically and varies speed and cost. The original lab digest omits only the added speed and objective fields to preserve its historical format.
+
 **Combat feedback.** Joe liked the stronger towers and asked for the same destruction cue on cores. Remove the fallen core and play its team-colored tower ring at twice the radius and line width. Both rings play on a draw. Result controls remain available during the fade.
 
 **Published Duel.** [The public game](https://td.toejough.dev/#duel) and Studio preview use the [22-armor tower configuration](#local-tower-trial-and-controller-comparison) with one shot every tick. The unmodified checkout retains the baseline for reproducible lab runs. The browser opponent and income table are unchanged. Earlier statements about local-only play refer to the original experiment.

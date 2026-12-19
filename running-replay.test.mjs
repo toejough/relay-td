@@ -1,3 +1,4 @@
+import './running-published.test.mjs'
 import {laneSource} from "./lane-network.mjs"
 import {setup,plan,wave} from './running-lab.mjs'
 import './running-config.js'
@@ -19,7 +20,10 @@ for(const delta of new Set(offsets)){
      while(Lane.buy(g,d,-1)){}
      const shots=[]
      wave(g,[d,bot],(a,b,m,t)=>shots.push([t,a.side,a.kind,a.index,b.kind,b.index,m]))
-     hash.update(JSON.stringify([d.orders,bot.orders,shots,g.tick,g.players,g.status]))
+     // Project the two new recipe fields away for the original wire format.
+     const legacy=({speed,objective,...actor})=>actor
+     const players=g.players.map(p=>({...p,core:legacy(p.core),units:p.units.map(legacy)}))
+     hash.update(JSON.stringify([d.orders,bot.orders,shots,g.tick,players,g.status]))
    }
  }
 }

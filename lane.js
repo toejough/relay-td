@@ -17,18 +17,23 @@ globalThis.Lane=(()=>{
  const features=masks.map((m,i)=>({cover:m.reduce((a,b)=>a+b),depth:field[i].x,
    bend:m.slice(13,16).reduce((a,b)=>a+b),overlap:0}))
  const overlap=masks.map(a=>masks.map(b=>a.reduce((s,x,i)=>s+x*b[i],0)))
- function entity(g,side,kind,index,delay=0){
-   const t=g.types[kind],mobile=+(kind==='mob'),stationary=+(kind==='tower')
-   const pos=stationary?sites[side][index]:route[side?route.length-1:0]
-   return {...pos,kind,side,index,mobile,stationary,hp:t.hp,max:t.hp,damage:t.damage,
+ // Recipes define initial components. Kind is only a display label.
+ function recipes(c){
+   return {
+     core:{kind:'core',objective:1,speed:0,hp:c.A,damage:0,rate:1,range:0,cost:0},
+     tower:{kind:'tower',objective:0,speed:0,hp:c.B,damage:c.D,rate:c.E,range:3,cost:c.Z},
+     mob:{kind:'mob',objective:0,speed:1,hp:c.C,damage:c.F,rate:c.G,range:2,cost:c.Y}
+   }
+ }
+ function entity(side,t,index,site=false,delay=0){
+   const pos=site?sites[side][index]:route[side?route.length-1:0]
+   return {...pos,kind:t.kind,side,index,mobile:+(t.speed>0),stationary:+site,
+     speed:t.speed,objective:t.objective,hp:t.hp,max:t.hp,damage:t.damage,
      rate:t.rate,reach:t.range**2,cd:0,delay,step:0,pending:0}
  }
- function start(config,grants){
-   const {A,B,C,D,E,F,G}=config
-   const g={config,grants,round:1,tick:0,status:4,types:{
-     core:{hp:A,damage:0,rate:1,range:0},tower:{hp:B,damage:D,rate:E,range:3},
-     mob:{hp:C,damage:F,rate:G,range:2}}}
-   g.players=grants.map((cash,side)=>({cash,side,core:entity(g,side,'core',0),units:[]}))
+ function start(config,grants,types=recipes(config)){
+   const g={config,grants,round:1,tick:0,status:4,types}
+   g.players=grants.map((cash,side)=>({cash,side,core:entity(side,types.core,0),units:[]}))
    return g
  }
  function draft(g,side){
@@ -38,11 +43,11 @@ globalThis.Lane=(()=>{
      occupied:field.map((_,i)=>+p.units.some(a=>a.index===i)),orders:[]}
  }
  function legal(g,d,i){
-   return net.legal(d.cash,i===-1?g.config.Y:g.config.Z,i===-1?0:d.occupied[i])
+   return net.legal(d.cash,(i===-1?g.types.mob:g.types.tower).cost,i===-1?0:d.occupied[i])
  }
  function buy(g,d,i){
    if(!legal(g,d,i))return false
-   d.cash=net.balance(d.cash,0,i===-1?g.config.Y:g.config.Z)
+   d.cash=net.balance(d.cash,0,(i===-1?g.types.mob:g.types.tower).cost)
    d.orders.push(i)
    if(i===-1)d.queue=net.append(d.queue,1)
    else {d.own=net.append(d.own,1);d.occupied[i]=1}
@@ -71,8 +76,8 @@ globalThis.Lane=(()=>{
      const d=drafts[p.side]
      p.cash=d.cash
      for(const a of p.units)a.cd=0
-     for(const i of d.orders)if(i>=0)p.units.push(entity(g,p.side,'tower',i))
-     for(let i=0;i<d.queue;i++)p.units.push(entity(g,p.side,'mob',i,net.launch(i)))
+     for(const i of d.orders)if(i>=0)p.units.push(entity(p.side,g.types.tower,i,true))
+     for(let i=0;i<d.queue;i++)p.units.push(entity(p.side,g.types.mob,i,false,net.launch(i)))
    }
  }
  function tick(g,beam){
@@ -122,5 +127,5 @@ globalThis.Lane=(()=>{
      for(const p of g.players)p.cash=net.balance(p.cash,g.grants[p.side],0)
    }
  }
- return {route,sites,grants:(c,d)=>[net.grant(c.X,-d),net.grant(c.X,d)],start,draft,legal,buy,plan,commit,tick}
+ return {route,sites,recipes,grants:(c,d)=>[net.grant(c.X,-d),net.grant(c.X,d)],start,draft,legal,buy,plan,commit,tick}
 })()

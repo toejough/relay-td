@@ -9,13 +9,21 @@ function coverage(radius){
  return m.map((a,i)=>({cover:a.reduce((x,y)=>x+y),depth:sites[0][i].x,
    bend:a.slice(13,16).reduce((x,y)=>x+y),weights:m.map(b=>a.reduce((s,x,j)=>s+x*b[j],0))}))
 }
-function setup(c,delta=0){
- const g=start(c,Lane.grants(c,delta))
- if(c.coreRange<c.mobRange||c.speed>2)throw Error('Unsupported running configuration')
- g.features=masks[c.towerRange]??=coverage(c.towerRange)
- g.types.tower.range=c.towerRange
- g.types.mob.range=c.mobRange
- for(const p of g.players)Object.assign(p.core,{damage:c.power,rate:c.interval,reach:c.coreRange**2})
+function recipes(c){
+ const types=Lane.recipes(c)
+ Object.assign(types.core,{damage:c.power,rate:c.interval,range:c.coreRange})
+ types.tower.range=c.towerRange
+ Object.assign(types.mob,{range:c.mobRange,speed:c.speed})
+ return types
+}
+function setup(c,delta=0,types=recipes(c)){
+ // One fixed objective and two purchase slots on the current board.
+ const {core,tower,mob}=types
+ if(!core.objective||tower.objective||mob.objective||core.speed||tower.speed||
+    ![1,2].includes(mob.speed)||core.range<mob.range)
+   throw Error('Unsupported running configuration')
+ const g=start(c,Lane.grants(c,delta),types)
+ g.features=masks[tower.range]??=coverage(tower.range)
  return g
 }
 function plan(g,side,w){
@@ -35,28 +43,27 @@ function plan(g,side,w){
 }
 function begin(g,orders){
  commit(g,orders)
- for(const p of g.players){
-   p.core.cd=0
-   for(const a of p.units)if(a.mobile)a.delay=net.spacing(a.index,g.config.gap)
+ // Preserve canonical ordering for target ties and simultaneous shots.
+ g.actors=g.players.map(p=>[p.core,...p.units])
+ for(const team of g.actors)for(const a of team){
+   a.cd=0
+   if(a.mobile)a.delay=net.spacing(a.index,g.config.gap)
  }
 }
 function tick(g,beam){
  if(g.status)return
  g.tick++
- for(const p of g.players){
-   const other=g.players[1-p.side]
-   for(let i=-1;i<p.units.length;i++){
-     const a=i<0?p.core:p.units[i]
+ for(const team of g.actors){
+   for(const a of team){
      if(a.delay)continue
-     let target=other.core,best=net.rank(a,target,dist(a,target))
-     const arrived=+!!best
-     for(const b of other.units)if(!b.delay){
+     let target,best=0
+     for(const b of g.actors[1-a.side])if(!b.delay){
        const s=net.rank(a,b,dist(a,b))
        if(s>best){best=s;target=b}
      }
      const shot=net.intent(a,+!!best)
      a.cd=shot.cd
-     const move=net.advance(a,arrived,g.config.speed)
+     const move=net.advance(a,target?.objective??0)
      a.step=net.append(a.step,move)
      if(shot.hit){
        target.pending=net.append(target.pending,shot.hit)
@@ -65,25 +72,30 @@ function tick(g,beam){
    }
  }
  let moving=0
- for(const p of g.players){
-   p.core.hp=net.settle(p.core.hp,p.core.pending)
-   p.core.pending=0
+ const objectives=[0,0]
+ for(const team of g.actors){
    let keep=0
-   for(const a of p.units){
+   for(const a of team){
      a.hp=net.settle(a.hp,a.pending)
      a.pending=0
+     if(a.objective)objectives[a.side]=a.hp
      if(!a.hp)continue
      if(a.mobile){
        moving++
-       const pos=route[p.side?route.length-1-a.step:a.step]
+       const pos=route[a.side?route.length-1-a.step:a.step]
        a.x=pos.x;a.y=pos.y
        a.delay=net.clock(a.delay)
      }
-     p.units[keep++]=a
+     team[keep++]=a
    }
+   team.length=keep
+ }
+ for(const p of g.players){
+   let keep=0
+   for(const a of p.units)if(a.hp)p.units[keep++]=a
    p.units.length=keep
  }
- g.status=net.status(g.players[0].core.hp,g.players[1].core.hp,moving)
+ g.status=net.status(objectives[0],objectives[1],moving)
  if(g.status===4){
    g.round=net.append(g.round,1)
    for(const p of g.players)p.cash=net.balance(p.cash,g.grants[p.side],0)
@@ -96,5 +108,5 @@ function wave(g,orders,beam){
    tick(g,beam)
  }
 }
-return {...Lane,setup,plan,commit:begin,tick,wave}
+return {...Lane,recipes,setup,plan,commit:begin,tick,wave}
 })()
