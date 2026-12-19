@@ -4,13 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Duel shading for Sandbox.** Joe likes Duel’s progressive board shading. Duel uses a fixed diagonal gradient from teal in the upper left through navy to muted plum in the lower right. Sandbox currently paints opaque alternating tiles. Reuse Duel’s color stops and direction, with subtle translucent tile fills so the grid stays readable. Keep all 135 targets, walls, previews, pieces and combat effects unchanged. No territory rules or simulation changes.
+**Proposed round · Resume blueprint phone playtesting.** Check whether the highlighted stage stays clear while scrolling and whether a saved pair deploys as expected. Include a single-stage conversion. If values are hard to compare, consider showing both stage values together. Otherwise resume component-aware opponents.
 
-**Check** · Compare the boards at phone and desktop widths. Verify the shading stays visible under the grid, the route preview matches, and targeting, beams and health remain legible through a live wave. Adjust tile contrast if necessary. Redeploy and verify OrbStack and td.toejough.dev.
-
-**Priority queue** · Sandbox board shading → resume blueprint phone playtest → component-aware opponents → pricing and progression.
+**Priority queue** · Blueprint phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sandbox shading shipped
+
+fa83c2b deployed to Studio OrbStack and td.toejough.dev. Sandbox now uses Duel’s diagonal gradient through translucent tiles. No simulation changes. Local and public Chromium checks at 390 and 1280 pixels verified matching board and route preview samples and live combat. Sandbox regression checks also passed at 320 pixels. Release suite passed. No physical phone feedback yet.
 
 ### Sandbox shading proposed
 
@@ -465,7 +467,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped). [Blueprint stage tabs shipped](#blueprint-stage-tabs-shipped).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped). [Blueprint stage tabs shipped](#blueprint-stage-tabs-shipped). [Sandbox shading shipped](#sandbox-shading-shipped).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
