@@ -6,17 +6,26 @@ export function sandboxSource(){
  const {network:n,source}=compiler()
  const sum=(r,x)=>r(0,...x.map(v=>[v]))
  const keys=['hp','power','reach','rate','strategic','speed']
- n('cost','x',r=>sum(r,keys.map(k=>'x.'+k)))
+ const minimum=k=>k==='speed'||k==='strategic'?0:1
+ n('points','x',r=>sum(r,keys.map(k=>'x.'+k)))
+ n('cost','x',(r,ge)=>sum(r,keys.flatMap(k=>['x.'+k,ge('x.'+k,minimum(k)+1)])))
+ // A reservation funds the more expensive of travel and settlement.
+ n('invoice','old,travel,arrival',r=>{
+   const reserve=r('arrival',['travel',-1]),total=r('travel',[reserve])
+   const pay=r(total,['old',-1]),refund=r('old',[total,-1])
+   return '{reserve:'+reserve+',total:'+total+',pay:'+pay+',refund:'+refund+',release:'+r(total,['arrival',-1])+'}'
+ })
+ n('refit','a,x,count,linked,blocked',(r,ge,and)=>{
+   const hp=r('a.hp',['x.hp'],['a.max',-1])
+   const remove=and('a.spec.strategic',ge(0,'x.strategic'))
+   const last=and(remove,ge(1,'count'))
+   const busy=and(remove,'linked')
+   const stranded=and('a.mobile',ge(0,'x.speed'),'blocked')
+   return '{hp:'+hp+',last:'+last+',busy:'+busy+',stranded:'+stranded+'}'
+ })
  n('valid','x,mobile',(r,ge,and)=>and(...keys.flatMap(k=>[
    ge('x.'+k,k==='speed'?'mobile':k==='strategic'?0:1),
    ge(({hp:100,power:50,reach:15,rate:20,strategic:1,speed:'mobile*10'})[k],'x.'+k)])))
- n('upgrade','x,y,paid',(r,ge,and)=>{
-   const changes=keys.map(k=>r(0,['y.'+k],['x.'+k,-1]))
-   const fees=keys.map((k,i)=>and(ge(changes[i],1),ge(0,'paid.'+k)))
-   const ok=and(...keys.map(k=>ge('y.'+k,'x.'+k)))
-   return '{valid:'+ok+',fees:'+sum(r,fees)+',cost:'+sum(r,[...changes,...fees])+',paid:{'+
-     keys.map((k,i)=>k+':'+r(0,['paid.'+k],[fees[i]])).join(',')+'}}'
- })
  // Same eligibility for both armies. The rival prefers the furthest
  // deployed objective along its route. Ties preserve purchase order.
  n('source','a',(r,ge,and)=>{

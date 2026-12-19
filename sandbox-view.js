@@ -4,6 +4,8 @@
  const labels={hp:'Armor',power:'Attack power',reach:'Reach',rate:'Shots / sec',strategic:'Strategic',speed:'Movement'}
  const storage='relay.sandbox.blueprints.v1'
  const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
+ const points=n=>n+(n===1?' point':' points')
+ const buildCost=x=>S.cost(S.travel(x))
  const describe=x=>S.keys.filter(k=>x[k]).map(k=>labels[k]+' '+x[k]).join(' · ')
  function node(tag,text){
    const a=document.createElement(tag)
@@ -61,11 +63,12 @@
    lastTime=performance.now();acc=0
    render()
  }
- for(const k of [...S.keys,'cost']){
+ for(const k of [...S.keys,'equipment','cost']){
    const row=node('tr','')
-   for(const t of [labels[k]||'Total',...[S.mob,S.tower,S.core].map(x=>k==='cost'?S.cost(x):x[k])])
+   for(const t of [labels[k]||(k==='cost'?'Send ⚡':'Equipped ⚡'),...[S.mob,S.tower,S.core].map(x=>k==='cost'?buildCost(x):k==='equipment'?S.cost(x):x[k])])
      row.append(node('td',t))
    $('Stats').append(row)
+   if(k==='equipment')continue
    for(const key of ['Sort','Filter'])$(key).add(new Option(labels[k]||'Cost',k))
  }
  $('Sort').add(new Option('Name','name'),0)
@@ -78,7 +81,7 @@
    list()
  }
  for(const k of ['Sort','Search','Filter','Compare','Limit'])$(k).oninput=list
- const value=(b,k)=>k==='cost'?S.cost(b.spec):b.spec[k]
+ const value=(b,k)=>k==='cost'?buildCost(b.spec):b.spec[k]
  function list(){
    const dest=$('List'),q=$('Search').value.toLowerCase().trim(),k=$('Filter').value
    const limit=$('Limit').valueAsNumber,sort=$('Sort').value
@@ -102,7 +105,7 @@
            persist()
          }
        }))
-     item.append(node('strong',b.name+' · '+S.cost(b.spec)+' ⚡'),node('p',describe(b.spec)),actions)
+     item.append(node('strong',b.name+' · '+buildCost(b.spec)+' ⚡'),node('p',describe(b.spec)),actions)
      dest.append(item)
    }
  }
@@ -114,54 +117,91 @@
    $('Name').value=duplicate?source.name.slice(0,31)+' copy':existing?source.name:''
    $('Name').setCustomValidity('')
    $('Name').oninput=()=>$('Name').setCustomValidity('')
-   $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Design for free. Each build costs the sum of its stats.'
+   $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Save for free. Each copy pays for its equipment.'
    $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
-   $('Info').textContent=unit?'First change to each stat costs 1 extra on this unit.':'Each point costs 1 energy when you build.'
+   $('Info').textContent='Equip = 1 unlock + 1 point. Further points cost 1 each. Unequip returns both points and unlock.'
    $('Apply').hidden=!unit
    $('Direct').hidden=$('Advance').hidden=!unit
    $('Direct').textContent=unit?orderName(unit.order)+' · Retarget':''
    $('Direct').onclick=()=>{modal.close();selected=unit;render()}
    $('Advance').onclick=()=>{modal.close();plan(unit)}
+   const launch=$('EditFrom')
+   $('Reassign').hidden=!unit?.queued
+   if(unit?.queued)launch.replaceChildren(...S.sources(player()).map(t=>new Option(sourceName(t),t.id,false,t===unit.source)))
+   const selectedSource=()=>unit?.queued?S.sources(player()).find(t=>t.id===+launch.value):undefined
+   launch.onchange=update
    const rows=[]
    $('Parts').replaceChildren()
    for(const k of S.keys){
      const line=node('div',''),caption=node('div',labels[k]),fee=node('small','')
+     const base=S.basic[k]
      const minus=button('−',()=>{x[k]--;update()}),plus=button('+',()=>{x[k]++;update()}),out=node('output','')
+     const remove=button('',()=>{x[k]=base;update()})
+     remove.className='sbRemove'
      if(k==='strategic')line.className='sbStrategic'
      minus.ariaLabel='Decrease '+labels[k]
      plus.ariaLabel='Increase '+labels[k]
+     remove.ariaLabel='Unequip '+labels[k]
      caption.append(fee)
-     line.append(caption,minus,out,plus)
+     line.append(caption,minus,out,plus,remove)
      $('Parts').append(line)
      rows.push(()=>{
+       const locked=x[k]===base,next={...x,[k]:x[k]+1}
+       line.classList.toggle('sbLocked',locked)
        out.textContent=x[k]
-       minus.disabled=unit?x[k]<=unit.spec[k]:!S.valid({...x,[k]:x[k]-1})
-       const next={...x,[k]:x[k]+1}
-       plus.disabled=!S.valid(next)||!!unit&&!S.result(next,unit.order)
-       fee.textContent=k==='strategic'&&x[k]?'Counts for survival':plus.disabled&&unit&&S.valid(next)?'Change order first':plus.disabled?'Maximum':unit?'Next +'+(S.quote(g,unit,next).cost-S.quote(g,unit,x).cost)+' ⚡':'+1 ⚡'
+       minus.hidden=remove.hidden=locked
+       out.hidden=locked
+       plus.disabled=!S.valid(next)
+       const value=S.cost(x)-S.cost({...x,[k]:base})
+       remove.textContent='Unequip · +'+value+' ⚡'
+       plus.textContent=locked?'Equip · '+(S.cost(next)-S.cost(x))+' ⚡':'+'
+       fee.textContent=locked?(base?'Base '+base+' · ':'')+'Locked':points(value-1)+' + 1 unlock'
+       minus.title='Return '+(value===2?2:1)+' ⚡'
+       plus.title=locked?'1 unlock + 1 point':'Add 1 point for 1 energy'
      })
    }
    function update(){
      for(const refresh of rows)refresh()
-     const q=unit&&S.quote(g,unit,x)
-     const move=x.speed?(unit?.queued?'From '+sourceName(unit.source):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels before settling')
-     $('Behavior').textContent=move+' · '+(x.strategic?'Spawn point when deployed':'Lose your last Strategic unit and you lose.')
-     $('Bill').textContent='Build cost '+S.cost(x)+' ⚡'+(unit?' · Available '+player().cash+' ⚡':'')
+     const q=unit&&S.quote(g,unit,x,unit.order,selectedSource())
+     const move=x.speed?(unit?.queued?'From '+sourceName(selectedSource()):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels before settling')
+     $('Behavior').textContent=q?.reason|| (q?.reset?'Replaces current order with Hold. ':'')+move+(x.strategic?' · Strategic spawn point':'')
+     const bill=$('Bill')
+     bill.replaceChildren()
+     if(unit){
+       const after=player().cash-q.cost
+       bill.append(node('strong',player().cash+' ⚡ available'+(q.reason||!q.changed?'':after<0?' · Short '+(-after)+' ⚡':' → '+after+' ⚡ left')))
+       const details=[]
+       for(const k of S.keys){
+         const diff=x[k]-unit.spec[k]
+         if(!diff)continue
+         const price=Math.abs(S.cost(x)-S.cost({...x,[k]:unit.spec[k]}))
+         const unlock=price>Math.abs(diff)
+         details.push(labels[k]+' '+(diff>0?'−':'+')+price+' ⚡'+(unlock?' ('+points(Math.abs(diff))+' + 1 unlock)':''))
+       }
+       const reserve=q.reserve-(unit.spent-S.cost(unit.spec))
+       if(reserve)details.push('Settlement reserve '+(reserve>0?'−':'+')+Math.abs(reserve)+' ⚡')
+       if(!q.reason&&details.length)bill.append(node('small',details.join(' · ')))
+     }else{
+       bill.append(node('strong','Build cost '+buildCost(x)+' ⚡'))
+       const fees=S.cost(x)-S.points(x),travel=buildCost(x)-S.cost(x)
+       bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' unlock':' unlocks'):'')+(travel?' + '+travel+' for travel':'')))
+     }
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
-     $('Save').disabled=!!q?.cost
+     $('Save').disabled=!!q?.changed
      if(unit){
-       $('Advance').disabled=$('Direct').disabled=!!q.cost
+       $('Advance').disabled=$('Direct').disabled=q.changed
        $('Apply').disabled=!q.ok
-       $('Apply').textContent=q.cost?'Apply · '+q.cost+' ⚡'+(q.cost>player().cash?' · Short '+(q.cost-player().cash):''):'No changes'
-       $('Note').textContent=q.cost?'Apply changes before saving.':'Free to save. Copies start with fresh modification fees.'
+       $('Apply').textContent=!q.changed?'No changes':q.reason?'Check changes':q.refund?'Apply · Return '+q.refund+' ⚡':q.pay?'Apply · Spend '+q.pay+' ⚡':'Apply · No charge'
+       $('Note').textContent=q.changed?'Apply changes before saving.':'Saving is free. Copies cost '+buildCost(x)+' ⚡ each.'
      }
    }
    $('Apply').onclick=()=>{
      if(S.edit(g,unit,x)){
        $('Title').textContent=unit.name+' · '+unit.hp+' HP'
        render();update()
-       $('Note').textContent='Applied. Name this design to save it for free.'
+       $('Direct').textContent=orderName(unit.order)+' · Retarget'
+       $('Note').textContent='Applied. Save a copy for free. Each build costs '+buildCost(x)+' ⚡.'
        modal.querySelector('[data-close]').textContent='Done'
      }
    }
@@ -175,7 +215,7 @@
      $('Search').value=$('Limit').value=''
      modal.close()
      persist()
-     $('Hint').textContent=storageError?'Device storage unavailable. Saved for this tab only.':'Saved '+name+' · '+S.cost(x)+' ⚡ per build'
+     $('Hint').textContent=storageError?'Device storage unavailable. Saved for this tab only.':'Saved '+name+' · '+buildCost(x)+' ⚡ per build'
    }
    $('SaveForm').onsubmit=e=>{e.preventDefault();save(false)}
    $('Copy').onclick=()=>save(true)
@@ -244,7 +284,7 @@
      const from=a?.source||a||sources.find(t=>t.id===+launch.value)
      $('Heading').textContent=(a?sourceName(a):b.name)+(from!==a?' from #'+from.id:'')
      const x=a?{...a.spec,speed:+pace.value}:S.travel(b.spec,loan.value)
-     const cost=a?S.quote(g,a,x).cost:S.cost(x)
+     const q=a?S.quote(g,a,x,o):S.invoice(x,o),cost=q?.cost??0
      const left=x.speed-Object.values(split).reduce((n,v)=>n+v,0)
      const alloc=$('Allocation')
      alloc.replaceChildren()
@@ -268,16 +308,19 @@
      trace(pen,from,path)
      const end=S.result(x,o),legal=S.legalOrder(g,0,a,x,o)
      const note=o.kind==='advance'?'Seek enemy objectives.':o.target?'Stay in range. Hold if the target falls.':settle?'Stop and transfer Movement once.':'Stay here on arrival. Keep Movement.'
-     const extra=a&&cost?'Buy +'+(x.speed-a.spec.speed)+' Movement'+(a.paid.speed?'': ' and unlock for 1 ⚡')+'. ':!a&&!b.spec.speed&&!loan.value?'Buy 1 extra Movement for travel. ':''
-     $('Explain').textContent=extra+note+' Travel at '+x.speed+' tiles/s.'
+     const extra=a&&x.speed>a.spec.speed?'Movement +'+(x.speed-a.spec.speed)+(a.spec.speed?'':' and 1 unlock')+'. ':!a&&!b.spec.speed&&!loan.value?'Buy extra Movement and unlock for 2 ⚡. ':''
+     const reserve=q?.reserve?' Includes '+q.reserve+' ⚡ reserved for settlement.':''
+     const back=q?.release?' Returns '+q.release+' ⚡ on arrival.':''
+     $('Explain').textContent=extra+note+' Travel at '+x.speed+' tiles/s.'+reserve+back
+     if(end)$('Explain').textContent+=' '+player().cash+' ⚡ available → '+(cost>player().cash?'insufficient energy':(player().cash-cost)+' ⚡ left.')
      $('Final').textContent=end?describe(end):'Use − and + to distribute all Movement within stat limits.'
      const ok=$('Confirm')
      ok.disabled=!legal||cost>player().cash
-     ok.textContent=!end?'Check allocation':!legal?'Site already claimed':cost>player().cash?'Short '+(cost-player().cash)+' ⚡':orderName(o)+' · '+cost+' ⚡'
+     ok.textContent=!end?'Check allocation':!legal?'Site already claimed':cost>player().cash?'Short '+(cost-player().cash)+' ⚡':orderName(o)+' · '+(cost<0?'Return '+(-cost):cost)+' ⚡'
      ok.onclick=()=>{
        if(a?S.command(g,a,o,x.speed):S.buy(g,0,b.spec,b.name,-1,from,o,loan.value||undefined)){
          modal.close();selected=null;render()
-         $('Hint').textContent=b.name+' · '+orderName(o)+' · '+cost+' ⚡'
+         $('Hint').textContent=b.name+' · '+orderName(o)+' · '+(cost<0?'Return '+(-cost):cost)+' ⚡'
        }
      }
    }
@@ -498,7 +541,7 @@
          render()
        }else{
          scores()
-         if(player().refund)funds()
+         funds()
        }
      }
    }

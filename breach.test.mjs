@@ -44,7 +44,7 @@ for(const mirror of [false,true]){
    const before=traveler.spent
    assert.equal(game.wave().status,4)
    assert.equal(traveler.hp,hp-1)
-   assert.equal(S.cost(traveler.spec),before)
+   assert.equal(S.points(traveler.spec),before)
    assert.equal(traveler.spec.speed,2-hp)
    assert.equal(traveler.spec.reach,hp)
    assert.equal(game.events.filter(e=>e[1]==='settle'&&e[2]==='traveler').length,hp-1)

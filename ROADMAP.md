@@ -6,15 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Refundable Sandbox modifications.** Joe wants to unequip Movement 4 for 5 energy and lock the control again. Replace permanent edit fees with equipment value. The current [upgrade circuit](sandbox-network.mjs) only accepts increases and [queued refunds](sandbox.js) accumulate spending, so both need to change together.
+**Proposed round · Resume the [Sandbox playtest](https://td.toejough.dev/#sandbox) with Joe.** [Refundable equipment](#refundable-modifications-shipped) passes the accounting checks. Test whether the UI makes the net price and arrival behavior predictable on a phone before changing the rival.
 
-**Proposed accounting** · Keep the four mandatory base points at 4 pending review. For each stat above its minimum, equip for 1 plus 1 per extra point. Reducing a stat returns one per point. Returning to minimum also releases the unlock and relocks the row. No paid empty slots. Charge the difference between old and new equipment values on Apply. Allow net-zero swaps. Every blueprint copy pays the same price. Saving stays free. The starting core comes equipped. Unequipping its extras could fund an opening attack, so check that trade explicitly.
+**Verification** · Compare expected and actual balances on Equip, Unequip, a saved copy and a moving tower’s split settlement. Try an escort and a second move. Check whether trading 9 starting Armor for 10 energy feels like a meaningful risk. Record surprises before changing controls. If one opening dominates, move economy diagnosis ahead of opponent work.
 
-**Orders** · Settlement swaps equipment. Quote travel and final values, reserve only a positive difference and release any surplus on arrival. A basic Mob and Tower each cost 6 because one unlock replaces another. Recompute reserves on retarget. Refund only current committed value once on lost-source cancellation. No salvage on death. Preserve missing HP, reject lethal armor removal, protect the last Strategic unit and require reassignment of dependent launches. Show order changes before removing needed Movement.
-
-**Interaction and verification** · Dim inactive rows. Show Equip, point changes, Unequip with full refund, net total and remaining energy before Apply. Cancel is free. Use model quotes for both teams, library, deck, orders and editor. Verify Movement 4 → 0 gives 5, 4 → 3 gives 1, repeated swaps conserve energy, and settlement, damaged armor, saved copies and queue cancellation cannot duplicate refunds. Verify touch and desktop, preserve Duel and redeploy to Studio OrbStack and the public site. Revisit if a transfer creates energy or hides a fee.
-
-**Priority queue** · Refundable modifications and blueprint pricing → resume orders playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -24,9 +20,23 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Equipment and orders playtest proposed
+
+B, C and H. Resume the interrupted playtest with the new prices. Check the receipts, arrival and opening trade before retraining. Awaiting Joe’s review.
+
+### Refundable modifications shipped
+
+[Live Sandbox](https://td.toejough.dev/#sandbox) deployed to Studio OrbStack and td.toejough.dev. Verified all nine assets, root and versioned scripts. [Browser tests](sandbox.browser.cjs) passed locally and at both endpoints at 320, 390 and 1280 pixels in Chromium with touch emulation and mouse. Checked the 5-energy refund, relocking, cancellation, saved prices, orders and source selection. The release suite and published 22-armor Duel checks passed. Physical phone usability is still open.
+
+B, C, H and K. [Equipment rules](DESIGN.md#refundable-equipment) · [Player guide](DISCOVERY.md#sandbox). Replaced permanent edit fees with the cost of equipped points and unlocks. Blueprint prices, copy purchases, refunds, editing and the rival share price circuits. Source reassignment and explicit Hold warnings protect affected orders. Keep the four base points. A new Mob or Tower costs 6. The starting Core is worth 16 and a traveling copy costs 17 with 1 returned on normal settlement.
+
+[Model checks](sandbox.test.mjs) passed. Movement 4 → 0 returned 5 and 4 → 3 returned 1. Tested 3 → 1 → 0 cash, unaffordable requests, net-zero edits, damaged Armor, loss of a source, reserve changes and split transfers. In 20,000 deterministic refits across both seats, cash plus independently computed equipped value stayed at 116, including 2,384 even exchanges and 7,302 refunds. The [archived breach experiment](breach-lab.mjs) retains its original point-only budget and passed its regression checks.
+
+Unequipping initial Armor leaves 1 HP and frees 10 energy. The rival still buys basic recipes and cannot make that trade. Player understanding and opening balance need playtesting. No recalibration or new opponent training this round.
+
 ### Refundable modifications proposed
 
-B, C, H and K. Joe clarified that the unlock belongs to equipped points. This supersedes permanent per-unit unlocks and changes the proposed traveling Tower price from 7 to 6. Review before implementing.
+B, C, H and K. Joe clarified that the unlock belongs to equipped points. This supersedes permanent per-unit unlocks and changes the proposed traveling Tower price from 7 to 6. Approved for execution.
 
 ### Sandbox unlock pricing proposed (superseded)
 
@@ -335,7 +345,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). Playtest paused for unlock pricing review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). Playtest awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -447,10 +457,11 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Unified orders](DESIGN.md#orders-on-any-unit) · B, H, K, A04b | Preserve explicit target identity, deployment source, Movement budget and paid unlocks. Fixed-tile orders and tracking have distinct arrival behavior. | Play reveals ambiguous targets, repeated conversion, blocked arrivals or pursuit interruptions. |
+| [Refundable equipment](DESIGN.md#refundable-equipment) · B, C, H, K | Fund only current equipment and outstanding settlement commitments. Quote the net change before Apply. Keep historical point-only lab results separate. | Removing core Armor dominates openings, settlement surprises players or refunds create energy. |
+| [Unified orders](DESIGN.md#orders-on-any-unit) · B, H, K, A04b | Preserve explicit target identity, deployment source, Movement budget and equipment value. Fixed-tile orders and tracking have distinct arrival behavior. | Play reveals ambiguous targets, repeated conversion, blocked arrivals or pursuit interruptions. |
 | [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | The five-point transfer preserves damage and cost. Coverage depends on the launch lane. Separate starts and preview the path. | Mixed speeds, multiple objectives or closing gaps break the observed reachability or timing. |
 | [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Only deployed objectives can spawn. Refund lost-source orders before counting living objectives. | Playtests show source selection, timing or refunds create confusing outcomes. |
-| [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
+| [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Every copy pays for its equipped modifications. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
 | [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
 | [Recipe evolution](DESIGN.md#offline-recipe-evolution) · B, C, E, K | Fixed prices saturate core results. Shared runners confound attribution. Track attacked but undamaged cores separately. | Independent roster trials show stable trade-offs across mirrored policies and prices. |
 | [Duel recipes](DESIGN.md#minimal-ecs-duel) · A, G, K, A04b | The same display label passed with different movement speeds. Keep both replay digests as controls when testing new recipes. | A new deployment rule or mixed roster needs a different order format or changes target tie order. |

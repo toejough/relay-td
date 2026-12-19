@@ -23,7 +23,7 @@ globalThis.Sandbox=(()=>{
  function actor(side,spec,name,index,queued){
    const home=side?119:15
    return {side,index,name,queued,spec:{...spec},mobile:+(spec.speed>0),
-     paid:Object.fromEntries(keys.map(k=>[k,0])),max:spec.hp,hp:spec.hp,
+     spent:N.cost(spec),max:spec.hp,hp:spec.hp,
      cell:home,to:null,...board[home],step:0,order:{kind:'hold'},
      charge:hz,pending:0,delay:0,radius2:(spec.reach*hz)**2}
  }
@@ -120,6 +120,13 @@ globalThis.Sandbox=(()=>{
        ((!b.mobile&&b.cell===o.cell)||(b.order.kind==='settle'&&b.order.cell===o.cell))))
    return o.kind==='advance'
  }
+ function invoice(x,o,old=0){
+   const end=result(x,o)
+   if(!end)return
+   const travel=N.cost(x),arrival=N.cost(end)
+   const q=N.invoice(old,travel,arrival)
+   return {...q,travel,arrival,cost:q.pay-q.refund}
+ }
  function canBuy(g,side,spec,index=-1,source=preferred(g.players[side])){
    const p=g.players[side]
    return g.status===4&&valid(spec)&&p.units.includes(source)&&!!N.source(source)&&
@@ -132,7 +139,9 @@ globalThis.Sandbox=(()=>{
      {kind:'settle',cell:index,split:{[loan||'reach']:1}}
    if(!legalOrder(g,side,null,x,order))return
    const p=g.players[side],a=actor(side,x,name,-1,true)
-   Object.assign(a,{id:++p.serial,spent:N.cost(x),source,order})
+   const q=invoice(x,order)
+   if(!L.legal(p.cash,q.total,0))return
+   Object.assign(a,{id:++p.serial,spent:q.total,source,order})
    p.cash=L.balance(p.cash,0,a.spent)
    p.units.push(a)
    return a
@@ -140,27 +149,35 @@ globalThis.Sandbox=(()=>{
  function command(g,a,order,speed=a.spec.speed||1){
    const x={...a.spec,speed}
    if(g.status!==4||!g.players[a.side].units.includes(a)||!speed||!legalOrder(g,a.side,a,x,order))return false
-   if(speed!==a.spec.speed&&!edit(g,a,x,order))return false
-   a.order=order
-   return true
+   return edit(g,a,x,order)
  }
- function quote(g,a,spec,order=a.order){
-   const q=N.upgrade(a.spec,spec,a.paid)
+ function quote(g,a,spec,order=a.order,source=a.source){
    const p=g.players[a.side]
-   q.ok=g.status===4&&p.units.includes(a)&&valid(spec)&&!!result(spec,order)&&q.valid&&q.cost>0&&!!L.legal(p.cash,q.cost,0)
-   return q
+   const changed=keys.some(k=>a.spec[k]!==spec[k])||source!==a.source||order!==a.order
+   const stop=!spec.speed&&a.mobile
+   const reset=stop||order===a.order&&order.kind==='settle'&&!result(spec,order)
+   if(reset)order={kind:'hold'}
+   const blocked=a.queued||a.to!==null||g.players.some(team=>team.units.some(b=>
+     b!==a&&!b.queued&&!b.mobile&&b.cell===a.cell))
+   const state=N.refit(a,spec,objectives(p),+p.units.some(b=>b.queued&&b.source===a),+blocked)
+   const q=invoice(spec,order,a.spent)
+   const reason=!state.hp?'Keep enough Armor to survive existing damage.':
+     state.last?'Keep your last Strategic unit.':
+     state.busy?'Reassign queued launches first.':
+     state.stranded?(a.queued?'Movement required until launch.':'Move to an open tile first.'):
+     a.queued&&!sources(p).includes(source)?'Select a live spawn source.':
+     !valid(spec)||!q?'Invalid equipment.':''
+   return {...q,changed,reason,reset,order,source,hp:state.hp,
+     ok:changed&&!reason&&g.status===4&&p.units.includes(a)&&!!L.legal(p.cash,q.pay,0)}
  }
- function edit(g,a,spec,order=a.order){
-   const q=quote(g,a,spec,order)
+ function edit(g,a,spec,order=a.order,source=a.source){
+   const q=quote(g,a,spec,order,source)
    if(!q.ok)return false
-   g.players[a.side].cash=L.balance(g.players[a.side].cash,0,q.cost)
-   a.spent=L.append(a.spent??0,q.cost)
-   a.hp=L.append(a.hp,L.settle(spec.hp,a.spec.hp))
-   a.mobile=+(spec.speed>0)
-   a.max=spec.hp
-   a.spec={...spec}
-   a.radius2=(spec.reach*hz)**2
-   a.paid=q.paid
+   const p=g.players[a.side]
+   p.cash=L.balance(p.cash,q.refund,q.pay)
+   if(a.queued)a.source=q.source
+   Object.assign(a,{spent:q.total,hp:q.hp,mobile:+(spec.speed>0),max:spec.hp,
+     spec:{...spec},radius2:(spec.reach*hz)**2,order:q.order})
    return true
  }
  // Copy the live route attachment once. A released unit has no dependency
@@ -293,6 +310,10 @@ globalThis.Sandbox=(()=>{
      if(a.queued||a.order.kind!=='settle'||a.to!==null||a.order.cell!==a.cell)continue
      if(N.arrive(a.hp,1,1,+(claims.get(a.cell)>1))){
        const spec=result(a.spec,a.order)
+       const p=g.players[a.side]
+       const release=N.take(a.spent,N.cost(spec))
+       p.cash=L.append(p.cash,release)
+       a.spent=N.cost(spec)
        a.hp=L.append(a.hp,L.settle(spec.hp,a.max))
        Object.assign(a,{spec,max:spec.hp,mobile:0,radius2:(spec.reach*hz)**2})
        a.order={kind:'hold'}
@@ -306,5 +327,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {invoice,points:N.points,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

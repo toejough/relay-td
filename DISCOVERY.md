@@ -15,6 +15,8 @@ Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Swi
 | Movement in tiles per second | 1 | 0 | 0 |
 | Strategic | 0 | 0 | 1 |
 | Total points | 5 | 5 | 14 |
+| Equipped value | 6 | 6 | 16 |
+| Energy to send | 6 | 6 | 17 |
 
 Choose **Blueprints → + New blueprint** to start with one point each in Armor, Attack power, Reach and Shots per second. Tower, Mob and Core are examples. Only the first core starts in place.
 
@@ -27,15 +29,19 @@ Choose **Blueprints → + New blueprint** to start with one point each in Armor,
 | Follow / Attack | Keep a friendly or hostile unit in range. Resume pursuit when it moves. Hold when it falls. |
 | Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
 
-**Try a moving tower.** Send a Tower for 5. It travels with 1 Reach and converts its Movement to a second Reach on arrival. Next wave drag it elsewhere. Choose Movement 2 and Settle. The first move after settling costs 3 including the unlock. Split the points between Attack power and Reach. Moving it again at speed 1 costs just 1. Missing HP stays missing.
+**Equip and unequip.** A gray row is at its base value. Equip costs 2 energy for the unlock and first extra point. Further points cost 1 each. Removing one point of Movement 4 gives back 1. Unequip returns all 5 and locks the row again. Check your remaining balance before **Apply**. You can spend a refund in the same edit. Cancel discards the changes.
 
-Each added point costs one energy. The first increase to a stat costs one extra per unit. A stationary design borrows one spare combat point for travel. If none is available, the preview includes an extra point for Movement. A four-point design costs five to send. The original blueprint stays intact.
+**Try a moving tower.** Send a Tower for 6. It travels with 1 Reach and exchanges Movement for a second Reach on arrival. Next wave drag it elsewhere. Choose Movement 2 for 3 energy and Settle. Split the points between Attack power and Reach. Settlement releases the Movement unlock. The preview reserves any extra cost and returns any surplus on arrival.
+
+The starting Core comes equipped. A new Core borrows one Armor point for travel and needs an extra unlock for Movement. That energy returns when it settles back into Armor. A four-point design needs 2 extra energy for travel. Changing a unit leaves its saved design intact.
+
+Missing HP stays missing. You cannot remove lethal amounts of Armor or your last Strategic. Reassign waiting launches in their editors before removing their source. Keep Movement until launch and stop on an open tile before unequipping it. Destroyed equipment is lost.
 
 **Block a lane.** Shots cross thin walls. Units must travel around them. Allies pass through settled units. Enemies seek a gap or attack the blocker. A destination marker leaves the tile open until arrival. Contested arrivals wait for a survivor. Routes are estimates and can change during combat.
 
-**Choose where to spawn.** Pick a numbered gold ring under **Spawn from**. Every order remembers its own source. Your team releases a unit every half second from its source’s current position. Losing a source refunds all its unreleased orders including edits. Deployed Strategic units can spawn, queued ones cannot. Losing both sides’ last objectives simultaneously gives a draw.
+**Choose where to spawn.** Pick a numbered gold ring under **Spawn from**. Every order remembers its own source. Your team releases a unit every half second from its source’s current position. Losing a source refunds the current value of its waiting orders including reserves. Deployed Strategic units can spawn, queued ones cannot. Losing both sides’ last objectives simultaneously gives a draw.
 
-**Try Roadrunner.** Queue a mob for 5. Increase Movement from 1 to 10 and apply for 10. Name it Roadrunner and save for free. Its pinned card builds another for 14. Tap the speed button to cycle through 1×, 3× and 10× playback.
+**Try Roadrunner.** Queue a Mob for 6. Increase Movement from 1 to 10 and apply for 9. Name it Roadrunner and save for free. Its pinned card builds another for 15. Tap the speed button to cycle through 1×, 3× and 10× playback.
 
 Use **Blueprints** to design and edit for free. Saving a blueprint never changes a purchase already made. Pin or unpin cards, search by name or stat, compare component values and sort. To rename, open **Edit**, change the name and save. To branch, change the name and choose **Save as copy**. The library lives in this browser on this site. Reset clears the match and keeps the library. Clearing site data removes saved designs.
 

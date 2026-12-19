@@ -79,8 +79,13 @@ export function arena(mirror=false,lane=1,capture=false,defenseLane=4){
  function order(team,tag,dest=null,spec=S.mob,source=teams[team].units[0]){
    assert.equal(spec.speed,1)
    const reserved=dest!==null&&actors.some(a=>a.hp&&a.side===source.side&&(a.dest===dest||(!a.mobile&&a.cell===dest)))
-   if(!L.legal(teams[team].cash,S.cost(spec),+reserved))return
-   const a=S.buy(g,teams[team].side,spec,tag,-1,source)
+   if(!L.legal(teams[team].cash,S.points(spec),+reserved))return
+   // This historical trial used the point-only economy.
+   const p=teams[team],cash=p.cash
+   p.cash+=S.cost(spec)-S.points(spec)
+   const a=S.buy(g,p.side,spec,tag,-1,source)
+   p.cash=cash-S.points(spec)
+   a.spent=S.points(spec)
    assert(a,'unaffordable or invalid order')
    Object.assign(a,{tag,dest,path:[],visits:[],origin:source})
    actors.push(a)
@@ -155,7 +160,7 @@ export function arena(mirror=false,lane=1,capture=false,defenseLane=4){
        Object.assign(a.spec,N.transfer(a.spec,convert))
        a.mobile=+(a.spec.speed>0)
        a.radius2=(a.spec.reach*hz)**2
-       event('settle',a,a.cell,a.hp,S.cost(a.spec))
+       event('settle',a,a.cell,a.hp,S.points(a.spec))
      }
      let moving=0
      for(const p of g.players){
