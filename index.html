@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=74"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
+<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=76"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -254,6 +254,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sbCash{color:var(--gold);font-size:15px}
 #sbHint{margin:10px 0;font-size:14px;color:#b9d3e7;min-height:20px}
 #sbDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,48%),1fr));gap:7px;margin-bottom:12px}
+#sbDeck:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 #sbDeck button{touch-action:none;user-select:none;text-align:left;-webkit-touch-callout:none}
 #sbDeck span{color:var(--gold)}
 #sbQueue{display:flex;gap:6px;overflow:auto;align-items:center;margin:10px 0}
@@ -269,7 +270,9 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sbBill{color:var(--gold);font-variant-numeric:tabular-nums}
 #sbParts>div{display:grid;align-items:center;grid-template-columns:1fr 40px 32px 40px;gap:4px;border-top:1px solid #253f54;padding:7px 0}
 #sbParts output{text-align:center;font-weight:700}
-#sbParts small,#sbNote{display:block}
+#sbParts small,#sbNote,#sbBehavior{display:block}
+#sb #sbBehavior{color:var(--green);margin-top:6px}
+#sb #sbParts .sbStrategic{color:var(--gold)}
 #sbList article{border-top:1px solid #38516a;padding:12px 0;overflow-wrap:anywhere}
 #sbList p{margin:5px 0 10px}
 #sbList button{font-size:13px;padding:8px}
@@ -401,16 +404,16 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 <section id="sb" hidden>
  <div class="row"><strong id="sbRound"></strong><button id="sbBudget">Energy settings</button><button id="sbBooks">Blueprints</button></div>
  <div class="row sbStats"><strong id="sbOwn"></strong><b id="sbCash"></b><strong id="sbOther"></strong></div>
- <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Tap a plus to build or your tower to edit."></canvas>
+ <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Tap a plus to build or any of your units to edit."></canvas>
  <div id="sbHint" role="status"></div>
  <div id="sbDeck"></div>
  <div id="sbQueue"></div>
  <div class="row"><button id="sbReset">Reset</button><button id="sbSpeed">1×</button><button id="sbGo">Start wave</button></div>
  <details><summary>Components &amp; costs</summary>
- <p>Each side starts with a 13-point core. Armor is health. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
+ <p>Each side starts with a 14-point core. The gold ring marks a Strategic unit. Lose your last one and you lose the match. Armor is health. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
  <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
- <p>Tap a mob card to queue it at your core, or drag it onto the board. Drag a tower to a +. Tap a queued mob or placed tower to upgrade it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
- <p>Both players bank unused energy. The rival uses basic designs. Mobs fire as they run and stop to attack the enemy core. Destroy the rival core to win.</p>
+ <p>Movement 0 places a unit on a +. With movement, it launches from your entry. Add movement to a placed unit and it joins the route from its site. Tap any of your units to edit it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
+ <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. After capturing an objective they hold and keep firing until the next wave. Destroy every rival Strategic unit to win.</p>
  </details>
  <dialog id="sbSettings" aria-label="Energy settings">
   <form id="sbFunds">
@@ -423,7 +426,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
  </dialog>
  <dialog id="sbLibrary" aria-label="Blueprint library">
   <div class="row"><h2>Blueprints</h2><button data-close>Close</button></div>
-  <div class="row"><button id="sbNewMob">+ Mob</button><button id="sbNewTower">+ Tower</button></div>
+  <button id="sbNew" class="sbPrimary">+ New blueprint</button>
   <input type="search" id="sbSearch" aria-label="Search blueprints" placeholder="Search name or component">
   <div class="row"><select id="sbFilter" aria-label="Filter component"></select>
    <select id="sbCompare" aria-label="Comparison"><option>≥</option><option>=</option><option>≤</option></select>
@@ -435,6 +438,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
   <div class="row"><h2 id="sbTitle"></h2><button data-close>Cancel</button></div>
   <div id="sbInfo"></div>
   <div id="sbParts"></div>
+  <small id="sbBehavior"></small>
   <div id="sbBill" aria-live="polite"></div>
   <button id="sbApply" class="sbPrimary">Apply</button>
   <form id="sbSaveForm">

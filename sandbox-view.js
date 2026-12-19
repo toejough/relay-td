@@ -1,9 +1,9 @@
 ;(()=>{
  const S=Sandbox,$=id=>document.getElementById('sb'+id)
  const map=$('Map'),ctx=map.getContext('2d'),mint='#74efd1',red='#ff9385',gold='#ffda78'
- const labels={hp:'Armor',power:'Attack power',reach:'Reach',rate:'Shots / sec',speed:'Movement'}
+ const labels={hp:'Armor',power:'Attack power',reach:'Reach',rate:'Shots / sec',strategic:'Strategic',speed:'Movement'}
  const storage='relay.sandbox.blueprints.v1'
- const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob}]
+ const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
  const describe=x=>S.keys.filter(k=>x[k]).map(k=>labels[k]+' '+x[k]).join(' · ')
  function node(tag,text){
    const a=document.createElement(tag)
@@ -18,7 +18,7 @@
  }
  let books=[],storageError=false
  try{
-   books=JSON.parse(localStorage.getItem(storage)||'[]').filter(b=>typeof b.name==='string'&&
+   books=JSON.parse(localStorage.getItem(storage)||'[]').map(b=>({...b,spec:{strategic:0,...b.spec}})).filter(b=>typeof b.name==='string'&&
      typeof b.id==='string'&&S.valid(b.spec,b.spec?.speed>0))
  }catch{storageError=true}
  const id=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
@@ -106,24 +106,23 @@
    }
  }
  $('Books').onclick=()=>{list();$('Library').showModal()}
- $('NewMob').onclick=()=>editor(null,basics[1])
- $('NewTower').onclick=()=>editor(null,basics[0])
+ $('New').onclick=()=>editor(null,{spec:S.basic})
  function editor(unit,source=unit,duplicate=false){
-   const modal=$('Editor'),x={...source.spec},mobile=!!x.speed
+   const modal=$('Editor'),x={...source.spec}
    const existing=source.id&&!duplicate?source:null
    $('Name').value=duplicate?source.name.slice(0,31)+' copy':source.id?source.name:''
    $('Name').setCustomValidity('')
    $('Name').oninput=()=>$('Name').setCustomValidity('')
    $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Design for free. Each build costs the sum of its stats.'
-   $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':(mobile?'Mob':'Tower')+' blueprint'
+   $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
    $('Info').textContent=unit?'First change to each stat costs 1 extra on this unit.':'Each point costs 1 energy when you build.'
    $('Apply').hidden=!unit
    const rows=[]
    $('Parts').replaceChildren()
    for(const k of S.keys){
-     if(!mobile&&k==='speed')continue
      const line=node('div',''),caption=node('div',labels[k]),fee=node('small','')
      const minus=button('−',()=>{x[k]--;update()}),plus=button('+',()=>{x[k]++;update()}),out=node('output','')
+     if(k==='strategic')line.className='sbStrategic'
      minus.ariaLabel='Decrease '+labels[k]
      plus.ariaLabel='Increase '+labels[k]
      caption.append(fee)
@@ -131,15 +130,17 @@
      $('Parts').append(line)
      rows.push(()=>{
        out.textContent=x[k]
-       minus.disabled=unit?x[k]<=unit.spec[k]:!S.valid({...x,[k]:x[k]-1},mobile)
+       minus.disabled=unit?x[k]<=unit.spec[k]:!S.valid({...x,[k]:x[k]-1})
        const next={...x,[k]:x[k]+1}
-       plus.disabled=!S.valid(next,mobile)
-       fee.textContent=plus.disabled?'Maximum':unit?'Next +'+(S.quote(g,unit,next).cost-S.quote(g,unit,x).cost)+' ⚡':'+1 ⚡'
+       plus.disabled=!S.valid(next)
+       fee.textContent=k==='strategic'&&x[k]?'Counts for survival':plus.disabled?'Maximum':unit?'Next +'+(S.quote(g,unit,next).cost-S.quote(g,unit,x).cost)+' ⚡':'+1 ⚡'
      })
    }
    function update(){
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x)
+     const move=x.speed?(unit&&!unit.queued?'Moves from here':'Launches at entry'):(unit?'Stays in place':'Place on a +')
+     $('Behavior').textContent=move+' · '+(x.strategic?'Strategic objective':'Lose your last Strategic unit and you lose.')
      $('Bill').textContent='Build cost '+S.cost(x)+' ⚡'+(unit?' · Available '+player().cash+' ⚡':'')
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
@@ -197,7 +198,7 @@
  }
  function tile(b){
    const mobile=b.spec.speed>0
-   const el=button((mobile?'● ':'▲ ')+b.name,e=>{
+   const el=button((b.spec.strategic?'◉ ':mobile?'● ':'▲ ')+b.name,e=>{
      if(e.detail===0)choose()
    })
    el.title=describe(b.spec)
@@ -233,30 +234,39 @@
  map.onclick=e=>{
    if(g.status!==4)return
    const p=point(e),i=site(p)
-   const a=player().units.find(t=>!t.mobile&&t.index===i)
+   const a=player().units.find(t=>!t.queued&&Math.hypot(p.x-t.x/S.hz,p.y-t.y/S.hz)<.57)
    if(a){selected=null;render();return editor(a)}
    if(selected&&i>=0)return deploy(selected,i)
    if(i>=0&&S.canBuy(g,0,S.tower,i))return deploy(basics[0],i)
    selected=null;render()
  }
+ function scores(){
+   for(const p of g.players){
+     const count=S.objectives(p)
+     const hp=p.units.reduce((n,a)=>n+a.spec.strategic*a.hp,0)
+     $(p.side?'Other':'Own').textContent=(p.side?'Rival':'You')+' ◉ '+count+' · '+hp+' HP'
+   }
+ }
  function render(){
    const planning=g.status===4,done=g.status>0&&!planning
    $('Round').textContent=done?['','Defeat','Victory','Draw'][g.status]:'Wave '+g.round
-   $('Own').textContent='◆ You '+player().core.hp
+   scores()
    $('Cash').textContent=player().cash+' ⚡ (+'+budget[1]+')'
-   $('Other').textContent=g.players[1].core.hp+' Rival ◆'
    $('Go').disabled=!g.status
    $('Go').textContent=done?'Play again':planning?'Start wave':'In motion'
    $('Books').disabled=!g.status
-   $('Hint').textContent=done?'Core destroyed · '+$('Round').textContent:!planning?'Mobs fire on the move.':selected?'Tap a + to place '+selected.name+'.':'Tap a + to build. Tap a tower or queued mob to edit.'
+   $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Tap a + to place '+selected.name+'.':'Tap + to build or your unit to edit. Protect the gold rings.'
    $('Deck').replaceChildren(...[...basics,...books.filter(b=>b.pin)].map(tile))
    const queue=$('Queue')
    queue.replaceChildren()
    if(planning){
-     const units=player().units.filter(a=>a.mobile)
+     const units=player().units.filter(a=>a.queued)
      if(units.length)queue.append(node('small','Queue · '+units.length))
-     for(const [i,a] of units.entries())queue.append(button((i+1)+' · '+a.name,()=>editor(a)))
+     for(const [i,a] of units.entries())queue.append(button((i+1)+' · '+(a.spec.strategic?'◉ ':'')+a.name,()=>editor(a)))
      queue.scrollLeft=queue.scrollWidth
+     // Stacked survivors can share the same coordinates.
+     for(const a of player().units.filter(a=>a.mobile&&!a.queued))
+       queue.append(button('Edit '+a.name,()=>editor(a)))
    }
  }
  const px=v=>40+v*80, color=a=>a.side?red:mint
@@ -272,7 +282,7 @@
  const xy=a=>[px(a.x/S.hz),px(a.y/S.hz)]
  function icon(x,y,mobile,c,objective=false){
    ctx.fillStyle=c
-   if(mobile)return circle(x,y,17,c,'#0a1b2a',4)
+   if(mobile&&!objective)return circle(x,y,17,c,'#0a1b2a',4)
    ctx.beginPath()
    ctx.moveTo(x,y-25)
    if(objective){
@@ -291,7 +301,7 @@
    ctx.strokeStyle='#0a1725';ctx.lineWidth=56;ctx.stroke()
    ctx.strokeStyle='#547088';ctx.lineWidth=2;ctx.setLineDash([7,16]);ctx.stroke();ctx.setLineDash([])
    for(const [i,t] of Lane.sites[0].entries()){
-     if(player().units.some(a=>!a.mobile&&a.index===i))continue
+     if(player().units.some(a=>a.join&&a.index===i))continue
      const x=px(t.x),y=px(t.y),c=selected?mint:'#75a7b9'
      circle(x,y,24,'#163248',c,2)
      line(x-10,y,x+10,y,c,4);line(x,y-10,x,y+10,c,4)
@@ -299,15 +309,17 @@
    if(preview&&drag){
      const x=px(preview.x),y=px(preview.y),b=drag.b,c=destination(b,preview)===null?red:mint
      circle(x,y,b.spec.reach*80,c+'18',c+'aa')
-     icon(x,y,b.spec.speed,c)
+     icon(x,y,b.spec.speed,c,b.spec.strategic)
    }
    const stacks=new Map()
-   for(const p of g.players)for(const a of [p.core,...p.units]){
-     if(!a.hp||a.delay||g.status===4&&a.mobile)continue
+   for(const p of g.players)for(const a of p.units){
+     if(!a.hp||a.delay||a.queued)continue
      let [x,y]=xy(a)
-     if(a.mobile&&previous.has(a)&&a.step!==previous.get(a)){
-       const t=previous.get(a)+(a.step-previous.get(a))*acc
-       ;[x,y]=xy(S.position(a.side,t))
+     if(a.mobile&&previous.has(a)){
+       const before=previous.get(a)
+       const t=before.step+(a.step-before.step)*acc
+       const join=before.join+(a.join-before.join)*acc
+       ;[x,y]=xy(S.location(a,t,join))
      }
      const key=x+','+y
      const count=stacks.get(key)||0
@@ -316,13 +328,13 @@
      const c=color(a)
      if(!g.status&&!a.mobile&&a.charge<S.hz){
        ctx.beginPath()
-       ctx.arc(x,y,a.objective?39:28,-Math.PI/2,2*Math.PI*a.charge/S.hz-Math.PI/2)
+       ctx.arc(x,y,a.spec.strategic?39:28,-Math.PI/2,2*Math.PI*a.charge/S.hz-Math.PI/2)
        ctx.strokeStyle=c+'aa';ctx.lineWidth=3;ctx.stroke()
      }
-     if(a.objective)circle(x,y,36,'#102538',c,3)
-     icon(x,y,a.mobile,c,a.objective)
+     if(a.spec.strategic)circle(x,y,34,'#102538',gold,5)
+     icon(x,y,a.mobile,c,a.spec.strategic)
      if(a.max>1){
-       const top=y-(a.objective?46:34)
+       const top=y-(a.spec.strategic?46:34)
        line(x-19,top,x+19,top,'#30485a',6)
        line(x-19,top,x-19+38*a.hp/a.max,top,c,6)
      }
@@ -344,16 +356,15 @@
      acc+=delta*rate*S.hz/1000
      while(acc>=1&&!g.status){
        previous.clear()
-       for(const p of g.players)for(const a of p.units)if(a.mobile)previous.set(a,a.step)
+       for(const p of g.players)for(const a of p.units)if(a.mobile)previous.set(a,{step:a.step,join:a.join})
        S.tick(g,(a,b)=>fx.push({at:xy(a),to:xy(b),time:now,life:170,color:color(a)}),
-         a=>fx.push({at:xy(a),time:now,life:500,color:color(a),size:a.objective?125:48}))
+         a=>fx.push({at:xy(a),time:now,life:500,color:color(a),size:a.spec.strategic?125:48}))
        acc--
        if(g.status){
          previous.clear()
          render()
        }else{
-         $('Own').textContent='◆ You '+player().core.hp
-         $('Other').textContent=g.players[1].core.hp+' Rival ◆'
+         scores()
        }
      }
    }
