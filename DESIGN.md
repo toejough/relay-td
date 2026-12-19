@@ -44,7 +44,7 @@ Future investigations include blueprint ancestry, sharing and evolution. For gen
 
 ### Travel, settlement and breach
 
-**Joe’s direction, awaiting a first experiment.** Keep the winding route and make it three traversable tiles wide through straights and turns. Thin walls separate adjacent runs. Every tile can be a destination, including bends. Only the initial unit starts in place. All later units physically travel from a chosen deployed Strategic source. The player can seal the approach, forcing an attacker to make a gap.
+**Joe’s direction.** [First offline results](#travel-and-breach-results). Keep the winding route and make it three traversable tiles wide through straights and turns. Thin walls separate adjacent runs. Every tile can be a destination, including bends. Only the initial unit starts in place. All later units physically travel from a chosen deployed Strategic source. The player can seal the approach, forcing an attacker to make a gap.
 
 **Proposed rules to test.** Keep one entity and give it an order. Advance toward enemy objectives or travel to a particular tile and settle. A destination marker reserves no space and provides no fire or spawning. The traveler can fight, take damage and die. Once there, reassign its movement points to the attribute chosen when planning, one for one, in a single transition. Preserve identity, damage, Strategic, price and existing per-instance unlocks. This planned transfer is included in construction. Do not permit repeated conversions to mint points or heal. Start with one point moving to reach. A five-point basic mob becomes the existing five-point tower at arrival. A later editor must explain how four-point designs without a spare stat fund travel. Do not silently change saved designs.
 
@@ -54,6 +54,42 @@ Future investigations include blueprint ancestry, sharing and evolution. For gen
 - Keep simultaneous damage, shared release spacing and refunds. A traveling Strategic unit is a live source only at its actual location. Keep gameplay decisions in compiled weights. The existing scalar route position and fixed sites cannot encode lateral movement or connectivity.
 
 **First evidence.** An offline, mirrored three-wide corridor with a bend. Compare a clear approach, partial line, full line, destroyed traveler and reopened gap. Trace actual paths, arrival and stat transfer, damage, time to breach, objective hits and stalls. Only after checking these results propose a playable Sandbox change. Preserve live Duel and Sandbox during this test.
+
+### Travel and breach results
+
+**Offline only.** [Simulation](breach-lab.mjs) · [ReLU circuits](breach-network.mjs) · [Study](breach-study.mjs) · [Results and event traces](breach-report.json) · [Checks](breach.test.mjs) · [Replay generator](breach-replay.mjs). No change to playable Sandbox, Duel or the deployed site.
+
+```sh
+node breach.test.mjs
+node breach-study.mjs | cmp - breach-report.json
+node breach-study.mjs --frames | node breach-replay.mjs > ../Bend.html
+```
+
+Open the generated file locally. Build and Attack jump to phase starts. Breach jumps to the first defender destroyed, which can also be a passing shot when there was already a gap. The replay is recorded simulation output. It does not calculate gameplay.
+
+**Method.** A 12 × 6 board has two three-wide runs connected by three columns on the right. The divider removes nine edges between rows 2 and 3. Movement uses orthogonal neighbors. Fire uses Euclidean distance, including across the divider. The experiment reuses Sandbox recipes, spending, sources, spacing, attack cadence, shot eligibility and simultaneous damage settlement. A separate ReLU field propagates the objective value one edge per layer. Crossing an occupied enemy cell incurs a penalty larger than any open route. An adjacent blocker on the selected path gets targeting priority. Arrival converts one Movement into one Reach only after surviving that step. The topology, fixed scenario orders, neighbor enumeration and state updates are supplied by the lab. No policies were trained.
+
+**Scope.** Both sides have 100 energy and no income. The defense builds first and all deployment time is real simulation time. The attack then starts against an established line. These are controlled trials, not equal-spend matches. A sweep of 14 layouts × 3 attacking lanes × 20 wave sizes produced 840 distinct scenarios, plus seven repeated trace cases. All 847 pairs matched after reflecting the board, swapping seats and normalizing simultaneous event order. No attack reached the 90-second cutoff. The independent open-path oracle covered every origin and goal with an open path across all eight bend masks.
+
+**Twelve attackers from the middle lane.** Each side uses five-point units. The core has 10 HP. Gap names indicate the open tile. Times start at the first attack launch.
+
+| Defense | Preparation (s) | Defenders destroyed | Core damage |
+|---|---:|---:|---:|
+| Open | 0 | 0 | 10 |
+| Inner gap | 13.5 | 1 | 4 |
+| Middle gap | 13.5 | 1 | 3 |
+| Outer gap | 12.5 | 2 | 10 |
+| Sealed bend | 14 | 2 | 3 |
+| Sealed straight at column 5 | 7 | 0 | 0 |
+| Only the divider-side defender at column 5 | 6 | 0 | 0 |
+
+The sealed bend took five attackers to destroy the first defender, seven to enter a formerly blocked tile and eight to damage the core. In the 12-unit trace the first defender fell at 11.05 s and the first entry occurred at 13 s. Six attackers entered formerly occupied tiles. At one HP and one damage a breach only needs one successful shot. An extended siege was not tested.
+
+The lone defender at column 5 killed alternating attackers across the divider, then caught the rest on the return stretch. With the middle launch it held through 18 attackers, fell to 19 and let one damage through at 20. With the outer launch just three killed it. **Open space is not safe space.** Shortest open routes ignore exposure. Do not infer a universal tower price or optimal lane from this deterministic timing.
+
+**Checks and limits.** A one-armor traveler died before arrival without converting. A two-armor control reached its destination with one HP, kept its six-point cost and gained exactly one reach. Allies can pass. Duplicate friendly destinations are rejected. Opposing simultaneous arrivals cannot both settle on a tile. When both starting units were placed directly across the divider the opposing core could kill a departing traveler on the first step. The main comparison therefore fixes the defending start in the middle and varies only the attacking start. The cores cannot shoot each other directly. Keep starts separated in the playable design.
+
+The study uses a single fixed goal per side, one-tile-per-second units, prebuilt defenses during the attack, and free overlap between travelers. It does not resolve general traffic, live placement closing an edge mid-step, mixed speeds or multiple moving objectives. The next design needs to explain how a saved design with zero movement funds its trip, especially a four-point design already at its minimum stats.
 
 ## Minimal ECS Duel
 

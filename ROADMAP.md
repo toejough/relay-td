@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · [Travel, settlement and breach](DESIGN.md#travel-settlement-and-breach).** Joe likes Strategic spawning and wants units to travel into position and build a physical defense. Test one three-wide bend offline with thin movement barriers. Give identical five-point units advance or settle orders. Transfer one Movement point to Reach on arrival. Compare an open route, a partial barrier, a sealed line and a reopened gap. Keep simulation decisions in weights and the live games unchanged.
+**Proposed round · Compare three deployment controls in local demos.** The [bend study](DESIGN.md#travel-and-breach-results) showed that placement and approach matter even with identical five-point units. Before replacing the live board, let Joe try three ways to issue the same orders on a three-wide bend. Compare dragging a card onto a destination, choosing Advance or Settle in the deck, and selecting the destination first. Preview the chosen source, actual path and change from Movement to Reach. Keep starts separated and preserve cross-wall fire. No deployment.
 
-**Verification** · Mirror both seats. Verify no wall shortcuts, no remote placement, no conversion before arrival or after destruction, conserved points and damage, and a breach followed by renewed movement. Measure paths, objective damage and stalls. If routing or targeting deadlocks, resolve that before proposing the playable version.
+**Verification** · Compare a five-point unit advancing versus settling, a canceled order, source switching and an exposed destination on phone and desktop. Make the four-point minimum-cost ambiguity visible without changing saved designs. If the route or transfer is unclear, revise before integration.
 
-**Priority queue** · Offline breach experiment → review with Joe → playable three-wide Sandbox and deployment UX → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future approved playable rounds include OrbStack and public redeployment.
+**Priority queue** · Deployment demos → Joe’s selection and travel cost decision → playable three-wide Sandbox with moving objectives, traffic and breach checks → component-aware opponents → pricing and progression. Park [counterattack diagnosis](DESIGN.md#independent-roster-price-trials). Future approved playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +19,16 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Deployment demos proposed
+
+H, B and A04b. The five-point conversion works in isolation. The player needs to see the journey, exposure and final allocation before spending. Compare three local controls and ask Joe to choose before replacing the live interface. Awaiting review.
+
+### Offline bend experiment completed
+
+[Results, replay instructions and limits](DESIGN.md#travel-and-breach-results). Across 840 distinct scenarios and seven repeated traces, 847 mirrored pairs agreed and none timed out. With 12 attackers from the middle lane, the sealed bend lost its first defender at 11.05 s and took 3 core damage. The lone divider-side defender on a straight took none. Shifting the attacking start changed those results. A traveler can be killed at launch when starts face each other across a divider. Keep the reference starts separated.
+
+Verified arrival, cost, damage, contested sites, graph connectivity and mirrored paths. Replayed the seven traces at 390 and 1200px in Chromium. These are fixed-speed lab scenarios with one stationary objective per side. No deployment or playable game changes.
 
 ### Travel and breach proposal
 
@@ -295,7 +305,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. Positive feedback on spawning. Travel and breach experiment awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). Deployment demos awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -407,7 +417,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | Preserve source location and component cost through a physical trip. A destination is an order, never an instant defense. | Mirrored tests show deadlock, cost exploits or lost coverage across bends. |
+| [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | The five-point transfer preserves damage and cost. Coverage depends on the launch lane. Separate starts and preview the path. | Mixed speeds, multiple objectives or closing gaps break the observed reachability or timing. |
 | [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Only deployed objectives can spawn. Refund lost-source orders before counting living objectives. | Playtests show source selection, timing or refunds create confusing outcomes. |
 | [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
 | [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
