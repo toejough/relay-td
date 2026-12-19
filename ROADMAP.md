@@ -6,11 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume the [Sandbox playtest](https://td.toejough.dev/#sandbox) with Joe.** [Refundable equipment](#refundable-modifications-shipped) passes the accounting checks. Test whether the UI makes the net price and arrival behavior predictable on a phone before changing the rival.
+**Revised round · One destination, two equipment configurations.** Joe’s playtest found Hold confusing. Today a tile order either retains all Movement or forces all of it into a split. Replace both choices with **Move to [tile]**. Reaching the tile ends the journey. Only the resulting stats determine whether the unit blocks and how much Movement is available for later orders.
 
-**Verification** · Compare expected and actual balances on Equip, Unequip, a saved copy and a moving tower’s split settlement. Try an escort and a second move. Check whether trading 9 starting Armor for 10 energy feels like a meaningful risk. Record surprises before changing controls. If one opening dominates, move economy diagnosis ahead of opponent work.
+**Proposed interaction** · Show one editable equipment table with **In transit** and **On arrival** values for every stat, for purchases and owned units during planning. Reuse Equip and Unequip. Start from the blueprint or current equipment, suggest legal travel and default to keeping the destination design. Show which values differ, route, source, both costs, net energy due and any refund on arrival. Allow keeping some, all or none of Movement. No separate Hold, Settle, loan picker or forced split. Preserve Follow, Attack and Advance as ongoing orders. A pause during pursuit never triggers arrival.
 
-**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Accounting and verification** · Extend the [equipment invoice](DESIGN.md#refundable-equipment) and model circuits. Fund the higher cost once, reconcile on successful arrival or retarget, preserve damage and source dependencies. If new damage makes an arrival refit lethal or a tile is contested, retain the live equipment and explain the unresolved refit. Check Strategic changes cannot orphan launches or remove the last objective. Test equal-cost swaps, partial Movement, extra spend, cancellation, blocked arrivals, death, mirrored travel and tracking. Verify phone and desktop and redeploy to Studio OrbStack and the public site. Revisit if prices or arrival outcomes surprise players.
+
+**Priority queue** · Unified destination editor → resume playtest including the starting Armor trade → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Unified destination editor proposed
+
+B, C, H, K and A04b. The previous playtest surfaced a conflict between order labels and equipment. A unit with Movement can be stationary. A destination is complete when reached. Replace the binary choice with independently editable travel and arrival values backed by one energy pool. This changes the direction of the playtest. Awaiting Joe’s review.
 
 ### Equipment and orders playtest proposed
 
@@ -345,7 +351,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). Playtest awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). Playtest feedback prompted the [destination editor proposal](#unified-destination-editor-proposed).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
