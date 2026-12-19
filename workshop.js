@@ -2,9 +2,9 @@
 const $=id=>document.getElementById(id)
 const cell=createCell(model.duel),route=model.routes[0],sites=cell.graph.sites,N=sites.length
 const mint='#67f1cc',orange='#ff917a',gold='#ffd065',white='#f0f8ff',sky='#99caff'
-const demos=[['Quiet','Reveal sites on demand'],['Layers','Switch map overlays'],['Context','Act where you tap'],['Motion','See orders in transit']]
+const demos=symbols?iconModes:[['Quiet','Reveal sites on demand'],['Layers','Switch map overlays'],['Context','Act where you tap'],['Motion','See orders in transit']]
 let paths=true,mode=0,tool='',focus=null,s,previous,undo=[],speed=1,paused=false,last=0,progress=1,notice=''
-const layers={Sites:true,Sight:true,Radio:true,Mines:true}
+const layers={...(symbols?{}:{Sites:true}),Sight:true,Radio:true,Mines:true}
 const get=(k,i='')=>s['0'+k+i],mobile=()=>cell.graph.mobile.filter(i=>get('hp',i)),pilot=()=>get('pilot')-1
 const name=i=>i<N?'Tower '+site(i):'Unit '+(i-N+1)
 const site=i=>String.fromCharCode(65+sites[i][0])+sites[i][1]
@@ -50,11 +50,11 @@ function tick(now){
 }
 function pickTool(key){
  tool=tool===key?'':key;focus=null;notice=''
- if(mode===1&&tool==='build')layers.Sites=true
+ if(!symbols&&mode===1&&tool==='build')layers.Sites=true
  render()
 }
-function showSites(){return !s.clock&&!s.ended&&(tool==='build'||mode===3||mode===1&&layers.Sites)}
-function visible(key){return mode!==1||layers[key]}
+function showSites(){return !s.clock&&!s.ended&&(tool==='build'||(!symbols&&(mode===3||mode===1&&layers.Sites)))}
+function visible(key){return (!symbols&&mode!==1)||layers[key]}
 function orderText(i){
  const j=get('job',i)-1,g=get('goal',i)-1,pos=get('pos',i)-1
  if(j>=0)return 'Build '+site(j)+(g>=0?' → '+road(g):' → hold nearby')
@@ -77,14 +77,14 @@ function render(){
   '<b>Layers</b>'+Object.keys(layers).map(k=>press('layer'+k,k,layers[k])).join(''),
   '<b>On-map commands</b>Tap a unit or a destination',
   '<b>Orders in motion</b>'+press('paths',paths===false?'Show routes':'Hide routes',paths!==false)
- ][mode]
+ ][symbols?1:mode]
  $('undo').disabled=!!fight||!undo.length
  const parts=[]
  if(s.ended)parts.push('<h3>'+(s.draw?'Draw':get('won')?'Victory':'Defeat')+'</h3>All units on '+(s.draw?'both sides':get('won')?'the rival side':'your side')+' were destroyed.')
  else if(s.clock)parts.push('<h3>'+ (paused?'Paused':'Orders underway')+'</h3>','<small>Watch the route or switch views. Orders reopen when the round ends.</small>')
  else{
   if(units.length>1)parts.push('<select id="units" aria-label="Selected mobile">'+units.map(i=>'<option value="'+i+'" '+(p===i?'selected':'')+'>'+name(i)+' · '+orderText(i)+'</option>').join('')+'</select>')
-  if(has)parts.push('<div class="current"><h3>'+name(p)+(get('construction',p)?get('production',p)?' · Mobile factory':' · Builder':' · Mobile')+'</h3><div class="stats">'+get('hp',p)+' HP · '+get('gun',p)+' damage · '+(get('linked',p)?'Linked':'Offline')+'</div><b>'+orderText(p)+'</b></div>')
+  if(has)parts.push('<div class="current">'+(symbols?'<span class="portrait">'+symbolSVG(publicParts(p,false),false,43)+'</span>':'')+'<h3>'+name(p)+(get('construction',p)?get('production',p)?' · Mobile factory':' · Builder':' · Mobile')+'</h3><div class="stats">'+get('hp',p)+' HP · '+get('gun',p)+' damage · '+(get('linked',p)?'Linked':'Offline')+'</div><b>'+orderText(p)+'</b></div>')
   if(focus&&focus.unit===undefined){
    const isRoad=focus.road!==undefined,j=isRoad?focus.road:tower
    const seen=get(isRoad?'roadSight':'inView',j),radio=get(isRoad?'roadRadio':'radioReach',j)
@@ -111,16 +111,17 @@ function render(){
  $('deck').innerHTML=parts.join('')
  if($('confirm'))$('confirm').className='primary'
  $('run').innerHTML='<button id="go">'+(s.ended?'Restart match':s.clock?paused?'Resume':'Pause':$('word').value)+'</button><small>'+(fight?'': 'Run queued orders. Units fire when in range.')+'</small>'
- $('tip').textContent=notice||(fight?'':tool==='build'?'Pick a + to preview a tower. Tap Build tower again to cancel.':tool==='move'?'Choose a point on the road. Home is the first point.':mode===2?'Tap your factory for actions. Tap a location to inspect it.':mode===3?'Gold routes lead to construction. Mint routes show movement.':mode===1?'Change overlays independently. Select a site to check its signal.':'Choose Build tower or Move to reveal destinations.')
- const keys=[[mint,'⬢','Your unit'],[orange,'●','Rival'],[white,'⌂','Home']]
+ $('tip').textContent=notice||(fight?'':tool==='build'?'Pick a + to preview a tower. Tap Build tower again to cancel.':tool==='move'?'Choose a point on the road. Home is the first point.':symbols?'Build to reveal sites. Gold routes show construction, mint routes show movement.':mode===2?'Tap your factory for actions. Tap a location to inspect it.':mode===3?'Gold routes lead to construction. Mint routes show movement.':mode===1?'Change overlays independently. Select a site to check its signal.':'Choose Build tower or Move to reveal destinations.')
+ const keys=symbols?[[white,'⌂','Home']]:[[mint,'⬢','Your unit'],[orange,'●','Rival'],[white,'⌂','Home']]
  if(showSites())keys.push([sky,'+','Build site'])
  if(visible('Mines')&&s.mining)keys.push([gold,'◆','Deposit'])
  if(visible('Sight'))keys.push([mint,'◉','Sight'])
  if(visible('Radio'))keys.push([gold,'◌','Radio'])
- $('legend').innerHTML=keys.map(([c,m,l])=>'<span><b style="color:'+c+'">'+m+'</b>'+l+'</span>').join('')
+ $('legend').innerHTML=(symbols?'<span class="icon">'+symbolSVG({drive:1},false,23)+'You</span><span class="icon">'+symbolSVG({},false,23)+'Tower</span><span class="icon">'+symbolSVG({drive:1},true,23)+'Rival</span>':'')+keys.map(([c,m,l])=>'<span><b style="color:'+c+'">'+m+'</b>'+l+'</span>').join('')
  draw()
  const b=$('bubble')
  b.hidden=true
+ if(symbols){samplePanel();return}
  if(mode===2&&!focus&&!tool&&!fight&&has&&get('pos',p))focus={unit:p}
  if(mode===2&&focus&&!fight){
   const a=focus.unit!==undefined?xy(get('pos',focus.unit)-1):focus.road!==undefined?xy(focus.road):point(sites[tower])
@@ -134,7 +135,7 @@ function render(){
  }
 }
 function draw(){
- const g=cell.graph,sitesOn=showSites(),motion=mode===3
+ const g=cell.graph,sitesOn=showSites(),motion=symbols||mode===3
  const out=[]
  const add=x=>out.push(x)
  const dot=(x,y,r,fill,stroke='none',w=2,attr='')=>add('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" '+attr+'/>')
@@ -177,10 +178,11 @@ function draw(){
    box(x,y,22,white,'#ffffff22')
   }
   if(own||foe){
-   box(x,y,16,own?mint:orange,'#0a2031');label(x,y,own||foe,own?mint:orange)
+   if(symbols)add('<g transform="translate('+x+' '+y+')">'+glyph(publicParts(i,!own),!own)+'</g>')
+   else{box(x,y,16,own?mint:orange,'#0a2031');label(x,y,own||foe,own?mint:orange)}
   }else if(sitesOn&&!get('pending',i)){
    const ok=get('canbuild',i)
-   if(mode===1&&visible('Radio')&&get('radioReach',i))dot(x,y,16,'none',gold,1.7,'stroke-dasharray="4 4"')
+   if((symbols||mode===1)&&visible('Radio')&&get('radioReach',i))dot(x,y,16,'none',gold,1.7,'stroke-dasharray="4 4"')
    if(ok&&tool==='build')dot(x,y,15,'#243f53',sky,1.5)
    label(x,y+1,'+',ok?sky:'#51697c',ok?25:20)
   }
@@ -241,7 +243,8 @@ function draw(){
   if(n){dot(x+18,y-16,11,white);label(x+18,y-16,n+1,'#102332',14);continue}
   add('<g transform="translate('+x+' '+y+')">')
   if(!enemy&&i===pilot())dot(0,0,24,'none',white,2,motion?'class="pulse"':'')
-  if(motion){
+  if(symbols)add(glyph(publicParts(i,enemy),enemy))
+  else if(motion){
    box(0,0,18,c,'#142b36')
    add('<path d="M-14 -12h6v24h-6zm22 0h6v24H8zM-6 -7H6V9H-6z" fill="'+c+'"/>')
    if(get('construction',i)&&!enemy)path([[-5,2],[2,-9],[12,-9],[12,-4]],gold,3)
@@ -305,5 +308,6 @@ $('reset').onclose=()=>{if($('reset').returnValue==='yes')fresh()}
 $('word').onchange=()=>render()
 $('deck').onchange=e=>{if(e.target.id==='units'){step('pilot0_'+e.target.value);clean();render()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reset').open){clean();render()}})
+setupSymbols()
 fresh()
 requestAnimationFrame(tick)

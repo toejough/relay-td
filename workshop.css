@@ -62,3 +62,17 @@ dialog{border:0;border-radius:18px;padding:24px;color:inherit}dialog::backdrop{b
  nav{margin:9px 0}nav button{min-height:55px;padding:6px 12px}
  #play{grid-template-columns:minmax(0,1fr) 340px}
 }
+#samples{border-top:1px solid var(--edge);padding-top:12px;margin-top:14px}
+#samples .split button{font-size:12px;padding:7px}
+#samples small{margin-top:6px}
+#samples svg,#deck svg,#legend svg{width:auto;max-width:100%;margin:auto;cursor:inherit;pointer-events:none}
+.lineup,.compare{background:#102332;border-radius:11px;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}
+.lineup button{background:#1d3545;border-color:transparent;color:#c4d4dd;padding:2px;text-align:center!important;display:flex;align-items:center;justify-content:center;min-height:53px}
+.lineup button[aria-pressed=true]{border-color:var(--mint);background:#285152;color:white}
+.lineup span{font-size:12px;margin-right:5px}
+.compare{grid-template-columns:repeat(4,1fr);font-size:11px;color:white;text-align:center;gap:2px}
+#samples p{font-size:13px;margin:6px 0}
+#deck .portrait{float:right;background:#102332;padding:5px;border-radius:9px;margin:0 0 3px 6px}
+#legend .icon{display:flex;align-items:center;gap:4px}
+.compare button{background:none;min-width:0;padding:4px 0;font-size:11px;color:white;border-color:transparent}
+.compare button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
