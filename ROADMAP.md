@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Placement value and guaranteed endings.** Joe finds stalemates unfun and questions whether the four-mob win makes towers irrelevant. Compare the current baseline with a small rule change in the isolated ECS lab. A mob reaching the core makes one attack and is spent. After two consecutive waves without core damage both cores lose one armor per quiet wave until a breach resets the count. Test a faster wear schedule too. Preserve symmetry, simultaneous defeat and income-only difficulty. Every two rounds total core armor must fall. Check the bound against mirrored play, endless saving and repeated defenses. Report ties and drawn-out endings separately. A guaranteed stop alone is insufficient.
+**Proposed round · Armed cores and running fire.** Joe wants runners to reach the rival core, shooting as they pass towers. Test continuous forward travel past both towers and opposing runners. Use the existing weapon and cooldown components for cores. Runners stop only on entering rival core range to attack it until destroyed or victorious. Keep armor damage across waves. No forced sacrifice or passive wear. These arrival and passing rules are proposed defaults.
 
-Replay identical budgets and opponent orders across all sites and against all-mob openings. Measure whether strategically placed towers beat rushes across a range of opponents, whether poor sites cost games and how often a rush wins immediately. Compare match lengths, wins from breaches versus wear, ties and calibration drift. If wear decides too many games or rush still dominates, revisit the mechanism before integration. No live changes.
+Compare the baseline, armed cores alone and armed cores with running fire in the weight-based ECS lab. Vary core firepower. Repeat the four-mob rush and tower placements against matched opposing orders and mirrored policies. Check movement during shots, volleys per site, damage traded at the core, first-round wins, match lengths and repeated no-damage cycles. Require an advantage for well-placed towers and survivable breaches. If defenses lock up, report that separately. Finite waves do not guarantee finite games. No live changes.
 
-**Priority queue** · Placement and ending comparison → Joe reviews evidence and chooses a rule → recalibrate and playtest if adopted. Keep broader mechanics parked.
+**Priority queue** · Armed core and movement comparison → review placement and progress evidence with Joe → address any remaining stalemates before recalibration. Keep deterioration and expendable hits parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -25,6 +25,10 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 **Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Running fire proposal
+
+**Joe’s revision.** A firing core can end a siege by killing the attacker. A runner's speed should determine exposure to each tower. The current movement gate stops on any target. Split motion from weapon readiness. The earlier proposed attrition experiment remains unimplemented. A guaranteed match ending is still an open requirement.
 
 ### Opening feedback
 
@@ -171,7 +175,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
-- [ ] **H + E · Placement and endings** Compare breach and wear rules with the baseline.
+- [ ] **H + E · Placement and endings** Compare armed cores and running fire with the baseline.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
