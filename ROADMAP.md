@@ -6,7 +6,7 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · [A2 symbol comparison](workshop.html?symbols).** Compare unit recognition in four styles at phone scale. Choose what belongs on the board and what belongs in the command deck. [Test plan](#a2-comparison)
+**Proposed · [A3 · Simpler units](#a3-simpler-units).** Compare flat shapes, shaded forms and flat shapes with activity cues. Keep equipment details in the command deck.
 
 **Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
@@ -18,13 +18,19 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### A3 simpler units
+
+**Awaiting Joe’s review · H and G.** Test whether people can read a busy board when markers show only team, mobility and health. Use the same playable match, optional overlays, animated routes and centralized deck. Compare circles and squares with health rings, shaded spheres and monoliths, and circles and squares with brief cues for observed activity. Show equipment on selection. Keep unknown rival capabilities private.
+
+**Decision test.** At phone size, identify a damaged friendly mobile, distinguish it from a tower and follow what it does. Compare the plain and animated views during the same action. If effects obscure the action, simplify them or show them only on selection. No live changes.
+
 ### A2 comparison
 
-**Awaiting human feedback · H.** Try identifying a builder, a miner and a stationary unit from the six samples before revealing their parts. Check team and type on the actual board. If small attachments are illegible, pair a simple map symbol with a richer deck portrait. Record Joe’s preferred mix and implementation priority before scheduling a live change.
+**Human feedback · All four rejected.** Joe found the symbols too busy or unintuitive. Keep the [previous demos](workshop.html?symbols) for comparison. Test whether moving capability details off the board improves legibility.
 
 ### Workshop A2
 
-**Four demos ready · H, L and P.** [Open the interactive comparison](workshop.html?symbols). Geometry and Industrial emphasize a primary capability. Modular and Tactical show multiple parts. The six fictional examples can show either team color and orientation. Live contacts expose no private equipment. Desktop and phone-sized browser tests covered interaction, build and movement orders, switching styles, undo and combat. Human recognition remains untested.
+**Four demos ready · H, L and P.** [Open the interactive comparison](workshop.html?symbols). Geometry and Industrial emphasize a primary capability. Modular and Tactical show multiple parts. The six fictional examples can show either team color and orientation. Live contacts expose no private equipment. Desktop and phone-sized browser tests covered interaction, build and movement orders, switching styles, undo and combat. See [human feedback](#a2-comparison).
 
 **Scope.** Compare minimal geometry, industrial silhouettes, modular silhouettes assembled from installed atoms, and tactical symbols with capability badges. Keep the board state and controls identical. Try movement, construction, weapons, production, mining and radio in several combinations at phone scale. Use consistent forms across teams with color and orientation for allegiance. Rival equipment is private in the current model. Show only information available to the player during play. Use clearly labeled sample units for fully revealed comparisons.
 
@@ -94,7 +100,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
 - [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
 - [x] **H · [Workshop A2](#workshop-a2)** Build four symbol systems.
-- [ ] **H · [A2 comparison](#a2-comparison)** Choose a visual language or hybrid. [B–E](#ux-workshops) remain queued.
+- [x] **H · [A2 comparison](#a2-comparison)** All four rejected.
+- [ ] **H · [A3](#a3-simpler-units)** Compare simplified markers and activity cues. [B–E](#ux-workshops) remain queued.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
