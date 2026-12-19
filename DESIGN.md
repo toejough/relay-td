@@ -309,7 +309,22 @@ An attack on tick 3 favors early delivery. Losing access to the deposit after ti
 
 **Boundaries.** Keep conservation, locality, private observations, legal orders, simultaneous settlement and deterministic replay fixed in the model. Allocate contested finite stocks symmetrically, carrying any indivisible remainder forward. Track material in transit, unfinished jobs, finished bodies and wreckage exactly once. A radio link carries information and cannot teleport inventory. Keep numeric precision, unroll length, register width and graph capacity explicit in the lab. Report saturation and repeat at larger bounds. The 32-point pool, per-part caps and three-step tree are design hypotheses. Compare marginal prices and bottlenecks before replacing them. Keep discovery separate from fitting and expose only combinations with a demonstrable effect.
 
-**Recommendation.** First isolate work allocation with a single local stock in a weight-only lab. Check whether the timing dilemma survives partial allocation and equal information. If it does, then test learned allocation against fixed schedules on held-out disturbances. Only then consider another material. Independently, test writable memory with a register ablation before offering intelligence upgrades. Revisit technology UI when a player can predict the consequences of spending one more unit.
+#### Factory lab results
+
+Run `node factory-audit.mjs`. The [compiler](factory.mjs) emits a recurrent ReLU cell for a four-tick factory. Orders request integer extraction and assembly work, including idle and split work. One assembly work converts one stored unit to durable progress. Three progress deliver a body. Assembly can free storage for incoming material but cannot use that tick’s extraction. Rejected orders leave the physical state and clock untouched. The [audit](factory-audit.mjs) branches from snapshots and checks legality independently. It replays every candidate from reset, checks resources after every accepted tick and groups both futures by identical two-tick openings. Best continuations are attainable bounds, not predictions of a trained policy.
+
+At 6 storage and 12 power, there were 30 openings, 1,556 complete schedules with access and 222 if access ended after tick two. Exactly one opening delivered by tick two and exactly one guaranteed two bodies despite losing access. They differ.
+
+| After extracting 3 on tick one, tick two does… | Bodies by tick two | Best final with access | Best final after cutoff |
+|---|---|---|---|
+| Assemble 3 | 1 | 2 | 1 |
+| Extract 1, assemble 2 | 0 | 2 | 1 |
+| Extract 2, assemble 1 | 0 | 2 | 1 |
+| Extract 3 | 0 | 2 | 2 |
+
+Across 91 settings (storage 0–6, power 0–12), 203,200 candidate transitions passed including rejected orders. With 12 power, storage 3–5 permits two deliveries with access but only one after cutoff. At 11 power no schedule can afford twelve work. This is a deadline trade-off, not evidence for a balanced economy. Both extreme openings spend every available action on a single task because deadlines coincide with whole jobs. No attack, observation policy, learning or combat value was simulated.
+
+**Next question.** Can a split be strictly useful when deadlines and work requirements vary? Compare against schedules that can alternate whole tasks and idle. Look for a mixed schedule whose early and final deliveries cannot both be matched by any such schedule. Establish this before training or adding materials. Keep writable memory as a separate register ablation before offering intelligence upgrades.
 
 #### Smallest useful vocabulary
 

@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · [One factory, one stock](DESIGN.md#two-equal-cost-factories) · A16–18, A21.** Build an isolated weight-programmed lab for dividing local work between extraction and assembly. One resource already suggests a timing trade-off. Verify both schedules, split work, storage pressure, insufficient power and interrupted access. Enumerate legal allocations over four ticks with identical information. Check every tick for conservation, legal timing and deterministic replay. Compare first delivery and final output under the same opening commitment before the disruption is known. If one schedule dominates both objectives, revisit the assumptions before training. No live changes, additional materials or policy training this round.
+**Proposed round · When does splitting work help? · A16–18, A21.** The [factory lab](DESIGN.md#factory-lab-results) found a trade-off but both winning openings were pure. Before training a controller, vary job size, deadline and cutoff tick in the isolated weighted model. Compare attainable early and final deliveries against alternating single-task orders with idle allowed, matching resources, information and opening commitments across futures. Replay any strict gain and check neighboring settings. If none survives, simplify the action space before training. No live changes.
 
-**Priority queue** · Factory lab → decide whether to try learned allocation or revise the primitives → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
+**Priority queue** · Split-work comparison → decide whether to train allocation or simplify it → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### One factory, one stock
+
+**Lab complete · [Results](DESIGN.md#factory-lab-results).** `node factory-audit.mjs` passed 203,200 transition checks across 91 settings. At full resources only one of 30 openings delivered early and a different one guaranteed two bodies after cutoff. Splitting matched neither advantage. Losing one storage or power erased the advantage of stockpiling. This makes the timing assumptions worth checking before training. No live integration or policy updates.
 
 ### Capacity and behavior review
 
@@ -126,7 +130,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H + L · [Workshop B](#workshop-b)** Build five discovery and fitting demos.
 - [x] **H + L · Workshop B review** All five rejected.
 - [x] **L + E · [Capacity and behavior](DESIGN.md#capacity-and-behavior)** Compare scalable capabilities before another UI round.
-- [ ] **L + E · Factory lab** Verify timing and conservation with one stock.
+- [x] **L + E · [Factory lab](DESIGN.md#factory-lab-results)** Verify timing and conservation with one stock.
+- [ ] **L + E · Split work** Compare mixed orders with alternating tasks across deadlines.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -158,7 +163,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Test shared work before resuming technology UX. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Check whether split work adds strategic options before resuming technology UX. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
