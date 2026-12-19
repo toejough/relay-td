@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Diagnose missed counterattacks.** The [paired price trials](DESIGN.md#independent-roster-price-trials) left 31 of 65 fast-runner matchups open at 21 credits after 128 rounds. Fork active stalls from shipped mirrors and near the runner and tower price thresholds. Replay unchanged controls first, then vary legal saving, purchase order and attack timing for one side. Keep the rival responding from the prior board, equal budgets and mirrored seats. Measure extra purchases, core breaches, wins, losses and persistent stalls. If timing changes produce repeatable wins, train purchasing decisions next. If defenses hold, test more diverse responses before changing rules or prices. Offline only.
+**Proposed round · Playable blueprint sandbox.** Build the [player design loop](DESIGN.md#player-designed-blueprint-sandbox) alongside unchanged Duel. Start with adjustable energy and income, five-credit towers and mobs, and a proposed 12-point core with fixed base cadence included. Edit individual placed towers and queued mobs during planning. Charge one per point plus one per newly modified attribute on that instance. Keep gameplay in weights. Provide a free named local library with editing, save as, rename, duplication, deletion, search, filtering, sorting and pinned deck tiles for tap or drag deployment.
 
-**Priority queue** · Counterattack forks → controller review and independent-roster self-play → retest price thresholds → review discoveries with Joe. Future playable rounds include OrbStack and public redeployment.
+**Verification** · Build a speed-ten Roadrunner for 15, save free and deploy a 14-credit copy beside an ordinary mob. Check independent fees, cancellation, affordability, snapshots, storage across reloads, firing cadence and motion through bends on mobile and desktop. Preserve Duel replay parity. If higher speeds skip combat or mixed orders diverge, fix simulation before release. Redeploy and verify Studio OrbStack and public Duel plus Sandbox.
+
+**Priority queue** · Playable sandbox → Joe’s playtest and UX review → general component-aware opponents on unseen configurations → revisit pricing and progression. Park [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) as a diagnostic. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Blueprint sandbox proposal
+
+Joe confirmed per-entity unlocks and free named saves. B, C and H take priority over specialized controller training. Price thresholds moved with purchasing behavior, while a player sandbox can reveal whether invention itself is enjoyable. The current queue and timing model cannot represent the Roadrunner example directly. Use mixed-order tests and both Duel replay baselines as release checks. Awaiting review.
 
 ### Counterattack investigation proposed
 
@@ -247,7 +253,9 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics await review.
+- [ ] **Blueprint sandbox** [Design agreement](DESIGN.md#player-designed-blueprint-sandbox) recorded. Playable round awaiting review.
+
+- [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
 - [x] **Duel controls** Stable full-width difficulty slider shipped to both sites.
 
@@ -357,6 +365,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
 | [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
 | [Recipe evolution](DESIGN.md#offline-recipe-evolution) · B, C, E, K | Fixed prices saturate core results. Shared runners confound attribution. Track attacked but undamaged cores separately. | Independent roster trials show stable trade-offs across mirrored policies and prices. |
 | [Duel recipes](DESIGN.md#minimal-ecs-duel) · A, G, K, A04b | The same display label passed with different movement speeds. Keep both replay digests as controls when testing new recipes. | A new deployment rule or mixed roster needs a different order format or changes target tie order. |

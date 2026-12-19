@@ -4,6 +4,20 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
+## Player-designed blueprint sandbox
+
+**Agreed direction, pending implementation.** Let the player invent a unit, field it, observe the consequences and reuse the design. Keep published Duel as a reference. Earlier price searches measured specific policies and scenarios. A transparent linear economy is the sandbox starting point. Defer calibration and specialized opponent training.
+
+- Show the current component values, cost, energy remaining and next purchase before confirmation. Starting energy and income per round are adjustable, with unused energy carried forward.
+- One credit buys one point. During planning the first committed change to an attribute on a particular entity costs one extra credit. Subsequent increases to that attribute on that entity cost only the added points. Inspecting or canceling is free. A different attribute or a new instance starts locked. No inherited unlocks.
+- A basic runner has one each of armor, attack power, reach, shots per second and tiles per second. A tower spends its movement point on a second tile of reach. Both cost five. Proposed starting core has ten armor, one attack and one reach, with a fixed shot per second included in the chassis. That gives a 12-point starting core. Confirm this accounting before building.
+- Example test. Queue a five-credit mob, unlock movement for one and add nine speed for nine. Total spent is 15. Name and save Roadrunner for free. Each copy costs 14. The original and copy can run alongside a five-credit mob. The copy pays its own activation fee if modified.
+- A blueprint stores values, never live HP, cooldowns or paid unlocks. Create named designs, save changes or save as a copy, duplicate, rename and delete. Persist locally across resets and reloads. Search by name or component, filter by values and sort by cost or component. Pin favorites as deck tiles. Tap to spawn or drag to deploy. Existing orders and fielded units keep their snapshots even after a design is edited or deleted.
+- Allow free design work in the sandbox library. Building still costs the full component sum and editing a purchased unit still costs energy. A possible future competitive mode would require funding an invention before saving it. Do not import sandbox advantages into Duel.
+- Keep costs, unlocks, legality and simulated outcomes in model weights. Presentation, names and local storage belong in the client. A mixed queue and speed ten need per-order data, bounded movement and correct timing through bends. Current Duel uses a shared runner recipe, speed one or two and cooldown ticks. Preserve its replay controls.
+
+Future investigations include blueprint ancestry, sharing and evolution. For general opponents, evaluate actions from component and price inputs across varied games and hold out unseen designs. Revisit learned component pricing only when it supports player experimentation.
+
 ## Minimal ECS Duel
 
 **Duel recipes.** [Lane](lane.js) builds actors from data. [Running](running.js) sets the armed core and ranges, then uses a single ordered combat list per side. A recipe supplies durability, damage, interval, range, speed, objective flag, purchase cost and display kind. Placement supplies position and owner. The [compiled network](lane-network.mjs) reads objective priority and actor speed directly. Keep the original order for tied targets and resolve all shots before removing casualties.
