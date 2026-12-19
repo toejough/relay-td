@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest [Strategic spawning](https://td.toejough.dev/#sandbox) with Joe.** Compare one wave split between the starting unit and a forward site, then give the site Movement and repeat. Check whether the source numbers, drag override and canceled-order refunds make sense in play. Record feedback before changes. Explore 3–5 UX alternatives if a control causes confusion. If the choices are clear, move on to component-aware opponents. No gameplay changes or release planned for the feedback round.
+**Proposed round · [Travel, settlement and breach](DESIGN.md#travel-settlement-and-breach).** Joe likes Strategic spawning and wants units to travel into position and build a physical defense. Test one three-wide bend offline with thin movement barriers. Give identical five-point units advance or settle orders. Transfer one Movement point to Reach on arrival. Compare an open route, a partial barrier, a sealed line and a reopened gap. Keep simulation decisions in weights and the live games unchanged.
 
-**Priority queue** · Joe’s playtest → prioritize feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future playable rounds include OrbStack and public redeployment.
+**Verification** · Mirror both seats. Verify no wall shortcuts, no remote placement, no conversion before arrival or after destruction, conserved points and damage, and a breach followed by renewed movement. Measure paths, objective damage and stalls. If routing or targeting deadlocks, resolve that before proposing the playable version.
+
+**Priority queue** · Offline breach experiment → review with Joe → playable three-wide Sandbox and deployment UX → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future approved playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Travel and breach proposal
+
+Joe likes the deployed-source mechanic. The new priority is unifying placement and movement. Today zero Movement bypasses the queue and creates a unit at a fixed site. A single route coordinate also lets units overlap. B, H, K and A04b need evidence on movement, conversion and occupancy before expanding the board. Proposed first round is offline. Awaiting review.
 
 ### Strategic spawning playtest proposed
 
@@ -289,7 +295,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. Player feedback next.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. Positive feedback on spawning. Travel and breach experiment awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -401,6 +407,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | Preserve source location and component cost through a physical trip. A destination is an order, never an instant defense. | Mirrored tests show deadlock, cost exploits or lost coverage across bends. |
 | [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Only deployed objectives can spawn. Refund lost-source orders before counting living objectives. | Playtests show source selection, timing or refunds create confusing outcomes. |
 | [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
 | [Independent rosters](DESIGN.md#independent-roster-price-trials) · B, C, E, K | Unit price affects whether controllers field a design at all. Separate non-purchases, active stalls and draws. | Forks or trained policies demonstrate repeatable counterattacks and robust price crossings. |
