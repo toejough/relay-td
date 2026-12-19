@@ -6,7 +6,7 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · [A3 · Simpler units](#a3-simpler-units).** Compare flat shapes, shaded forms and flat shapes with activity cues. Keep equipment details in the command deck.
+**Proposed · [Compare A3 views](workshop.html?simple).** Try Minimal, Dimensional and Behavioral on the same match. Use Inspect replay to compare a damaged mobile, tower and visible rival at tick 41. [Review criteria](#a3-review)
 
 **Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
@@ -18,9 +18,15 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### A3 review
+
+**Awaiting human feedback · H.** Which view makes damage and mobility easiest to read at phone size? Check whether activity cues help during playback. Choose or combine treatments before scheduling live work. If none works, revisit the distinction between the board and the deck before Workshop B.
+
 ### A3 simpler units
 
-**Awaiting Joe’s review · H and G.** Test whether people can read a busy board when markers show only team, mobility and health. Use the same playable match, optional overlays, animated routes and centralized deck. Compare circles and squares with health rings, shaded spheres and monoliths, and circles and squares with brief cues for observed activity. Show equipment on selection. Keep unknown rival capabilities private.
+**Demos complete · H and G.** [Three views](workshop.html?simple) share one match. The separate replay runs fixed inputs through a second model instance. Friendly outlines show health. Rival markers show observed HP only because maximum health and equipment are private. Behavioral adds movement trails, shot effects and a construction pulse. Desktop and phone-sized touch tests covered switching, replay playback, scrubbing, returning to pending orders, construction, combat and undo. No human preference recorded yet.
+
+**Plan.** Test whether people can read a busy board when markers show only team, mobility and health. Use the same playable match, optional overlays, animated routes and centralized deck. Compare circles and squares with health rings, shaded spheres and monoliths, and circles and squares with brief cues for observed activity. Show equipment on selection. Keep unknown rival capabilities private.
 
 **Decision test.** At phone size, identify a damaged friendly mobile, distinguish it from a tower and follow what it does. Compare the plain and animated views during the same action. If effects obscure the action, simplify them or show them only on selection. No live changes.
 
@@ -101,7 +107,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
 - [x] **H · [Workshop A2](#workshop-a2)** Build four symbol systems.
 - [x] **H · [A2 comparison](#a2-comparison)** All four rejected.
-- [ ] **H · [A3](#a3-simpler-units)** Compare simplified markers and activity cues. [B–E](#ux-workshops) remain queued.
+- [x] **H · [A3](#a3-simpler-units)** Build simplified markers and activity cues.
+- [ ] **H · [A3 review](#a3-review)** Compare readability and select a direction. [B–E](#ux-workshops) remain queued.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)

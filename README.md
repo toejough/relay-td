@@ -1,5 +1,7 @@
 # Relay
 
+[Workshop A3 · Simpler units](workshop.html?simple) compares flat markers, shaded forms and activity cues. Inspect replay opens a repeatable encounter without spending your match’s energy or advancing its clock.
+
 [Workshop A2 · Unit symbols](workshop.html?symbols) compares four icon styles on the quiet board. Use the six practice pieces to compare the same capabilities across styles without exposing rival equipment.
 
 [Workshop A · Battlefield demos](workshop.html) compares four views of a single local Duel match. Open the page directly or serve the repository locally. Switch tabs without losing orders. Restart returns to the same opening. The comparison uses quick builds and stays outside the live export.

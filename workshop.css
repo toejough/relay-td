@@ -76,3 +76,8 @@ dialog{border:0;border-radius:18px;padding:24px;color:inherit}dialog::backdrop{b
 #legend .icon{display:flex;align-items:center;gap:4px}
 .compare button{background:none;min-width:0;padding:4px 0;font-size:11px;color:white;border-color:transparent}
 .compare button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.simple #tabs{grid-template-columns:repeat(3,1fr)}
+#film,#scrub{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#film{margin:0 0 12px}#scrub{flex:1;color:#476060;font-size:13px}
+#film button{padding:7px 12px}#seek{flex:1;accent-color:#086965;min-width:60px}
+@media(max-width:760px){.simple #tabs button{display:grid;justify-items:center;font-size:12px;gap:3px}.simple #tabs b{padding:3px 7px}#scrub{flex-basis:100%}#film{margin-bottom:6px}}
