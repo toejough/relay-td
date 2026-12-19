@@ -6,7 +6,7 @@
 
 **Current UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
 
-[Workshop B](technology.html) tests whether players can distinguish learning a capability from paying to fit it. All five drafts make removals explicit. The comparison is pending and the discovery rules are experimental.
+[Workshop B](technology.html) tests whether players can distinguish learning a capability from paying to fit it. All five drafts make removals explicit. Joe rejected all five layouts. See [Capacity and behavior](#capacity-and-behavior) before another interface round.
 
 **Current lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
 
@@ -275,6 +275,41 @@ In the longer games, three cost 12 side-rounds below 16 while two produced none.
 **First playable test.** Use one small technology family that the existing simulation can demonstrate. For example, a second targeting neuron can coordinate with allies over radio. Show why both inputs matter by replaying a volley with the link muted. Ask a player to unlock the capability, fit it to one unit and explain which other units changed. Check that a sibling remains available and that an unaffordable draft never silently sells another part.
 
 **Lab test.** Compile prerequisites, eligibility, quotes, payment and settlement into weights. Run the same model for humans and bots. Compare the current economy with direct energy pricing on matched seeds, swap seats and retrain both policies for each economy. Check held-out games for viable specializations, runaway leads, idle turns and refund exploits. Verify replay, saving and refit accounting before recalibrating difficulty. Human comprehension remains a separate playtest.
+
+### Capacity and behavior
+
+**Design review only.** Joe rejected all five [Workshop B](technology.html) layouts. A player could see what they lost without understanding why the new part did what it did. Require a causal explanation for each investment. A part supplies capacity. A circuit chooses how to use it within the player's orders. A discovery can save a useful combination of hardware and wiring. Changing the wiring should never silently replace equipment.
+
+**Evidence.** [Industry pricing](#industry-pricing) established use of forward production and construction. At the provisional prices the regular policy launched 606 units away from home versus 525 and built 364 remote sites versus 153, yet lost more often than it won in both comparisons. Use alone cannot establish value. Those prices bought switches and cannot price throughput. [Targeting experiments](#evolving-local-targeting) found distinct policies but no clear advantage for mutable wiring. Keep a fixed controller as a control and check mirrored starts and slot permutations.
+
+| Today | Buy one more | Let the circuit decide | Constraint and visible test |
+|---|---|---|---|
+| Neurons unlock wounded-target priority and coordination | One more bounded weighted computation on available inputs | Which features to combine and how to rank legal targets | Spend computation per evaluation. Replay the same volley with that node muted. A preference for low HP must come from its connections. |
+| Memory extends one prescribed offline report by 64 ticks per level | One more writable scalar register | What to write, retain, read or overwrite. It could track recent damage or last contact | Reads and writes use computation. Position, HP and age need encoding. Clear one register and replay. Radio still has to carry any message. |
+| Mining pays six energy per worked deposit per side per round | One more unit of local work per tick assigned to extraction | When to extract and which accessible source to use | Debit available stock, power and free storage. Show actual yield and the bottleneck. |
+| Production grants launch permission | The same work assigned to assembly | Split effort between authorized jobs or finish one first | Consume local inputs and energy. Show remaining work and earliest completion at current allocation. Extra queues alone cannot increase output. |
+| Construction grants a site order to a mobile | The same assembly work at a destination | Allocate available effort among approved builds or repairs | Builder must arrive adjacent. Show delivered material and progress. Interrupting work stops progress. A surviving builder stays until ordered elsewhere. |
+
+**Minimal operations.** Store a quantity, transfer it over a valid connection, transform local inputs with work, sense, compute and remember. Information can be copied subject to bandwidth and observation rights. Matter and energy must be accounted for. A faster factory can still starve for inputs. A second worker on a depleted deposit cannot duplicate stock. Let yield, tool specialization, range, parallelism and conversion loss earn their complexity through separate comparisons. A stationary and a mobile body use identical operations.
+
+#### Two equal-cost factories
+
+Illustrative arithmetic, no simulation or proposed prices. Compare identical factories in independent copies of a site. Each has 3 work per tick, 12 energy, space for 6 raw units, an empty inventory and a deposit of 6. Each work costs 1 energy. One extraction moves 1 unit into storage. Three assembly work consume 3 stored units to finish one ordered body. Inputs arrive at tick end. Finished bodies cannot help in this example.
+
+| Tick | Early delivery | Stock first | Energy left for each |
+|---|---|---|---|
+| 1 | Extract 3, store 3 | Extract 3, store 3 | 9 |
+| 2 | Assemble, 1 body and 0 stored | Extract 3, store 6 | 6 |
+| 3 | Extract 3, store 3 | Assemble, 1 body and 3 stored | 3 |
+| 4 | Assemble, 2 bodies total | Assemble, 2 bodies total | 0 |
+
+An attack on tick 3 favors early delivery. Losing access to the deposit after tick 2 favors stock first, which still finishes both bodies. Early delivery can only finish one. With neither disruption the schedules converge. Two useful strategies already follow from one material and a deadline. If storage is only 3, stock first fails. If work is increased without more energy, the same jobs can finish sooner but total output stays bounded.
+
+**Try a second material on paper.** Replace the six units with four metal and two crystal. If every body consumes two metal and one crystal and both are always co-located in that ratio, bundle them. Nothing changes. Now put the crystal at an exposed source and allow a hull to use three metal or a sensor body to use one metal and two crystal. Both still cost three assembly work. With access to both sources for the first tick only, taking three metal gives a hull on tick 2 but leaves just one accessible metal. Taking both crystals and one metal gives a sensor on tick 2 and leaves three accessible metal for a hull by tick 4. If a hull is essential on tick 2 there is a real trade. This assumes both sources start in reach, the metal remains accessible and neither body restores access. The recipes deliberately introduce specialization. Test whether geography and a single stock already deliver the same dilemma before adding permanent recipes, currencies or UI.
+
+**Boundaries.** Keep conservation, locality, private observations, legal orders, simultaneous settlement and deterministic replay fixed in the model. Allocate contested finite stocks symmetrically, carrying any indivisible remainder forward. Track material in transit, unfinished jobs, finished bodies and wreckage exactly once. A radio link carries information and cannot teleport inventory. Keep numeric precision, unroll length, register width and graph capacity explicit in the lab. Report saturation and repeat at larger bounds. The 32-point pool, per-part caps and three-step tree are design hypotheses. Compare marginal prices and bottlenecks before replacing them. Keep discovery separate from fitting and expose only combinations with a demonstrable effect.
+
+**Recommendation.** First isolate work allocation with a single local stock in a weight-only lab. Check whether the timing dilemma survives partial allocation and equal information. If it does, then test learned allocation against fixed schedules on held-out disturbances. Only then consider another material. Independently, test writable memory with a register ablation before offering intelligence upgrades. Revisit technology UI when a player can predict the consequences of spending one more unit.
 
 #### Smallest useful vocabulary
 

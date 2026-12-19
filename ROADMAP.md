@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Capacity and behavior (A21, A24, A01–03, A16).** Pause interface work. Write a design comparison for Neurons, Memory, production, mining and construction. For each, identify what one extra investment physically buys, what the controller can choose, which resource constrains it and how a player could see the effect. Separate simulation bounds from purchase limits. Start with a worked example of two equal-cost factories allocating throughput between fabrication and extracting different materials. Compare one resource with several. Follow inputs through storage to useful outputs. Keep multiple materials only if they change a decision. Check whether the same parts support two useful strategies without special unlocks. If they don't, revise the primitives before proposing a model experiment. Design only.
+**Proposed round · [One factory, one stock](DESIGN.md#two-equal-cost-factories) · A16–18, A21.** Build an isolated weight-programmed lab for dividing local work between extraction and assembly. One resource already suggests a timing trade-off. Verify both schedules, split work, storage pressure, insufficient power and interrupted access. Enumerate legal allocations over four ticks with identical information. Check every tick for conservation, legal timing and deterministic replay. Compare first delivery and final output under the same opening commitment before the disruption is known. If one schedule dominates both objectives, revisit the assumptions before training. No live changes, additional materials or policy training this round.
 
-**Priority queue** · Capacity review → choose one weight-based experiment → revisit Workshop B when the choices are meaningful. C economy informs resource design → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
+**Priority queue** · Factory lab → decide whether to try learned allocation or revise the primitives → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Capacity and behavior review
+
+**Design only · [Comparison and worked examples](DESIGN.md#capacity-and-behavior).** Separate computation and writable storage from prescribed behaviors. Treat mining, production and construction as competing uses of local work. Equal budgets can favor early delivery or stockpiling depending on access. A second material matters in the example only with differentiated demand and supply. No self-play or price changes. Existing switch prices do not establish marginal work costs. First test whether partial allocations erase the trade-off.
 
 ### Workshop B review
 
@@ -121,7 +125,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [A3 review](#a3-review)** Minimal selected.
 - [x] **H + L · [Workshop B](#workshop-b)** Build five discovery and fitting demos.
 - [x] **H + L · Workshop B review** All five rejected.
-- [ ] **L + E · Capacity and behavior** Compare scalable capabilities before another UI round.
+- [x] **L + E · [Capacity and behavior](DESIGN.md#capacity-and-behavior)** Compare scalable capabilities before another UI round.
+- [ ] **L + E · Factory lab** Verify timing and conservation with one stock.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -153,7 +158,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Review scalable capabilities before choosing how they appear. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Test shared work before resuming technology UX. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
