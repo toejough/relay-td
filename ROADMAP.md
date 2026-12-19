@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Offline evolution of Duel recipes.** Use the shared simulator to vary HP, damage, range, firing interval and runner speed within supported bounds. Keep prices fixed for comparison. Test one candidate slot at a time against identical scenarios with mirrored seats. Keep designs that trade combat performance against lower stat requirements, tracking each attribute separately to avoid prescribing an exchange rate. Compare against equal-sized random search and the shipped recipes on held-out placements and waves. Report damage dealt to cores, damage prevented, survival and stalls. No archetype labels in scoring. No deployment.
+**Proposed round · Measure what a stronger unit costs in lost purchases.** Fixed prices rewarded maximum stats. Before full Iris and Echo training, build separate lab rosters and test one substitution per side against a shipped rival. Sweep credit prices at equal income using the same controller on both sides with mirrored seats. Compare the fast runner and longer-range tower against baseline and maximum controls. Record what purchases change, core results, wins, losses, draws and unresolved games separately. Verify identical-roster replay parity first. If policies ignore the trade-off or stalls dominate, revisit controller decisions before estimating prices. Offline only.
 
-**Priority queue** · Sandbox → Iris and Echo design and price discovery → review discoveries with Joe before player-facing changes. If maximum stats dominate or nothing transfers, revisit the search and trade-offs first. Reopen [counterattack diagnosis](DESIGN.md#local-tower-trial-and-controller-comparison) if passive play distorts results. Future playable rounds include OrbStack and public redeployment.
+**Priority queue** · Paired price trials → Iris and Echo self-play with independent designs → review discoveries with Joe. [Missed counterattacks](DESIGN.md#local-tower-trial-and-controller-comparison) remain open if passive play distorts outcomes. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,14 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Independent roster and price trial proposal
+
+B, C, E and K need separate rosters to attribute gains to one player. A fixed price lets larger stats win without sacrificing purchases. Use matched credit budgets to expose the trade-off before learning prices. Awaiting review.
+
+### Offline recipe evolution completed
+
+[Experiment and limits](DESIGN.md#offline-recipe-evolution) · [Results](recipe-report.json). Six seeds per slot, 96 candidates per method and seed. All 34,968 simulated matches passed paired side checks. Rerun matched byte for byte and both replay controls passed. Evolution beat random outright in three seeds for towers and two for runners on the primary metric. Lower requirements sometimes matched maximum core results. A weaker runner stalled every scenario despite active orders. Both sides shared runner changes. Shipped game unchanged.
 
 ### Recipe evolution proposal
 
@@ -231,7 +239,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Duel recipes** Shipped with baseline and published replay controls. Offline recipe exploration awaits review.
+- [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. Independent price trials await review.
 
 - [x] **Duel controls** Stable full-width difficulty slider shipped to both sites.
 
@@ -341,6 +349,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Recipe evolution](DESIGN.md#offline-recipe-evolution) · B, C, E, K | Fixed prices saturate core results. Shared runners confound attribution. Track attacked but undamaged cores separately. | Independent roster trials show stable trade-offs across mirrored policies and prices. |
 | [Duel recipes](DESIGN.md#minimal-ecs-duel) · A, G, K, A04b | The same display label passed with different movement speeds. Keep both replay digests as controls when testing new recipes. | A new deployment rule or mixed roster needs a different order format or changes target tie order. |
 | [Training](DESIGN.md#local-tower-trial-and-controller-comparison) · B, E, A23 | Scripted wins improved while more peer games stalled. Keep training separate from the local trial. | Replay evidence identifies a viable timing change or Joe suggests a different priority. |
 | [Hold and pivot](DESIGN.md#sustained-rush-audit) · B, E, A23 | A winning pivot exists, but learned defenders often fail to finish. Keep the experimental stats isolated. | Matched controllers can exploit the pivot without frequent locks. |

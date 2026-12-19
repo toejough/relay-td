@@ -115,6 +115,34 @@ Run `node rush-audit.mjs` for [the report](rush-report.json). The [audit](rush-a
 
 **Interpretation.** All 32 diverse controllers opened with two towers and none launched a bank-funded attack larger than four runners against the steady rush. One replay shows the first Iris rebuilding two towers and sending single runners with spare credits on alternate waves. It kept full armor through wave six while damaging the exposed enemy core. This works against predictable spending. Facing other defenders, the controllers rarely exploited reserves. The pivot metric misses smaller counterattacks and the cycle count is a lower bound. A 128-wave open game is not necessarily a perpetual draw. Do not promote the trained weights or refit income from these results.
 
+### Offline recipe evolution
+
+[Search](recipe-search.mjs) · [Seeded results](recipe-report.json). Reproduce with `node recipe-search.mjs | cmp - recipe-report.json`. This is a lab result. Public stats, prices and policies are unchanged.
+
+**Question.** Can recombination find useful combinations of the existing attributes? Six paired seeds per slot, 96 unique candidates per method per seed, 16 shared starting samples. Random search samples uniformly from the discrete grids in the report. Evolution retains candidates unbeaten across performance and individual attribute requirements, then uses three-way tournaments, crossover, mutation and occasional random candidates. Lower HP, damage, range and speed and longer intervals each count as less demanding independently. No exchange rates. Training picks the least core damage taken for towers or most dealt for runners, then the other core metric and survival. The final pick favors performance even on the retained frontier.
+
+**Controls.** Fixed 12-credit tower and 7-credit runner prices, 28 income per side. The tower side buys one tower and escorts. The opposing side buys runners. Only the designated slot changes. Both teams use the same runner recipe in runner trials, including the escorts. This measures changes to the entire matchup. It cannot tell us what one player should pay for an exclusive design. Each split crosses six sites with two wave schedules. Even site indices train, odd sites test with new schedules. Each two-wave scenario runs in both seats with equality assertions. The 34,968 simulated matches include post-search probes and exclude cache hits. They are deterministic comparisons, not independent samples of player behavior.
+
+**Held-out means for unrestricted training winners.** HP dealt and taken are measured from the candidate side. Prevention is the reduction in damage taken versus the shipped matchup. Survival is the fraction of towers standing or the mean share of attacking runners that fired on the core. A stall here means neither core took damage over the two waves.
+
+| Slot and search | Dealt | Taken | Prevented | Survival | Stalls |
+|---|---:|---:|---:|---:|---:|
+| Tower, shipped | 18.08 | 23.83 | 0 | 17% | 0% |
+| Tower, random | 22.96 | 2.01 | 21.82 | 79% | 0% |
+| Tower, evolved | 24.11 | 0.58 | 23.25 | 92% | 0% |
+| Tower, maximum | 25 | 0 | 23.83 | 100% | 0% |
+| Runner, shipped | 23.83 | 18.08 | 0 | 47% | 0% |
+| Runner, random | 39.44 | 3.89 | 14.19 | 83% | 0% |
+| Runner, evolved | 40 | 0.67 | 17.42 | 89% | 0% |
+| Runner, maximum | 40 | 0 | 18.08 | 88% | 0% |
+
+Evolution beat random on its primary metric in three of six paired seeds for towers and two of six for runners. Towers tied twice and lost once. Runners tied four times. Both searches approach the ceiling. Filtering the same pools to shipped stat ceilings yielded 27.90 tower damage taken and 14.25 runner damage dealt for evolution, worse than shipped. Short-range caps (tower 3, runner 1) yielded 14.57 taken for evolved towers and 39.61 dealt but 18.61 taken for evolved runners. Filtered subsets vary in size. These are exploratory comparisons.
+
+**Post-search probes.** A 22 HP tower firing 5 every tick took 14.5 core damage on average at range 3 and zero at range 5. With 3 damage at range 5 it took 4.67. A 16 HP runner with damage 8 every tick and range 3 matched maximum core results at speed 2. At speed 1 its side still dealt 40 but took 32. Doubling speed alone on the shipped runner raised damage dealt from 23.83 to 36.17 and damage taken from 18.08 to 25.25. A 12 HP, 6 damage variant with other runner stats unchanged stalled every training and test scenario despite both players attacking. This does not prove an infinite stalemate.
+
+**Decision.** Free improvements saturate the objective. Test whether a design stays useful when its price crowds out other purchases. Require separate rosters and mirrored comparisons before inferring prices. Keep stalls visible and distinguish them from strategic waiting. Defer claims of discovered archetypes or calibrated prices.
+
+
 ## Prior Duel research context
 
 **Prior UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.

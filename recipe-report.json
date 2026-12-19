@@ -1,0 +1,2168 @@
+{
+  "budget": 96,
+  "trials": 6,
+  "scenarios": [
+    [
+      [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        2,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        4,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        6,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        8,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        10,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        3,
+        3,
+        4
+      ],
+      [
+        2,
+        2,
+        3,
+        3,
+        4
+      ],
+      [
+        4,
+        2,
+        3,
+        3,
+        4
+      ],
+      [
+        6,
+        2,
+        3,
+        3,
+        4
+      ],
+      [
+        8,
+        2,
+        3,
+        3,
+        4
+      ],
+      [
+        10,
+        2,
+        3,
+        3,
+        4
+      ]
+    ],
+    [
+      [
+        1,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        3,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        5,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        7,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        9,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        11,
+        2,
+        4,
+        1,
+        4
+      ],
+      [
+        1,
+        1,
+        3,
+        4,
+        3
+      ],
+      [
+        3,
+        1,
+        3,
+        4,
+        3
+      ],
+      [
+        5,
+        1,
+        3,
+        4,
+        3
+      ],
+      [
+        7,
+        1,
+        3,
+        4,
+        3
+      ],
+      [
+        9,
+        1,
+        3,
+        4,
+        3
+      ],
+      [
+        11,
+        1,
+        3,
+        4,
+        3
+      ]
+    ]
+  ],
+  "matches": 34968,
+  "tower": {
+    "axes": {
+      "hp": [
+        10,
+        14,
+        18,
+        22,
+        26,
+        30
+      ],
+      "damage": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "range": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rate": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    "baseline": {
+      "hp": 22,
+      "damage": 3,
+      "range": 3,
+      "rate": 1
+    },
+    "control": [
+      {
+        "dealt": 15.16667,
+        "taken": 26.66667,
+        "survival": 0,
+        "stalls": 0
+      },
+      {
+        "dealt": 18.08333,
+        "taken": 23.83333,
+        "survival": 0.16667,
+        "stalls": 0
+      }
+    ],
+    "maximum": {
+      "dealt": 25,
+      "taken": 0,
+      "survival": 1,
+      "stalls": 0,
+      "prevented": 23.83333
+    },
+    "runs": [
+      {
+        "seed": 1709,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 26,
+              "damage": 3,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 16.75,
+              "taken": 8.75,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.91667
+            },
+            "test": {
+              "dealt": 19.08333,
+              "taken": 4.66667,
+              "survival": 0.5,
+              "stalls": 0,
+              "prevented": 19.16667
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 14,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 14.58333,
+              "taken": 36.75,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -10.08333
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 31.66667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -7.83333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 18,
+              "damage": 6,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 24.5,
+              "survival": 0.08333,
+              "stalls": 0,
+              "prevented": 2.16667
+            },
+            "test": {
+              "dealt": 18.66667,
+              "taken": 18.58333,
+              "survival": 0.25,
+              "stalls": 0,
+              "prevented": 5.25
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 23.16667,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 2,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 32.33333,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -5.66667
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 27.91667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -4.08333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 6,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 9.33333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.33333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 11.33333,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 12.5
+            }
+          }
+        }
+      },
+      {
+        "seed": 2706,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 5,
+              "rate": 2
+            },
+            "train": {
+              "dealt": 16.75,
+              "taken": 5.25,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 21.41667
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 6.83333,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 17
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 3,
+              "range": 2,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 33.5,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -6.83333
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 32.41667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -8.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 22.58333,
+              "survival": 0.08333,
+              "stalls": 0,
+              "prevented": 4.08333
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 22.66667,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 1.16667
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 22,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 22.58333,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 0.91667,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 26.66667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 23.83333,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 0
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 26,
+              "damage": 5,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 13.41667,
+              "survival": 0.25,
+              "stalls": 0,
+              "prevented": 13.25
+            },
+            "test": {
+              "dealt": 19.25,
+              "taken": 14.5,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 9.33333
+            }
+          }
+        }
+      },
+      {
+        "seed": 3703,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 6,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 23.16667,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 3,
+              "range": 2,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 33.5,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -6.83333
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 32.41667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -8.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 6,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 9.33333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.33333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 11.33333,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 12.5
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 3,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 16.75,
+              "taken": 5.83333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 20.83333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 3.5,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 20.33333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 26.66667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 23.83333,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 0
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 9.33333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.33333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 11.33333,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 12.5
+            }
+          }
+        }
+      },
+      {
+        "seed": 4700,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 26,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 22.58333,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 0.91667,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 2,
+              "range": 1,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 14,
+              "taken": 38.33333,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -11.66667
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 34,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -10.16667
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 26,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 26.66667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 23.83333,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 0
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 23.16667,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 18,
+              "damage": 2,
+              "range": 3,
+              "rate": 3
+            },
+            "train": {
+              "dealt": 14.58333,
+              "taken": 39.16667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -12.5
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 34,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -10.16667
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 4,
+              "range": 3,
+              "rate": 2
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 24.5,
+              "survival": 0.08333,
+              "stalls": 0,
+              "prevented": 2.16667
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 24.41667,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": -0.58333
+            }
+          }
+        }
+      },
+      {
+        "seed": 5697,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 22,
+              "damage": 4,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 19.08333,
+              "taken": 2.91667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 23.75
+            },
+            "test": {
+              "dealt": 24,
+              "taken": 0.58333,
+              "survival": 0.75,
+              "stalls": 0,
+              "prevented": 23.25
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 14,
+              "damage": 3,
+              "range": 2,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 14.58333,
+              "taken": 38.75,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -12.08333
+            },
+            "test": {
+              "dealt": 17.5,
+              "taken": 34,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -10.16667
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 4,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 14.58333,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 12.08333
+            },
+            "test": {
+              "dealt": 18.66667,
+              "taken": 15.83333,
+              "survival": 0.25,
+              "stalls": 0,
+              "prevented": 8
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 22,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 22.58333,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 0.91667,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 14,
+              "damage": 3,
+              "range": 2,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 14.58333,
+              "taken": 38.75,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -12.08333
+            },
+            "test": {
+              "dealt": 17.5,
+              "taken": 34,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -10.16667
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 22,
+              "damage": 5,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 13.41667,
+              "survival": 0.25,
+              "stalls": 0,
+              "prevented": 13.25
+            },
+            "test": {
+              "dealt": 19.25,
+              "taken": 14.5,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 9.33333
+            }
+          }
+        }
+      },
+      {
+        "seed": 6694,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 26,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 22.58333,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 0.91667,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 2,
+              "range": 3,
+              "rate": 2
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 37.91667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -11.25
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 32.83333,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": -9
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 6,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 9.33333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.33333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 11.33333,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 12.5
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 5,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 23.16667,
+              "taken": 1.16667,
+              "survival": 0.66667,
+              "stalls": 0,
+              "prevented": 25.5
+            },
+            "test": {
+              "dealt": 25,
+              "taken": 0,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 23.83333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 22,
+              "damage": 3,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.16667,
+              "taken": 26.66667,
+              "survival": 0,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 18.08333,
+              "taken": 23.83333,
+              "survival": 0.16667,
+              "stalls": 0,
+              "prevented": 0
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 30,
+              "damage": 5,
+              "range": 3,
+              "rate": 1
+            },
+            "train": {
+              "dealt": 15.75,
+              "taken": 9.33333,
+              "survival": 0.33333,
+              "stalls": 0,
+              "prevented": 17.33333
+            },
+            "test": {
+              "dealt": 19.66667,
+              "taken": 11.33333,
+              "survival": 0.41667,
+              "stalls": 0,
+              "prevented": 12.5
+            }
+          }
+        }
+      }
+    ]
+  },
+  "mob": {
+    "axes": {
+      "hp": [
+        8,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "damage": [
+        2,
+        4,
+        6,
+        7,
+        8,
+        10
+      ],
+      "range": [
+        1,
+        2,
+        3
+      ],
+      "rate": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "speed": [
+        1,
+        2
+      ]
+    },
+    "baseline": {
+      "hp": 20,
+      "damage": 7,
+      "range": 2,
+      "rate": 4,
+      "speed": 1
+    },
+    "control": [
+      {
+        "dealt": 26.66667,
+        "taken": 15.16667,
+        "survival": 0.5119,
+        "stalls": 0
+      },
+      {
+        "dealt": 23.83333,
+        "taken": 18.08333,
+        "survival": 0.47222,
+        "stalls": 0
+      }
+    ],
+    "maximum": {
+      "dealt": 40,
+      "taken": 0,
+      "survival": 0.875,
+      "stalls": 0,
+      "prevented": 18.08333
+    },
+    "runs": [
+      {
+        "seed": 1709,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 16,
+              "damage": 8,
+              "range": 2,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.7371,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 37.33333,
+              "taken": 6.66667,
+              "survival": 0.625,
+              "stalls": 0,
+              "prevented": 11.41667
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 6,
+              "range": 1,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 6,
+              "taken": 12.5,
+              "survival": 0.14286,
+              "stalls": 0,
+              "prevented": 2.66667
+            },
+            "test": {
+              "dealt": 6.5,
+              "taken": 14.5,
+              "survival": 0.12153,
+              "stalls": 0,
+              "prevented": 3.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 6,
+              "range": 1,
+              "rate": 2,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 21,
+              "survival": 0.78571,
+              "stalls": 0,
+              "prevented": -5.83333
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 16,
+              "survival": 0.97222,
+              "stalls": 0,
+              "prevented": 2.08333
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 16,
+              "damage": 8,
+              "range": 3,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.79365,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 6,
+              "range": 1,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 6,
+              "taken": 12.5,
+              "survival": 0.14286,
+              "stalls": 0,
+              "prevented": 2.66667
+            },
+            "test": {
+              "dealt": 6.5,
+              "taken": 14.5,
+              "survival": 0.12153,
+              "stalls": 0,
+              "prevented": 3.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 24,
+              "damage": 10,
+              "range": 1,
+              "rate": 2,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 14.16667,
+              "survival": 0.7619,
+              "stalls": 0,
+              "prevented": 1
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 5,
+              "survival": 0.89583,
+              "stalls": 0,
+              "prevented": 13.08333
+            }
+          }
+        }
+      },
+      {
+        "seed": 2706,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 28,
+              "damage": 8,
+              "range": 3,
+              "rate": 2,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 14.66667,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 0.5
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 13.33333,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 4.75
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 2,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 26.66667,
+              "taken": 15.16667,
+              "survival": 0.5119,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 23.83333,
+              "taken": 18.08333,
+              "survival": 0.47222,
+              "stalls": 0,
+              "prevented": 0
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 7,
+              "range": 1,
+              "rate": 3,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 21,
+              "survival": 0.85714,
+              "stalls": 0,
+              "prevented": -5.83333
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 16.33333,
+              "survival": 0.92361,
+              "stalls": 0,
+              "prevented": 1.75
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 20,
+              "damage": 8,
+              "range": 2,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.83631,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 6,
+              "range": 2,
+              "rate": 5,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 20.5,
+              "taken": 13.5,
+              "survival": 0.45238,
+              "stalls": 0,
+              "prevented": 1.66667
+            },
+            "test": {
+              "dealt": 20.5,
+              "taken": 16,
+              "survival": 0.42361,
+              "stalls": 0,
+              "prevented": 2.08333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 24,
+              "damage": 10,
+              "range": 1,
+              "rate": 3,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 14.16667,
+              "survival": 0.78571,
+              "stalls": 0,
+              "prevented": 1
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 7.5,
+              "survival": 0.86806,
+              "stalls": 0,
+              "prevented": 10.58333
+            }
+          }
+        }
+      },
+      {
+        "seed": 3703,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 20,
+              "damage": 8,
+              "range": 2,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.83631,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 2,
+              "rate": 5,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 23.75,
+              "taken": 15.16667,
+              "survival": 0.45238,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 22.08333,
+              "taken": 18.66667,
+              "survival": 0.42361,
+              "stalls": 0,
+              "prevented": -0.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 24,
+              "damage": 10,
+              "range": 1,
+              "rate": 6,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 14.16667,
+              "survival": 0.78571,
+              "stalls": 0,
+              "prevented": 1
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 20,
+              "survival": 0.64583,
+              "stalls": 0,
+              "prevented": -1.91667
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 20,
+              "damage": 8,
+              "range": 3,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.8125,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 2,
+              "rate": 5,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 23.75,
+              "taken": 15.16667,
+              "survival": 0.45238,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 22.08333,
+              "taken": 18.66667,
+              "survival": 0.42361,
+              "stalls": 0,
+              "prevented": -0.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 4,
+              "range": 1,
+              "rate": 2,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 24,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": -8.83333
+            },
+            "test": {
+              "dealt": 39.66667,
+              "taken": 21.66667,
+              "survival": 0.93056,
+              "stalls": 0,
+              "prevented": -3.58333
+            }
+          }
+        }
+      },
+      {
+        "seed": 4700,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 28,
+              "damage": 8,
+              "range": 2,
+              "rate": 1,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.61706,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 39.33333,
+              "taken": 3.33333,
+              "survival": 0.63889,
+              "stalls": 0,
+              "prevented": 14.75
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 16,
+              "damage": 7,
+              "range": 2,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 18.08333,
+              "taken": 11.08333,
+              "survival": 0.36905,
+              "stalls": 0,
+              "prevented": 4.08333
+            },
+            "test": {
+              "dealt": 12.83333,
+              "taken": 12.25,
+              "survival": 0.23958,
+              "stalls": 0.16667,
+              "prevented": 5.83333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 8,
+              "range": 1,
+              "rate": 5,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 17.33333,
+              "survival": 0.80952,
+              "stalls": 0,
+              "prevented": -2.16667
+            },
+            "test": {
+              "dealt": 39.33333,
+              "taken": 25.33333,
+              "survival": 0.77083,
+              "stalls": 0,
+              "prevented": -7.25
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 24,
+              "damage": 8,
+              "range": 3,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.84722,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 12,
+              "damage": 6,
+              "range": 2,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 0,
+              "taken": 0,
+              "survival": 0,
+              "stalls": 1,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 0,
+              "taken": 0,
+              "survival": 0,
+              "stalls": 1,
+              "prevented": 18.08333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 8,
+              "range": 1,
+              "rate": 5,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 17.33333,
+              "survival": 0.80952,
+              "stalls": 0,
+              "prevented": -2.16667
+            },
+            "test": {
+              "dealt": 39.33333,
+              "taken": 25.33333,
+              "survival": 0.77083,
+              "stalls": 0,
+              "prevented": -7.25
+            }
+          }
+        }
+      },
+      {
+        "seed": 5697,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 16,
+              "damage": 8,
+              "range": 3,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.79365,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 1,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 7,
+              "taken": 5.83333,
+              "survival": 0.14286,
+              "stalls": 0.25,
+              "prevented": 9.33333
+            },
+            "test": {
+              "dealt": 6.83333,
+              "taken": 7,
+              "survival": 0.10764,
+              "stalls": 0.25,
+              "prevented": 11.08333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 6,
+              "range": 1,
+              "rate": 5,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 21,
+              "survival": 0.79762,
+              "stalls": 0,
+              "prevented": -5.83333
+            },
+            "test": {
+              "dealt": 38.16667,
+              "taken": 26.83333,
+              "survival": 0.78472,
+              "stalls": 0,
+              "prevented": -8.75
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 20,
+              "damage": 8,
+              "range": 2,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.83631,
+              "stalls": 0,
+              "prevented": 15.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.875,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 4,
+              "range": 2,
+              "rate": 4,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 14,
+              "taken": 8.66667,
+              "survival": 0.47619,
+              "stalls": 0,
+              "prevented": 6.5
+            },
+            "test": {
+              "dealt": 14.33333,
+              "taken": 10.66667,
+              "survival": 0.40278,
+              "stalls": 0,
+              "prevented": 7.41667
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 4,
+              "range": 1,
+              "rate": 3,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 19.33333,
+              "survival": 0.97619,
+              "stalls": 0,
+              "prevented": -4.16667
+            },
+            "test": {
+              "dealt": 38.66667,
+              "taken": 23.33333,
+              "survival": 0.93056,
+              "stalls": 0,
+              "prevented": -5.25
+            }
+          }
+        }
+      },
+      {
+        "seed": 6694,
+        "random": {
+          "open": {
+            "recipe": {
+              "hp": 24,
+              "damage": 7,
+              "range": 3,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 7,
+              "survival": 0.95139,
+              "stalls": 0,
+              "prevented": 8.16667
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 0,
+              "survival": 0.97917,
+              "stalls": 0,
+              "prevented": 18.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 2,
+              "rate": 5,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 23.75,
+              "taken": 15.16667,
+              "survival": 0.45238,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 22.08333,
+              "taken": 18.66667,
+              "survival": 0.42361,
+              "stalls": 0,
+              "prevented": -0.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 20,
+              "damage": 10,
+              "range": 1,
+              "rate": 6,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 35,
+              "taken": 10,
+              "survival": 0.71429,
+              "stalls": 0,
+              "prevented": 5.16667
+            },
+            "test": {
+              "dealt": 35.83333,
+              "taken": 17.5,
+              "survival": 0.51389,
+              "stalls": 0,
+              "prevented": 0.58333
+            }
+          }
+        },
+        "evolved": {
+          "open": {
+            "recipe": {
+              "hp": 20,
+              "damage": 8,
+              "range": 3,
+              "rate": 2,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 40,
+              "taken": 9.33333,
+              "survival": 0.82143,
+              "stalls": 0,
+              "prevented": 5.83333
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 4,
+              "survival": 0.84722,
+              "stalls": 0,
+              "prevented": 14.08333
+            }
+          },
+          "limited": {
+            "recipe": {
+              "hp": 20,
+              "damage": 7,
+              "range": 2,
+              "rate": 5,
+              "speed": 1
+            },
+            "train": {
+              "dealt": 23.75,
+              "taken": 15.16667,
+              "survival": 0.45238,
+              "stalls": 0,
+              "prevented": 0
+            },
+            "test": {
+              "dealt": 22.08333,
+              "taken": 18.66667,
+              "survival": 0.42361,
+              "stalls": 0,
+              "prevented": -0.58333
+            }
+          },
+          "short": {
+            "recipe": {
+              "hp": 28,
+              "damage": 7,
+              "range": 1,
+              "rate": 1,
+              "speed": 2
+            },
+            "train": {
+              "dealt": 39.16667,
+              "taken": 27,
+              "survival": 1,
+              "stalls": 0,
+              "prevented": -11.83333
+            },
+            "test": {
+              "dealt": 40,
+              "taken": 28.83333,
+              "survival": 0.95833,
+              "stalls": 0,
+              "prevented": -10.75
+            }
+          }
+        }
+      }
+    ]
+  },
+  "diagnostics": {
+    "tower": [
+      {
+        "change": {
+          "hp": 22,
+          "damage": 5,
+          "range": 5
+        },
+        "results": [
+          {
+            "dealt": 22.58333,
+            "taken": 1.16667,
+            "survival": 0.66667,
+            "stalls": 0
+          },
+          {
+            "dealt": 25,
+            "taken": 0,
+            "survival": 0.91667,
+            "stalls": 0
+          }
+        ]
+      },
+      {
+        "change": {
+          "hp": 22,
+          "damage": 5,
+          "range": 3
+        },
+        "results": [
+          {
+            "dealt": 15.75,
+            "taken": 13.41667,
+            "survival": 0.25,
+            "stalls": 0
+          },
+          {
+            "dealt": 19.25,
+            "taken": 14.5,
+            "survival": 0.41667,
+            "stalls": 0
+          }
+        ]
+      },
+      {
+        "change": {
+          "hp": 22,
+          "damage": 3,
+          "range": 5
+        },
+        "results": [
+          {
+            "dealt": 16.75,
+            "taken": 8.75,
+            "survival": 0.33333,
+            "stalls": 0
+          },
+          {
+            "dealt": 19.08333,
+            "taken": 4.66667,
+            "survival": 0.5,
+            "stalls": 0
+          }
+        ]
+      }
+    ],
+    "mob": [
+      {
+        "change": {
+          "speed": 2
+        },
+        "results": [
+          {
+            "dealt": 38.58333,
+            "taken": 19.66667,
+            "survival": 0.75,
+            "stalls": 0
+          },
+          {
+            "dealt": 36.16667,
+            "taken": 25.25,
+            "survival": 0.64583,
+            "stalls": 0
+          }
+        ]
+      },
+      {
+        "change": {
+          "hp": 16,
+          "damage": 8,
+          "range": 3,
+          "rate": 1,
+          "speed": 2
+        },
+        "results": [
+          {
+            "dealt": 40,
+            "taken": 0,
+            "survival": 0.79365,
+            "stalls": 0
+          },
+          {
+            "dealt": 40,
+            "taken": 0,
+            "survival": 0.875,
+            "stalls": 0
+          }
+        ]
+      },
+      {
+        "change": {
+          "hp": 16,
+          "damage": 8,
+          "range": 3,
+          "rate": 1,
+          "speed": 1
+        },
+        "results": [
+          {
+            "dealt": 40,
+            "taken": 32,
+            "survival": 0.875,
+            "stalls": 0
+          },
+          {
+            "dealt": 40,
+            "taken": 32,
+            "survival": 0.875,
+            "stalls": 0
+          }
+        ]
+      },
+      {
+        "change": {
+          "hp": 12,
+          "damage": 6
+        },
+        "results": [
+          {
+            "dealt": 0,
+            "taken": 0,
+            "survival": 0,
+            "stalls": 1
+          },
+          {
+            "dealt": 0,
+            "taken": 0,
+            "survival": 0,
+            "stalls": 1
+          }
+        ]
+      }
+    ]
+  }
+}
