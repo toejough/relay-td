@@ -2,6 +2,8 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
+[Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
+
 **Current lab · [Evolving local targeting](#evolving-local-targeting).** The first three runs found different targeting policies. Check full-game stalemates and tie sensitivity before promoting one to [discovery and engineering](#discovery-and-engineering). Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
@@ -67,15 +69,9 @@ node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
 
 **Scope of the live macro policy.** [The trainer](duel-train.mjs) mutates 18 bounded coefficients between matches. Seven bias parts, eight affect purchases and placement, and three adjust retreat. Fitness is wins minus losses against the parent over a 30-round horizon. Draws and unfinished games both contribute zero. [Duel](duel-network.mjs) supplies the features, action menu, allocation loop, local controllers and wiring. The trainer cannot invent an input, change what a message means or add a connection. Separate lab sweeps change prices and preferences. A successful price sweep only estimates value under those particular policies and rules.
 
-| Area | Decisions already made in the shipped cell | Smallest useful experiment |
-| --- | --- | --- |
-| Targeting and compute | First neuron prioritizes below-half-health targets. Second enables avoiding reserved damage while connected. One linked unit with two neurons and a radio upgrade offers that targeting service network-wide. Mobile targets precede towers, with slot order breaking ties. | Give each unit a small budget for local weighted comparisons. Share the same scoring circuit across observable candidates. Evolve inputs and connections. Compare outcomes under slot permutations. |
-| Sensing and memory | Full local observation inside a disk. Memory stores one occupied-site record. More memory extends its life by 64 steps per level. The cell chooses what to record and deliver. | Expose sample, write, retain and read. Let one register hold an observation, an earlier position, a commitment or a running estimate. Keep provenance and age. |
-| Radio | Either endpoint reaching the other establishes a two-way link. One elected component shares information in the same tick. The first live tower by site order gets priority over mobiles. | Test bounded send and receive through one hop per tick. Compare sender range with receiver sensitivity. Let policies select content and forwarding. Track costs, latency and signal loss. |
-| Movement and work | Movement has two speeds. A builder stops shooting during work. Returning units cannot fire. Waiting for allies and retreat are prewritten. The auto policy cannot issue the full set of human waypoint and follow-up orders. | Give both agents the same legal orders. Try a shared time or power allowance for moving, firing and building. Preserve explicit destinations and holding after construction. |
-| Industry | Mining, Production and Construction are switches. A deposit pays six once per side per round. Linked production, repair and refitting have separate permissions. | Test extracting, storing, transferring and spending work locally. Can the same operations sustain a mobile supplier, repair station or factory? Keep physical arrival and prevent duplicated resources. |
-| Weapons and bodies | Armor adds four HP. Weapon adds direct damage at a fixed radius of three. One target per volley. The shape of the visible laser is cosmetic. | Try store, release and couple from the [physical vocabulary](#smallest-useful-vocabulary). Vary throughput and dissipation before adding named weapons or shields. |
-| Economy and discovery | The 32-point design, level caps, flat body prices, mobile-only upkeep, three tree steps and seeded swaps define what the policy can buy. The auto allocator starts with role preferences and repeatedly buys the highest marginal score. | Measure the value of each primitive under policies able to exploit it. Then compare energy pricing and existing costs. Keep discovery permanent within the run and equipment reversible. |
+See the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) for the full inventory and proposed tests.
+
+#### Targeting baseline and experiment
 
 **Measured counterexample.** Run `node duel-order-probe.mjs` on graph `9ca92bc90b2c`. The script places units in a snapshot and asks the live model to resolve one volley. A five-damage shooter sees an unarmed near target at 5/6 HP and a farther one at 10/10 HP. Swap only their storage slots. In all six pairs (both seats at zero, one and two neurons), the first slot took the shot. The near-first case killed one enemy. The far-first case killed none. With the farther target at 6/14 HP, one or two neurons always chose it, leaving both alive. This isolates how targeting works. It does not establish the best strategy for a match. Keep the probe descriptive so a better controller can change the result.
 
@@ -693,6 +689,8 @@ Other probes include consecutive hits building momentum, idle cycles charging bu
 
 ## Parallel research tracks
 
+Use the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) to see which decisions remain prescribed across tracks.
+
 [Frontier](#frontier) tests whether local industry and unconstrained geography produce defensible routes. Follow the [Frontier milestones](#frontier-milestones) alongside the existing baselines.
 
 The [roadmap](#roadmap) orders the work. These tracks preserve the questions that span multiple releases. A milestone can advance several tracks. The phase references below are planned checkpoints, not claims of completion.
@@ -796,6 +794,8 @@ At each playable milestone, save the build, seed, relevant decision and what the
 Keep simulation results and human findings side by side. A positive adaptation advantage can coexist with an unreadable encounter. Investigate that disagreement before increasing pressure.
 
 ## Roadmap
+
+Follow the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) alongside the milestones. A01 is in the lab. A02–A04 are the next intelligence experiments.
 
 ### Duel orders
 
@@ -983,6 +983,8 @@ The defense can win every trial. When neither attack breaches, show the farthest
 A player can customize any completed wave. The compiled network sets count bounds, speed eligibility, movement costs, HP transfers and ordered arrivals for both roles. See [the roster rules](DISCOVERY.md#adaptive-director). The private editor applies input tokens before replaying the recorded purchases. Its saved start snapshot holds the resulting lineup. Keep edits isolated from live weights and learning. Next, measure whether players can exploit a different runner order at fixed headcount, speed spend and HP. Test how much the advantage persists when Echo can change orders.
 
 ## Keeping context across sessions
+
+Update the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) when a constraint changes. Preserve stable IDs and add newly identified assumptions.
 
 When resuming, identify the next numbered milestone and relevant [parallel tracks](#parallel-research-tracks). When work lands, update both where needed and link the evidence or record the open question. When direction changes, record the decision, its reason, and what evidence would change it. Keep shipped behavior in [DISCOVERY.md](DISCOVERY.md), update this roadmap when priorities change, and keep [README.md](README.md) short. Preserve the distinction between a player request, an agreed principle and a proposed experiment. If code and intent diverge, describe both before deciding which to change.
 
