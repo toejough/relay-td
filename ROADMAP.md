@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Diagnose missed counterattacks.** Resume the [long-game investigation](DESIGN.md#local-tower-trial-and-controller-comparison). Fork a sample of stalled controller matches, compare legal changes to saving and attack timing against responding rivals, and check if any produce wins. Distinguish missed opportunities from resilient defenses before changing training. Offline only.
+**Proposed round · Make Duel components interchangeable.** Define core, tower and runner as recipes. Let shared systems read ownership, position, durability, locomotion, weapon, objective and cost data. Keep gameplay decisions in weights. Prove a test-only variation can change movement independently of the entity label. Preserve the board, controls, rival, prices and balance.
 
-**Priority queue** · Counterattack diagnosis → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
+Before refactoring, capture deterministic traces for the published 22-armor build. Compare decisions and tick outcomes afterward and retain the original 12-armor replay digest. Investigate any divergence before release. Verify mobile and desktop play, then redeploy and check Studio OrbStack and [public Duel](https://td.toejough.dev/#duel).
+
+**Priority queue** · ECS parity → offline evolution of existing attributes → Iris and Echo self-play for design and price discovery → review discoveries together before player-facing changes. Keep [missed counterattacks](DESIGN.md#local-tower-trial-and-controller-comparison) open. Revisit before trusting prices if passive strategies distort match results. Future approved playable updates include OrbStack and public redeployment by default.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Composable Duel proposal
+
+Joe wants to explore whether familiar archetypes emerge from a few shared capabilities. Entity creation currently derives mobility from kind and the simulation treats cores separately. Separate those assumptions first so experiments can vary capabilities while retaining the game Joe likes. The existing replay digest covers the lab baseline, leaving the shipped stronger towers in need of their own comparison. Awaiting review.
 
 ### Difficulty slider shipped
 
