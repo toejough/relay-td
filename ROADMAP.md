@@ -1,12 +1,30 @@
 # Relay roadmap
 
-[Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
+[Round log](#round-log) · [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
 
 **Now · [A04a lab results](DESIGN.md#a04a-automatic-orders).** All four starts finished with learned redeployment on both sides. The unchanged controls stayed open through round 60. Seat mirrors agreed. No live changes.
 
 **Next · D and M.** Test more opponents and reverse the training roles. The learned policy had mixed results against always assault. Keep K’s parity work independent and preserve manual hold orders.
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
+
+## Round log
+
+Every round, review the current roadmap and prior evidence, interpret what changed across tracks, choose a direction and **write it here before execution**. After execution, add the outcome, limitations and next decision to the same entry. Update Now, Next and affected tracks. Repeat at the next decision, including within a session. Keep the newest round first and link detailed evidence.
+
+### A04a validation · Planned · D and M
+
+**Why now.** The [pilot](DESIGN.md#a04a-automatic-orders) restored finishes, but the learned policy won three of four starts as Iris against always assault and only one of four as Echo. Training put the challenger on Iris. Swapping seats preserved that assignment, so the mirrors cannot resolve whether training favored one role.
+
+**Decision before running.** Reverse the training roles. Compare both policies against the same archived opponents, unchanged orders and always assault on fresh starts. Hold prices and local execution fixed. Report outcomes by role, unfinished games separately and mirrors as symmetry checks.
+
+**What changes direction.** If the advantage follows the training role, return to D for a mixed training population. If it follows particular positions, inspect paired replays with M and G. If losses are continually replaced despite contact, consult N and J. Keep the policy in the lab pending evidence and playtesting.
+
+### A04a pilot · Complete · B
+
+**Prior evidence.** In the [Observatory fork](DESIGN.md#causal-replay-inspector), new orders restored combat in one stalled game. [Prioritize player orders](#priority-change-after-the-observatory) before changing local intelligence.
+
+**Result and implication.** All four learned-versus-learned starts finished. All four unchanged controls remained open. Against always assault, learned orders won four, lost two and left two open across both assignments. [Saved results](duel-orders.json) support testing transfer before changing prices or promoting the policy.
 
 ## Priority change after the Observatory
 
