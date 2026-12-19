@@ -6,13 +6,15 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Show and charge Sandbox unlocks consistently.** Joe saw 3 energy available and a +1 control, then lost 2. The [current circuits](sandbox-network.mjs) add per-attribute fees on edits while blueprint builds pay only for values. Fix this before continuing the [orders playtest](#shared-orders-playtest-proposed).
+**Revised round · Refundable Sandbox modifications.** Joe wants to unequip Movement 4 for 5 energy and lock the control again. Replace permanent edit fees with equipment value. The current [upgrade circuit](sandbox-network.mjs) only accepts increases and [queued refunds](sandbox.js) accumulate spending, so both need to change together.
 
-**Proposed rule for review** · Keep the four mandatory starting points at 4. Each stat above its starting minimum costs 1 to unlock per unit plus 1 per added point, including on every blueprint build. Movement 1 costs 2, Movement 2 costs 3. Mark purchased unlocks paid on that copy. Designing and saving remain free. Include travel and settlement in the quote. Charge any newly required unlock once, including a settlement destination above baseline. Reassigning existing points costs no extra points. Keep paid unlocks through settlement and retargeting. A Mob would cost 6 and a traveling Tower 7 (five points, Movement and Reach unlocks). Confirm this accounting with Joe.
+**Proposed accounting** · Keep the four mandatory base points at 4 pending review. For each stat above its minimum, equip for 1 plus 1 per extra point. Reducing a stat returns one per point. Returning to minimum also releases the unlock and relocks the row. No paid empty slots. Charge the difference between old and new equipment values on Apply. Allow net-zero swaps. Every blueprint copy pays the same price. Saving stays free. The starting core comes equipped. Unequipping its extras could fund an opening attack, so check that trade explicitly.
 
-**Interaction and verification** · Dim locked controls and show an explicit unlock action. Stage the fee, show points, fees and remaining balance before Apply, allow free cancellation and prevent unaffordable commits. Use model quotes for both sides, library, deck, orders, editing, saved copies and refunds. Test 3 → 1 → 0, one-credit shortfalls, duplicate charges, old saves, settlement and source loss. Verify touch and desktop, preserve Duel and redeploy to Studio OrbStack and the public site. Revisit if a saved design or transfer bypasses fees or if extra unlocks distort deployment.
+**Orders** · Settlement swaps equipment. Quote travel and final values, reserve only a positive difference and release any surplus on arrival. A basic Mob and Tower each cost 6 because one unlock replaces another. Recompute reserves on retarget. Refund only current committed value once on lost-source cancellation. No salvage on death. Preserve missing HP, reject lethal armor removal, protect the last Strategic unit and require reassignment of dependent launches. Show order changes before removing needed Movement.
 
-**Priority queue** · Unlock clarity and blueprint pricing → resume orders playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Interaction and verification** · Dim inactive rows. Show Equip, point changes, Unequip with full refund, net total and remaining energy before Apply. Cancel is free. Use model quotes for both teams, library, deck, orders and editor. Verify Movement 4 → 0 gives 5, 4 → 3 gives 1, repeated swaps conserve energy, and settlement, damaged armor, saved copies and queue cancellation cannot duplicate refunds. Verify touch and desktop, preserve Duel and redeploy to Studio OrbStack and the public site. Revisit if a transfer creates energy or hides a fee.
+
+**Priority queue** · Refundable modifications and blueprint pricing → resume orders playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -22,7 +24,11 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
-### Sandbox unlock pricing proposed
+### Refundable modifications proposed
+
+B, C, H and K. Joe clarified that the unlock belongs to equipped points. This supersedes permanent per-unit unlocks and changes the proposed traveling Tower price from 7 to 6. Review before implementing.
+
+### Sandbox unlock pricing proposed (superseded)
 
 B, C, H and K. Joe’s first cost observation triggers the playtest’s switch criterion. The blueprint +1 label describes a point, the build bill omits fees and first edits charge for an unlock. Show a single itemized quote and equalize prices across creation paths. Awaiting Joe’s review before implementation.
 
