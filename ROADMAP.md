@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest [optional capabilities](https://td.toejough.dev/#sandbox) with Joe.** The [shipped model](#optional-capabilities-shipped) passed ownership and refund checks. The new prices and inline controls need a phone playtest before extending the rival.
+**Proposed round · Clarify journey prices.** Both A3 screenshots say Spend 1. The default Core needs one extra energy temporarily for Movement. The second keeps it in Armor. Show the immediate balance and projected balance after successful arrival together, with no duplicate stat summary. Keep the existing economy and default allocation.
 
-**Verification** · Check whether an equipped zero is distinguishable from an absent slot, whether a player can predict the price of powering and removing it and whether signed arrival changes are readable. Try an unarmed courier and a cheap wall. Compare the risk of stripping starting Armor against its 11-energy refund. Prioritize clarity if prices surprise players, or economy diagnosis if one opening dominates.
+**Verification** · Distinguish 40 → 39 → 40 from 40 → 39 → 39, excluding income. Check partial refunds, retargeting, failed arrivals and affordability. Avoid promising refunds on destruction. Verify narrow touch screens and desktop, then redeploy to OrbStack and the public site. If the confusion instead concerns the default allocation, review that separately.
 
-**Priority queue** · Mobile playtest → issues from feedback → component-aware opponents → pricing and progression.
+**Priority queue** · Journey pricing clarity → resume phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Journey pricing clarification proposed
+
+Joe’s two screenshots expose a distinction between energy needed now and energy still invested on arrival. The [invoice](sandbox-network.mjs) funds the higher configuration. The button only shows the upfront debit. B, C and H. Awaiting review.
 
 ### Optional capability playtest proposed
 
@@ -397,7 +401,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). Playtest awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). Phone playtest surfaced journey price confusion.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
