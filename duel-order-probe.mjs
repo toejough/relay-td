@@ -4,7 +4,13 @@ import assert from 'node:assert/strict'
 import './weights.js'
 import './cell.js'
 
-const g=model.duel,cell=createCell(g)
+import {compileDuel} from './duel-network.mjs'
+import {readFileSync} from 'node:fs'
+const name=process.argv[2]
+const {rivals}=JSON.parse(readFileSync(process.env.CIRCUITS??new URL('./duel-circuits.json',import.meta.url)))
+if(name)assert(Object.hasOwn(rivals,name),'Unknown circuit')
+const g=name?compileDuel({circuits:[rivals[name],rivals[name]]}):model.duel
+const cell=createCell(g)
 const [first,second]=g.mobile
 const fields=new Map(g.keys.map((key,i)=>[key,i]))
 function volley(p,neurons,farHP,farMax,swap){
@@ -39,6 +45,7 @@ console.log('Duel',g.hash.slice(0,12))
 for(const [hp,max] of [[10,10],[6,14]]){
  for(const p of [0,1])for(const neurons of [0,1,2]){
    const [a,b]=[false,true].map(swap=>volley(p,neurons,hp,max,swap))
+   if(rivals[name])assert.deepEqual(a,b,'Storage order changed the physical choice')
    console.log('Far HP',hp+'/'+max,'seat',p,'neurons',neurons,
      'near first',a.target,a.kills,'far first',b.target,b.kills)
  }

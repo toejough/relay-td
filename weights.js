@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="9ca92bc90b2c5b599de05bb5e1bb2bba0c049059fa123c61b7c4363fbf9b0aa4"
+   graph.hash="f12d4d20bd4212f2932b3f04b908f4e88ea234b49a544b60644134fecfda5c41"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1091,7 +1091,7 @@ return model
  }
  return graph
 })(graph,build,{},paths,policy)
- })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout},routes,champion){
+ })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[]},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -1513,6 +1513,36 @@ return model
  }
  const within=(distance,bias,extra=zero)=>not(ge(r(-bias,distance,neg(extra))))
  const live=(s,i)=>and(ge(s.hp[i]),fixed(i)?one:ge(s.pos[i]))
+ // Optional lab genome. Each body expresses its own sparse circuit.
+ // Input IDs address local measurements only, never entity slots.
+ const inputs=['distance','hp','maxHP','commitment','gun','selfHP','selfMax','movement','logic','radio']
+ const switches=['drive','gun','vision','radio','memory','logic','production','mining','construction']
+ const bounded=(x,n)=>Number.isInteger(x)&&Math.abs(x)<=n
+ for(const genome of circuits)if(genome){
+   if(genome.length!==3)throw Error('Expected three targeting nodes')
+   for(const [h,node] of genome.entries()){
+     if(!bounded(node.bias,16)||!bounded(node.output,4)||node.edges.length!==3)throw Error('Invalid targeting node')
+     for(const [src,w,part] of node.edges)if(!bounded(src,inputs.length+h-1)||src<0||
+       !bounded(w,4)||!bounded(part,switches.length))throw Error('Invalid local connection')
+   }
+ }
+ // Signed part selectors require presence or absence. A node can
+ // consume earlier nodes, never itself. Saturation bounds all sums.
+ function express(genome,...args){
+   const values=args.slice(0,inputs.length),parts=args.slice(inputs.length)
+   const terms=[]
+   for(const [h,node] of genome.entries()){
+     const edges=node.edges.map(([src,w,part])=>{
+       const on=parts[Math.abs(part)-1]
+       return [part?gate(values[src],part>0?on:not(on)):values[src],w]
+     })
+     const v=cap(r(node.bias,...edges),64)
+     const output=h?gate(v,ge(values[8],h)):v
+     values.push(output)
+     terms.push([output,node.output])
+   }
+   return [r(769,...terms)]
+ }
  const orderFor=p=>[...mobile,...cells.map(i=>idx(p,i))]
  const hits=sides.map(()=>all.map(()=>[]))
  for(const s of old){
@@ -1526,6 +1556,14 @@ return model
    // Resolve reservations in mirrored site order. Damage still lands together.
    const server=or(...all.map(i=>and(s.live[i],s.linked[i],ge(s.logic[i],2),ge(s.radio[i]))))
    out[p+'sharing']=mute[p]?zero:server
+   const genome=circuits[p]
+   // Seeded, mirrored physical tie keys stay attached to observations
+   // when mobile storage is permuted. No key enters the learned score.
+   const ties=genome&&all.map(j=>{
+     const point=fixed(j)?r(width+idx(p,j)):p?r(width,neg(enemy.pos[j])):r(-1,enemy.pos[j])
+     const key=r(1,[point,32],enemy.hp[j])
+     return pick(key,r(8192,neg(key)),ge(p+'seed',128))
+   })
    const planned=all.map(()=>zero),avoided=[]
    for(const i of [...cells.map(j=>idx(p,j)),...mobile]){
      const connected=mute[p]?zero:s.linked[i]
@@ -1550,9 +1588,26 @@ return model
      const shots=[],incoming=[]
      // A more capable controller prioritizes an already wounded target.
      const candidates=[]
+     const parts=genome&&switches.map(k=>ge(s[k][i]))
+     let best=zero,tie=zero
      for(const j of orderFor(q)){
        if(fixed(i)&&fixed(j)&&dist(i,j)>range.fire)continue
-       const close=within(separation(s,enemy,i,j),range.fire)
+       const distance=separation(s,enemy,i,j)
+       const close=within(distance,range.fire)
+       if(genome){
+         const eligible=and(firing,close,enemy.live[j])
+         const [raw]=shared('local/'+p,[distance,enemy.hp[j],enemy.maxHP[j],gate(planned[j],processor),
+           s.gun[i],s.hp[i],s.maxHP[i],s.drive[i],s.logic[i],s.radio[i],...parts],
+           (...args)=>express(genome,...args))
+         const score=gate(raw,eligible)
+         const better=ge(r(0,score,neg(best)))
+         const equal=eq(delta(score,best),0)
+         const wins=or(better,and(equal,ge(r(0,ties[j],neg(tie)))))
+         tie=pick(tie,ties[j],wins)
+         best=pick(best,score,better)
+         candidates.push({j,score,masked:zero,priority:zero})
+         continue
+       }
        // Two hidden ReLUs reused over local candidates. Disabled channels
        // produce zero. No remote observations enter the local target set.
        const [target,masked,priority]=shared('target',[enemy.live[j],close,enemy.maxHP[j],enemy.hp[j],first,planned[j],processor],
@@ -1565,6 +1620,8 @@ return model
          })
        candidates.push({j,target,masked,priority})
      }
+     if(genome)for(const c of candidates)c.target=and(ge(c.score),
+       eq(delta(c.score,best),0),eq(delta(ties[c.j],tie),0))
      const priority=or(...candidates.map(a=>a.priority))
      for(const {j,target,masked,priority:urgent} of candidates){
        const seen=(side,z)=>fixed(z)?side+'inView'+z:ge(side+'foePos'+z)
@@ -1954,10 +2011,11 @@ return model
    return pick(out[k],r(init[k]??0),'reset')
  })
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,rowCount,learning:{outputs:[],opponent:[]},
+   circuitInputs:circuits.length?inputs:undefined,circuitSwitches:circuits.length?switches:undefined,
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="20c0372fcf6e9b47ac53c2200793c6b99a5a377d53c8d7ad311fa11c74ddb2ef"
+ graph.hash="ede7d20abeea6ea23afaa6d9d3ed691f38ce1396b0acb9139653488ea07ecab3"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

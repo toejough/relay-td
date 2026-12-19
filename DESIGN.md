@@ -2,7 +2,7 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
-**Next experiment · [What can evolution actually change?](#what-can-evolution-actually-change)** Audit the available atoms and evolve one local decision in the lab before committing to a tree or prices. Then [separate discovery from engineering](#discovery-and-engineering). The live game still uses the 32-point system.
+**Current lab · [Evolving local targeting](#evolving-local-targeting).** The first three runs found different targeting policies. Check full-game stalemates and tie sensitivity before promoting one to [discovery and engineering](#discovery-and-engineering). Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
@@ -65,7 +65,7 @@ node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
 
 **Priority before the new technology tree.** A rule can live entirely in compiled weights and still be a decision we made for the player. For each proposed technology, ask what inputs its owner can obtain, what the circuit may change, what constrains it, and which alternative behaviors evolution can actually try. Preserve the current game as the control.
 
-**Scope of today's search.** [The trainer](duel-train.mjs) mutates 18 bounded coefficients between matches. Seven bias parts, eight affect purchases and placement, and three adjust retreat. Fitness is wins minus losses against the parent over a 30-round horizon. Draws and unfinished games both contribute zero. [Duel](duel-network.mjs) supplies the features, action menu, allocation loop, local controllers and wiring. The trainer cannot invent an input, change what a message means or add a connection. Separate lab sweeps change prices and preferences. A successful price sweep only estimates value under those particular policies and rules.
+**Scope of the live macro policy.** [The trainer](duel-train.mjs) mutates 18 bounded coefficients between matches. Seven bias parts, eight affect purchases and placement, and three adjust retreat. Fitness is wins minus losses against the parent over a 30-round horizon. Draws and unfinished games both contribute zero. [Duel](duel-network.mjs) supplies the features, action menu, allocation loop, local controllers and wiring. The trainer cannot invent an input, change what a message means or add a connection. Separate lab sweeps change prices and preferences. A successful price sweep only estimates value under those particular policies and rules.
 
 | Area | Decisions already made in the shipped cell | Smallest useful experiment |
 | --- | --- | --- |
@@ -87,6 +87,32 @@ node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
 4. Only then add one writable register, followed by one limited message channel. Test each addition separately. A unit might signal an intended shot, remember an enemy's motion or preserve a previous target. Keep a behavior only if it generalizes, has counterplay and can be explained through a short replay. Feed useful circuits into [discovery and engineering](#discovery-and-engineering) as optional recipes with visible dependencies.
 
 **Keep explicit.** Fair observation and command boundaries, shared laws for both seats, physical travel, accounting for energy and damage, simultaneous resolution, player control, victory, deterministic replay and bounded execution. Treat the winding road and the three independent map indicators as the current player contract. Runtime bounds protect the device. They do not by themselves justify a two-level technology. Preserve the familiar quick builds while experiments run offline.
+
+### Evolving local targeting
+
+**Lab only.** The first implementation experiments with which legal target to shoot. The live game still uses the original controller. Every shooter evaluates its own circuit in [the compiled Duel model](duel-network.mjs). One genome is inherited across a side. Equipment switches and the unit's own measurements affect which connections are active. Units with the same equipment share a design. Evolution occurs between matches. No individual changes its weights during combat.
+
+**Encoding.** Three bounded ReLU nodes each have a bias, a signed output weight and three incoming edges. Each edge selects a measurement or an earlier node, a signed weight (zero disconnects it), and optionally a part whose presence or absence enables it. The first node is always present. Each purchased Neuron enables another. The compiler validates edges, caps node activations at 64 and masks dead or out-of-range targets. Inputs are distance, current and maximum target HP, authorized allied damage commitments, own weapon strength, current and maximum own HP, movement, Neurons and radio. Candidate ranking, targeting, the simultaneous volley and settlement all run in the weights. The harness only generates experiments, mutates genomes, measures outcomes and selects survivors.
+
+**Limits still imposed.** The shooter must fire when able. A seeded tie rule ranks positions and HP in mirrored order. Identical keys can still fall back to enumeration. This rule can itself carry a strategy. Shot commitments still resolve in a fixed shooter order and use the existing network permission. The test does not evolve message content, memory, movement or economic decisions. A topology mutation can waste a connection on a constant. This is particularly likely for equipment absent from the training fixtures.
+
+**Method.** [Training](duel-circuits.mjs) starts four lineages at the same randomly initialized circuit per seed. Iris and Echo can mutate wiring and weights. Fixed Iris and Fixed Echo can change coefficients on their starting connections. Each generation evaluates the incumbent and five children per lineage against two opponents on eight starts with seat swaps. Opponents alternate between a peer plus the original controller and a peer plus an opposite-architecture lineage. Retain the incumbent on a fitness tie. Only wins minus losses select survivors. Ten generations give 7,680 training bouts per run. Starts are mirrored groups of three or four armed mobiles with varied wounds, speed, radio and compute. The small arena uses the same road and combat graph, with no economy phase. These are targeting tests. Both seats share the same physical starting army. The 48 held-out formations are each evaluated twice with sides swapped. Reversing storage is a separate sensitivity check. These repetitions do not constitute independent evidence.
+
+**Results.** Cells show wins / losses / draws for the first named controller in 96 held-out bouts, default storage order. All bouts settled.
+
+| Training seed | Iris vs Echo | Iris vs original | Echo vs original | Iris vs fixed Echo | Echo vs fixed Iris |
+| --- | --- | --- | --- | --- | --- |
+| 12973 | 41 / 18 / 37 | 51 / 26 / 19 | 33 / 40 / 23 | 27 / 50 / 19 | 17 / 51 / 28 |
+| 12974 | 20 / 59 / 17 | 46 / 29 / 21 | 58 / 26 / 12 | 20 / 32 / 44 | 37 / 22 / 37 |
+| 12975 | 33 / 41 / 22 | 51 / 26 / 19 | 42 / 24 / 30 | 17 / 17 / 62 | 41 / 33 / 22 |
+
+**What changed the decisions?** In seed 12973 Iris favored more distant targets in the two-target probe. Cutting distance reduced wins against the original from 51 to 33. Echo's record matched silencing all scores. For 12974 Echo, cutting maximum target HP reduced wins from 58 to 33. Against a 5/6 HP near target and a 10/10 HP far target, the five-damage shooter chose the near one with zero or one Neuron, then the far one with two. For 12975 Echo, cutting current target HP reduced wins from 42 to 33. It chose the near target at every compute level. No explicit rule told these controllers to finish a kill. More compute can change a choice for the worse.
+
+**Cautions.** Fixed wiring won three of six comparisons with mutable wiring, lost two and tied one on net wins. There is no demonstrated advantage to rewiring here. Storage reversal changed seed 12973 Iris versus the original from 51 / 26 / 19 to 35 / 36 / 25. Iris versus Echo stayed 41 / 18 / 37 in that run, but changed by one win in seed 12975. The simple two-target slot probe passes for the new circuits. Whole-army invariance is still open.
+
+**Full-board transfer.** With seed 12973, play normal auto orders on all 104 sites, validation starts 1, 19, 37 and 55 and their seat-swapped mirrors. Iris vs Echo, Iris vs original, Echo vs original and fixed Echo vs original all remained open after 20 rounds (32 runs). All eight Iris vs Echo games were still open after 60. Count them as unfinished. No handicap, price or player-facing technology has been changed.
+
+**Next.** Audit how often multiple targets are available on the full board and why games stall. Include stationary units, asymmetric loadouts and storage permutations during training. Compare against silent scores with identical tie handling in every generation. Check whether distinct wiring generalizes against archived rivals before adding a writable register or evolving relay messages. Preserve the explicit player order and visibility boundaries.
 
 ### One entity, one price list
 
@@ -676,7 +702,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
 | Duel · Entity parity | [Audit movement-based exceptions](#one-entity-one-price-list) with identical equipment, position and connections. Record any remaining differences before shipping new atoms. |
 | Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Test [permanent run discoveries and per-unit engineering](#discovery-and-engineering) with a simple opening and reusable recipes | D3b–D3e, D8 |
-| Duel · Local intelligence | [Audit fixed behaviors first](#what-can-evolution-actually-change). [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
+| Duel · Local intelligence | [Test wiring against fixed controls](#evolving-local-targeting). [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
 | Duel · Constitution and emergence | [Duel research](#duel-research) links sensing, communication, populations, economic discovery and rule evolution. Can players infer and counter an unfamiliar strategy? | D1–D10 |
@@ -835,7 +861,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
 | D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
 | D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
-| D3c · Next lab | [Audit and evolve local decisions](#what-can-evolution-actually-change) | Run the slot-order probe. Compare fixed targeting with learned scores and mutable wiring, then add memory and messages separately |
+| D3c · Lab implemented | [Evolving local targeting](#evolving-local-targeting) | Test full-board stalls, tie dependence and archived opponents before adding one register, then one message channel |
 | D3c · After the probe | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
 | D3c · Parallel economy lab | Price parts in energy and compare with the 32-point baseline | Verify explicit swaps and refunds. Train on both economies, measure concentration versus swarms and feed held-out results into D6 |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |

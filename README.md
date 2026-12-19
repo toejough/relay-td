@@ -81,6 +81,26 @@ node frontier-league.mjs 30 > ../frontier-sites.jsonl
 node frontier-league.mjs 60 > ../frontier-sites-long.jsonl
 ```
 
+### Local targeting lab
+
+[Evolution results and limitations](DESIGN.md#evolving-local-targeting) cover three independent training runs. The browser keeps its existing behavior. The lab compiles per-unit targeting into the same Duel cell. Node runs the training and replay harnesses.
+
+```sh
+node duel-circuits.test.mjs
+node duel-order-probe.mjs iris
+node duel-circuit-probe.mjs
+node duel-circuit-league.mjs iris echo 20
+```
+
+[Saved genomes and scores](duel-circuits.json) use seed 12973. Running `node duel-circuits.mjs` regenerates that file. Other seeds write separate files in the working directory. To reproduce the change in target preference when Echo gains its second Neuron, run the following commands.
+
+```sh
+node duel-circuits.mjs 12974
+CIRCUITS=duel-circuits-12974.json node duel-order-probe.mjs echo
+```
+
+The league accepts two of `iris`, `echo`, `fixedIris`, `fixedEcho`, `original` and `initial`, followed by a round horizon. The probe prints wins, losses, draws and open bouts against the original after cutting each named channel. All three commands accept the `CIRCUITS` override.
+
 ### Duel self-play
 
 Run `node duel-order-probe.mjs` for a one-volley test of whether storage order changes targeting. See [the atom audit](DESIGN.md#what-can-evolution-actually-change) for what can evolve today and what to test next.
