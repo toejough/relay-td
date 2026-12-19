@@ -6,6 +6,8 @@
 
 **Current UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
 
+[Workshop B](technology.html) tests whether players can distinguish learning a capability from paying to fit it. All five drafts make removals explicit. The comparison is pending and the discovery rules are experimental.
+
 **Current lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.

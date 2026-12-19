@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+:root{font:15px/1.45 system-ui,sans-serif;background:#f0f4f1;color:#15323b;--line:#d4dfdb;--teal:#096d62;--ink:#102b38}
+main{width:min(1170px,96%);margin:18px auto}
+header,.row,nav,.workspace,#status,.part,.branch,.nodes,.stepper,.stages,.goals,.fitted,.sketch{display:flex;align-items:center;gap:10px}
+header{padding:0 0 14px;border-bottom:1px solid var(--line)}header span{border-left:1px solid var(--line);padding-left:12px;color:#566f74;font-size:13px}header button{margin-left:auto}
+.row,.fitted,.part,.branch,#status{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,39px);margin-top:16px;letter-spacing:-.045em}h2{font-size:21px;letter-spacing:-.035em}h3{font-size:17px;letter-spacing:-.02em}
+p{color:#49656a;margin:4px 0 14px}small{display:block;color:#577177;font:400 13px/1.4 system-ui;margin-top:3px}em{font:600 12px system-ui;color:var(--teal);white-space:nowrap}
+button{background:white;border:1px solid #c4d4d1;padding:10px 13px;cursor:pointer;border-radius:10px;color:inherit;font:600 14px system-ui;touch-action:manipulation}
+button:hover:enabled{border-color:#147e71;box-shadow:0 2px 5px #093c4319}
+button:focus-visible{outline:3px solid #23b497;outline-offset:2px}button:disabled{cursor:default;opacity:.48}
+button[aria-pressed=true]{background:#def6ed;border-color:#29947b;color:#05554d}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:17px 0}
+nav button{display:flex;align-items:center;text-align:left;gap:10px;min-height:68px;padding:10px}
+nav em{background:#e6efec;padding:9px 11px;border-radius:8px;font:700 14px monospace}nav small{font-size:12px}
+nav button[aria-pressed=true],#status,.primary{background:var(--ink);border-color:var(--ink);color:white}
+nav [aria-pressed=true] em{background:#68efc9;color:var(--ink)}
+nav [aria-pressed=true] small,#status small{color:#c3dadb}
+#status{padding:15px 21px;border-radius:14px;margin-bottom:14px;gap:5%;font-size:16px}#status b{color:#79f1d0}
+#status div:last-child{text-align:right}.meter{flex:1}.meter span{font-size:13px}
+progress{display:block;width:100%;margin-top:7px;accent-color:#76efcb;height:9px;border:0;background:#38535d;border-radius:6px;overflow:hidden}
+progress::-webkit-progress-bar{background:#38535d}progress::-webkit-progress-value{background:#76efcb}
+.workspace{align-items:flex-start;gap:16px}.paper{background:white;border-radius:16px;padding:20px;border:1px solid var(--line);box-shadow:0 3px 13px #0a332c09;min-width:0}
+#studio{flex:1}#bench{width:34%;min-width:320px;position:sticky;top:8px}
+#bench .row button,header button{font-size:13px;padding:8px 11px}
+#bench [role=status]{font-size:14px;color:#065b53;margin-top:10px}
+.preview,.empty{background:#edf5f1;padding:13px;border-radius:11px;display:grid;gap:10px;margin:14px 0 18px}
+.empty{font-size:14px;color:#425e63}
+.preview p{font-size:13px;margin:0}.preview .row b:last-child{color:#99531f}.delta{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.fitted,.part,.branch{border-bottom:1px solid #e1eae7;padding:11px 0;font-size:14px}
+.fitted button{white-space:nowrap;padding:9px;font-size:12px;color:#07594b}
+.bottom{margin-top:16px;flex-wrap:wrap}.bottom button{color:var(--teal)}
+.nodes{gap:5px}.edge{color:#7d9b99}.nodes button{padding:6px;min-width:58px;background:#f6f9f8}.nodes small{font-size:11px}
+.nodes button[aria-pressed=true]{background:#cff5e9}
+.branch>div:first-child{min-width:115px}.branch small{max-width:235px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.cards button,.solutions button{padding:16px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.cards h3{margin:8px 0 0}.cards em{color:#698384;letter-spacing:.1em}.cards b{margin-top:auto}
+.cards p,.solutions p{font-weight:400;line-height:1.5}.cards small{color:#076759;font-weight:600}
+.part em{margin-left:6px}.stepper button{min-width:39px;font-size:16px}.stepper b{min-width:40px;text-align:center}
+.stages{margin-bottom:18px}.stages button{flex:1}
+.goals{display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}.goals button{height:100%}
+.solutions{display:grid;gap:10px}.solutions button{display:block;width:100%}
+footer{text-align:center;padding:18px;color:#5d7375;font-size:12px}
+dialog{border:none;border-radius:18px;color:inherit;width:min(94%,540px);padding:22px}
+dialog::backdrop{background:#061e29b9}dialog h2{margin-top:14px}
+#runs section,.sketch svg{background:#102b38;color:#e6f2f5;padding:12px;border-radius:10px;margin:7px 0;font-size:13px}
+#runs svg{width:100%;display:block}svg text{fill:#b7ced4;font-size:15px}
+#runs b{color:#70eecf}#step{width:100%;accent-color:var(--teal);margin:16px 0}
+.sketch svg{width:35%;flex:none;padding:6px}
+@media(max-width:1020px){nav small{display:none}nav button{min-height:50px;gap:6px}.branch{flex-direction:column;align-items:start}.branch small{max-width:none}.paper{padding:13px}.workspace{gap:9px}}
+@media(max-width:780px){
+main{margin:8px auto}header span{display:none}header{padding-bottom:9px}h1{margin-top:9px}
+nav{gap:4px;margin:10px 0}nav button{padding:6px 0;flex-direction:column;font-size:clamp(10px,2.75vw,14px);gap:3px}nav em{padding:4px 8px;font-size:12px}
+.workspace{flex-direction:column}.paper,#bench{width:100%;position:static;min-width:0;scroll-margin-top:108px}
+#status{position:sticky;top:0;z-index:2;gap:6px;padding:9px;font-size:13px;flex-wrap:wrap;margin-bottom:9px}
+#status small,.meter span{font-size:11px}.meter{order:3;flex-basis:100%}.meter .row{line-height:1.1}progress{height:6px;margin-top:4px}
+.nodes{width:100%;gap:2px}.nodes button{min-width:0;flex:1;padding:7px 2px}.nodes small{font-size:10px}.edge{font-size:12px}
+.cards{gap:6px}.cards button,.solutions button{padding:10px;font-size:13px}.cards h3{font-size:15px}
+p{font-size:14px}.stepper{gap:3px}.stepper button{padding:8px}.part em{display:block;margin:2px 0}
+#bench{margin-bottom:32px}.bottom button{flex:1}dialog{padding:14px}
+}
+.linkpath{display:flex;gap:13px;align-items:center;background:#edf5f1;padding:12px;border-radius:12px;margin:12px 0}
+.linkpath>div{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex-shrink:0}
+.linkpath button{padding:8px}.linkpath>span{font-size:23px;color:#08695d}
+@media(max-width:560px){.linkpath{display:grid;gap:6px}.linkpath>span{display:none}.linkpath small{font-size:12px}.linkpath button{padding:6px}}

@@ -1,5 +1,7 @@
 # Relay
 
+[Workshop B · Design a unit](technology.html) compares five independent drafts. Try fitting Memory and watch the two scouts return with different information.
+
 [Workshop A3 · Simpler units](workshop.html?simple) compares flat markers, shaded forms and activity cues. Inspect replay opens a repeatable encounter without spending your match’s energy or advancing its clock.
 
 [Workshop A2 · Unit symbols](workshop.html?symbols) compares four icon styles on the quiet board. Use the six practice pieces to compare the same capabilities across styles without exposing rival equipment.

@@ -6,7 +6,7 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · [Workshop B · Technology](#workshop-b).** Compare five ways to discover and fit capabilities. Minimal is the selected battlefield style. Live integration remains unscheduled.
+**Proposed round · [Workshop B comparison](technology.html).** Try fitting Memory in the five drafts. Which view makes it easiest to predict what fits, what you give up and how to recover it? Does separate discovery help? Record Joe’s preferred combination before scheduling integration. If the same costs or limits confuse across layouts, revisit A21 and A24 first. Minimal remains the battlefield choice.
 
 **Priority queue** · C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
@@ -20,7 +20,9 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 
 ### Workshop B
 
-**Awaiting Joe’s review · H, L and E.** Compare a prerequisite tree, blueprint cards, a modular workbench, capability-first design and separate discovery and fitting. Use the same starting unit and budget. Test whether Joe can predict costs, removals, remaining choices and how to undo a change. Show what Memory does in a disconnected encounter. Label hypothetical weapon abilities. If pricing or prerequisites remain the blocker across designs, revisit A21 and A24 before implementation.
+**Five local demos complete · H, L and E.** [Technology workshop](technology.html) passed Chrome checks at 1280 and 390 px for separate drafts, shortfalls, refunds, fitting, undo and discovery. The opening mobile has 1 of 32 points free. Memory costs 3. Removing Armor returns 4 and leaves 2 after fitting. In the paired Duel example only the scout with Memory returns a 14 HP tower report. Weapon extensions are illustrations. Usability awaits Joe’s feedback. No live changes.
+
+**Original brief.** Compare a prerequisite tree, blueprint cards, a modular workbench, capability-first design and separate discovery and fitting. Use the same starting unit and budget. Test whether Joe can predict costs, removals, remaining choices and how to undo a change. Show what Memory does in a disconnected encounter. Label hypothetical weapon abilities. If pricing or prerequisites remain the blocker across designs, revisit A21 and A24 before implementation.
 
 ### A3 review
 
@@ -113,7 +115,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [A2 comparison](#a2-comparison)** All four rejected.
 - [x] **H · [A3](#a3-simpler-units)** Build simplified markers and activity cues.
 - [x] **H · [A3 review](#a3-review)** Minimal selected.
-- [ ] **H + L · [Workshop B](#workshop-b)** Compare discovery and fitting designs.
+- [x] **H + L · [Workshop B](#workshop-b)** Build five discovery and fitting demos.
+- [ ] **H + L · Workshop B review** Record preferred interactions and unresolved rules.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -145,7 +148,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B should make those capabilities understandable there. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Use Workshop B feedback to choose how those capabilities appear there. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |

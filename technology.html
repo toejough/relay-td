@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Technology workshop</title>
+<link rel="stylesheet" href="technology.css">
+<script defer src="weights.js"></script><script defer src="cell.js"></script><script defer src="technology-model.js"></script><script defer src="technology.js"></script>
+<main>
+<header><strong>◈ &nbsp; R E L A Y</strong><span>Design workshop &nbsp; / &nbsp; 04</span><button id="reset">↺ Reset this view</button></header>
+<h1>Design a unit</h1>
+<p>Try fitting Memory to the same mobile in five ways. Each view keeps its own draft.</p>
+<nav id="tabs" aria-label="Design comparison"></nav>
+<section id="status"></section>
+<div class="workspace">
+<section class="paper" id="studio"></section>
+<aside class="paper" id="bench"></aside>
+</div>
+<footer>Local prototypes · Duel’s current part prices and limits · No change to your live match</footer>
+</main>
+<dialog id="lesson"><div class="row"><b>Field test &nbsp; / &nbsp; Memory</b><button id="close">Close</button></div>
+<h2>What gets back to the team?</h2>
+<p>Two scouts take the same trip in separate Duel simulations. Only one has Memory.</p>
+<div id="runs"></div><input type="range" id="step" min="0" max="8" value="0" aria-label="Scout return trip">
+<div class="row"><button id="play">Play trip</button><strong id="phase"></strong></div><p id="explanation"></p>
+<small>Memory carries one occupied-site report. Each level lets it last 64 more simulation steps. A destroyed carrier loses the report.</small></dialog>
+<dialog id="restart"><h2>Reset this design?</h2><p>The other four views keep their work.</p><form method="dialog" class="row"><button>Cancel</button><button class="primary" value="reset">Reset view</button></form></dialog>
+<dialog id="ideas"><form method="dialog" class="row"><b>Weapon concepts</b><button>Close</button></form><h2>What could a weapon become?</h2><p>Illustrations only. Duel currently fires at one target within three spaces. These ideas have no prices or gameplay effects.</p><div id="sketches"></div></dialog>
+</html>
