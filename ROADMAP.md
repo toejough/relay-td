@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playable blueprint sandbox.** Build the [player design loop](DESIGN.md#player-designed-blueprint-sandbox) alongside unchanged Duel. Start with adjustable energy and income, five-credit towers and mobs, and a proposed 12-point core with fixed base cadence included. Edit individual placed towers and queued mobs during planning. Charge one per point plus one per newly modified attribute on that instance. Keep gameplay in weights. Provide a free named local library with editing, save as, rename, duplication, deletion, search, filtering, sorting and pinned deck tiles for tap or drag deployment.
+**Proposed round · Playable blueprint sandbox.** Build the [player design loop](DESIGN.md#player-designed-blueprint-sandbox) alongside unchanged Duel. Start with adjustable energy and income, five-credit towers and mobs, and a 13-point core with 10 armor, 1 attack power, 1 reach and 1 shot per second. Edit individual placed towers and queued mobs during planning. Charge one per point plus one per newly modified attribute on that instance. Keep gameplay in weights. Provide a free named local library with editing, save as, rename, duplication, deletion, search, filtering, sorting and pinned deck tiles for tap or drag deployment.
 
-**Verification** · Build a speed-ten Roadrunner for 15, save free and deploy a 14-credit copy beside an ordinary mob. Check independent fees, cancellation, affordability, snapshots, storage across reloads, firing cadence and motion through bends on mobile and desktop. Preserve Duel replay parity. If higher speeds skip combat or mixed orders diverge, fix simulation before release. Redeploy and verify Studio OrbStack and public Duel plus Sandbox.
+**Verification** · Check that firing frequency contributes one point to each starting recipe. Build a speed-ten Roadrunner for 15, save free and deploy a 14-credit copy beside an ordinary mob. Check independent fees, cancellation, affordability, snapshots, storage across reloads, firing cadence and motion through bends on mobile and desktop. Preserve Duel replay parity. If higher speeds skip combat or mixed orders diverge, fix simulation before release. Redeploy and verify Studio OrbStack and public Duel plus Sandbox.
 
 **Priority queue** · Playable sandbox → Joe’s playtest and UX review → general component-aware opponents on unseen configurations → revisit pricing and progression. Park [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) as a diagnostic. Future playable rounds include OrbStack and public redeployment.
 
@@ -19,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Core budget correction
+
+Joe confirmed the core spends one point to fire once per second. The starting budgets are 13 for the core and five each for towers and mobs. Revised sandbox round awaiting review.
 
 ### Blueprint sandbox proposal
 
