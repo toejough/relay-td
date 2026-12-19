@@ -2,7 +2,7 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
-**Next design experiment · [Discovery and engineering](#discovery-and-engineering).** Separate what the player knows from what each unit carries. Test buying parts directly with energy. The live game still uses the 32-point system.
+**Next experiment · [What can evolution actually change?](#what-can-evolution-actually-change)** Audit the available atoms and evolve one local decision in the lab before committing to a tree or prices. Then [separate discovery from engineering](#discovery-and-engineering). The live game still uses the 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
@@ -60,6 +60,33 @@ node "$control/frontier-league.mjs" 30 > ../frontier-no-center.jsonl
 ```
 
 ## Duel research
+
+### What can evolution actually change?
+
+**Priority before the new technology tree.** A rule can live entirely in compiled weights and still be a decision we made for the player. For each proposed technology, ask what inputs its owner can obtain, what the circuit may change, what constrains it, and which alternative behaviors evolution can actually try. Preserve the current game as the control.
+
+**Scope of today's search.** [The trainer](duel-train.mjs) mutates 18 bounded coefficients between matches. Seven bias parts, eight affect purchases and placement, and three adjust retreat. Fitness is wins minus losses against the parent over a 30-round horizon. Draws and unfinished games both contribute zero. [Duel](duel-network.mjs) supplies the features, action menu, allocation loop, local controllers and wiring. The trainer cannot invent an input, change what a message means or add a connection. Separate lab sweeps change prices and preferences. A successful price sweep only estimates value under those particular policies and rules.
+
+| Area | Decisions already made in the shipped cell | Smallest useful experiment |
+| --- | --- | --- |
+| Targeting and compute | First neuron prioritizes below-half-health targets. Second enables avoiding reserved damage while connected. One linked unit with two neurons and a radio upgrade offers that targeting service network-wide. Mobile targets precede towers, with slot order breaking ties. | Give each unit a small budget for local weighted comparisons. Share the same scoring circuit across observable candidates. Evolve inputs and connections. Compare outcomes under slot permutations. |
+| Sensing and memory | Full local observation inside a disk. Memory stores one occupied-site record. More memory extends its life by 64 steps per level. The cell chooses what to record and deliver. | Expose sample, write, retain and read. Let one register hold an observation, an earlier position, a commitment or a running estimate. Keep provenance and age. |
+| Radio | Either endpoint reaching the other establishes a two-way link. One elected component shares information in the same tick. The first live tower by site order gets priority over mobiles. | Test bounded send and receive through one hop per tick. Compare sender range with receiver sensitivity. Let policies select content and forwarding. Track costs, latency and signal loss. |
+| Movement and work | Movement has two speeds. A builder stops shooting during work. Returning units cannot fire. Waiting for allies and retreat are prewritten. The auto policy cannot issue the full set of human waypoint and follow-up orders. | Give both agents the same legal orders. Try a shared time or power allowance for moving, firing and building. Preserve explicit destinations and holding after construction. |
+| Industry | Mining, Production and Construction are switches. A deposit pays six once per side per round. Linked production, repair and refitting have separate permissions. | Test extracting, storing, transferring and spending work locally. Can the same operations sustain a mobile supplier, repair station or factory? Keep physical arrival and prevent duplicated resources. |
+| Weapons and bodies | Armor adds four HP. Weapon adds direct damage at a fixed radius of three. One target per volley. The shape of the visible laser is cosmetic. | Try store, release and couple from the [physical vocabulary](#smallest-useful-vocabulary). Vary throughput and dissipation before adding named weapons or shields. |
+| Economy and discovery | The 32-point design, level caps, flat body prices, mobile-only upkeep, three tree steps and seeded swaps define what the policy can buy. The auto allocator starts with role preferences and repeatedly buys the highest marginal score. | Measure the value of each primitive under policies able to exploit it. Then compare energy pricing and existing costs. Keep discovery permanent within the run and equipment reversible. |
+
+**Measured counterexample.** Run `node duel-order-probe.mjs` on graph `9ca92bc90b2c`. The script places units in a snapshot and asks the live model to resolve one volley. A five-damage shooter sees an unarmed near target at 5/6 HP and a farther one at 10/10 HP. Swap only their storage slots. In all six pairs (both seats at zero, one and two neurons), the first slot took the shot. The near-first case killed one enemy. The far-first case killed none. With the farther target at 6/14 HP, one or two neurons always chose it, leaving both alive. This isolates how targeting works. It does not establish the best strategy for a match. Keep the probe descriptive so a better controller can change the result.
+
+**First experiment · evolve the decision before pricing it.**
+
+1. Keep the map, current costs, perception, damage, volley timing and orders fixed. Compile a local circuit that scores each visible legal target from distance, current and maximum HP, own damage and, when available, an allied commitment. Permit bounded weighted sums and thresholds. Never feed it slot IDs, omniscient state or labels such as “killable”. Resolve genuine ties with a seeded choice independent of storage order.
+2. Start with the same number of operations per shooter. Compare the shipped heuristic, learned coefficients on fixed inputs and evolved wiring at equal compute. Mutations may connect, disconnect or reroute a typed input within the budget. Fit against a population, with mirrored starts and held-out opponents. Keep unfinished matches separate from draws.
+3. Look for distinct viable behaviors. Measure overkill, concentration of fire, damage prevented, response to a severed link and whole-match results. Shuffle slots and compare the physical decision. Mute one input in an identical replay to show what mattered. A fixed focus-fire bonus or a hardcoded finishing rule cannot count as a discovery.
+4. Only then add one writable register, followed by one limited message channel. Test each addition separately. A unit might signal an intended shot, remember an enemy's motion or preserve a previous target. Keep a behavior only if it generalizes, has counterplay and can be explained through a short replay. Feed useful circuits into [discovery and engineering](#discovery-and-engineering) as optional recipes with visible dependencies.
+
+**Keep explicit.** Fair observation and command boundaries, shared laws for both seats, physical travel, accounting for energy and damage, simultaneous resolution, player control, victory, deterministic replay and bounded execution. Treat the winding road and the three independent map indicators as the current player contract. Runtime bounds protect the device. They do not by themselves justify a two-level technology. Preserve the familiar quick builds while experiments run offline.
 
 ### One entity, one price list
 
@@ -649,7 +676,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
 | Duel · Entity parity | [Audit movement-based exceptions](#one-entity-one-price-list) with identical equipment, position and connections. Record any remaining differences before shipping new atoms. |
 | Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Test [permanent run discoveries and per-unit engineering](#discovery-and-engineering) with a simple opening and reusable recipes | D3b–D3e, D8 |
-| Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
+| Duel · Local intelligence | [Audit fixed behaviors first](#what-can-evolution-actually-change). [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
 | Duel · Constitution and emergence | [Duel research](#duel-research) links sensing, communication, populations, economic discovery and rule evolution. Can players infer and counter an unfamiliar strategy? | D1–D10 |
@@ -808,7 +835,8 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
 | D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
 | D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
-| D3c · Next | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
+| D3c · Next lab | [Audit and evolve local decisions](#what-can-evolution-actually-change) | Run the slot-order probe. Compare fixed targeting with learned scores and mutable wiring, then add memory and messages separately |
+| D3c · After the probe | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
 | D3c · Parallel economy lab | Price parts in energy and compare with the 32-point baseline | Verify explicit swaps and refunds. Train on both economies, measure concentration versus swarms and feed held-out results into D6 |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |

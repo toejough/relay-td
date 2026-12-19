@@ -83,6 +83,8 @@ node frontier-league.mjs 60 > ../frontier-sites-long.jsonl
 
 ### Duel self-play
 
+Run `node duel-order-probe.mjs` for a one-volley test of whether storage order changes targeting. See [the atom audit](DESIGN.md#what-can-evolution-actually-change) for what can evolve today and what to test next.
+
 [Shared computation and mobile upkeep](DESIGN.md#shared-computation-and-mobile-upkeep) explains the reusable neural kernels, growth of per-unit state and price trials. The bundled shape compiler generates larger weight graphs locally when requested by the model. Use `cell.graph.mobile` for the active dimensions after inference.
 
 ```sh
