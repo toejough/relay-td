@@ -6,11 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest [shared orders](https://td.toejough.dev/#sandbox) with Joe.** The mechanics passed [verification](#unified-orders-shipped). We still need to learn whether the journey, purchase price, follow target and final stats are understandable on a phone. Collect feedback on the live build and record findings before changing controls or training opponents.
+**Proposed round · Show and charge Sandbox unlocks consistently.** Joe saw 3 energy available and a +1 control, then lost 2. The [current circuits](sandbox-network.mjs) add per-attribute fees on edits while blueprint builds pay only for values. Fix this before continuing the [orders playtest](#shared-orders-playtest-proposed).
 
-**Verification** · Can Joe send a Tower, move it again, split two points at settlement and escort a moving Strategic unit without coaching? Compare expected and actual source, route, cost and arrival. Prioritize a specific interaction if any result surprises him. If the controls work and the rival fails to respond, move to component-aware opponents.
+**Proposed rule for review** · Keep the four mandatory starting points at 4. Each stat above its starting minimum costs 1 to unlock per unit plus 1 per added point, including on every blueprint build. Movement 1 costs 2, Movement 2 costs 3. Mark purchased unlocks paid on that copy. Designing and saving remain free. Include travel and settlement in the quote. Charge any newly required unlock once, including a settlement destination above baseline. Reassigning existing points costs no extra points. Keep paid unlocks through settlement and retargeting. A Mob would cost 6 and a traveling Tower 7 (five points, Movement and Reach unlocks). Confirm this accounting with Joe.
 
-**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Revisit separate demos only if controls need comparison. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Interaction and verification** · Dim locked controls and show an explicit unlock action. Stage the fee, show points, fees and remaining balance before Apply, allow free cancellation and prevent unaffordable commits. Use model quotes for both sides, library, deck, orders, editing, saved copies and refunds. Test 3 → 1 → 0, one-credit shortfalls, duplicate charges, old saves, settlement and source loss. Verify touch and desktop, preserve Duel and redeploy to Studio OrbStack and the public site. Revisit if a saved design or transfer bypasses fees or if extra unlocks distort deployment.
+
+**Priority queue** · Unlock clarity and blueprint pricing → resume orders playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sandbox unlock pricing proposed
+
+B, C, H and K. Joe’s first cost observation triggers the playtest’s switch criterion. The blueprint +1 label describes a point, the build bill omits fees and first edits charge for an unlock. Show a single itemized quote and equalize prices across creation paths. Awaiting Joe’s review before implementation.
 
 ### Shared orders playtest proposed
 
@@ -323,7 +329,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). Playtest awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). Playtest paused for unlock pricing review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
