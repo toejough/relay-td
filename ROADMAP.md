@@ -6,11 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Clarify journey prices.** Both A3 screenshots say Spend 1. The default Core needs one extra energy temporarily for Movement. The second keeps it in Armor. Show the immediate balance and projected balance after successful arrival together, with no duplicate stat summary. Keep the existing economy and default allocation.
+**Revised round · Fund default Movement from existing power.** Joe chose reallocation and two stages. The current helper borrows a single point starting with Reach, while the displayed list starts with Armor after Movement. Use visible order in the compiled model. For Movement 1, transfer two energy if absent, one if equipped but inactive, none if already powered. Draw available power from Armor, Attack power, Reach, then Shots/sec, continuing down the list if needed. Preserve installed slots at zero, missing HP, Strategic status and spawn links. Never silently spend banked energy. Show any shortfall and let the player explicitly fund it or edit the plan.
 
-**Verification** · Distinguish 40 → 39 → 40 from 40 → 39 → 39, excluding income. Check partial refunds, retargeting, failed arrivals and affordability. Avoid promising refunds on destruction. Verify narrow touch screens and desktop, then redeploy to OrbStack and the public site. If the confusion instead concerns the default allocation, review that separately.
+**Two stages** · Compare Start → In transit, then In transit → On arrival. Keep one draft with Back and a single confirmation. Show signed changes relative to each stage, yellow inactive slots, balances and the overall charge. Default arrival restores the starting configuration. Both stages remain editable. Preserve explicit pursuit, saved designs and protected commitments. Apply the same transfer rule to stationary purchases, showing their purchase cost separately.
 
-**Priority queue** · Journey pricing clarity → resume phone playtest → component-aware opponents → pricing and progression.
+**Verification** · A3 Core with Armor 10 → 8 → 10 keeps 40 throughout before income. Armor 11 on arrival costs 1. Check multi-source transfers, inactive Movement, no safe donor, interrupted travel, cancellation, insufficient funds, both armies and whether losing weapon power in transit is clear. Verify phone and desktop and redeploy to Studio OrbStack and td.toejough.dev. Revisit donor rules if defaults compromise survival or make costs surprising.
+
+**Priority queue** · Two-stage travel transfers → resume phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Two-stage transfers proposed
+
+Joe wants the first available capability in displayed order to fund Movement. This supersedes the receipt-only proposal and changes default allocations. B, C, H and K. Preserve the distinction between equipped and powered when borrowing. Awaiting review.
 
 ### Journey pricing clarification proposed
 
@@ -401,7 +407,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). Phone playtest surfaced journey price confusion.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers proposed](#two-stage-transfers-proposed) after phone playtest.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
