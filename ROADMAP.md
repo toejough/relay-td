@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume the phone playtest.** The 10-energy Tower reproduces in browser automation. Check whether Joe can tell which stages a newly saved card contains, choose a new destination and predict the resulting Tower and bank balance on his phone. Include the difference between older single-stage saves and new pairs. If a mismatch persists, capture the exact saved stage values and placement path before changing pricing or combat. If the flow is clear, return to component-aware opponents.
+**Proposed round · Shrinking Movement warning.** The phone screenshots show a larger yellow area after Equip despite the requirement falling from 2 to 1. In the journey editor, keep the Movement row neutral and highlight only the next action. Yellow full-width Equip → yellow + with a small inactive zero → no yellow when powered. Keep the outstanding cost in text, signed equip and power changes, refunds, undo and normal touch targets. No pricing or gameplay changes.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Check** · Compare Core → A3 before and after each tap and in reverse at 320 and 390 pixels and desktop. Verify highlighted area decreases, the controls stay easy to reach, and text stays readable with larger type. Investigate the apparent text reflow separately if it persists. Redeploy after verification.
+
+**Priority queue** · Movement feedback → resume blueprint phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Movement warning grows after Equip
+
+Phone feedback. Both the requirement and inactive styles tint the entire control group. Equipping exposes more controls inside it, increasing the visual warning as the gap falls. Keep attention proportional to the remaining action. Blueprint fidelity feedback remains open.
 
 ### Two-stage blueprints shipped
 
