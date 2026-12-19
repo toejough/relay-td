@@ -6,9 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume the phone playtest.** Check that Movement progress is clear on Joe’s phone, then save a two-stage Tower and reuse it at a new destination. Can Joe predict the travel and arrival equipment and cost before confirming? If the controls shift unexpectedly or a copy differs, capture that sequence before more opponent work. Otherwise resume component-aware opponents.
+**Proposed round · Carry transit changes into arrival.** For new journeys, use the current transit equipment as the arrival default, including installed slots and inactive states. Update the quote as edits happen. Start the second screen with zero changes. Keep Movement unless the player removes it. Make the resulting behavior clear for a tile (stop without blocking) and a moving target (continue pursuit). A stationary blocker requires explicitly removing or powering down Movement.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Preserve intent** · Back and Next keep explicit arrival edits. On a new trip only untouched capabilities follow later transit changes. Saved two-stage blueprints and reopened orders retain their specified arrival loadouts. Keep manual funding, signed changes and one confirmation. Update DESIGN.md and player guidance on approval.
+
+**Check** · Core → A3 with bank-funded Movement stays at Armor 10 and Movement 1, with 38 left and no automatic refund. Manually releasing two Armor leaves 8 and 40 in both stages. Test undo, Back, deliberate arrival refunds, pursuit, blocking, saved Tower reuse, touch and desktop. Verify and redeploy. If keeping Movement obscures blocking, revisit the arrival affordance.
+
+**Priority queue** · Carry transit choices forward → resume phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Arrival defaults reconsidered
+
+Joe reports the smaller warning reads better. New orders still seed arrival from the original equipment before transit changes. This makes the second screen look like an undo and preselects a refund. Propose carrying the player's choices forward while protecting deliberate two-stage designs.
 
 ### Movement warning narrowed
 
