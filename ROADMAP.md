@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume phone playtesting.** New journeys now keep Movement by default. Check whether Joe can predict the difference between stopping on a tile, blocking it and following a moving unit. Try a new order and reuse a saved Tower. If the consequences or transfer costs surprise the player, prioritize the specific confusion. Otherwise return to component-aware opponents.
+**Proposed round · Make blueprint stages visible and editable.** The library opens a paired design on In transit and hides On arrival inside a dropdown. A single configuration has no stage label or way to add a second. Replace the dropdown with two visible stage tabs for paired designs, keeping the active stage clear while scrolling. Show each stage’s energy and save both together. Label one-stage records as Single configuration and offer Add arrival stage. Only on request, copy the existing configuration into a new editable pair. Require powered transit before saving a pair. Keep single-stage quick launch intact. Distinguish editing a live unit’s current equipment from Edit journey.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Check** · Test phone and desktop with new, legacy and paired designs. Edit each stage independently, switch back, cancel, save, duplicate, reload and deploy. Verify unchanged single-stage saves, inactive slots, correct costs and the 10-energy Tower. If stage switching still obscures differences, consider a side-by-side comparison. Redeploy after verification.
+
+**Priority queue** · Blueprint stage editing → resume phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Blueprint stage ambiguity reported
+
+Joe could see one equipment list and could not identify the stage. Code review confirms that only paired library records have the dropdown. Previous tests selected it by ID, which verified behavior but did not establish discoverability. The specific record type is unknown.
 
 ### Arrival inheritance shipped
 
