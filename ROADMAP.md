@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Proposed round · Duel shading for Sandbox.** Joe likes Duel’s progressive board shading. Duel uses a fixed diagonal gradient from teal in the upper left through navy to muted plum in the lower right. Sandbox currently paints opaque alternating tiles. Reuse Duel’s color stops and direction, with subtle translucent tile fills so the grid stays readable. Keep all 135 targets, walls, previews, pieces and combat effects unchanged. No territory rules or simulation changes.
 

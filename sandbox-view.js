@@ -600,12 +600,17 @@
    }
    ctx.closePath();ctx.fill()
  }
+ // Match Duel's diagonal shading under the placement grid.
+ const boardShade=ctx.createLinearGradient(0,0,map.width,map.height)
+ boardShade.addColorStop(0,'#10333e')
+ boardShade.addColorStop(.52,'#112338')
+ boardShade.addColorStop(1,'#312331')
  function draw(now){
-   ctx.fillStyle='#0e1e30';ctx.fillRect(0,0,1200,720)
+   ctx.fillStyle=boardShade;ctx.fillRect(0,0,map.width,map.height)
    ctx.lineJoin=ctx.lineCap='round'
    for(const [i,t] of S.board.entries()){
      const [x,y]=xy(t)
-     ctx.fillStyle=i%2?'#152b40':'#14293d'
+     ctx.fillStyle=i%2?'#91c7ed10':'#91c7ed08'
      ctx.fillRect(x-39,y-39,78,78)
      circle(x,y,selected?5:3,selected?mint:'#486178')
    }
