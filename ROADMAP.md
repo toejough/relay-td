@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Diagnose missed counterattacks.** Resume the [long-game investigation](DESIGN.md#local-tower-trial-and-controller-comparison). Fork a sample of stalled controller matches, compare legal changes to saving and attack timing against responding rivals, and check if any produce wins. Distinguish missed opportunities from resilient defenses before changing training. Offline only.
+**Proposed round · Steady the Duel difficulty slider.** Changing label widths can resize the track during a drag. Keep its endpoints fixed while difficulty and both incomes update live. If tracking still stutters, profile the per-input game reset. Preserve balance and reset behavior. Verify smooth mouse and touch sweeps across digit changes and endpoints at 320px, 390px and desktop widths, keyboard input and starting a wave. Redeploy and verify on Studio OrbStack and [the public site](https://td.toejough.dev/).
 
-**Priority queue** · Counterattack diagnosis → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
+**Priority queue** · Slider → [missed counterattack diagnosis](DESIGN.md#local-tower-trial-and-controller-comparison) → review results and playtest feedback → decide on training and income calibration. Future approved playable updates include OrbStack and public redeployment by default.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Difficulty slider feedback
+
+Joe reported jitter. The slider shares a flexible row with changing numbers and resets the game on each input. Measure track movement first. This usability fix takes priority over offline counterattack tests. Awaiting review.
 
 ### Studio and public release
 
