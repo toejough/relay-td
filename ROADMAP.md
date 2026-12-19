@@ -4,13 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Shrinking Movement warning.** The phone screenshots show a larger yellow area after Equip despite the requirement falling from 2 to 1. In the journey editor, keep the Movement row neutral and highlight only the next action. Yellow full-width Equip → yellow + with a small inactive zero → no yellow when powered. Keep the outstanding cost in text, signed equip and power changes, refunds, undo and normal touch targets. No pricing or gameplay changes.
+**Proposed round · Resume the phone playtest.** Check that Movement progress is clear on Joe’s phone, then save a two-stage Tower and reuse it at a new destination. Can Joe predict the travel and arrival equipment and cost before confirming? If the controls shift unexpectedly or a copy differs, capture that sequence before more opponent work. Otherwise resume component-aware opponents.
 
-**Check** · Compare Core → A3 before and after each tap and in reverse at 320 and 390 pixels and desktop. Verify highlighted area decreases, the controls stay easy to reach, and text stays readable with larger type. Investigate the apparent text reflow separately if it persists. Redeploy after verification.
-
-**Priority queue** · Movement feedback → resume blueprint phone playtest → component-aware opponents → pricing and progression.
+**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Movement warning narrowed
+
+0e24073 shipped to Studio OrbStack and td.toejough.dev. Required Movement now highlights Equip, then + and the inactive zero, then neither. No model or price change. Local and public Chromium checks at 320, 390 and 1280 pixels with normal and enlarged text passed in both directions. At 390 px the highlighted button area fell from 6,986 to 2,046 square CSS pixels to zero. No horizontal overflow. Sandbox and release regressions passed. Native Safari text resizing remains unverified.
 
 ### Movement warning grows after Equip
 
@@ -437,7 +439,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
