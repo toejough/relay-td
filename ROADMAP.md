@@ -4,15 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Show the Movement gap and let the player fund it.** Opening a move, pursuit or Advance order starts with the unit or blueprint unchanged. Reopening a journey preserves the draft from the committed order. No automatic equipment, power, deductions or donor selection. Highlight the next missing action in the Movement row using compiled requirements. Absent needs Equip 1 ⚡ and Power 1 ⚡, inactive needs Power 1 ⚡, powered needs nothing. Distinguish required energy from a bank shortfall. Keep edits reversible. Gate Next or direct confirmation until Movement is powered. Let the player use the bank, free power or unequip elsewhere, or combine sources. Keep the original arrival design editable and show its effects before the single confirmation.
+**Proposed round · Resume the phone playtest.** The funding math and controls passed automation. Can Joe distinguish a missing requirement from an actual charge and predict how a Tower will survive the trip? Try Core → A3 and a Tower journey on the public Sandbox. Compare paying from the bank with releasing power, then inspect arrival and cancel or commit. Record human observations separately from automated results. If the player misses a refund or risk, prioritize the specific confusing control. Otherwise return to component-aware opponents.
 
-**Accounting and dependencies** · Record in DESIGN.md that every transfer visibly balances. Show actual signed equip and power deltas together, with bank changes, reserves and refunds accounted for. Separate blueprint value from travel requirements. Check card eligibility so affordable reallocations remain accessible. Move automatic allocation out of shared purchase execution. The rival must submit its own funded plan under identical compiled rules. Preserve already powered quick launches.
-
-**Check** · Open Core → A3 with Armor 10 and 40 banked unchanged. Verify the gap drops 2 → 1 → 0, explicit bank funding leaves 38 until the default arrival refund, and manually releasing two Armor keeps 40. Test mixed funding, zero bank, undo, Back, Cancel, interrupted trips, stationary purchases, pursuit, both armies, 320/390 px and desktop. If the gap looks like a charge, revise the indication. Redeploy after verification.
-
-**Priority queue** · Player-directed Movement and visible transfers → phone playtest of funding and travel risk → component-aware opponents → pricing and progression.
+**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -21,6 +17,12 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Player-directed Movement shipped
+
+a4019e3 deployed to Studio OrbStack and td.toejough.dev. The compiled requirement and common order validator leave funding to the player. The rival submits an explicit funded trip. Signed equipment and power changes are visible together. Armor remains optional with intrinsic 1 HP.
+
+Verified both armies, interrupted travel, refunds, mixed funding, cancellation and pursuit. Chromium tests passed at 320, 390 and 1280 pixels. Zero-bank Advance required manual reallocation. Public Core → A3 opened at 40, required 2 then 1, projected 38 with 2 back on arrival, and showed no charge after manually releasing two Armor. Release regressions and public file checks passed. Phone emulation does not establish usability on Joe’s device.
 
 ### Player-directed Movement proposed
 
@@ -419,7 +421,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Manual funding and transfer clarity pending](#up-next).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
