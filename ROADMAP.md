@@ -4,15 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Carry transit changes into arrival.** For new journeys, use the current transit equipment as the arrival default, including installed slots and inactive states. Update the quote as edits happen. Start the second screen with zero changes. Keep Movement unless the player removes it. Make the resulting behavior clear for a tile (stop without blocking) and a moving target (continue pursuit). A stationary blocker requires explicitly removing or powering down Movement.
+**Proposed round · Resume phone playtesting.** New journeys now keep Movement by default. Check whether Joe can predict the difference between stopping on a tile, blocking it and following a moving unit. Try a new order and reuse a saved Tower. If the consequences or transfer costs surprise the player, prioritize the specific confusion. Otherwise return to component-aware opponents.
 
-**Preserve intent** · Back and Next keep explicit arrival edits. On a new trip only untouched capabilities follow later transit changes. Saved two-stage blueprints and reopened orders retain their specified arrival loadouts. Keep manual funding, signed changes and one confirmation. Update DESIGN.md and player guidance on approval.
-
-**Check** · Core → A3 with bank-funded Movement stays at Armor 10 and Movement 1, with 38 left and no automatic refund. Manually releasing two Armor leaves 8 and 40 in both stages. Test undo, Back, deliberate arrival refunds, pursuit, blocking, saved Tower reuse, touch and desktop. Verify and redeploy. If keeping Movement obscures blocking, revisit the arrival affordance.
-
-**Priority queue** · Carry transit choices forward → resume phone playtest → component-aware opponents → pricing and progression.
+**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -21,6 +17,12 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Arrival inheritance shipped
+
+fee57e1 deployed and verified on Studio OrbStack and td.toejough.dev. New trips carry transit power and slot ownership forward until a capability is edited on arrival. Back respects overrides. Reopened plans and paired blueprints keep explicit equipment. Blocking and pursuit consequences appear above arrival controls.
+
+Public Chromium tests at 320, 390 and 1280 px verified Core → A3 with 38 left when bank-funded, 40 when funded from Armor, no initial deltas and refunds only after an explicit edit. Local browser suites verified saved Tower replay, pursuit, Back, inactive slots, touch and mouse. Release regressions passed. Physical phone feedback pending.
 
 ### Arrival defaults reconsidered
 
@@ -447,7 +449,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
