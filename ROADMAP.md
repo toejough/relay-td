@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest the opening.** [Play minimal Duel](index.html#duel) at 50. Compare four mobs with a tower and three mobs at two different bends. A full rush beats the browser rival on wave one. Does changing a single site visibly change the outcome, and can Joe explain why? Record feedback before changing the balance. If rushes trivialize the opening, test rival robustness against simple purchases. If the deciding factor is hard to see, prioritize combat readability. No new mechanics or public deployment proposed.
+**Proposed round · Placement value and guaranteed endings.** Joe finds stalemates unfun and questions whether the four-mob win makes towers irrelevant. Compare the current baseline with a small rule change in the isolated ECS lab. A mob reaching the core makes one attack and is spent. After two consecutive waves without core damage both cores lose one armor per quiet wave until a breach resets the count. Test a faster wear schedule too. Preserve symmetry, simultaneous defeat and income-only difficulty. Every two rounds total core armor must fall. Check the bound against mirrored play, endless saving and repeated defenses. Report ties and drawn-out endings separately. A guaranteed stop alone is insufficient.
 
-**Priority queue** · Joe’s playtest → address opening balance, clarity or stalemates based on feedback → choose one additional mechanic. General ECS design, workshops, factory training and writable memory remain parked.
+Replay identical budgets and opponent orders across all sites and against all-mob openings. Measure whether strategically placed towers beat rushes across a range of opponents, whether poor sites cost games and how often a rush wins immediately. Compare match lengths, wins from breaches versus wear, ties and calibration drift. If wear decides too many games or rush still dominates, revisit the mechanism before integration. No live changes.
+
+**Priority queue** · Placement and ending comparison → Joe reviews evidence and chooses a rule → recalibrate and playtest if adopted. Keep broader mechanics parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -23,6 +25,10 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 **Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Opening feedback
+
+**Joe’s review · H, E, A26.** Stalemates are unacceptable. The four-mob opening called tower value into question. In the earlier difficulty-50 opening check, one tower plus three mobs at the twelve sites yielded three immediate wins, five losses and four continuations against the selected rival. A free choice of an all-mob win undermines the incentive to learn placement. The measured income curve cannot establish strategic depth. A passive core permits indefinite attacks by a single surviving mob, while waves that leave cores intact can repeat forever. No gameplay changes this round.
 
 ### Minimal ECS Duel and calibration
 
@@ -149,7 +155,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-**Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. The older Duel and workshop work below remains historical or parked.
+**Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. Opening feedback moves placement and guaranteed endings ahead of new mechanics. The older Duel and workshop work below remains historical or parked.
 
 - [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
 - [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
@@ -164,7 +170,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Split work](DESIGN.md#split-work-results)** Compare mixed orders with alternating tasks across deadlines.
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
-- [ ] **H · Opening playtest** Compare a rush and two tower placements with Joe.
+- [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
+- [ ] **H + E · Placement and endings** Compare breach and wear rules with the baseline.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
