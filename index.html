@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=58"></script><script defer src="cell.js?v=28"></script><script defer src="view.js?v=67"></script>
+<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="view.js?v=68"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -311,6 +311,19 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
 #frGuide{width:min(92vw,430px);background:#0c1e30;color:#d2e3ee;border:1px solid #446078;border-radius:15px;line-height:1.45}
 #frGuide b{color:#82efd9}
 #frGuide::backdrop{background:#010812bd}
+#traceLab{width:min(96vw,580px);max-height:94dvh;overflow:auto;padding:14px;background:#0c1929;color:#edf6ff;border:1px solid #395471;border-radius:16px;font-size:14px}
+#traceLab::backdrop{background:#030a15dc}
+#traceLab .row{margin:7px 0;gap:5px}
+#traceLab button,#traceLab select{font-size:13px;padding:8px;max-width:100%;min-width:0}
+#traceLab summary{cursor:pointer;color:#80ead7}
+#traceLab small,#traceInfo{display:block;color:#b9ccdc;line-height:1.5;margin:8px 0}
+#traceLab table{width:100%;text-align:right;font:12px/1.6 system-ui;border-collapse:collapse}
+#traceLab td:first-child,#traceLab th:first-child{text-align:left}
+#traceLab tr.hit{background:#17413f;color:#84ffe0}
+#traceLab th{color:#9eb7ce}
+#traceSeek{width:100%;accent-color:#69f1cf}
+#traceReport{padding:10px;background:#13283b;border-radius:10px;line-height:1.5}
+#traceTime{font-size:12px}
 </style>
 <p role="status" id="loading" style="text-align:center;color:#66f4cd">◈ RELAY · Loading…</p>
 <main inert>
@@ -391,7 +404,7 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
 </dialog>
 
 <section id="duelGame" hidden>
- <div class="row arenaHeading"><strong id="duelPhase"></strong><button id="duelGuide">How to play</button></div>
+ <div class="row arenaHeading"><strong id="duelPhase"></strong><button id="traceOpen">Observatory</button><button id="duelGuide">How to play</button></div>
  <details id="duelSettings"><summary id="duelSummary"></summary><small id="tuneHint"></small></details>
  <div id="duelResult" role="status" aria-atomic="true" hidden>
   <h2 id="resultTitle"></h2>
@@ -439,6 +452,21 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
  <div id="duelMessage" role="status"></div>
  <footer><nav><button id="duelReset">Restart</button><button id="duelSpeed">1×</button></nav><button id="passOrder" hidden>Play again</button></footer>
  </div>
+ <dialog id="traceLab" aria-label="Duel Observatory">
+  <div class="row"><strong>Observatory · Duel lab</strong><button id="traceClose">Close</button></div>
+  <p id="traceLoad" role="status">Loading recorded matches…</p>
+  <div id="tracePanel" hidden>
+   <div class="row"><select id="traceMatch" aria-label="Recorded match"><option>Target switch</option><option>Stalled armies</option><option>Assault fork</option></select>
+   <details><summary>Who's playing?</summary>Iris (teal) and Echo (coral) use evolved targeting in these recorded experiments. Your game stays separate.</details></div>
+   <canvas width="850" height="500" id="traceBoard" aria-label="Recorded positions. Tap a unit or choose one below."></canvas>
+   <div class="row"><span id="traceTime"></span><button id="tracePrev" aria-label="Previous tick">‹</button><button id="tracePlay">Play</button><button id="traceNext" aria-label="Next tick">›</button><button id="traceJump">Key moment</button></div>
+   <input id="traceSeek" type="range" min="0" aria-label="Replay tick">
+   <div class="row"><select id="traceUnit" aria-label="Inspect unit"></select><select id="traceCut" aria-label="Intervention for this tick"><option>Original</option><option>Mute distance</option><option>Mute ally plans</option><option>Remove Neurons</option><option>Cut Iris distance → N1</option></select></div>
+   <div id="traceInfo"></div>
+   <div id="traceReport"></div>
+   <small>Changes test one tick for both teams, except the Iris-only cut. Playback follows the original match. Tap a stack again to cycle units.</small>
+  </div>
+ </dialog>
  <dialog id="fieldGuide"><div class="row"><h2>Duel</h2><button id="closeGuide">Close</button></div>
  <p>Destroy every rival tower and mobile unit. Unit 1 is a mobile factory. Tap a +, then Build. Fight now sends it along the road. Tap a road point instead to move there and engage enemies in range. Spend your energy or keep it. Fight now ends planning. Your rival acts alongside you and can finish spending before combat.</p>
  <p><b>Queue units</b> from a linked unit with Production. Tap a tower or choose Launch from, then Queue unit. Selecting a mobile for orders leaves the launch point unchanged. A blue arrow marks the entry point. The number on a tower counts units waiting there. Switching towers only affects future purchases. There is no fixed unit limit. Each mobile unit that returns costs 2 energy from that round’s income. Towers and destroyed units cost no upkeep. Your reserve stays safe even if upkeep consumes the entire payout.</p>

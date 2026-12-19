@@ -71,7 +71,7 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
-The export contains only `index.html`, `cell.js`, `view.js` and `weights.js`.
+The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the on-demand Duel Observatory data in `duel-recording.js`.
 
 ### Frontier self-play
 
@@ -82,6 +82,19 @@ node frontier.test.mjs
 node frontier-league.mjs 30 > ../frontier-sites.jsonl
 node frontier-league.mjs 60 > ../frontier-sites-long.jsonl
 ```
+
+### Duel Observatory
+
+Open **Duel → Observatory** for [recorded decisions and matched interventions](DESIGN.md#causal-replay-inspector). The offline recorder reads compiled activations. The browser loads recordings only when opened. After changing the targeting model or saved genomes, regenerate and verify the examples.
+
+```sh
+node duel-replay.mjs
+node duel-replay.test.mjs --full
+node duel-diagnose.mjs
+node duel-audit.mjs
+```
+
+The last two commands isolate the slot and parked-army cases and run the full 24-match control comparison respectively. Without `--full` the test runs the short encounter and checks the saved full-match totals.
 
 ### Local targeting lab
 

@@ -4,7 +4,7 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
-**Current lab · [Evolving local targeting](#evolving-local-targeting).** The first three runs found different targeting policies. Check full-game stalemates and tie sensitivity before promoting one to [discovery and engineering](#discovery-and-engineering). Live Duel retains its original controller and 32-point system.
+**Current lab · [Causal replay inspector](#causal-replay-inspector).** Test automatic orders for parked builders and isolate slot priority before promoting targeting changes. Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
@@ -109,6 +109,26 @@ See the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) for the full
 **Full-board transfer.** With seed 12973, play normal auto orders on all 104 sites, validation starts 1, 19, 37 and 55 and their seat-swapped mirrors. Iris vs Echo, Iris vs original, Echo vs original and fixed Echo vs original all remained open after 20 rounds (32 runs). All eight Iris vs Echo games were still open after 60. Count them as unfinished. No handicap, price or player-facing technology has been changed.
 
 **Next.** Audit how often multiple targets are available on the full board and why games stall. Include stationary units, asymmetric loadouts and storage permutations during training. Compare against silent scores with identical tie handling in every generation. Check whether distinct wiring generalizes against archived rivals before adding a writable register or evolving relay messages. Preserve the explicit player order and visibility boundaries.
+
+### Causal replay inspector
+
+**Available in Duel → Observatory.** The [recorder](duel-replay.mjs) reads optional addresses from the compiled lab graph. Each combat frame pairs pre-volley state with that tick’s actual model outputs. The selector shows legal targets, permitted allied damage reservations, hidden activations, score and physical tie key. Range is rounded up. A score of 769 is the common offset. The baseline neuron runs without any purchased Neurons. The UI plays saved data and never chooses an action. The lab tapes are independent of live player history. A general replay editor and arbitrary player-match interventions remain open.
+
+**Target switch · encounter 1004.** Iris mobile 3 scores Echo mobiles 1 and 2 at 731 and mobile 3 at 725. With distance edges muted, all three score 725. The tie key switches the shot from 1 to 3. Test the single distance edge to Iris’s first neuron separately. The recorder can also mute commitment inputs or zero installed Neurons on both teams. Each alternative resumes the same registers for one tick, then restores weights and state. [Tests](duel-replay.test.mjs) compare against independent compilation. The longer assault branch instead applies ordinary orders and continues the simulation.
+
+**Simulation evidence · [matched control audit](duel-audit.mjs).** Four starts (1, 19, 37, 55), mirrored seats, same macro policies, prices and 104 sites. All 24 matches reached round 61 without elimination or a draw. Last round with a reported shot in each unmirrored start follows. The cutoff alone does not establish a permanent deadlock.
+
+| Target controllers | 1 | 19 | 37 | 55 |
+| --- | --- | --- | --- | --- |
+| Evolved Iris and Echo | 49 | 58 | 51 | 55 |
+| Original on both sides | 59 | 49 | 49 | 47 |
+| Evolved weights with fixed wiring | 58 | 51 | 57 | 57 |
+
+**[Paired interventions](duel-diagnose.mjs).** In the evolved seed 1 run, 19 and 20 mobiles were at their destinations before round 55. All 39 had Construction. Leaving them alone yielded six combat ticks, zero shots and zero casualties through round 60. Issuing assault orders to those units yielded 116 combat ticks, 317 shots and 58 casualties. Both branches remained unresolved. This establishes that orders can restore contact in this case. It does not establish that orders alone explain all unfinished games. Preserve the human instruction to stay after construction. Give the automated player the opportunity to choose a new goal.
+
+In encounter 1000 against the original controller, reversing slots while retaining physical identity changed the first volley. Original seat 1 shooter 1 changed targets from identity 0 to 2 (zero-based). Iris’s targets were unchanged that tick. Isolate equal-key ties from reservation order in evolved-versus-evolved games before attributing their differences to the same mechanism.
+
+**Next handoff.** B and O test legal automated waypoint selection against the parked control. K isolates target and shooter ordering separately. D repeats the mirrored comparison before N changes prices. H tests whether people can explain a target switch and a parked army without prompting. No human playtest result yet.
 
 ### One entity, one price list
 

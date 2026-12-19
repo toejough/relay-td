@@ -25,7 +25,7 @@ export function shapeSource(hash){
    return (${attach})(graph,build,{},paths,policy)
  })(${assemble},inputs.routes,${JSON.stringify(champion)})`
 }
-function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[]},routes,champion){
+function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -475,9 +475,10 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
      values.push(output)
      terms.push([output,node.output])
    }
-   return [r(769,...terms)]
+   return [r(769,...terms),...(inspect?values.slice(inputs.length):[])]
  }
  const orderFor=p=>[...mobile,...cells.map(i=>idx(p,i))]
+ const probes=inspect?[]:null
  const hits=sides.map(()=>all.map(()=>[]))
  for(const s of old){
    s.mask=position(s);s.xy=coordinates(s.mask)
@@ -518,6 +519,8 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
      const returning=fixed(i)?zero:and(self,not(work),or(s.back[i],and(not(aimed),or(turn,eq(s.pos[i],towards(q,0)+1)))))
 
      const firing=and(fight,self,armed,not(returning),not(work),not(ge(s.delay[i])))
+     const probe=inspect?{p,i,firing,processor,returning,work,contacts:[]}:null
+     if(probe)probes.push(probe)
      let ready=firing
      const shots=[],incoming=[]
      // A more capable controller prioritizes an already wounded target.
@@ -530,9 +533,11 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
        const close=within(distance,range.fire)
        if(genome){
          const eligible=and(firing,close,enemy.live[j])
-         const [raw]=shared('local/'+p,[distance,enemy.hp[j],enemy.maxHP[j],gate(planned[j],processor),
+         const commitment=gate(planned[j],processor)
+         const [raw,...nodes]=shared('local/'+p,[distance,enemy.hp[j],enemy.maxHP[j],commitment,
            s.gun[i],s.hp[i],s.maxHP[i],s.drive[i],s.logic[i],s.radio[i],...parts],
            (...args)=>express(genome,...args))
+         if(probe)probe.contacts.push({j,distance,commitment,raw,nodes,tie:ties[j],eligible})
          const score=gate(raw,eligible)
          const better=ge(r(0,score,neg(best)))
          const equal=eq(delta(score,best),0)
@@ -566,6 +571,7 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
            return [and(ready,masked),gate(gun,fire),r(0,planned,gate(gun,and(fire,connected))),
              and(fire,local,linked),and(fire,remote,other),and(ready,not(fire))]
          })
+       if(probe&&genome)probe.contacts[shots.length].damage=damage
        avoided.push(skipped)
        hits[q][j].push(damage)
        planned[j]=reservation
@@ -947,5 +953,6 @@ function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairP
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,rowCount,learning:{outputs:[],opponent:[]},
    circuitInputs:circuits.length?inputs:undefined,circuitSwitches:circuits.length?switches:undefined,
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+ if(inspect)graph.probes=probes
  return graph
 }

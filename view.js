@@ -2512,3 +2512,137 @@ setupObservatory()
 
 document.querySelector('main').removeAttribute('inert')
 $('loading').remove()
+
+// The Observatory reads offline recordings only. Opening a replay never
+// submits an order to the active game or loads a second inference graph.
+function duelObservatory(){
+ const el=k=>$('trace'+k),dialog=el('Lab'),board=el('Board'),ctx=board.getContext('2d')
+ const seek=el('Seek'),picker=el('Unit'),match=el('Match'),cut=el('Cut')
+ let frames,tape,index=0,key=0,timer,points=[],loading=false
+ const label=u=>(u.p?'E':'I')+(u.pos?'M'+(u.i-tape.sites.length+1):'T'+(u.i+1))
+ const color=u=>u.p?'#ff9785':'#71f2d1'
+ const stop=()=>{clearInterval(timer);timer=null;el('Play').textContent='Play'}
+ function choose(){
+  stop()
+  tape=duelRecording[match.selectedIndex?1:0]
+  frames=match.selectedIndex===2?tape.assault:tape.frames
+  key=match.selectedIndex===1?frames.findIndex(f=>f.round===55):0
+  seek.max=frames.length-1
+  focusMoment()
+ }
+ function focusMoment(){
+  stop()
+  index=key
+  const units=frames[index].units
+  const select=units.find(u=>u.targets.some(t=>t.hit!==t.forks[0][1]))||
+    units.find(u=>u.pos&&u.pos===u.goal)||units.find(u=>u.pos)||units[0]
+  render(label(select))
+ }
+ function render(id=picker.value){
+  const f=frames[index],units=f.units
+  seek.value=index
+  el('Time').textContent='Round '+f.round+' · Tick '+f.tick
+  el('Prev').disabled=!index
+  el('Next').disabled=index===frames.length-1
+  const u=units.find(a=>label(a)===id)||units.find(a=>a.targets.length)||units[0]
+  picker.replaceChildren(...units.map(a=>new Option((a.p?'Echo':'Iris')+' · '+label(a)+' · '+a.hp+' HP',label(a))))
+  picker.value=label(u)
+  const fork=cut.selectedIndex-1
+  const rows=u.targets.map(t=>{
+   const other=units.find(a=>a.p!==u.p&&a.i===t.id)
+   const [score,hit,n,ally]=fork<0?[t.score,t.hit,t.n,t.ally]:t.forks[fork]
+   return {other,score,hit,n,ally,t}
+  }).sort((a,b)=>b.score-a.score||b.t.key-a.t.key)
+  const chosen=rows.find(x=>x.hit),original=rows.find(x=>x.t.hit)
+  paint(units,u,chosen?.other)
+  el('Info').textContent=[u.gun+' damage','Sight '+u.sight,u.link?'Linked':'Offline',
+   (fork===2?0:u.logic)+' Neurons',u.build?'Builder':'',u.goal&&u.pos===u.goal?'At destination':''].filter(Boolean).join(' · ')
+  const report=el('Report')
+  if(!chosen){
+   const reason=u.work?'Building':u.back?'Returning':u.delay?'Waiting to move or fire':!u.gun?'Unarmed':u.fire?'No target in firing range':'Unable to fire'
+   report.textContent=reason+'.'
+   if(match.selectedIndex===1&&f.round>=55)report.textContent+=' At round 55, '+tape.orders+' units were parked. Compare the Assault fork to see the same armies given new orders.'
+   if(match.selectedIndex===2)report.textContent+=' Starting at round 55, '+tape.orders+' assault orders restarted combat.'
+   if(match.selectedIndex)report.textContent+=' Energy '+f.energy[u.p]+' · upkeep '+f.upkeep[u.p]+'.'
+   return
+  }
+  const tied=rows.filter(x=>x.score===chosen.score)
+  const why=tied.length===1?(rows.length===1?'only target':'highest score'):
+   tied.filter(x=>x.t.key===chosen.t.key).length>1?'equal keys · first in order':'tie · higher key'
+  report.innerHTML='<strong>'+label(u)+' → '+label(chosen.other)+'</strong> · '+why+
+   (fork<0?'':chosen.other===original.other?' · same target':' · was '+label(original.other))+
+   '<table><thead><tr><th>Target</th><th>HP</th><th>Dist</th><th>Ally</th><th>N1 · 2 · 3</th><th>Score</th></tr></thead><tbody>'+
+   rows.map(({other,score,hit,n,ally,t})=>'<tr class="'+(hit?'hit':'')+'"><td>'+label(other)+'</td><td>'+other.hp+'</td><td>'+t.d+'</td><td>'+ally+'</td><td>'+n.join(' · ')+'</td><td>'+score+'</td></tr>').join('')+
+   '</tbody></table><details><summary>How was this scored?</summary>Each row shows one legal target. Ally is incoming damage reserved by linked allies, as received by the circuit. Muting removes the input’s influence. Range still applies. The three activations are weighted and added to 769. Higher wins. Equal scores use a seeded position and HP key.<br>Weights '+tape.circuits[u.p].map(n=>n.output).join(' · ')+'<br>Keys '+rows.map(x=>label(x.other)+' '+x.t.key).join(' · ')+'</details>'
+ }
+ function paint(units,u,target){
+  const xy=([x,y])=>[25+50*x,50*y],point=a=>xy(a.pos?tape.route[a.pos-1]:tape.sites[a.i])
+  ctx.fillStyle='#091725';ctx.fillRect(0,0,850,500)
+  ctx.beginPath()
+  for(const p of tape.route)ctx.lineTo(...xy(p))
+  ctx.lineJoin='round';ctx.lineWidth=34;ctx.strokeStyle='#203348';ctx.stroke()
+  const circle=(x,y,r,fill,line)=>{
+   ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill()
+   ctx.lineWidth=3;ctx.strokeStyle=line;ctx.stroke()
+  }
+  const [x,y]=point(u)
+  circle(x,y,u.sight*50,color(u)+'0d',color(u)+'90')
+  const groups=new Map()
+  points=units.map(a=>{
+   const [x,y]=point(a),k=[x,y].join()
+   if(!groups.has(k))groups.set(k,[])
+   const group=groups.get(k)
+   group.push(a)
+   return {x,y,a,group}
+  })
+  for(const {x,y,a,group} of points){
+   if(group[0]!==a)continue
+   circle(x,y,17,color(a),'#081421')
+   if(group.some(b=>b.p!==a.p)){
+    ctx.beginPath();ctx.arc(x,y,17,-Math.PI/2,Math.PI/2);ctx.fillStyle=color(group.find(b=>b.p!==a.p));ctx.fill()
+   }
+   if(group.length>1){
+    ctx.fillStyle='#081421';ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.fillText(group.length,x,y+7)
+   }
+  }
+  circle(x,y,24,'transparent','#fff')
+  if(target){
+   const [tx,ty]=point(target)
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.lineWidth=5;ctx.strokeStyle=gold;ctx.stroke()
+   circle(tx,ty,30,'transparent',gold)
+  }
+ }
+ board.onclick=e=>{
+  const b=board.getBoundingClientRect(),x=(e.clientX-b.left)*850/b.width,y=(e.clientY-b.top)*500/b.height
+  const nearest=points.map(t=>({...t,d:Math.hypot(t.x-x,t.y-y)})).sort((a,b)=>a.d-b.d)[0]
+  if(!nearest||nearest.d>40)return
+  const g=nearest.group
+  stop();render(label(g[(g.findIndex(a=>label(a)===picker.value)+1)%g.length]))
+ }
+ function move(n){index=Math.max(0,Math.min(frames.length-1,n));render();if(index===frames.length-1)stop()}
+ el('Play').onclick=()=>{
+  if(timer)return stop()
+  if(index===frames.length-1)move(0)
+  el('Play').textContent='Pause'
+  timer=setInterval(()=>move(index+1),420)
+ }
+ el('Next').onclick=()=>{stop();move(index+1)}
+ el('Prev').onclick=()=>{stop();move(index-1)}
+ el('Jump').onclick=focusMoment
+ seek.oninput=()=>{stop();move(+seek.value)}
+ picker.onchange=cut.onchange=()=>{stop();render()}
+ match.onchange=choose
+ dialog.onclose=stop
+ el('Close').onclick=()=>dialog.close()
+ el('Open').onclick=()=>{
+  dialog.showModal()
+  if(loading||globalThis.duelRecording)return
+  loading=true
+  const script=document.createElement('script')
+  script.src='duel-recording.js?v=1'
+  script.onload=()=>{el('Load').hidden=true;el('Panel').hidden=false;choose()}
+  script.onerror=()=>{loading=false;el('Load').textContent='Replay unavailable. Close and reopen to retry.'}
+  document.head.append(script)
+ }
+}
+duelObservatory()

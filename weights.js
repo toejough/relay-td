@@ -1082,7 +1082,7 @@ const model={schema:1,duel,core,alternatives,follow:[{when:ids.openingPlan,actio
 return model
 })(inputs,((build,paths,policy)=>{
    const graph=build({},paths,policy)
-   graph.hash="f12d4d20bd4212f2932b3f04b908f4e88ea234b49a544b60644134fecfda5c41"
+   graph.hash="9d297f755251de0953a27c5ece2c650141ec9a620feb5ab1a9ad1ab8b5f96cb6"
    return (function attach(graph,build,options,paths,policy){
  graph.reshape=size=>{
    const next=build({...options,fleetSize:size},paths,policy)
@@ -1091,7 +1091,7 @@ return model
  }
  return graph
 })(graph,build,{},paths,policy)
- })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[]},routes,champion){
+ })(function assemble({fleetSize=5,maintenance=2,attackPrice=16,coreDamage=2,repairPrice=20,prices=[4,4,4,3,3,3,3],industry=[3,4,3],mute=[],allocationBias=[],policies,layout,circuits=[],inspect=false},routes,champion){
  policies??=[champion,champion]
  if(!Number.isInteger(repairPrice)||repairPrice<1||repairPrice>100||
     !Number.isInteger(coreDamage)||coreDamage<1||coreDamage>20||
@@ -1541,9 +1541,10 @@ return model
      values.push(output)
      terms.push([output,node.output])
    }
-   return [r(769,...terms)]
+   return [r(769,...terms),...(inspect?values.slice(inputs.length):[])]
  }
  const orderFor=p=>[...mobile,...cells.map(i=>idx(p,i))]
+ const probes=inspect?[]:null
  const hits=sides.map(()=>all.map(()=>[]))
  for(const s of old){
    s.mask=position(s);s.xy=coordinates(s.mask)
@@ -1584,6 +1585,8 @@ return model
      const returning=fixed(i)?zero:and(self,not(work),or(s.back[i],and(not(aimed),or(turn,eq(s.pos[i],towards(q,0)+1)))))
 
      const firing=and(fight,self,armed,not(returning),not(work),not(ge(s.delay[i])))
+     const probe=inspect?{p,i,firing,processor,returning,work,contacts:[]}:null
+     if(probe)probes.push(probe)
      let ready=firing
      const shots=[],incoming=[]
      // A more capable controller prioritizes an already wounded target.
@@ -1596,9 +1599,11 @@ return model
        const close=within(distance,range.fire)
        if(genome){
          const eligible=and(firing,close,enemy.live[j])
-         const [raw]=shared('local/'+p,[distance,enemy.hp[j],enemy.maxHP[j],gate(planned[j],processor),
+         const commitment=gate(planned[j],processor)
+         const [raw,...nodes]=shared('local/'+p,[distance,enemy.hp[j],enemy.maxHP[j],commitment,
            s.gun[i],s.hp[i],s.maxHP[i],s.drive[i],s.logic[i],s.radio[i],...parts],
            (...args)=>express(genome,...args))
+         if(probe)probe.contacts.push({j,distance,commitment,raw,nodes,tie:ties[j],eligible})
          const score=gate(raw,eligible)
          const better=ge(r(0,score,neg(best)))
          const equal=eq(delta(score,best),0)
@@ -1632,6 +1637,7 @@ return model
            return [and(ready,masked),gate(gun,fire),r(0,planned,gate(gun,and(fire,connected))),
              and(fire,local,linked),and(fire,remote,other),and(ready,not(fire))]
          })
+       if(probe&&genome)probe.contacts[shots.length].damage=damage
        avoided.push(skipped)
        hits[q][j].push(damage)
        planned[j]=reservation
@@ -2013,9 +2019,10 @@ return model
  const graph={schema:1,kernels,elastic:{when:'expand',size:fleetSize},maintenance,follow:[{when:ids.refresh,action:ids.sense}],inputGroups:sides.map(p=>tokens.flatMap((k,i)=>k.startsWith(p+':')?[i]:[])),keys,tokens,outputs,rows,rowCount,learning:{outputs:[],opponent:[]},
    circuitInputs:circuits.length?inputs:undefined,circuitSwitches:circuits.length?switches:undefined,
    width,sites,mobile,tree,traits,equipment,limits,budget,prices,defaults,starter,core,coreDamage,costs,entries,approaches,range,coverage,radioLinks,actions,siteActions,starts,validation,audit,unlock,axes,mines,yieldPerMine}
+ if(inspect)graph.probes=probes
  return graph
 },inputs.routes,[-9,11,10,-12,-12,-11,-10,5,2,-6,11,-25,-9,7,-12,-3,2,-1]))
- graph.hash="ede7d20abeea6ea23afaa6d9d3ed691f38ce1396b0acb9139653488ea07ecab3"
+ graph.hash="3d6f9bbdcbeb5236791270211e23acefb5b232cfa98cc3b413ba0af4a79a44bd"
  return graph
 })();
 globalThis.compileFrontier=()=>(function attachFrontier(build,hash){

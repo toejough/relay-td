@@ -28,6 +28,10 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 ## Duel
 
+**Duel → Observatory** opens recorded lab matches. Start with **Target switch** and choose **Mute distance**. Watch the gold target ring move. The white ring marks the selected shooter and the larger tinted circle shows its sight. Tap a stack repeatedly or choose a unit from the list. M means mobile and T means tower. The table shows legal targets, allied damage reservations, three neuron activations and the resulting score. A change tests one tick, then playback follows the original recording.
+
+Compare **Stalled armies** and **Assault fork** to see a longer intervention from the same round 55 planning state. The fork gives the parked units new orders. These examples are independent of your current game.
+
 **Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. After the last volley, the result stays above the board. Fog lifts and only survivors remain. The counts include both towers and mobile units. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
 
 **First round.** Tap the + at B3, then **Build at B3**, then **Fight now**. Watch Unit 1 follow the gold line. It builds from the road beside the site, then stays there. Its next trip starts there.
