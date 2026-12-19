@@ -331,13 +331,13 @@
          group.hidden=(spec===end)!==arrival
          if(group.hidden)return
          const locked=!S.equipped(spec,k)
-         group.classList.toggle('inactive',!locked&&!spec[k])
+         group.classList.toggle('inactive',!movement&&!locked&&!spec[k])
          group.classList.toggle('locked',locked)
          minus.hidden=value.hidden=remove.hidden=locked
          const gap=movement?S.movementGap(spec):0
          requirement.hidden=!gap
          requirement.textContent=gap===2?'Required · Equip 1 + Power 1 ⚡':'Required · Power 1 ⚡'
-         group.classList.toggle('needed',!!gap)
+         value.classList.toggle('needed',gap===1)
          plus.classList.toggle('needed',!!gap)
          minus.disabled=!spec[k]
          value.textContent=spec[k]

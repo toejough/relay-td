@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Proposed round · Shrinking Movement warning.** The phone screenshots show a larger yellow area after Equip despite the requirement falling from 2 to 1. In the journey editor, keep the Movement row neutral and highlight only the next action. Yellow full-width Equip → yellow + with a small inactive zero → no yellow when powered. Keep the outstanding cost in text, signed equip and power changes, refunds, undo and normal touch targets. No pricing or gameplay changes.
 
