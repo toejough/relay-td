@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Can the rival learn when to counterattack?** The [22-armor trial](DESIGN.md#sustained-rush-audit) supports three competing strategies, yet 46 of 190 learned matchups were still open after 128 waves. In the lab, keep these rules fixed and train the existing policy weights against sustained rushes, delayed bursts, defensive pivots and archived opponents. Compare with the same training budget and original opponent mix on fresh mirrored groups. Measure whether the controller banks and launches successfully, defeats predictable attacks and reduces active locks without reverting to runner spam. If it cannot, revisit the training signal or tower parameters with Joe. No live changes, extra mechanics or slider refit.
+**Proposed round · Local tower trial first, training during play.** Joe wants both parts in this order. First serve and open local Duel with 22 tower armor and 3 damage every tick for both sides. Verify the active stats and controls. Preserve the existing opponent, costs, income table and other rules. Treat slider percentages as uncalibrated. Leave the public site alone.
 
-**Priority queue** · Review three-way counter and long-game risk → test existing controller weights if approved → choose a playtest configuration with Joe → recalibrate income only after strategy validation.
+Once the playtest is open, train Iris and Echo offline on these same stats against sustained rushes, delayed bursts, defensive pivots and archived opponents. Compare with the original mix at equal training budgets on fresh mirrored groups. Measure successful banking and counterattacks, resistance to predictable attacks, runner spam and active locks, including the 128-wave check. The [earlier trial](DESIGN.md#sustained-rush-audit) left 46 of 190 matches open at 128. Keep training isolated so the opponent and match stay stable while Joe plays.
+
+**Priority queue** · Open local trial → train during play → review Joe’s feedback and held-out results together → decide on rival adoption and eventual income recalibration.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Playtest and training sequence
+
+Joe requested the two-stat local trial before training starts. The prior lab-only proposal is superseded. The browser keeps the original rival throughout the trial to isolate the tower changes. No trial or training has started.
 
 ### Sustained rush audit
 
@@ -203,7 +209,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H + E · Local build** Bring option 3 to the local browser.
 - [x] **H · Playtest feedback** Joe reports repeatable runner rushes.
 - [x] **H + E · Strategy matchups** Tested sustained defense and counterattacks.
-- [ ] **B + E · Controller training** Test timing against diverse strategies if approved.
+- [ ] **H + B + E · Local trial and training** Open the stronger towers locally, then train both opponents in isolation.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
