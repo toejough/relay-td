@@ -6,9 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume the phone playtest.** The funding math and controls passed automation. Can Joe distinguish a missing requirement from an actual charge and predict how a Tower will survive the trip? Try Core → A3 and a Tower journey on the public Sandbox. Compare paying from the bank with releasing power, then inspect arrival and cancel or commit. Record human observations separately from automated results. If the player misses a refund or risk, prioritize the specific confusing control. Otherwise return to component-aware opponents.
+**Proposed round · Save and replay both blueprint stages.** Joe’s 10-energy Tower failed to reproduce. Save currently copies only the live configuration. New trips reuse it for arrival and a tap can bypass placement. Preserve the last committed transit and arrival equipment, including inactive slots, through queue, travel and successful arrival. Save independent copies of both, free of damage, cooldown, spawn identity, target and coordinates. Let the player edit both stages, rename and duplicate without mutating existing units. Keep old single-stage designs usable without guessing lost settings.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Reuse** · Tapping a two-stage card selects a destination. Dragging or tapping a destination restores both editable stages without reallocating anything. Keep single-stage mobile quick launch. Price and validate the pair with the same compiled invoice and order checks. Show the required bank amount and any arrival refund.
+
+**Verification** · Use a 10 ⚡ fixture with Armor, Attack and Shots/sec at 1 in transit, Reach 1 and Movement 1. Arrive with Movement removed, Reach 2 and Shots/sec 2. Save before and after travel, reload, deploy twice to new destinations and compare every capability, slot, charge and actual arrival. Test unequal costs, inactive slots, independent edits, old saves and mobile tap and drag. Investigate Reach separately if the replay still differs. Verify and redeploy to OrbStack and td.toejough.dev.
+
+**Priority queue** · Blueprint fidelity → resume phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Phone playtest exposed incomplete blueprint saves
+
+The save path only serializes one equipment snapshot. This explains retained Movement. No evidence yet of a separate Reach remapping bug. Earlier tests covered saved single configurations and live journey edits separately. Add a combined save-to-arrival check before further opponent work.
 
 ### Player-directed Movement shipped
 
@@ -421,7 +429,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage saves pending](#up-next).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
