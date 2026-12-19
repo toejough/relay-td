@@ -4,13 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Make blueprint stages visible and editable.** The library opens a paired design on In transit and hides On arrival inside a dropdown. A single configuration has no stage label or way to add a second. Replace the dropdown with two visible stage tabs for paired designs, keeping the active stage clear while scrolling. Show each stage’s energy and save both together. Label one-stage records as Single configuration and offer Add arrival stage. Only on request, copy the existing configuration into a new editable pair. Require powered transit before saving a pair. Keep single-stage quick launch intact. Distinguish editing a live unit’s current equipment from Edit journey.
+**Proposed round · Resume phone playtesting.** Check whether Joe can identify the active blueprint stage while scrolling, edit the other stage and predict what a new copy will do. Test a single configuration and a saved pair. If comparison remains difficult, consider showing the other stage’s values beside the current ones. Otherwise resume component-aware opponents.
 
-**Check** · Test phone and desktop with new, legacy and paired designs. Edit each stage independently, switch back, cancel, save, duplicate, reload and deploy. Verify unchanged single-stage saves, inactive slots, correct costs and the 10-energy Tower. If stage switching still obscures differences, consider a side-by-side comparison. Redeploy after verification.
-
-**Priority queue** · Blueprint stage editing → resume phone playtest → component-aware opponents → pricing and progression.
+**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,12 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Blueprint stage tabs shipped
+
+6fcea91 deployed to Studio OrbStack and td.toejough.dev. Paired library designs show persistent stage tabs with separate equipment totals. Single designs gain a second stage only on request. Live unit editing is labeled separately. No game rule change.
+
+Public and local Chromium checks at 320, 390 and 1280 pixels passed for legacy conversion, cancel, sticky controls, inactive slots, save, reload and deployment. Local tests also passed for the 10-energy Tower, independent copies, drag and tap, quick launch and replay. Release regressions passed. Actual phone discoverability remains open.
 
 ### Blueprint stage ambiguity reported
 
@@ -455,7 +459,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped). [Blueprint stage tabs shipped](#blueprint-stage-tabs-shipped).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
