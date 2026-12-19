@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Battlefield workshop</title>
+<link rel="stylesheet" href="workshop.css">
+<script defer src="weights.js"></script><script defer src="cell.js"></script><script defer src="workshop.js"></script>
+<main>
+<header><div><strong><i>◈</i> RELAY</strong> <span>Design workshop &nbsp;/&nbsp; 01</span></div><button id="restart">↺ Restart match</button></header>
+<h1>Battlefield &amp; commands</h1>
+<p>Switch views to compare the same match. Your orders travel with you.</p>
+<nav id="tabs" aria-label="Battlefield design"></nav>
+<section id="play">
+<div class="left">
+<div id="toolbar" class="bar"></div>
+<div id="field">
+<div class="hud"><b id="round"></b><span id="forces"></span><span id="power"></span></div>
+<div id="surface"><svg id="map" viewBox="0 0 850 540" aria-label="Duel battlefield. Select a unit, site or road point."></svg><div id="bubble" hidden></div></div>
+<div id="legend"></div>
+</div>
+<div class="bar" id="tip"></div>
+</div>
+<aside>
+<div class="bar"><b>Command deck</b><button id="undo">↶ Undo</button></div>
+<div id="deck"></div>
+<div id="run"></div>
+</aside>
+</section>
+<footer><label>Advance button <select id="word"><option>Start wave</option><option>Start round</option><option>Execute orders</option></select></label><span>Switchback · Normal · Veteran · Mining</span><button id="speed">Speed 1×</button></footer>
+<dialog id="reset"><h2>Restart this match?</h2><p>All four views will return to the same opening.</p><form method="dialog"><button>Cancel</button> <button value="yes" class="primary">Restart</button></form></dialog>
+</main>
+</html>

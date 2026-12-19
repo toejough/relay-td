@@ -6,7 +6,7 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · Workshop A · Battlefield and commands.** Compare four interactive treatments of the same Duel opening. [Scope and playtest](#workshop-a)
+**Proposed · Workshop A comparison.** Try [the four interactive views](workshop.html) and annotate what helps or gets in the way. Decide which elements to keep, combine or defer before scheduling production changes. [Comparison criteria](#workshop-a-comparison)
 
 **Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
@@ -18,9 +18,15 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Workshop A comparison
+
+**Awaiting Joe’s feedback · H.** Test the same build and move across Quiet, Layers, Context and Motion. Compare “Start wave”, “Start round” and “Execute orders” independently. Record the preferred interaction, unresolved questions and release priority after Joe chooses. If none works, iterate before moving to B.
+
 ### Workshop A
 
-**Awaiting Joe’s review · Step 4 of 7 · Track H.** The opening board made the mobile factory look like an empty site. The legend omitted deposits, and the order labels implied combat even when a builder was only travelling. Start here because these problems occur before the first round.
+**Demos complete · Track H.** The [standalone comparison](workshop.html) uses one shared Duel match and a repeatable opening. Desktop mouse and phone-sized touch automation exercised all four layouts, including construction, movement, undo, and advancing through combat. This verifies interaction mechanics only. Human comprehension is still untested. The prototypes use quick builds and leave the other workshops and live game untouched.
+
+**Original feedback.** The opening board made the mobile factory look like an empty site. The legend omitted deposits, and the order labels implied combat even when a builder was only travelling. Start here because these problems occur before the first round.
 
 **Proposed demos.** Use identical model states and orders in four isolated, switchable prototypes. Compare quiet sites revealed on Build, player-controlled tactical overlays, actions revealed by selecting an entity, and distinct silhouettes with animated intent. In each, compare “Start wave”, “Start round” and “Execute orders”. Identify home on the map, show the destination and distinguish moving, engaging along the way and holding on arrival.
 
@@ -73,7 +79,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [ ] **H · [Workshop A](#workshop-a)** Compare four battlefield demos before choosing a design. [B–E](#ux-workshops) remain queued.
+- [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
+- [ ] **H · [Comparison](#workshop-a-comparison)** Collect feedback and choose what to keep. [B–E](#ux-workshops) remain queued.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)

@@ -1,5 +1,7 @@
 # Relay
 
+[Workshop A · Battlefield demos](workshop.html) compares four views of a single local Duel match. Open the page directly or serve the repository locally. Switch tabs without losing orders. Restart returns to the same opening. The comparison uses quick builds and stays outside the live export.
+
 [Unified roadmap and atom discovery tracker](ROADMAP.md)
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
