@@ -6,11 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Make every energy transfer visibly balance.** Joe’s phone screenshot shows Armor −2 and Movement +1 with 40 → 40 in the bank. The journey editor suppresses the equipment delta whenever power also changes. Establish the invariant in DESIGN.md and apply it across Sandbox travel, arrival, refits and blueprint pricing. Show signed energy entering or leaving each changed capability beside its value. When both pieces change, show the split inline, e.g. Movement +2 ⚡ (equip +1, power +1). Keep Required visible. Show the inverse on removal. Account for any remainder in the bank or arrival reserve, distinguishing actual transfers from optional button actions. Keep existing prices and model decisions.
+**Revised round · Show the Movement gap and let the player fund it.** Opening a move, pursuit or Advance order starts with the unit or blueprint unchanged. Reopening a journey preserves the draft from the committed order. No automatic equipment, power, deductions or donor selection. Highlight the next missing action in the Movement row using compiled requirements. Absent needs Equip 1 ⚡ and Power 1 ⚡, inactive needs Power 1 ⚡, powered needs nothing. Distinguish required energy from a bank shortfall. Keep edits reversible. Gate Next or direct confirmation until Movement is powered. Let the player use the bank, free power or unequip elsewhere, or combine sources. Keep the original arrival design editable and show its effects before the single confirmation.
 
-**Check** · Verify both directions, installed but inactive, already powered, multiple donors, explicit spending, refunds and reserved energy against compiled costs. At 320 and 390 pixels and desktop, ensure the source and destination are readable together without a second list. If cramped, shorten labels and retain both amounts. Redeploy after verification.
+**Accounting and dependencies** · Record in DESIGN.md that every transfer visibly balances. Show actual signed equip and power deltas together, with bank changes, reserves and refunds accounted for. Separate blueprint value from travel requirements. Check card eligibility so affordable reallocations remain accessible. Move automatic allocation out of shared purchase execution. The rival must submit its own funded plan under identical compiled rules. Preserve already powered quick launches.
 
-**Priority queue** · Visible energy transfers → resume phone playtest including Tower vulnerability → component-aware opponents → pricing and progression.
+**Check** · Open Core → A3 with Armor 10 and 40 banked unchanged. Verify the gap drops 2 → 1 → 0, explicit bank funding leaves 38 until the default arrival refund, and manually releasing two Armor keeps 40. Test mixed funding, zero bank, undo, Back, Cancel, interrupted trips, stationary purchases, pursuit, both armies, 320/390 px and desktop. If the gap looks like a charge, revise the indication. Redeploy after verification.
+
+**Priority queue** · Player-directed Movement and visible transfers → phone playtest of funding and travel risk → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +21,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Player-directed Movement proposed
+
+Joe withdrew automatic borrowing. Showing both sides of a transfer remains necessary. The editor, card pricing and shared purchase path use the same automatic travel helper, so changing the Movement label alone would leave hidden allocations. This supersedes automatic donor selection for players. Awaiting review.
 
 ### Phone feedback on transfer equivalence
 
@@ -413,7 +419,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Transfer clarity pending](#up-next).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Manual funding and transfer clarity pending](#up-next).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
