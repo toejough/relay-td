@@ -6,15 +6,15 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · All six Sandbox capabilities are removable.** Joe confirmed that even the four formerly mandatory stats can reach zero. The current model uses Armor as all HP and any target as evidence of active combat. Removing those assumptions requires explicit survival and wave completion rules.
+**Revised round · Separate equipping from allocating energy.** Joe clarified that Equip alone costs 1 and provides no functional points. Preserve the local removable-capabilities work. Represent equipped status independently of the point value for each of the six capabilities. A zero value alone cannot distinguish unequipped from equipped but inactive.
 
-**Proposed rules** · Give every entity 1 intrinsic HP plus Armor. Preserve missing HP and reject lethal refits. Require at least one equipped capability to prevent free blockers. Keep last-Strategic and launch dependency protections. Movement is required during travel only. Attack power, Reach and Shots/sec must all be positive to fire. Unarmed units can move, follow and block. Use adjacent contact for tracking without Reach. Blocked units unable to deal damage must let planning resume. Show incomplete weapons in the preview.
+**Price and controls** · Equip costs 1, leaves level 0 and shows Inactive. Each + costs 1. Reducing 1 to 0 returns 1, keeps the capability equipped and disables its effect. Unequip returns all points plus 1 in one action. Store both values in blueprints, live entities and both journey columns. Migrate old designs with positive values equipped. Keep free saves, net quotes, protected commitments and the arrival summary. Positive starter prices stay unchanged from the local iteration.
 
-**Price and controls** · Equip at zero for 2 energy including the first point. Each further point costs 1. One-tap Unequip returns the level plus 1. Use explicit prices and an arrival change summary across editors. Keep starter stat allocations for the first test. Mob costs 10, Tower 9 equipped and 10 in transit, Core 19 equipped. Review the opening economy before recalibrating.
+**Rules** · Each entity needs at least one equipped slot. An inactive slot satisfies ownership only. One intrinsic HP remains. Only allocated points confer Armor, Movement, Strategic status, range, power and firing rate. Preserve damage, last-objective and launch checks, adjacent contact and incomplete weapon warnings. Require active Movement in transit and positive power, Reach and rate to fire.
 
-**Verification** · Test unarmed couriers, Armor-only walls, zero-Armor survival, incomplete weapons, stalled encounters, damage, refunds, both journey configurations, saved copies and both armies. Keep decisions in compiled weights. Verify desktop and touch and redeploy to Studio OrbStack and td.toejough.dev. Revisit if free blockers, unwinnable combat loops or opaque prices remain.
+**Verification** · Test off → equipped at 0 → level 1 → level 2 → 0 → off, exact refunds, inactive-only units, no free blockers, last Strategic at zero, zero-Armor survival, non-firing stalemates, saved copies, both journey configurations and both armies. Keep decisions in compiled weights. Recheck touch and desktop and deploy to Studio OrbStack and td.toejough.dev. Revisit if inactive slots leak effects or ownership is lost in a round trip.
 
-**Priority queue** · Removable capabilities → playtest new prices and journey controls → component-aware opponents → balance and progression.
+**Priority queue** · Separate equipment ownership and allocation → mobile playtest and opening prices → component-aware opponents → balance and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -23,6 +23,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Equipment ownership clarified during implementation
+
+B, C, H and K. The local iteration made all capabilities removable and added intrinsic HP and non-firing units. Model tests passed for all 64 binary stat combinations, unarmed stalls and wall breaches. The local build still combines Equip with the first point. Joe clarified that the two actions must be independent. Stopped release during regression tests before publication. Both OrbStack and public HTML still reference version 85. Keep local code for revision. Revised proposal awaiting review.
 
 ### All capabilities removable confirmed
 
@@ -383,7 +387,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. Survival and weapon rules awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. Local implementation paused for [equipment ownership clarification](#equipment-ownership-clarified-during-implementation).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
