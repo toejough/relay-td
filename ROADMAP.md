@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest the [live Sandbox](https://td.toejough.dev/#sandbox) with Joe.** Automated checks establish that costs, saving and mixed waves work. They cannot tell us whether inventing a unit feels worthwhile. Compare editing a queued mob with designing a blueprint directly. Check whether the first-change fee, copy price and on-board effects are clear. Record observations before changing the game. If a control gets in the way, explore 3–5 UX alternatives. If the loop already works well, move to component-aware opponents.
+**Proposed round · One blueprint editor and Strategic objectives.** Joe found that + Tower and + Mob still force a class choice. Replace both with **+ New blueprint**. Start at four points. Movement determines placement or routing. Make the starting core an editable Strategic recipe and allow Strategic on any blueprint or individual. [Proposed rules and open choices](DESIGN.md#one-blueprint-and-strategic-objectives). One point for Strategic brings the starting core to 14. A side loses when its last living Strategic entity dies.
 
-**Priority queue** · Sandbox playtest → prioritize feedback → general component-aware opponents on unseen configurations → revisit pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) as a diagnostic. Future playable rounds include OrbStack and public redeployment.
+**Verification** · Preserve saved designs and Duel replays. Test movement changes, costs, core editing, multiple objectives, mobile-only survival, reachable targets, simultaneous loss and wave completion. If objectives can become unreachable or freeze a wave, revisit routing before shipping. Keep gameplay in weights. Check desktop and mobile and redeploy to Studio OrbStack and the public site.
+
+**Priority queue** · Unified Sandbox blueprints and objectives → Joe’s playtest → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Unified blueprints and Strategic proposed
+
+Joe’s first playtest exposed a class choice in the editor. B, H and K also depend on replacing the single core HP check. The engine currently uses objective status to spawn at home and to stop runners, so a checkbox alone would break movement. Separate placement, targeting and loss conditions. Awaiting review of cost and survival rules.
 
 ### Sandbox playtest proposed
 
@@ -265,7 +271,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). Joe’s playtest is next for review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). Joe flagged the class-based editor. The unified blueprint proposal awaits review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 

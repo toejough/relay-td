@@ -22,6 +22,15 @@ First-play defaults are 40 energy and 15 income, adjustable from 0 to 100 for bo
 
 Future investigations include blueprint ancestry, sharing and evolution. For general opponents, evaluate actions from component and price inputs across varied games and hold out unseen designs. Revisit learned component pricing only when it supports player experimentation.
 
+### One blueprint and Strategic objectives
+
+**Proposed Sandbox revision.** Joe wants one editor and the ability to add Strategic to anything, including mobile units. Retain Tower, Mob and Core as named starter recipes. A new design starts with one armor, attack power, reach and shot per second. Movement and Strategic start at zero. Existing saved designs default to zero Strategic. Keep names independent of behavior.
+
+- Movement zero places a design at a site. Positive movement deploys it along the route. When a placed unit gains movement during planning, have it join the route from its current location. The starting location is a map coordinate independent of Strategic.
+- Proposed accounting follows the one-credit rule. Strategic is a single point. The starting core keeps its 13 combat points and adds Strategic for 14 total. Grant it at match start. Adding Strategic to a purchased unit costs two including its first-edit fee. A saved copy includes only the one point.
+- Proposed victory rule counts all living Strategic entities after simultaneous damage. Losing the original core alone need not end a match. Mark every objective and show remaining counts. Both sides losing their last objective together draws.
+- Check reachability and wave termination explicitly. A moving objective should neither attract an endless chase nor disappear at the wave boundary. Preserve surviving objectives into planning. Keep the entry point usable after the starting unit moves or dies. Verify symmetric targeting and avoid ending a wave with active attacks unresolved.
+
 ## Minimal ECS Duel
 
 **Duel recipes.** [Lane](lane.js) builds actors from data. [Running](running.js) sets the armed core and ranges, then uses a single ordered combat list per side. A recipe supplies durability, damage, interval, range, speed, objective flag, purchase cost and display kind. Placement supplies position and owner. The [compiled network](lane-network.mjs) reads objective priority and actor speed directly. Keep the original order for tied targets and resolve all shots before removing casualties.
