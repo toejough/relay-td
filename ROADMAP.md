@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Proposed round · Carry transit changes into arrival.** For new journeys, use the current transit equipment as the arrival default, including installed slots and inactive states. Update the quote as edits happen. Start the second screen with zero changes. Keep Movement unless the player removes it. Make the resulting behavior clear for a tile (stop without blocking) and a moving target (continue pursuit). A stationary blocker requires explicitly removing or powering down Movement.
 

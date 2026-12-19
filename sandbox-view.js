@@ -296,7 +296,11 @@
    const start=b.spec
    const x={...start}
    let arrival=false
-   const end={...(resume?a.order.arrival:b.arrival??b.spec)}
+   // Existing plans own both stages. New plans inherit transit per capability
+   // until the player edits that capability on the arrival screen.
+   const planned=resume?a.order.arrival:b.arrival
+   const end={...(planned??x)}
+   const overrides=new Set()
    const grid=$('Allocation'),rows=[]
    grid.replaceChildren()
    const head=node('div','')
@@ -315,7 +319,15 @@
      for(const spec of [x,end]){
        const group=node('div',''),movement=spec===x&&k==='speed'
        const stage=spec===x?'In transit':'On arrival'
-       const adjust=delta=>{Object.assign(spec,S.adjust(spec,k,delta));refresh()}
+       const adjust=delta=>{
+         Object.assign(spec,S.adjust(spec,k,delta))
+         if(spec===end)overrides.add(k)
+         else if(!planned&&!overrides.has(k)){
+           end[k]=x[k]
+           end[k+'Equipped']=x[k+'Equipped']
+         }
+         refresh()
+       }
        const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1))
        const value=node('output',''),delta=node('span','')
        const remove=button('',()=>adjust(0))
@@ -387,9 +399,13 @@
      $('Readiness').textContent=auto||report(x)===report(end)?report(x):'Travel · '+report(x)+' / Arrival · '+report(end)
      const action=auto?'Seek enemy objectives.':o.target?
        'Within '+S.contactRange(x)+(S.contactRange(x)===1?' tile, ':' tiles, ')+(end.speed?'refit once and keep following.':'refit once and stop pursuing.'):
-       'At '+tileName(o.cell)+', '+(end.speed?'stop with '+end.speed+' Movement.':'stop and block the tile.')
+       'At '+tileName(o.cell)+', '+(end.speed?'stop without blocking. Set Movement to 0 to block.':'stop and block the tile.')
      const note=gap?'Fund Movement from your bank or release energy from other equipment.':q.reason||(!legal?'Another unit claims this tile.':action)
-     $('Explain').textContent=note
+     const explanation=$('Explain')
+     explanation.textContent=note
+     // Keep the consequence next to the arrival controls on small screens.
+     if(arrival)grid.before(explanation)
+     else grid.after(explanation)
      const due=q.reserve?' · '+q.reserve+' reserved':q.release?' · +'+q.release+' on arrival':''
      const purchase=a?'':'Blueprint '+price(b)+' ⚡ · '
      const bank=player().cash
