@@ -1,18 +1,10 @@
 # Relay
 
-[Workshop B · Design a unit](technology.html) compares five independent drafts. Try fitting Memory and watch the two scouts return with different information.
-
-[Workshop A3 · Simpler units](workshop.html?simple) compares flat markers, shaded forms and activity cues. Inspect replay opens a repeatable encounter without spending your match’s energy or advancing its clock.
-
-[Workshop A2 · Unit symbols](workshop.html?symbols) compares four icon styles on the quiet board. Use the six practice pieces to compare the same capabilities across styles without exposing rival equipment.
-
-[Workshop A · Battlefield demos](workshop.html) compares four views of a single local Duel match. Open the page directly or serve the repository locally. Switch tabs without losing orders. Restart returns to the same opening. The comparison uses quick builds and stays outside the live export.
-
 [Unified roadmap and atom discovery tracker](ROADMAP.md)
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Duel](DISCOVERY.md#duel)** starts with a mobile factory on a winding road. Tap a + and choose **Build**, then **Fight now**. Teal shows live sight. Gold rings show radio coverage. You can target a + even in fog. Your builder travels there under fire, builds beside the road and stays to defend. Select a unit and tap the road to order a move, or choose **Return home**. Destroy every rival unit to win.
+**[Play Duel](index.html#duel)** on a winding road. Drag a tower to a teal +, queue mobs and start the wave. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#minimal-ecs-duel) · [All 101 difficulty results](lane-report.json).
 
 ### Defender and Attacker
 
@@ -61,6 +53,7 @@ Use Node.js from the repository root. All scripts use built-in modules.
 
 ```sh
 node compile.mjs
+node lane.test.mjs
 node duel-network.test.mjs
 node core.test.mjs
 node test.mjs
@@ -79,7 +72,19 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
-The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the on-demand Duel Observatory data in `duel-recording.js`.
+The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js` and `lane-config.js`.
+
+## Archived experiments
+
+[Workshop B · Design a unit](technology.html) compares five independent drafts. Try fitting Memory and watch the two scouts return with different information.
+
+[Workshop A3 · Simpler units](workshop.html?simple) compares flat markers, shaded forms and activity cues. Inspect replay opens a repeatable encounter without spending your match’s energy or advancing its clock.
+
+[Workshop A2 · Unit symbols](workshop.html?symbols) compares four icon styles on the quiet board. Use the six practice pieces to compare the same capabilities across styles without exposing rival equipment.
+
+[Workshop A · Battlefield demos](workshop.html) compares four views of a single local Duel match. Open the page directly or serve the repository locally. Switch tabs without losing orders. Restart returns to the same opening. The comparison uses quick builds and stays outside the live export.
+
+The following Frontier and `duel-*` experiments use earlier rules. For current Duel use `node lane-league.mjs` to regenerate the calibration and `node lane.test.mjs` to verify it.
 
 ### Frontier self-play
 
@@ -99,7 +104,7 @@ Run `node duel-transfer.mjs` to reverse the challenger and reproduce the [matche
 
 ### Duel Observatory
 
-Open **Duel → Observatory** for [recorded decisions and matched interventions](DESIGN.md#causal-replay-inspector). The offline recorder reads compiled activations. The browser loads recordings only when opened. After changing the targeting model or saved genomes, regenerate and verify the examples.
+The previous Duel Observatory showed [recorded decisions and matched interventions](DESIGN.md#causal-replay-inspector). The offline recorder reads compiled activations. The browser loads recordings only when opened. After changing the targeting model or saved genomes, regenerate and verify the examples.
 
 ```sh
 node duel-replay.mjs

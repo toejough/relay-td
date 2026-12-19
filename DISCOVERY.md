@@ -4,7 +4,7 @@ Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at 
 
 ## Frontier
 
-Archived experiment, removed from the play menu. See [Duel](#duel) for the current mobile factory.
+Archived experiment, removed from the play menu. See [Duel](#duel) for the current rules.
 
 Eliminate every coral unit. The two sides begin with identical mobile factories on opposite sides of an open board. Your first factory can be destroyed without ending the game if another unit survives.
 
@@ -28,70 +28,12 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 ## Duel
 
-**Duel → Observatory** opens recorded lab matches. Start with **Target switch** and choose **Mute distance**. Watch the gold target ring move. The white ring marks the selected shooter and the larger tinted circle shows its sight. Tap a stack repeatedly or choose a unit from the list. M means mobile and T means tower. The table shows legal targets, allied damage reservations, three neuron activations and the resulting score. A change tests one tick, then playback follows the original recording.
+[Play Duel](index.html#duel). Destroy the rival’s coral core and protect your teal one. Each core has 43 armor. Both sides see the full winding route. Orders are revealed together when you start the wave.
 
-Compare **Stalled armies** and **Assault fork** to see a longer intervention from the same round 55 planning state. The fork gives the parked units new orders. These examples are independent of your current game.
-
-**Duel** is an experimental third mode. Select it at the top. The other modes retain their own preparation rules and boards. You play from the left against a weight-programmed rival. Eliminate every enemy tower and mobile unit. Simultaneous destruction draws. After the last volley, the result stays above the board. Fog lifts and only survivors remain. The counts include both towers and mobile units. Switching modes pauses the field. Restart starts over with a fresh rival decision seed.
-
-**First round.** Tap the + at B3, then **Build at B3**, then **Fight now**. Watch Unit 1 follow the gold line. It builds from the road beside the site, then stays there. Its next trip starts there.
-
-1. Each side gets an 18 HP mobile factory, 24 energy and 120 storage. Settings lock after the first purchase. Unspent energy carries over.
-2. Select a builder card. Use the quick tower or choose **Tower** in the tech tree. Tap a site and confirm, or drag **Build tower** to a +. Red cancels. A gold diamond outline marks your order. Each build reserves 16 energy and its own design. **Cancel build** refunds it before combat.
-3. The builder travels without firing and must survive the volley at the site. Death loses the investment. A blocked site or tied arrival refunds it. A finished tower fires independently. Gray means disconnected.
-4. Tap a road point and choose **Fight to** or **Move to**. Armed units engage enemies in reach and hold the destination. On a builder with a pending job, that destination comes after construction. **Return home** sends it back explicitly. **Stay after build** removes the second leg.
-5. **Queue unit** buys a mobile for 16. Tap a tower or choose a linked producer under **Launch from**. A missing link or Production part disables that tower’s queue. Selecting a mobile for orders leaves your launch choice alone. Each queued card shows its origin. Towers launch from their road entry. Mobile factories launch from their current location. Ordinary units without destinations patrol and return. Damage persists.
-6. **Fight now** lets the rival finish spending and starts combat. When movement and fighting settle, stationary guards remain in place. Each surviving mobile costs 2 from round income. Upkeep never drains savings. Repair restores up to 12 HP for 20. Economy offers +10 generation for 50 or +80 storage for 30.
-
-### Design a unit
-
-At Design or Mining complexity, open **Design a unit · Tech tree**. Choose **Tower** or **Mobile** and follow the lines from left to right. Each step adds a part and shows the part you trade away or the points you spend. Tap any step to take the whole highlighted path. **Undo step** goes back one fork. **Base** returns all the way. Switching paths returns the old parts at full point value.
-
-**Adjust parts** lets you sell one level with **−** and spend its points with **+**. Each manual edit starts a new tree. **Save design** stores one favorite on this device. **Load favorite** uses it as a new base. **Quick builds** restores both shortcuts.
-
-Tap a linked tower or a card in the queue and choose **Tech tree** to change its equipment. Queued units use the producer’s link until they deploy. Refits preserve the launch assignment and cannot switch between mobile and stationary. Pick a step and press **Refit** to apply it for free. Damage stays with the tower, so its new health must cover its wounds. Queued units keep their existing parts.
-
-Each design gets up to 32 points. You still pay 16 energy to place or deploy it.
-
-| Part | Cost per level | Effect |
-| --- | --- | --- |
-| Armor | 4 | 6 starting HP plus 4 per level |
-| Movement | 4 | Zero stays on a pad, one moves every other tick, two moves every tick |
-| Weapon | 4 | One damage per level per shot within three spaces. Zero is unarmed |
-| Vision | 3 | All units see three spaces plus one per level, up to five |
-| Radio | 3 | Two spaces plus one per level. A link works if either endpoint reaches the other |
-| Memory | 3 | Carry one observation for 64 steps per level. Zero sends only live information |
-| Neurons | 3 | One prioritizes targets below half HP. Two skip enemies already covered by linked fire. Neurons also affect holding and retreat |
-| Production | 3 | Launch purchased mobile units during preparation |
-| Mining | 4 | Work gold within one space while linked, including on the road |
-| Construction | 3 | Combine with Movement to travel to construction sites |
-
-Your factory carries Production and Construction and deals 2 damage. The quick tower carries Production and Mining and deals 3 damage. Both have 18 HP.
-
-Try **Mobile → Adjust parts**. Remove one Weapon and add Mining. The unit can earn energy as it passes a gold diamond while linked.
-
-To try a fast observer, start from **Mobile**, remove all three Weapon levels and add one each to Movement, Memory and Neurons. The unit can be shot before it delivers its report.
-
-### Duel settings
-
-- **Difficulty** splits 80 base energy each round. Easy gives you 46 on odd rounds and 47 on even rounds. Normal gives 40. Hard gives 34 then 33 on alternating rounds. Extreme gives 30 then 29. The rival gets the remainder.
-- **Intelligence** ranges from Rookie, who experiments often, to Veteran, who relies more on threat and position reports.
-- **Complexity** gives both sides the same tools. Basic lets you build, deploy and hold. Each step adds another option. Lowering it preserves existing investments and pauses mining.
-- **Mining** marks four sites with gold diamonds. Bring a linked miner within one space to earn +6 per deposit each round. Each side can work a deposit once, even if multiple miners pass it. Teal diamonds show covered or worked deposits. Earnings settle after combat.
-
-### Reading the field
-
-Each of the 104 tiles sharing an edge or corner with the road can hold a tower. Both starting positions stay clear. Tap a site or road point to read the key under the map.
-
-- **+ Target** means the current builder can take an order there. A dim + in fog is still a target. Its occupant is unknown.
-- **Teal sight** shows what any friendly unit sees now. A disconnected unit still sees and fights locally.
-- **Gold ring** means a linked radio reaches that point. Radio can reach past sight without revealing enemies. A dashed gold circle previews one tower’s radio radius.
-
-The switchback has 49 road positions. The teal circle shows firing range. A tower can cover several stretches of road. The dashed gold circle shows radio reach. Both measure straight-line distance, including across bends. Try building B3, then B4, then B6 to link across the middle road. Road circles show squad HP. Red heads toward you and teal heads toward the rival. Tap a road site to inspect it. Teal beams are yours. Coral beams come from the rival. The pulse travels toward the target. A fading burst marks destruction. A contact lost in fog leaves no burst. The report below the board lists lost structures through the next planning phase.
-
-The moving teal glow shows what your mobile units see right now. Towers have the same live sight, even without radio. Sight reaches three spaces across bends, plus one per Vision point. When the last observer leaves or dies, the live view closes. Teal sites are live. Linked units share sight immediately. Tap a site to inspect it. Within sight you can see the opponent building and repairing. Badges on visible rival towers show the local queues. Outside sight a dark site is unknown. A dashed tower outline marks a past report. Its age counts both paired orders and combat ticks.
-
-**Reports.** A disconnected unit with memory can record a rival structure. A surviving radio chain to your network sends the report, even through moving units. Losing the carrier loses its unsent observation. A newer direct observation always wins. Look for the return arrow, gray disconnected units and the round report. Road numbers sum the health at a position. Each unit still moves, fights and remembers separately.
+- Drag a tower to a teal + or tap the site. Towers cost 10 and have 14 armor. Each hits a mob for 5 every two ticks within three spaces, including across bends. Tap a tower to see its range.
+- Tap **Mob** to queue another attacker for 8 credits. Mobs have 17 armor. They leave your core two ticks apart, move one step per tick and stop to attack within two spaces. Each hit deals 5 every three ticks. They target mobs first, towers second and the core last.
+- **Undo** reverses your last planned purchase. **Start wave** commits the plan. Unspent credits carry over. The wave finishes when no mobs remain or a core falls. Surviving towers retain damage. Both cores falling together is a draw.
+- Set difficulty before placing orders in a new duel. Teal and coral grants arrive every round, starting at 34 each on 50. The slider changes income alone. Its [target loss rate](DESIGN.md#income-calibration) describes computer matchups. Repeating identical orders against the same rival gives identical results.
 
 ## Private preparation
 

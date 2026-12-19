@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Minimal ECS Duel and income calibration.** Joe wants to recover the tower defense loop before extending the simulation. Replace the playable Duel rules and controls locally, keeping the shared Canvas presentation and other modes. Build and verify the complete playable baseline and headless calibration together. [Rules and measurement](#minimal-duel-brief). No public deployment in this round.
+**Proposed round · Playtest the opening.** [Play minimal Duel](index.html#duel) at 50. Compare four mobs with a tower and three mobs at two different bends. A full rush beats the browser rival on wave one. Does changing a single site visibly change the outcome, and can Joe explain why? Record feedback before changing the balance. If rushes trivialize the opening, test rival robustness against simple purchases. If the deciding factor is hard to see, prioritize combat readability. No new mechanics or public deployment proposed.
 
-**Priority queue** · Minimal Duel and loss curve → Joe playtest and review measured gaps → choose the next single mechanic. Park the general ECS walkthrough, workshops, factory training and writable memory. Reassess old dependencies against the new baseline.
+**Priority queue** · Joe’s playtest → address opening balance, clarity or stalemates based on feedback → choose one additional mechanic. General ECS design, workshops, factory training and writable memory remain parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -24,9 +24,15 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
 
+### Minimal ECS Duel and calibration
+
+**Built locally · [Rules](DISCOVERY.md#duel) · [Model and evidence](DESIGN.md#minimal-ecs-duel) · [Full report](lane-report.json).** The playable Duel and league share the ECS runner and compiled systems. No public deployment. Both seats bought towers and mobs and used all 12 available positions across validation. On 52,576 held-out games the 101 slider values mapped to 53 grant pairs. Mean absolute error was 1.93 percentage points, worst 6.79. No loss-rate reversals. At 50 each side won 478 of 992, with 36 open at round 32 including 20 certified cycles. The fixed browser rival lost to a four-mob opener. Human feedback pending.
+
+**Checks.** Recompilation, deterministic report regeneration, mirrored matches, `node lane.test.mjs`, existing `node test.mjs`, static export and local Chrome at 390 and 1280 px. Tested drag, invalid release, undo, queue, victory, defeat, reset, switching roles and a second round with banked credits. The league estimates computer matchups. Fixed-rival results differ.
+
 ### Minimal Duel brief
 
-**Revised direction · awaiting review.** One fixed symmetric S route between two cores, visible build sites and full public battlefield. Keep smooth movement, quiet board, drag placement with Euclidean range preview, queued mob count and Start wave. No fog, upgrades, randomized outcomes, mining, builders, tech tree or intelligence slider in Duel. Both human and computer players choose how many towers and mobs to buy, where to place each tower and how much to save. Iris and Echo must make these decisions from the observed board and budget each round through policy weights. Never prescribe a build order, purchase ratio or placement sequence. Log choices and verify both bots vary spending and sites across board states. Commit orders simultaneously from the same prior state. Bank unspent income. Give each side a fixed per-round grant from round one. Build towers immediately at free sites on its half, release purchased mobs from its core at fixed spacing and speed. Towers fire at mobs. Mobs engage enemy mobs, towers and core within reach, then advance. Use deterministic mirrored target ordering, simultaneous damage and persistent surviving structures. Resolve through the last mob or core loss. Mutual core loss draws. Detect stalemates and report unresolved simulation limits separately. These are proposed defaults.
+**Revised direction · approved.** One fixed symmetric S route between two cores, visible build sites and full public battlefield. Keep smooth movement, quiet board, drag placement with Euclidean range preview, queued mob count and Start wave. No fog, upgrades, randomized outcomes, mining, builders, tech tree or intelligence slider in Duel. Both human and computer players choose how many towers and mobs to buy, where to place each tower and how much to save. Iris and Echo must make these decisions from the observed board and budget each round through policy weights. Never prescribe a build order, purchase ratio or placement sequence. Log choices and verify both bots vary spending and sites across board states. Commit orders simultaneously from the same prior state. Bank unspent income. Give each side a fixed per-round grant from round one. Build towers immediately at free sites on its half, release purchased mobs from its core at fixed spacing and speed. Towers fire at mobs. Mobs engage enemy mobs, towers and core within reach, then advance. Use deterministic mirrored target ordering, simultaneous damage and persistent surviving structures. Resolve through the last mob or core loss. Mutual core loss draws. Detect stalemates and report unresolved simulation limits separately. These defaults were used in the baseline.
 
 **ECS in weights.** Entity records for players, route/sites, cores, towers and mobs. Components for owner, position, route progress, armor (depletable HP), weapon (damage, interval, reach), cooldown, balance and queue. Compile income, purchasing, movement, targeting, combat, removal and victory systems into neural weights. Use identical transitions in browser and headless lab. Verify replay, economy, Euclidean coverage, mirrored outcomes and touch controls.
 
@@ -143,6 +149,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
+**Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. The older Duel and workshop work below remains historical or parked.
+
 - [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
 - [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
 - [x] **H · [Workshop A2](#workshop-a2)** Build four symbol systems.
@@ -155,7 +163,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Factory lab](DESIGN.md#factory-lab-results)** Verify timing and conservation with one stock.
 - [x] **L + E · [Split work](DESIGN.md#split-work-results)** Compare mixed orders with alternating tasks across deadlines.
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
-- [ ] **Minimal Duel** Build the playable ECS baseline and validate income-only difficulty after approval.
+- [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
+- [ ] **H · Opening playtest** Compare a rush and two tower placements with Joe.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -237,6 +246,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |
 | [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
 | [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and check starting conditions. | Matched orders restore contact but losses still get replaced indefinitely. |
 | [Targeting remains experimental](DESIGN.md#evolving-local-targeting) · O → G, D, N | Skirmish wins alone cannot justify a Neuron price change or a live controller swap. | Matched full games and slot tests explain the current failures. |

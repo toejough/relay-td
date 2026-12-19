@@ -4,13 +4,47 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
-**Current UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
+## Minimal ECS Duel
+
+**Current playable Duel · local build.** Joe chose to recover the placement and attack loop before introducing additional atoms. This supersedes the factory, observation, intelligence, technology and order experiments below. Those remain research history. The other playable roles retain their rules. [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Calibration results](lane-report.json).
+
+### Entities and transitions
+
+[Lane](lane.js) holds player balances and queues, fixed road points, mirrored build sites, cores, towers and mobs. Unit records contain owner, position, durable armor, weapon, cooldown, pending damage and motion components. Presence of a weapon, stationary mount or drive selects the relevant operations. The runner indexes components, enumerates candidates, computes squared Euclidean distance, performs argmax, instantiates entities, advances the road cursor and dispatches the compiled systems. [Compiler](lane-network.mjs) generates straight-line sparse ReLU layers in [lane-weights.js](lane-weights.js) for grant, affordability, transfer, launch delay, targeting, fire, movement intent, simultaneous damage and end state. Blueprint constants, policy and income table are [frozen inputs](lane-config.js). No live model training, random draws, separate bot combat engine or remote simulation.
+
+Both sides see the complete prior board and plan before either draft is committed. The policy ranks saving, buying another mob and buying at each affordable unoccupied site. The twenty coefficients use current owned and enemy tower counts, queued mobs, core damage, cash, round and site coverage, depth, overlap and bend proximity. A fixed geometry mask counts road positions in range. There is no forced purchase mix. Target class precedes nearest distance and mirrored insertion order breaks exact ties. Structures keep damage but start each wave ready. Mobs advance one point per tick when unengaged and spawn two ticks apart. After a simultaneous volley both cores can fall together. If both players buy only towers, settlement advances immediately.
+
+### Income calibration
+
+Run `node compile.mjs`, then `node lane-league.mjs` and `node lane.test.mjs`. The league rewrites the report and frozen game config. The optional `search` and `refine` arguments screen samples of 80 and 160 parameter sets respectively. Additional exploratory screens checked opening biases and nearby configurations. Selection was manual. The refined candidate with 6 tower damage still left roughly 12% of the development matchups open at equal income. Reducing damage to 5 improved completion. These are provisional prices, not a global optimum.
+
+| Base grant X | Mob Y | Tower Z | Core A | Tower B | Mob C | Tower D / E | Mob F / G |
+|---|---|---|---|---|---|---|---|
+| 34 | 8 | 10 | 43 | 14 | 17 | 5 every 2 ticks | 5 every 3 ticks |
+
+[League](lane-league.mjs) uses deterministic offline initialization and five mutations per controller against eight common sparring policies. Select by wins minus losses. Iris and Echo are interchangeable seats with identical architecture, observations and optimization budget. Individual policies vary in skill. Calibration uses all 992 ordered distinct pairings of 32 controllers. Search quarter-credit offsets, retain improving points and minimize squared error jointly at mirrored slider settings. Lock the table and one mixed-opening browser rival near the training median. Confirm against a separate set of 32 evolved policies in both seats. Each of 53 distinct income pairs runs once across all 992 held-out pairings (52,576 matches), reused for the 101 slider positions. Shared opponents and mirrored fixtures are correlated. Identical-policy symmetry controls are separate.
+
+| Slider | Player / rival income | Losses / 992 | Loss rate | Open after 32 | Mean rounds capped at 32 |
+|---|---|---|---|---|---|
+| 0 | 42.25 / 25.75 | 0 | 0% | 0 | 2.45 |
+| 25 | 36.25 / 31.75 | 236 | 23.79% | 24 | 4.94 |
+| 50 | 34 / 34 | 478 | 48.19% | 36 | 5.91 |
+| 75 | 31.75 / 36.25 | 732 | 73.79% | 24 | 4.94 |
+| 100 | 25.75 / 42.25 | 992 | 100% | 0 | 2.45 |
+
+Losses divided by all starts. No reversals, mean absolute error 1.93 percentage points, worst 6.79 at 71. Adjacent values sometimes buy identical grants. A 32-round limit applies only to measurement. At 50, both seats won 478 and 36 remained unresolved, including 20 certified cycles. The cycle check looks for repeated physical decision state with identical orders even at a far future round. Fixed candidate scores are affine in round above the positive hold threshold. The comparison at ten million rounds exceeds possible crossing times for the sampled bounded states and integer coefficients. The remaining 16 are unclassified. No live match is terminated by a timeout.
+
+**Limitations.** A fixed strategy pair has one deterministic outcome. Against the single browser rival, the 32 held-out policies lost 1, 11, 14, 25 and 32 matches at the five settings above. The population curve cannot predict one person’s odds. At 50, four mobs win in the opening wave against that rival while three mobs alone advance to round two. An unopposed mob can continue hitting a passive core, so core armor often changes time to defeat more than the outcome. Test whether different placements yield meaningful counters before adding complexity.
+
+## Prior Duel research context
+
+**Prior UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
 
 [Workshop B](technology.html) tests whether players can distinguish learning a capability from paying to fit it. All five drafts make removals explicit. Joe rejected all five layouts. See [Capacity and behavior](#capacity-and-behavior) before another interface round.
 
-**Current lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
+**Prior lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
 
-**Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
+**Earlier experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
 **Human playtest.** The open board made the player manually position a factory before expressing a build. The player wants to point at a site, choose a design and assign a particular builder. A trip home should be a deliberate decision. Preserve physical travel and its risks while letting the player express the whole order up front.
 
@@ -847,6 +881,8 @@ Other probes include consecutive hits building momentum, idle cycles charging bu
 
 ## Parallel research tracks
 
+[Minimal Duel](#minimal-ecs-duel) takes priority across tracks. Keep legacy features parked during the baseline playtest.
+
 Consult the [track switch guide](ROADMAP.md#parallel-work) for dependencies, exit tests and [decisions that cross tracks](ROADMAP.md#decisions-that-cross-tracks).
 
 Use the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) to see which decisions remain prescribed across tracks.
@@ -955,6 +991,8 @@ Keep simulation results and human findings side by side. A positive adaptation a
 
 ## Roadmap
 
+Consult [Up next](ROADMAP.md#up-next) for active work. The sequences below retain research context.
+
 Follow the [atom discovery tracker](ROADMAP.md#atom-discovery-tracker) alongside the milestones. A01 and A04a are in the lab. A02, A03 and A04b remain the local intelligence sequence.
 
 ### Duel orders
@@ -1005,7 +1043,7 @@ The sparse compiled Duel cell handles action legality, shared budgets, simultane
 
 ### Duel milestones
 
-This is the active experimental sequence. The broader Discovery roadmap below remains a reference for shared infrastructure.
+The current milestone is [Minimal ECS Duel](#minimal-ecs-duel). The older sequence below documents the prior Duel branch.
 
 | Stage | Deliverable | Evidence |
 | --- | --- | --- |
