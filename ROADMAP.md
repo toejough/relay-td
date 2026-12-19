@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume phone playtesting.** Check whether Joe can identify the active blueprint stage while scrolling, edit the other stage and predict what a new copy will do. Test a single configuration and a saved pair. If comparison remains difficult, consider showing the other stage’s values beside the current ones. Otherwise resume component-aware opponents.
+**Proposed round · Duel shading for Sandbox.** Joe likes Duel’s progressive board shading. Duel uses a fixed diagonal gradient from teal in the upper left through navy to muted plum in the lower right. Sandbox currently paints opaque alternating tiles. Reuse Duel’s color stops and direction, with subtle translucent tile fills so the grid stays readable. Keep all 135 targets, walls, previews, pieces and combat effects unchanged. No territory rules or simulation changes.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Check** · Compare the boards at phone and desktop widths. Verify the shading stays visible under the grid, the route preview matches, and targeting, beams and health remain legible through a live wave. Adjust tile contrast if necessary. Redeploy and verify OrbStack and td.toejough.dev.
+
+**Priority queue** · Sandbox board shading → resume blueprint phone playtest → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sandbox shading proposed
+
+Joe requested Duel’s board treatment. The two canvases share dimensions, so the same diagonal gradient can be used directly. Sandbox needs translucent tiles to reveal it. Pause the blueprint playtest for this visual change.
 
 ### Blueprint stage tabs shipped
 
