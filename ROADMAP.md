@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Review the tower trial and diagnose missed counterattacks.** Start with Joe’s feedback from [local Duel](http://127.0.0.1:63654/?tower=22#duel). [Training evidence](DESIGN.md#local-tower-trial-and-controller-comparison) shows the diverse controllers all opened with two towers and more peer games stayed open. Replay a sample of those long matches and fork decisions to test whether banking and launching at a different time can force a win against the same opponent. Respect legal observations and allow responses. Distinguish missed opportunities from defenses that withstand every tested timing. No promotion or income refit.
+**Proposed round · Core destruction animation.** Joe likes the current tower trial and wants the tower death effect scaled up for cores. The renderer currently tracks only ordinary units for casualties. When a core falls, remove its intact marker and play the same expanding, fading team-colored ring at roughly twice the size. Verify victory, defeat, simultaneous destruction and reset at normal and fast speed. Preserve the local trial, result controls, combat, income and opponent.
 
-**Priority queue** · Joe’s playtest feedback → counterattack replay diagnosis if approved → decide whether to revise training or tower parameters → revisit calibration.
+**Priority queue** · Core death feedback → return to missed counterattack replays if Joe chooses → revisit training and calibration.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Tower trial feedback
+
+Joe enjoyed the stronger towers. The requested change is visual only. Reuse the existing tower destruction animation at core scale. Park the counterattack investigation during this round.
 
 ### Local tower trial and offline training
 
@@ -214,7 +218,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · Playtest feedback** Joe reports repeatable runner rushes.
 - [x] **H + E · Strategy matchups** Tested sustained defense and counterattacks.
 - [x] **H + B + E · Local trial and training** Local trial running. Offline training complete.
-- [ ] **H + B · Review** Check Joe’s feedback and missed counterattacks.
+- [x] **H · Tower trial feedback** Joe likes the trial.
+- [ ] **H · Core destruction** Scale up the tower death animation for fallen cores.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
