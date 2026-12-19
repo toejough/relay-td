@@ -28,12 +28,13 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 ## Duel
 
-[Play Duel](index.html#duel). Destroy the rival’s coral core and protect your teal one. Each core has 43 armor. Both sides see the full winding route. Orders are revealed together when you start the wave.
+[Play Duel](index.html#duel). Protect your teal core and destroy the coral one. Both sides see the full road. Orders are revealed together at the start of each wave.
 
-- Drag a tower to a teal + or tap the site. Towers cost 10 and have 14 armor. Each hits a mob for 5 every two ticks within three spaces, including across bends. Tap a tower to see its range.
-- Tap **Mob** to queue another attacker for 8 credits. Mobs have 17 armor. They leave your core two ticks apart, move one step per tick and stop to attack within two spaces. Each hit deals 5 every three ticks. They target mobs first, towers second and the core last.
-- **Undo** reverses your last planned purchase. **Start wave** commits the plan. Unspent credits carry over. The wave finishes when no mobs remain or a core falls. Surviving towers retain damage. Both cores falling together is a draw.
-- Set difficulty before placing orders in a new duel. Teal and coral grants arrive every round, starting at 34 each on 50. The slider changes income alone. Its [target loss rate](DESIGN.md#income-calibration) describes computer matchups. Repeating identical orders against the same rival gives identical results.
+- **Core** has 40 armor and automatically hits an enemy runner within three spaces for 6 damage each tick.
+- **Tower** costs 12 credits and has 12 armor. Drag to a teal + or tap a site. Towers hit a runner for 3 every two ticks within three spaces, including across bends. Tap a tower to inspect its range.
+- **Runner** costs 7 and has 20 armor. Tap to queue one. They leave one tick apart and advance one step per tick while shooting enemy runners and towers. They stop within two spaces of the opposing core and prioritize it. Each shot deals 7 damage with four ticks between shots.
+- **Undo** reverses the last planned purchase. **Start wave** commits the plan. Unspent credits carry over. When all runners fall, the next round begins with surviving structures still damaged. A destroyed core ends the duel. Simultaneous destruction is a draw.
+- Set difficulty before placing the first order. Each side earns 28 credits per round at 50. The slider only shifts income. The [calibration](DESIGN.md#running-fire-balance-lab) measures a population of computer opponents. The local opponent is deterministic. There is no overtime or round limit.
 
 ## Private preparation
 

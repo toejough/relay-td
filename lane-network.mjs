@@ -52,5 +52,5 @@ export function laneSource(running=false){
    const linear=(from,x)=>r(100000,...x.map((k,i)=>[k,'w['+(from+i)+']']))
    return '[100000,'+linear(0,f.slice(0,8))+','+linear(8,f)+']'
  })
- return 'globalThis.laneWeights={\n'+Object.values(layers).join(',\n')+'\n}\n'
+ return (running?'globalThis.runningWeights':'globalThis.laneWeights')+'={\n'+Object.values(layers).join(',\n')+'\n}\n'
 }

@@ -250,3 +250,16 @@ if(process.argv[2]==='confirm'){
  }
  writeFileSync('running-confirm.json',JSON.stringify(rows)+'\n')
 }
+// Freeze a middle-ranked mixed-opening controller from the fitting population.
+if(process.argv[2]==='browser'){
+ const {c,curve}=JSON.parse(read(new URL('running-balance.json',import.meta.url)))
+ const group=trained(c,16,10462)
+ const candidates=group.map(w=>{
+   const d=plan(setup(c),1,w)
+   const {win,loss}=league(c,group.filter(v=>v!==w).map(v=>[w,v]))
+   return {w,score:Math.abs(win-loss),mixed:d.queue&&d.own}
+ }).filter(a=>a.mixed).sort((a,b)=>a.score-b.score)
+ assert.ok(candidates.length)
+ const config={c,offsets:curve.map(r=>r.d),rival:candidates[0].w}
+ write(new URL('running-config.js',import.meta.url),'globalThis.runningConfig='+JSON.stringify(config)+'\n')
+}

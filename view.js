@@ -1366,7 +1366,7 @@ setupObservatory()
 
 // Duel consumes the same ECS state and systems as the league.
 ;(()=>{
- const L=Lane,{c:rules,offsets,rival}=laneConfig
+ const L=Running,{c:rules,offsets,rival}=runningConfig
  const el=k=>$('lane'+k),board=el('Board'),pen=board.getContext('2d')
  const colors=['#73f5d4','#ff937f'],ink='#081622',amber='#ffcf74'
  const X=x=>40+80*x,Y=y=>40+80*y
@@ -1375,7 +1375,7 @@ setupObservatory()
  const done=()=>g.status>0&&g.status<4
  function reset(){
    const level=Number(el('Slider').value)
-   g=L.start(rules,L.grants(rules,offsets[level]))
+   g=L.setup(rules,offsets[level])
    d=L.draft(g,0)
    from.clear()
    drag=preview=selected=null
@@ -1383,8 +1383,10 @@ setupObservatory()
    el('Level').textContent=level
    el('OurGrant').textContent='+'+g.grants[0]
    el('TheirGrant').textContent='+'+g.grants[1]
-   const {B,C,D,E,F,G}=rules
-   el('Rules').textContent='Tower · '+B+' armor, '+D+' damage every '+E+' ticks, range 3. Mob · '+C+' armor, '+F+' damage every '+G+' ticks, range 2.'
+   const {A,B,C,D,E,F,G,power,coreRange,towerRange,mobRange}=rules
+   el('Rules').textContent='Core · '+A+' armor, '+power+' damage each tick, range '+coreRange+
+     '. Tower · '+B+' armor, '+D+' damage every '+E+' ticks, range '+towerRange+
+     '. Runner · '+C+' armor, '+F+' damage every '+G+' ticks, range '+mobRange+'.'
    show()
  }
  function show(note){
@@ -1395,7 +1397,7 @@ setupObservatory()
    el('Right').textContent=g.players[1].core.hp+' ◆ Rival'
    el('Tower').innerHTML='Tower · '+rules.Z+'<small>Drag to build</small>'
    el('Tower').setAttribute('aria-pressed',armed)
-   el('Mob').innerHTML='Mob · '+rules.Y+'<small>'+(prep?d.queue+' queued':done()?'Finished':g.players[0].units.filter(a=>a.delay).length+' waiting')+'</small>'
+   el('Mob').innerHTML='Runner · '+rules.Y+'<small>'+(prep?d.queue+' queued':done()?'Finished':g.players[0].units.filter(a=>a.delay).length+' waiting')+'</small>'
    el('Slider').disabled=!prep||g.round!==1||!!d.orders.length
    el('Tower').disabled=!prep||!L.sites[0].some((_,i)=>L.legal(g,d,i))
    el('Mob').disabled=!prep||!L.legal(g,d,-1)
@@ -1404,7 +1406,7 @@ setupObservatory()
    el('Go').textContent=done()?'Play again':'Start wave'
    el('Note').className=done()?'end':''
    el('Note').textContent=done()?['','Defeat · Your core fell','Victory · Rival core destroyed','Draw · Both cores fell'][g.status]:
-     note||(!prep?'Wave in progress':armed?'Choose a teal + to place your tower.':'Build on a + or send mobs along the road.')
+     note||(!prep?'Wave in progress':armed?'Choose a teal + to place your tower.':'Build on a + or send runners along the road.')
    draw()
  }
  function path(points,color,width){
@@ -1474,6 +1476,9 @@ setupObservatory()
        const origin=from.get(a)||a,t=Math.min(1,elapsed)
        piece(a,X(origin.x+(a.x-origin.x)*t),Y(origin.y+(a.y-origin.y)*t))
      }
+     // Runners can occupy the same firing point at the opposing core.
+     const stack=p.units.filter(a=>a.mobile&&!a.delay&&from.get(a)?.x===a.x&&from.get(a)?.y===a.y)
+     if(stack.length>1)label(X(stack[0].x),Y(stack[0].y)+(p.side?-65:65),'×'+stack.length,colors[p.side],32)
      const n=prep?(p.side?0:d.queue):p.units.filter(a=>a.delay).length
      if(n)label(X(p.core.x)+70,Y(p.core.y)-62,'×'+n,amber,34)
    }

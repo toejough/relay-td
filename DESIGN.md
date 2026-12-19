@@ -6,7 +6,13 @@
 
 ## Minimal ECS Duel
 
-**Current playable Duel · local build.** Joe chose to recover the placement and attack loop before introducing additional atoms. This supersedes the factory, observation, intelligence, technology and order experiments below. Those remain research history. The other playable roles retain their rules. [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Calibration results](lane-report.json).
+**Current local Duel · armed cores and running fire.** [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Measured balance](#running-fire-balance-lab). Both the browser and [lab](running-lab.mjs) use [the same per-tick runner](running.js). The browser animates one transition at a time. The lab calls them until the wave resolves. Frozen rules and all 101 slider offsets come from [the report](running-balance.json). `node running-sweep.mjs browser` picks the mixed opening with the smallest absolute win/loss count difference against the other 15 controllers in fitting group 10462. It keeps that same rival at every difficulty. The [replay check](running-replay.test.mjs) verifies the original whole-wave lab digest across 73 grant pairs, 13 openings and up to three rounds each.
+
+Joe accepts deliberate inaction and wants to play before considering any forced ending. The repeated attack example below is still possible. No timeout or wear rule. Public deployment was outside this round.
+
+### Earlier passive-core baseline
+
+**Historical context.** Joe chose to recover the placement and attack loop before introducing additional atoms. This supersedes the factory, observation, intelligence, technology and order experiments below. Those remain research history. The other playable roles retain their rules. [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Calibration results](lane-report.json).
 
 ### Entities and transitions
 
@@ -38,7 +44,7 @@ Losses divided by all starts. No reversals, mean absolute error 1.93 percentage 
 
 ### Running fire balance lab
 
-**Option 3 only · lab, rejected for integration.** [Runner](running-lab.mjs) uses the offline variant of [the compiler](lane-network.mjs) with the same live grant, purchase, placement and settlement conventions. Cores use the tower firing system. Runners fire while advancing through opposition and stop only when the rival core is in range, then prioritize it. Both sides keep surviving structures and armor. No sacrifice, passive wear, live controller swap or public release.
+**Option 3 only · original lab results, now in local playtest.** [Runner](running-lab.mjs) uses the offline variant of [the compiler](lane-network.mjs) with the same live grant, purchase, placement and settlement conventions. Cores use the tower firing system. Runners fire while advancing through opposition and stop only when the rival core is in range, then prioritize it. Both sides keep surviving structures and armor. No sacrifice, passive wear, live controller swap or public release.
 
 **Reproduction.** Run `node running-sweep.mjs` and `node running-lab.test.mjs`. Intermediate JSON goes to the OS temporary directory. [Report](running-balance.json) contains the three finalists, equal-income placement comparisons and every slider setting. Each policy receives four mutation trials against six common sparring opponents. Both seats use the same observations and budget. Matches pair distinct controllers in both directions. A tie means both cores fell together. Open means still active at round 32. Cycles are a subset of open games using the [affine policy check](#income-calibration). Fixtures share opponents, so percentages describe this league.
 

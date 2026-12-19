@@ -1099,6 +1099,7 @@ return model
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const model=compile()
+ writeFileSync(new URL("running-weights.js",import.meta.url),laneSource(true))
  writeFileSync(new URL("lane-weights.js",import.meta.url),laneSource())
  // Ship the graph constructors once instead of millions of repeated literals.
  // Only build-time constants enter them. No match state or dynamic eval.

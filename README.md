@@ -4,7 +4,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Play Duel](index.html#duel)** on a winding road. Drag a tower to a teal +, queue mobs and start the wave. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#minimal-ecs-duel) · [All 101 difficulty results](lane-report.json).
+**[Play Duel](index.html#duel)** on a winding road. Drag a tower to a teal +, queue runners and start the wave. Runners fire on the move and both cores defend themselves. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#running-fire-balance-lab) · [All 101 difficulty results](running-balance.json).
 
 ### Defender and Attacker
 
@@ -54,12 +54,16 @@ Use Node.js from the repository root. All scripts use built-in modules.
 ```sh
 node compile.mjs
 node lane.test.mjs
+node running-lab.test.mjs
+node running-replay.test.mjs
 node duel-network.test.mjs
 node core.test.mjs
 node test.mjs
 ```
 
 The generated `weights.js` packages compact graph constructors and frozen inputs. Opening the page expands them into the sparse weights locally. Run `node core.test.mjs` to check the full graph and a resized Duel graph against the offline compiler.
+
+Current Duel runs [the shared per-tick simulation](running.js). Use `node running-sweep.mjs browser` to regenerate the frozen opponent and income table from [the calibrated report](running-balance.json). A full offline sweep is optional.
 
 Keep the generated weights with the source so a checkout is playable immediately. Run `node compare.mjs` for a longer balance experiment.
 
@@ -72,7 +76,7 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
-The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js` and `lane-config.js`.
+The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js`, `running.js`, `running-weights.js` and `running-config.js`.
 
 ## Archived experiments
 
@@ -84,7 +88,7 @@ The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Due
 
 [Workshop A · Battlefield demos](workshop.html) compares four views of a single local Duel match. Open the page directly or serve the repository locally. Switch tabs without losing orders. Restart returns to the same opening. The comparison uses quick builds and stays outside the live export.
 
-The following Frontier and `duel-*` experiments use earlier rules. For current Duel use `node lane-league.mjs` to regenerate the calibration and `node lane.test.mjs` to verify it.
+The following Frontier and `duel-*` experiments use earlier rules. The passive-core baseline remains available through `node lane-league.mjs`.
 
 ### Frontier self-play
 

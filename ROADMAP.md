@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Play option 3 locally.** Joe wants to play the [tested balance](DESIGN.md#running-fire-balance-lab) now. Share the lab’s armed-core and running-fire transitions with the browser, use the 28-credit configuration and fitted income table, and select a deterministic opponent from the matching training procedure. Preserve drag placement, wave controls and simultaneous settlement. Verify combat traces against the lab, check touch and desktop play, serve locally and open beside chat. No new end rule, balance sweep or public deployment.
+**Proposed round · Joe’s running-fire playtest.** [Open local Duel](http://127.0.0.1:63654/?running=1#duel) at 50. Try two runners plus a tower at the first and fourth top-row sites in separate new duels. Can you see why a different site changes the volley count? Does the core defending itself make breaches feel recoverable? Record what Joe notices before choosing a change. No automated ending rule or feature work proposed.
 
-**Priority queue** · Local option 3 playtest → Joe’s feedback → investigate persistent active combat loops if they affect play. Deliberate non-engagement needs no fix. Defer overtime and round limits.
+**Priority queue** · Joe’s feedback → prioritize combat clarity, placement balance or active loops if they affect play. Defer deliberate non-engagement, overtime and limits.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,12 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Running fire local playtest build
+
+**Ready locally · [Rules](DISCOVERY.md#duel) · [Shared runner](running.js).** Browser playback and the lab share tick transitions. Reproduced pre-integration combat traces across all 73 income pairs and 13 openings. Browser rival selected from fitting group 10462 for a mixed opening and near-even results. Income alone varies with difficulty. The public site was not changed.
+
+**Checks.** The first reset check exposed stale controls after a new duel. Restored redraw and passed Chrome at 390 and 1280 px including drag, cancellation, queue, undo, speed, difficulty, reset, role switching, victory, defeat and persistent core damage. At 50 the first and fourth top-row sites fired two versus six shots with two runners. Static export, baseline, running-fire replay and full existing suite passed. These are automated observations. Human feedback pending.
 
 ### Reconsider the unit of design
 
@@ -169,7 +175,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-**Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. Opening feedback moves placement and guaranteed endings ahead of new mechanics. The older Duel and workshop work below remains historical or parked.
+**Active milestone** · [Minimal Duel](DESIGN.md#minimal-ecs-duel) is ready for review. Armed cores and running fire are locally playable. Joe deferred forced endings. The older Duel and workshop work below remains historical or parked.
 
 - [x] **H · [Workshop A](#workshop-a)** Build four switchable battlefield demos.
 - [x] **H · [Comparison](#workshop-a-comparison)** Record preferred interactions.
@@ -186,7 +192,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
 - [x] **H + E · [Placement and endings](DESIGN.md#running-fire-balance-lab)** Balance sweep complete. No accepted configuration.
-- [ ] **H + E · Playtest** Bring option 3 to the local browser for Joe. Defer ending changes.
+- [x] **H + E · Local build** Bring option 3 to the local browser.
+- [ ] **H · Playtest feedback** Record Joe’s impressions of placement and core defense.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -268,7 +275,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Keep the range-two runner in the lab. Parameter tuning cannot rule out repeated no-damage orders. | Local play shows that active combat stalls interfere with play. |
+| [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Range-two runners are playable locally. Forced endings are deferred. Parameter tuning cannot rule out repeated no-damage orders. | Local play shows that active combat stalls interfere with play. |
 | [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |
 | [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
 | [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and check starting conditions. | Matched orders restore contact but losses still get replaced indefinitely. |
