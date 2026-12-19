@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Can good defense hold and counterattack?** At 50 test the current browser rival and matched policies against spending every affordable credit on runners every round. Sweep all 66 two-tower opening pairs in both purchase orders and mirrored seats, then compare replenishment, banking, delayed bursts, mixed play and switching from defense to attack. Track core damage, surviving tower value, reserves, placement sensitivity, time to breach and whether the defender can actually win after pivoting. Separate intentional holds from repeated active locks. A healthy result has several effective placements, punishable poor placements and a viable pivot without automatic victory for turtling.
+**Proposed round · Can the rival learn when to counterattack?** The [22-armor trial](DESIGN.md#sustained-rush-audit) supports three competing strategies, yet 46 of 190 learned matchups were still open after 128 waves. In the lab, keep these rules fixed and train the existing policy weights against sustained rushes, delayed bursts, defensive pivots and archived opponents. Compare with the same training budget and original opponent mix on fresh mirrored groups. Measure whether the controller banks and launches successfully, defeats predictable attacks and reduces active locks without reverting to runner spam. If it cannot, revisit the training signal or tower parameters with Joe. No live changes, extra mechanics or slider refit.
 
-Use the same deterministic ECS. If no good response exists, search existing prices, income and combat stats. If the browser rival misses a viable response, test its existing policy weights against sustained rushes. Probe nearby income steps for purchase cliffs. Validate on fresh opponents before refitting any difficulty curve. Lab only, no new mechanics, AI advantages, forced endings or live changes.
-
-**Priority queue** · Strategy matchup audit → review counterexamples and tuning with Joe → recalibrate income and playtest only if the strategic balance holds.
+**Priority queue** · Review three-way counter and long-game risk → test existing controller weights if approved → choose a playtest configuration with Joe → recalibrate income only after strategy validation.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,10 @@ Use the same deterministic ECS. If no good response exists, search existing pric
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sustained rush audit
+
+**Lab complete · [Findings](DESIGN.md#sustained-rush-audit) · [Data](rush-report.json).** All current replacement pairs lost by wave two. At 22 armor and one shot per tick, 23 of 66 pairs held 32 waves and all 23 could win by switching to offense on wave four. A delayed burst beats the example pivot but loses to the steady rush. One active cycle confirmed. 46 of 190 learned matchups remained open at 128. No live changes or calibration. The former curve does not establish strategic balance.
 
 ### Sustained rush feedback
 
@@ -200,7 +202,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H + E · [Placement and endings](DESIGN.md#running-fire-balance-lab)** Balance sweep complete. No accepted configuration.
 - [x] **H + E · Local build** Bring option 3 to the local browser.
 - [x] **H · Playtest feedback** Joe reports repeatable runner rushes.
-- [ ] **H + E · Strategy matchups** Test sustained defense and counterattacks before changing income.
+- [x] **H + E · Strategy matchups** Tested sustained defense and counterattacks.
+- [ ] **B + E · Controller training** Test timing against diverse strategies if approved.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -282,6 +285,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Hold and pivot](DESIGN.md#sustained-rush-audit) · B, E, A23 | A winning pivot exists, but learned defenders often fail to finish. Keep the experimental stats isolated. | Matched controllers can exploit the pivot without frequent locks. |
 | Strategic balance · H, E, A23, A26 | Test pure and mixed policies over whole matches before interpreting population loss curves. | Strong defense holds and can pivot against repeated attacks in mirrored trials. |
 | [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Range-two runners are playable locally. Forced endings are deferred. Parameter tuning cannot rule out repeated no-damage orders. | Local play shows that active combat stalls interfere with play. |
 | [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |

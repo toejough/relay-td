@@ -62,6 +62,26 @@ Each row uses 992 ordered pairings, with zero round-one finishes or open matches
 
 **Counterexample.** Each side builds at its mirrored third upper-row site (local coordinate 6,2) once and sends one runner each round. The [test](running-lab.test.mjs) reproduces the same volley trace for 40 rounds. Cores and towers remain untouched and savings grow by 21 per additional round. The same orders stay affordable forever. Both players can also simply save forever. As long as waiting is legal and no persistent quantity must change toward defeat, parameter tuning alone cannot guarantee termination. Discuss an explicit ending rule before integration.
 
+### Sustained rush audit
+
+**Offline only.** Joe consistently won by spending everything on runners at difficulty 50. The old test forced that purchase in round one only. Repeated attacks beat the local rival in two waves (player core 12, rival 0). The rival lost its only tower immediately. The identical rush wins at slider 0–64 and loses at 65–100 against this particular opponent. Even 50 → 51 changes first-wave purchasing power from four runners to three. Repeated identical fixtures carry no additional statistical weight.
+
+Run `node rush-audit.mjs` for [the report](rush-report.json). The [audit](rush-audit.mjs) supplies orders to the same running-fire model, testing every pair of sites in both build orders and reversing seats. Hold means replace missing towers of the chosen pair every wave and bank the remainder. Expand tries all other free sites in index order after the pair. Bank buys the pair only once. Mixed spends leftovers on runners. Pivot stops construction on the specified wave and spends all available credits on runners from then on. Burst saves on odd waves and spends on even waves. Infinite defense is not assumed from surviving 32 waves. Report openingRows store the ascending pair, hold outcome, first core damage round (0 if none), duration, remaining core armor, remaining tower armor, bank and wave-four pivot outcome. Counts under summary include both purchase orders. Example log rows give both order lists (−1 means runner), both core HP, unspent defense credits and surviving tower site/HP pairs.
+
+**Current rules.** All 132 replacement openings lost on wave two. None of the seven tested pivot timings won. All twelve single-tower mixed placements lost. Among 20 fresh evolved policies, 18 lost and two drew against sustained rushing. Screening 96 alternative policy weights against rush, burst and four opponents yielded a challenger that beat 18 of 20 fresh opponents but could only draw against the rush. This does not prove that no counter exists.
+
+**Search.** Screened 1,841 distinct settings on 17 site pairs. Of these, 499 passed an exploratory filter requiring a placement-dependent hold and a winning pivot. Ranked a subset against ten evolved policies, then compared two leaders and two simple stat changes against the baseline. Each validation group had 20 fresh controllers (four mutation trials each against six opponents), 190 distinct pairings with reversed-seat parity checks. These are separate from the intentional scripted holds. Active cycles require repeated decision state with stable future choices and actual launches. Open games can include slow progress.
+
+| Tower change only | Hold / 66 at wave 32 | Wave-four pivot wins / 66 | Bot pairs open at 32 | Still open at 128 |
+|---|---|---|---|---|
+| Current 12 armor, 3 damage every two ticks | 0 | 0 | 0 | 0 |
+| 16 armor, 4 damage every tick | 15 | 38 | 62 | 31 |
+| 22 armor, 3 damage every tick | 23 | 42 | 72 | 46 |
+
+**Counterexample to a dominant rush.** With 22 armor and a shot each tick, all 23 holding pairs also win with a wave-four pivot. Place the leftmost tower in each row (indices 0 and 6). Replace the lower tower in waves two and three. End those waves with 20 then 36 banked credits and full core armor. Wave four brings 28 more. Send eight runners for 56 and win with 33 armor. Against that same defense, saving the first grant and sending eight in wave two wins before the counterattack. Sending four in wave one destroys the undefended saver. These are three reproducible matchups, not proof of general balance.
+
+**Outstanding risk.** The 22-armor browser opponent beats the rush but loses to a delayed burst. One active cycle was certified in the 190 learned matchups. A different candidate (runner damage 3, core interval 2, tower range 2 and launch spacing 3) left only 6 of 190 open at 128, but only three pairs held and all their towers were replaced in the example. No candidate adopted. Do not transfer the previous difficulty calibration to changed stats without validation.
+
 ## Prior Duel research context
 
 **Prior UX priority · [Five workshops](ROADMAP.md#ux-workshops).** Joe chose a quiet board, optional overlays, a single command deck and animated routes. Joe found all four A2 symbol styles too busy or unintuitive. Joe selected [Minimal](ROADMAP.md#a3-review) with health outlines and equipment details in the deck. Behavioral’s extra cues were hard to spot. Live integration is pending. Preserve private equipment information. Compare 3–5 interactive alternatives for each proposed change before selecting a design. Record the chosen design separately from its release priority.
