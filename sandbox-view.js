@@ -272,18 +272,25 @@
    if(p)options.push({kind:'point',cell})
    options.push({kind:'advance'})
    kind.replaceChildren(...options.map((o,i)=>new Option(orderName(o),i)))
-   const x=resume?{...b.spec}:S.travel(b.spec)
-   // Never suggest removing the last surviving point of armor.
-   if(a&&a.hp===1&&x.hp<a.spec.hp)x.hp=a.spec.hp
+   const start=b.spec
+   const x=resume?{...start}:S.travel(start,a?a.max-a.hp:0)
+   let arrival=false
    const end={...(resume?a.order.arrival:b.spec)}
    const grid=$('Allocation'),rows=[]
    grid.replaceChildren()
    const head=node('div','')
-   head.append(node('small','Equipment'),node('strong','In transit'),node('strong','On arrival'))
+   const before=node('strong',''),phase=node('strong','')
+   head.append(node('small','Equipment'),before,phase)
    grid.append(head)
    for(const k of ['speed','hp','power','reach','rate','strategic']){
      const row=node('div',''),caption=node('span',labels[k])
-     row.append(caption)
+     const reference=node('span','')
+     row.append(caption,reference)
+     rows.push(()=>{
+       const prior=arrival?x:start
+       reference.textContent=S.equipped(prior,k)?prior[k]||'Inactive':'—'
+       reference.className='baseline'+(S.equipped(prior,k)&&!prior[k]?' inactive':'')
+     })
      for(const spec of [x,end]){
        const group=node('div',''),min=spec===x&&k==='speed'?1:0
        const stage=spec===x?'In transit':'On arrival'
@@ -298,6 +305,8 @@
        group.append(minus,value,plus,remove)
        row.append(group)
        rows.push(()=>{
+         group.hidden=(spec===end)!==arrival
+         if(group.hidden)return
          const locked=!S.equipped(spec,k)
          group.classList.toggle('inactive',!locked&&!spec[k])
          group.classList.toggle('locked',locked)
@@ -308,8 +317,9 @@
          remove.textContent=min?'Required':'Unequip +'+(S.cost(spec)-S.cost(S.adjust(spec,k,0)))+' ⚡'
          plus.disabled=!S.valid(S.adjust(spec,k,1))
          plus.textContent=locked?'Equip · 1 ⚡':'+'
-         if(spec===end){
-           const diff=end[k]-x[k],slot=S.equipped(end,k)-S.equipped(x,k)
+         {
+           const prior=arrival?x:start
+           const diff=spec[k]-prior[k],slot=S.equipped(spec,k)-S.equipped(prior,k)
            if(diff||slot){
              delta.className='change '+((diff||slot)>0?'gain':'loss')
              delta.textContent=diff?(diff>0?'+':'−')+Math.abs(diff):(slot>0?'+slot':'−slot')
@@ -329,13 +339,17 @@
      const o=auto?option:{...option,arrival:{...end}}
      const from=a?.source||a||sources.find(t=>t.id===+launch.value)
      $('Heading').textContent=(a?sourceName(a):b.name)+(from!==a?' from #'+from.id:'')
-     grid.classList.toggle('single',auto)
+     if(auto)arrival=false
+     before.textContent=arrival?'In transit':'Start'
+     phase.textContent=arrival?'On arrival':'In transit'
+     $('Back').hidden=!arrival
+     $('Back').onclick=()=>{arrival=false;refresh();modal.scrollTop=0}
      for(const refreshRow of rows)refreshRow()
      const q=(a?S.quote(g,a,x,o):S.invoice(x,o))||{}
      if(!auto&&!S.valid(end))q.reason='Equip at least one capability on arrival.'
      const legal=S.legalOrder(g,0,a,x,o)
-     during.textContent=S.cost(x)+' ⚡'
-     after.textContent=S.cost(end)+' ⚡'
+     during.textContent=S.cost(arrival?x:start)+' ⚡'
+     after.textContent=S.cost(arrival?end:x)+' ⚡'
      const goal=o.target?.cell??o.cell??g.players[1].units.find(t=>t.spec.strategic)?.cell
      const pen=$('Route').getContext('2d')
      draw(performance.now())
@@ -349,11 +363,20 @@
      const note=q.reason||(!legal?'Another unit claims this tile.':action)
      $('Explain').textContent=note
      const due=q.reserve?' · '+q.reserve+' reserved':q.release?' · +'+q.release+' on arrival':''
-     $('Final').textContent=player().cash+' ⚡ available'+(q.reason||q.pay>player().cash?'':' → '+(player().cash-q.cost)+' ⚡ left')+due
+     const purchase=a?'':'Blueprint '+S.cost(start)+' ⚡ · '
+     const extra=q.travel-S.cost(start)
+     const funding=!arrival&&extra>0?'Travel needs '+extra+' ⚡ extra · ':''
+     $('Final').textContent=purchase+funding+player().cash+' ⚡'+(q.reason||q.pay>player().cash?'':' → '+(player().cash-q.cost)+' ⚡ left')+due
      const ok=$('Confirm')
      ok.disabled=!legal||!!q.reason||q.pay>player().cash
      ok.textContent=!legal||q.reason?'Check equipment':q.pay>player().cash?'Short '+(q.pay-player().cash)+' ⚡':
        orderName(o)+' · '+(q.refund?'Return '+q.refund:q.pay?'Spend '+q.pay:'No charge')+(q.cost?' ⚡':'')
+     if(!arrival&&!auto){
+       ok.disabled=false
+       ok.textContent='Next · On arrival →'
+       ok.onclick=()=>{arrival=true;refresh();modal.scrollTop=0}
+       return
+     }
      ok.onclick=()=>{
        if(a?S.command(g,a,o,x):S.buy(g,0,x,b.name,-1,from,o)){
          modal.close();selected=null;render()
@@ -361,7 +384,8 @@
        }
      }
    }
-   launch.onchange=kind.onchange=refresh
+   launch.onchange=refresh
+   kind.onchange=()=>{arrival=false;refresh()}
    refresh();modal.showModal();modal.scrollTop=0
  }
  function trace(pen,from,path){

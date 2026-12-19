@@ -119,10 +119,34 @@ const put=(a,cell)=>Object.assign(a,{cell,to:null,...S.board[cell]})
 const moveTo=(cell,arrival)=>({kind:'point',cell,arrival})
 const point=cell=>({kind:'point',cell})
 const track=target=>({kind:'track',target})
-assert.deepEqual(S.travel(S.tower),S.mob)
-assert.equal(S.cost(S.travel(S.basic)),10)
+const borrowed=S.travel(S.tower)
+assert.deepEqual([borrowed.hp,borrowed.power,borrowed.reach,borrowed.speed],[0,0,2,1])
+assert(S.equipped(borrowed,'hp')&&S.equipped(borrowed,'power'))
+assert.equal(S.cost(S.travel(S.basic)),8)
+assert.equal(S.travel(S.core).hp,8)
+assert.equal(S.travel({...S.core,speedEquipped:1}).hp,9)
+assert.equal(S.travel(S.core,9).hp,9)
+assert.equal(S.travel(S.core,9).power,0)
+assert.equal(S.cost(S.travel({...S.empty,strategic:1})),4)
+assert.equal(S.cost(S.travel(S.mob)),S.cost(S.mob))
 assert.equal(S.result(S.mob,moveTo(2,{...S.mob,reach:16})),undefined)
 assert(!S.result(S.mob,moveTo(2,{...S.mob,reach:-1})))
+for(const side of [0,1]){
+ const g=S.setup(40,0),p=g.players[side],unit=p.units[0]
+ const to=side?104:30,trip=S.travel(unit.spec)
+ assert.equal(S.quote(g,unit,trip,moveTo(to,{...S.core,hp:11})).pay,1)
+ assert(S.command(g,unit,moveTo(to,S.core),trip))
+ assert.deepEqual([unit.spec.hp,p.cash],[8,40])
+ wave(g)
+ assert.deepEqual([unit.cell,unit.spec.hp,p.cash],[to,10,40])
+ const poor=S.setup(0,0),anchor=poor.players[side].units[0]
+ anchor.hp=1
+ const safe=S.travel(anchor.spec,anchor.max-anchor.hp)
+ assert.equal(safe.hp,10)
+ assert.equal(S.armed(safe),0)
+ assert(!S.command(poor,anchor,moveTo(to,{...S.core,hp:11}),safe))
+ assert.equal(poor.players[side].cash,0)
+}
 for(const side of [0,1]){
  const at=i=>side?134-i:i
  const game=quiet(),p=game.players[side],home=p.units[0]
@@ -307,7 +331,7 @@ const traveler=S.buy(interrupted,0,S.tower,'Tower',18)
 S.start(interrupted)
 traveler.travelTicks=2700
 resolve(interrupted)
-assert.deepEqual(traveler.spec,S.mob)
+assert.deepEqual(traveler.spec,borrowed)
 wave(interrupted)
 assert.deepEqual(traveler.spec,S.tower)
 wave(interrupted)
@@ -319,7 +343,7 @@ for(let i=0;i<19;i++)S.tick(fatal)
 lost.pending=2
 S.tick(fatal)
 assert(!lost.hp)
-assert.deepEqual(lost.spec,S.mob)
+assert.deepEqual(lost.spec,borrowed)
 console.log('Release boundaries, multiple sources, speed, target loss and interruption passed')
 // A modification is refundable once, independently of how the unit was made.
 for(const side of [0,1]){
@@ -350,7 +374,7 @@ const orders=quiet(),team=orders.players[0],start=team.units[0]
 const splitOrder=moveTo(17,{...S.tower,power:4})
 const pair={...S.mob,speed:2}
 const second=S.buy(orders,0,S.core,'Forward',18)
-assert.equal(second.spent,20)
+assert.equal(second.spent,19)
 wave(orders)
 assert.equal(second.spent,19)
 assert.equal(team.cash,91)

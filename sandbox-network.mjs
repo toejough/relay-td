@@ -55,7 +55,19 @@ export function sandboxSource(){
  n('seed','goal',r=>r(0,['goal',20000]))
  n('edge','score,enemy',r=>r(-1,['score'],['enemy',-136]))
  n('obstacle','mobile,hostile',(r,ge,and)=>and(ge(0,'mobile'),'hostile'))
- n('loan','value',(r,ge)=>ge('value',2))
+ // Borrow power in display order. Damage is the minimum safe Armor.
+ n('transfer','x,damage',(r,ge)=>{
+   const stopped=ge(0,'x.speed')
+   let need=r(0,[stopped,2],[slot(r,ge,'speed'),-1])
+   const fields=['speed:'+r('x.speed',[stopped])]
+   for(const k of ['hp','power','reach','rate']){
+     const available=k==='hp'?r('x.hp',['damage',-1]):'x.'+k
+     const next=r(need,[available,-1])
+     fields.push(k+':'+r('x.'+k,[need,-1],[next]),k+'Equipped:'+slot(r,ge,k))
+     need=next
+   }
+   return '{'+fields.join(',')+'}'
+ })
  n('take','value,amount',r=>r('value',['amount',-1]))
  n('arrive','tile,before,after',(r,ge)=>ge(r(0,['tile'],['before'],['after']),1))
  n('contact','state,locked,speed,previous',(r,ge,and)=>{

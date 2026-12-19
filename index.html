@@ -302,8 +302,13 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sb #sbAllocation .gain{color:#83f6a6}
 #sb #sbAllocation .loss{color:#ff9a94}
 #sb #sbOrders #sbReadiness{display:block;margin-top:3px}
-#sbAllocation.single>div>:last-child{display:none}
-#sbAllocation.single>div{grid-template-columns:1fr 1fr}
+#sbAllocation>div>div[hidden],#sbBack[hidden]{display:none}
+#sbAllocation>div{grid-template-columns:1fr .8fr 1.45fr}
+#sbAllocation .baseline{text-align:center;color:#bed0df;padding:6px 0}
+#sbAllocation .baseline.inactive{color:#ffdf84}
+.sbSteps{display:flex;gap:6px}
+#sb #sbBack{width:auto}
+#sbConfirm{flex:1;min-width:0}
 #sb #sbOrders small{font:12px/1.4 system-ui}
 #sbOrders{scroll-padding-bottom:155px}
 #sbParts>div{display:grid;align-items:center;grid-template-columns:1fr 40px 32px 40px;gap:4px;border-top:1px solid #253f54;padding:7px 0}
@@ -488,7 +493,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
   <small id="sbReadiness"></small>
   <div id="sbAllocation"></div>
   <p id="sbExplain"></p><div id="sbReceipt"><div id="sbFinal" aria-live="polite"></div>
-  <button class="sbPrimary" id="sbConfirm"></button></div>
+  <div class="sbSteps"><button id="sbBack">Back</button><button class="sbPrimary" id="sbConfirm"></button></div></div>
  </dialog>
  <dialog id="sbEditor" aria-label="Component editor">
   <div class="row"><h2 id="sbTitle"></h2><button data-close>Cancel</button></div>

@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Revised round · Fund default Movement from existing power.** Joe chose reallocation and two stages. The current helper borrows a single point starting with Reach, while the displayed list starts with Armor after Movement. Use visible order in the compiled model. For Movement 1, transfer two energy if absent, one if equipped but inactive, none if already powered. Draw available power from Armor, Attack power, Reach, then Shots/sec, continuing down the list if needed. Preserve installed slots at zero, missing HP, Strategic status and spawn links. Never silently spend banked energy. Show any shortfall and let the player explicitly fund it or edit the plan.
 

@@ -7,7 +7,6 @@ globalThis.Sandbox=(()=>{
  const tower={...basic,reach:2}
  const mob={...basic,speed:1}
  const keys=Object.keys(core)
- const stats=['reach','power','hp','rate']
  const cell=(x,y)=>y*15+x
  const board=Array.from({length:135},(_,i)=>({x:i%15*hz,y:Math.floor(i/15)*hz}))
  const links=board.map(({x,y})=>{
@@ -105,12 +104,8 @@ globalThis.Sandbox=(()=>{
    }
    return chosen
  }
- function loans(x){return stats.filter(k=>N.loan(x[k]))}
- function travel(x,loan=loans(x)[0]){
-   if(x.speed)return {...x}
-   const spec={...x,speed:1}
-   if(loan&&loans(x).includes(loan))spec[loan]=N.take(x[loan],1)
-   return spec
+ function travel(x,damage=0){
+   return {...x,...N.transfer(x,damage)}
  }
  function result(spec,order){
    const end=order.arrival??spec
@@ -140,9 +135,9 @@ globalThis.Sandbox=(()=>{
    return g.status===4&&valid(spec)&&p.units.includes(source)&&!!N.source(source)&&
      !!L.legal(p.cash,N.cost(travel(spec)),0)
  }
- function buy(g,side,spec,name,index=-1,source=preferred(g.players[side]),order,loan=loans(spec)[0]){
+ function buy(g,side,spec,name,index=-1,source=preferred(g.players[side]),order){
    if(!canBuy(g,side,spec,index,source))return
-   const x=travel(spec,loan)
+   const x=travel(spec)
    order??=index<0?{kind:'advance'}:{kind:'point',cell:index,
      arrival:spec}
    if(!legalOrder(g,side,null,x,order))return
@@ -370,5 +365,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

@@ -174,10 +174,36 @@ const v1=Math.max(0,1+v0*-1)
 const v2=Math.max(0,-1+v1*1+hostile*1)
 return v2
 },
-loan(value){
-const v0=Math.max(0,2+value*-1)
+transfer(x,damage){
+const v0=Math.max(0,x.speed+0*-1)
 const v1=Math.max(0,1+v0*-1)
-return v1
+const v2=Math.max(0,0+x.speed*1+(x.speedEquipped??0)*1)
+const v3=Math.max(0,1+v2*-1)
+const v4=Math.max(0,1+v3*-1)
+const v5=Math.max(0,0+v1*2+v4*-1)
+const v6=Math.max(0,x.speed+v1*1)
+const v7=Math.max(0,x.hp+damage*-1)
+const v8=Math.max(0,v5+v7*-1)
+const v9=Math.max(0,x.hp+v5*-1+v8*1)
+const v10=Math.max(0,0+x.hp*1+(x.hpEquipped??0)*1)
+const v11=Math.max(0,1+v10*-1)
+const v12=Math.max(0,1+v11*-1)
+const v13=Math.max(0,v8+x.power*-1)
+const v14=Math.max(0,x.power+v8*-1+v13*1)
+const v15=Math.max(0,0+x.power*1+(x.powerEquipped??0)*1)
+const v16=Math.max(0,1+v15*-1)
+const v17=Math.max(0,1+v16*-1)
+const v18=Math.max(0,v13+x.reach*-1)
+const v19=Math.max(0,x.reach+v13*-1+v18*1)
+const v20=Math.max(0,0+x.reach*1+(x.reachEquipped??0)*1)
+const v21=Math.max(0,1+v20*-1)
+const v22=Math.max(0,1+v21*-1)
+const v23=Math.max(0,v18+x.rate*-1)
+const v24=Math.max(0,x.rate+v18*-1+v23*1)
+const v25=Math.max(0,0+x.rate*1+(x.rateEquipped??0)*1)
+const v26=Math.max(0,1+v25*-1)
+const v27=Math.max(0,1+v26*-1)
+return {speed:v6,hp:v9,hpEquipped:v12,power:v14,powerEquipped:v17,reach:v19,reachEquipped:v22,rate:v24,rateEquipped:v27}
 },
 take(value,amount){
 const v0=Math.max(0,value+amount*-1)
