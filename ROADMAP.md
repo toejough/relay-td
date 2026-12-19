@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · [Compare A3 views](workshop.html?simple).** Try Minimal, Dimensional and Behavioral on the same match. Use Inspect replay to compare a damaged mobile, tower and visible rival at tick 41. [Review criteria](#a3-review)
+**Proposed · [Workshop B · Technology](#workshop-b).** Compare five ways to discover and fit capabilities. Minimal is the selected battlefield style. Live integration remains unscheduled.
 
-**Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
+**Priority queue** · C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -18,13 +18,17 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Workshop B
+
+**Awaiting Joe’s review · H, L and E.** Compare a prerequisite tree, blueprint cards, a modular workbench, capability-first design and separate discovery and fitting. Use the same starting unit and budget. Test whether Joe can predict costs, removals, remaining choices and how to undo a change. Show what Memory does in a disconnected encounter. Label hypothetical weapon abilities. If pricing or prerequisites remain the blocker across designs, revisit A21 and A24 before implementation.
+
 ### A3 review
 
-**Awaiting human feedback · H.** Which view makes damage and mobility easiest to read at phone size? Check whether activity cues help during playback. Choose or combine treatments before scheduling live work. If none works, revisit the distinction between the board and the deck before Workshop B.
+**Human feedback · Minimal selected.** Joe found Behavioral’s extra cues hard to recognize. Use circles for mobiles, squares for towers, health outlines and equipment in the deck. Keep animated order paths from Workshop A. Omit extra trails, hit effects and construction pulses. Live integration and advance label remain undecided.
 
 ### A3 simpler units
 
-**Demos complete · H and G.** [Three views](workshop.html?simple) share one match. The separate replay runs fixed inputs through a second model instance. Friendly outlines show health. Rival markers show observed HP only because maximum health and equipment are private. Behavioral adds movement trails, shot effects and a construction pulse. Desktop and phone-sized touch tests covered switching, replay playback, scrubbing, returning to pending orders, construction, combat and undo. No human preference recorded yet.
+**Demos complete · H and G.** [Three views](workshop.html?simple) share one match. The separate replay runs fixed inputs through a second model instance. Friendly outlines show health. Rival markers show observed HP only because maximum health and equipment are private. Behavioral adds movement trails, shot effects and a construction pulse. Desktop and phone-sized touch tests covered switching, replay playback, scrubbing, returning to pending orders, construction, combat and undo. See [Joe’s decision](#a3-review).
 
 **Plan.** Test whether people can read a busy board when markers show only team, mobility and health. Use the same playable match, optional overlays, animated routes and centralized deck. Compare circles and squares with health rings, shaded spheres and monoliths, and circles and squares with brief cues for observed activity. Show equipment on selection. Keep unknown rival capabilities private.
 
@@ -108,7 +112,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · [Workshop A2](#workshop-a2)** Build four symbol systems.
 - [x] **H · [A2 comparison](#a2-comparison)** All four rejected.
 - [x] **H · [A3](#a3-simpler-units)** Build simplified markers and activity cues.
-- [ ] **H · [A3 review](#a3-review)** Compare readability and select a direction. [B–E](#ux-workshops) remain queued.
+- [x] **H · [A3 review](#a3-review)** Minimal selected.
+- [ ] **H + L · [Workshop B](#workshop-b)** Compare discovery and fitting designs.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -140,7 +145,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H first.** The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B should make those capabilities understandable there. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
