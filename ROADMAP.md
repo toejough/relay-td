@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playtest [journeys](https://td.toejough.dev/#sandbox) with Joe.** The [new editor](#journey-editor-shipped) passed accounting and pursuit checks. Verify that the two configurations, price and first contact are predictable on a phone before changing the rival.
+**Revised round · Separate stat values, upgrade prices and arrival changes.** Joe’s phone screenshot shows “1 Equip 2” for an attack the unit already has. Yellow outlines have no key. Keep the equipment economy and journey rules unchanged. Show the current value consistently, use + and − with explicit energy prices for modifications, and replace color-only differences with a short arrival summary. Use the same vocabulary in the single-unit and blueprint editors. Keep the net payment and later refund visible.
 
-**Verification** · Can Joe relocate a tower twice, trade equipment without extra cash, predict a mobile target’s pursuit and explain a failed refit? Compare expected and actual blocking between tiles and check whether removing initial Armor feels like a meaningful risk. Record surprises before implementation. Switch to economy diagnosis if the opening trade dominates.
+**Verification** · Recreate the A3 Core example. Check base Attack power 1, optional Movement 0, first modification, subsequent points, refunds and a change covered by the other column. Confirm players can distinguish a stat’s price from cash due. Check sticky receipt overlap and touch controls on narrow phones and desktop. Redeploy verified changes to Studio OrbStack and td.toejough.dev. If inline prices crowd the editor, compare compact alternatives with Joe before expanding the interface.
 
-**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Priority queue** · Editor clarity → resume journeys playtest including first contact and starting Armor → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Journey editor clarity proposed
+
+H, B and C. The screenshot shows Movement 1 → 0 and Armor 9 → 10. The first modification adds 1 point and 1 unlock to the column value. “Equip” implies the underlying stat is absent. Make clear what changes, what each step costs and how much cash is actually due. Awaiting Joe’s review.
 
 ### Journey playtest proposed
 
@@ -367,7 +371,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). Playtest awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). Phone feedback prompted the [clarity proposal](#journey-editor-clarity-proposed).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
