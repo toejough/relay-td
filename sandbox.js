@@ -130,13 +130,22 @@ globalThis.Sandbox=(()=>{
    const q=N.invoice(old,travel,arrival)
    return {...q,travel,arrival,cost:q.pay-q.refund}
  }
- function canBuy(g,side,spec,index=-1,source=preferred(g.players[side])){
+ // Copy equipment only. A completed trip keeps its departure configuration
+ // after the live order has been replaced with idle or continued pursuit.
+ function blueprint(a){
+   if(a.order.arrival)return {spec:{...a.spec},arrival:{...a.order.arrival}}
+   if(a.departure)return {spec:{...a.departure},arrival:{...a.spec}}
+   return {spec:{...a.spec}}
+ }
+ function canBuy(g,side,spec,index=-1,source=preferred(g.players[side]),arrival){
+   const bill=invoice(spec,{arrival})
+   if(!bill)return false
    const p=g.players[side]
    return g.status===4&&valid(spec)&&p.units.includes(source)&&!!N.source(source)&&
-     !!L.legal(p.cash,N.cost(spec),0)
+     !!L.legal(p.cash,bill.total,0)
  }
  function buy(g,side,spec,name,index=-1,source=preferred(g.players[side]),order){
-   if(!canBuy(g,side,spec,index,source))return
+   if(!canBuy(g,side,spec,index,source,order?.arrival))return
    const x=spec
    order??=index<0?{kind:'advance'}:{kind:'point',cell:index,
      arrival:spec}
@@ -182,6 +191,7 @@ globalThis.Sandbox=(()=>{
    const p=g.players[a.side]
    p.cash=L.balance(p.cash,q.refund,q.pay)
    if(a.queued)a.source=q.source
+   if(q.order!==a.order)delete a.departure
    Object.assign(a,{spent:q.total,hp:q.hp,mobile:+(spec.speed>0),...physical(spec),
      spec:{...spec},order:snapshot(q.order),notice:null})
    return true
@@ -259,6 +269,7 @@ globalThis.Sandbox=(()=>{
    return changes.length
  }
  function finish(g,a,spec,order,reason){
+   if(!reason&&a.order.arrival)a.departure={...a.spec}
    const p=g.players[a.side],spent=N.cost(spec)
    p.cash=L.append(p.cash,N.take(a.spent,spent))
    const hp=N.refit(a,spec,0,0,0).hp
@@ -367,5 +378,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,rivalTrip,movementGap:N.movementGap,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {blueprint,equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,rivalTrip,movementGap:N.movementGap,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

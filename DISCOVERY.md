@@ -45,6 +45,8 @@ Missing HP stays missing. You cannot remove lethal amounts of Armor or your last
 
 **Try Roadrunner.** Queue a Mob for 10. Increase Movement from 1 to 10 and apply for 9. Name it Roadrunner and save for free. Its pinned card builds another for 19. Tap the speed button to cycle through 1×, 3× and 10× playback.
 
+**Save a journey.** Name and save a queued unit or one that has arrived. Its card remembers both equipment stages. Tap the card and choose a new destination, or drag it there. Check the stages and confirm. The price covers the more expensive stage. Any excess returns on arrival. In **Blueprints → Edit**, switch between **In transit** and **On arrival**. Component filters use arrival values. Older single-stage saves still work but cannot recover settings that were never stored.
+
 Use **Blueprints** to design and edit for free. Saving a blueprint never changes a purchase already made. Pin or unpin cards, search by name or stat, compare component values and sort. To rename, open **Edit**, change the name and save. To branch, change the name and choose **Save as copy**. The library lives in this browser on this site. Reset clears the match and keeps the library. Clearing site data removes saved designs.
 
 ## Frontier

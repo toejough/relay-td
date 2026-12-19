@@ -665,3 +665,37 @@ for(const side of [0,1]){
  assert.equal(S.sources(p).length,2)
 }
 console.log('729 slot configurations and inactive-state refunds, arrival and survival passed')
+
+// A reusable design contains only equipment, even across a completed refit.
+for(const side of [0,1]){
+ const to=side?117:17
+ const travel={...S.mob,power:0,powerEquipped:1,speed:3}
+ const arrived={...S.tower,rate:2,speedEquipped:1}
+ const g=S.setup(40,0),p=g.players[side]
+ const a=S.buy(g,side,travel,'Pair',-1,undefined,moveTo(to,arrived))
+ const queued=S.blueprint(a)
+ assert.deepEqual(queued,{spec:travel,arrival:arrived})
+ const invoice=S.invoice(queued.spec,queued)
+ assert.equal(invoice.total,11)
+ assert.equal(p.cash,29)
+ queued.spec.speed=9
+ queued.arrival.reach=7
+ wave(g)
+ assert.deepEqual(S.blueprint(a),{spec:travel,arrival:arrived})
+ assert.equal(a.spec.speed,0)
+ const copy=S.blueprint(a)
+ copy.arrival.speedEquipped=0
+ copy.spec.powerEquipped=0
+ assert.equal(S.blueprint(a).spec.powerEquipped,1)
+ assert.equal(a.spec.speedEquipped,1)
+ const small=S.setup(10,0)
+ assert(!S.canBuy(small,side,S.mob,-1,undefined,arrived))
+ assert(!S.buy(small,side,S.mob,'Short',-1,undefined,moveTo(to,arrived)))
+ const refund=S.setup(11,0),cheap={...S.basic,rate:2}
+ const b=S.buy(refund,side,travel,'Refund',-1,undefined,moveTo(to,cheap))
+ assert.equal(S.invoice(travel,S.blueprint(b)).release,2)
+ wave(refund)
+ assert.equal(refund.players[side].cash,2)
+ assert.deepEqual(S.blueprint(b),{spec:travel,arrival:cheap})
+}
+console.log('Two-stage blueprint isolation, inactive slots, reserves and refunds passed')

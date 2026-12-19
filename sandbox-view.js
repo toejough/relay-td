@@ -6,6 +6,12 @@
  const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
  const points=n=>n+(n===1?' point':' points')
  const buildCost=x=>S.valid(x)?S.cost(x):0
+ const price=b=>S.invoice(b.spec,b)?.total??0
+ const priceLabel=b=>{
+   const q=S.invoice(b.spec,b)
+   return q.total+' ⚡'+(q.release?' · +'+q.release+' on arrival':'')
+ }
+ const summary=b=>b.arrival?'In transit · '+describe(b.spec)+' → On arrival · '+describe(b.arrival):describe(b.spec)
  function energyChange(slot,diff){
    const signed=n=>(n>0?'+':'−')+Math.abs(n)
    return [slot?signed(slot)+' equip':'',diff?signed(diff)+' power':''].filter(Boolean).join(' · ')+' ⚡'
@@ -26,7 +32,7 @@
  let books=[],storageError=false
  try{
    books=JSON.parse(localStorage.getItem(storage)||'[]').map(b=>({...b,spec:{strategic:0,...b.spec}})).filter(b=>typeof b.name==='string'&&
-     typeof b.id==='string'&&S.valid(b.spec,b.spec?.speed>0))
+     typeof b.id==='string'&&S.valid(b.spec)&&(!('arrival' in b)||(b.spec.speed>0&&S.valid(b.arrival))))
  }catch{storageError=true}
  const id=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
  function persist(){
@@ -86,7 +92,7 @@
    list()
  }
  for(const k of ['Sort','Search','Filter','Compare','Limit'])$(k).oninput=list
- const value=(b,k)=>k==='cost'?buildCost(b.spec):b.spec[k]
+ const value=(b,k)=>k==='cost'?price(b):(b.arrival??b.spec)[k]
  function list(){
    const dest=$('List'),q=$('Search').value.toLowerCase().trim(),k=$('Filter').value
    const limit=$('Limit').valueAsNumber,sort=$('Sort').value
@@ -95,7 +101,7 @@
      const v=value(b,k)
      const op=$('Compare').value
      const matches=Number.isNaN(limit)||(op==='≥'?v>=limit:op==='≤'?v<=limit:v===limit)
-     return matches&&(b.name+' '+(b.spec.speed?'mob speed ':'tower ')+describe(b.spec)).toLowerCase().includes(q)
+     return matches&&(b.name+' '+(b.spec.speed?'mob speed ':'tower ')+summary(b)).toLowerCase().includes(q)
    }).sort((a,b)=>order*(sort==='name'?a.name.localeCompare(b.name):value(a,sort)-value(b,sort)))
    if(storageError)dest.append(node('p','Storage unavailable. Changes last only in this tab.'))
    if(!results.length)dest.append(node('p',books.length?'No matching designs.':'Create a design here or save one from the board. Pinned designs appear in your deck.'))
@@ -110,19 +116,25 @@
            persist()
          }
        }))
-     item.append(node('strong',b.name+' · '+buildCost(b.spec)+' ⚡'),node('p',describe(b.spec)),actions)
+     item.append(node('strong',b.name+' · '+priceLabel(b)),node('p',summary(b)),actions)
      dest.append(item)
    }
  }
  $('Books').onclick=()=>{list();$('Library').showModal()}
  $('New').onclick=()=>editor(null,{spec:S.empty})
  function editor(unit,source=unit,duplicate=false){
-   const modal=$('Editor'),x={...source.spec}
+   const modal=$('Editor'),draft={spec:{...source.spec}}
+   if(!unit&&source.arrival)draft.arrival={...source.arrival}
+   let x=draft.spec
+   const stage=$('Stage')
+   $('StageLabel').hidden=!draft.arrival
+   stage.value='spec'
+   stage.onchange=()=>{x=draft[stage.value];update()}
    const existing=!unit&&source.id&&!duplicate?source:null
    $('Name').value=duplicate?source.name.slice(0,31)+' copy':existing?source.name:''
    $('Name').setCustomValidity('')
    $('Name').oninput=()=>$('Name').setCustomValidity('')
-   $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Save for free. Each copy pays for its equipment.'
+   $('Note').textContent=draft.arrival?'Both stages are saved. Choose a destination when deploying.':'Save for free. Each copy pays for its equipment.'
    $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
    $('Info').textContent='Equip for 1 ⚡, then + to power. Each point costs 1 ⚡. Yellow means equipped but inactive.'
    $('Apply').hidden=!unit
@@ -173,7 +185,8 @@
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x,unit.order,selectedSource())
      const valid=S.valid(x)
-     const move=x.speed?(unit?.queued?'From '+sourceName(selectedSource()):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels from a Strategic unit')
+     const ready=!draft.arrival||(S.valid(draft.spec,true)&&S.valid(draft.arrival))
+     const move=draft.arrival?(x===draft.spec?'In transit':x.speed?'Arrives mobile':'Stops and blocks'):x.speed?(unit?.queued?'From '+sourceName(selectedSource()):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels from a Strategic unit')
      $('Behavior').textContent=q?.reason|| (unit?.order.arrival&&!q?.reset?'Editing travel only. ':'')+ (q?.reset?'Cancels the current destination. ':'')+move+(x.strategic?' · Strategic spawn point':'')
      if(!valid)$('Behavior').textContent='Equip at least one capability.'
      else if(!q?.reason)$('Behavior').textContent+=' · '+(unit?q.hp:S.health(x))+' HP · '+weapon(x)
@@ -192,6 +205,10 @@
        const reserve=(q.reserve??0)-(unit.spent-S.cost(unit.spec))
        if(reserve)details.push('Arrival reserve '+(reserve>0?'+':'−')+Math.abs(reserve)+' ⚡')
        if(!q.reason&&details.length)bill.append(node('small',details.join(' · ')))
+     }else if(draft.arrival){
+       bill.append(node('strong',ready?'Build cost '+priceLabel(draft):
+         !S.valid(draft.spec,true)?'Power Movement in transit.':'Equip a capability on arrival.'))
+       bill.append(node('small','In transit '+S.cost(draft.spec)+' ⚡ · On arrival '+S.cost(draft.arrival)+' ⚡'))
      }else{
        bill.append(node('strong','Build cost '+buildCost(x)+' ⚡'))
        const fees=S.cost(x)-S.points(x),gap=valid?S.movementGap(x):0
@@ -199,14 +216,15 @@
      }
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
-     $('Save').disabled=!valid||!!q?.changed
-     $('Copy').disabled=!valid
+     $('Save').disabled=!ready||!valid||!!q?.changed
+     $('Copy').disabled=!ready||!valid
      if(unit){
        $('Journey').hidden=!unit.order.arrival
        $('Journey').disabled=$('Advance').disabled=$('Direct').disabled=q.changed
        $('Apply').disabled=!q.ok
        $('Apply').textContent=!q.changed?'No changes':q.reason?'Check changes':q.refund?'Apply · Return '+q.refund+' ⚡':q.pay?'Apply · Spend '+q.pay+' ⚡':'Apply · No charge'
-       $('Note').textContent=q.changed?'Apply changes before saving.':'Saving is free. Copies cost '+buildCost(x)+' ⚡ each.'
+       const design=S.blueprint(unit)
+       $('Note').textContent=q.changed?'Apply changes before saving.':(design.arrival?'Saves transit and arrival. ':'Saving is free. ')+'Each copy costs '+priceLabel(design)+'.'
      }
    }
    $('Apply').onclick=()=>{
@@ -214,7 +232,6 @@
        $('Title').textContent=unit.name+' · '+unit.hp+' HP'
        render();update()
        $('Direct').textContent=orderName(unit.order)+' · Retarget'
-       $('Note').textContent='Applied. Save a copy for free. Each build costs '+buildCost(x)+' ⚡.'
        modal.querySelector('[data-close]').textContent='Done'
      }
    }
@@ -222,13 +239,14 @@
      const input=$('Name'),name=input.value.trim()
      input.setCustomValidity(!name?'Enter a name':books.some(b=>(copy||b!==existing)&&b.name.toLowerCase()===name.toLowerCase())?'Choose a different name':'')
      if(!input.reportValidity()||$('Save').disabled)return
-     if(existing&&!copy)Object.assign(existing,{name,spec:{...x}})
-     else books.push({id:id(),name,spec:{...x},pin:true})
+     const design=unit?S.blueprint(unit):draft
+     if(existing&&!copy)Object.assign(existing,{name,...design})
+     else books.push({id:id(),name,...design,pin:true})
      selected=null
      $('Search').value=$('Limit').value=''
      modal.close()
      persist()
-     $('Hint').textContent=storageError?'Device storage unavailable. Saved for this tab only.':'Saved '+name+' · '+buildCost(x)+' ⚡ per build'
+     $('Hint').textContent=storageError?'Device storage unavailable. Saved for this tab only.':'Saved '+name+' · '+priceLabel(design)
    }
    $('SaveForm').onsubmit=e=>{e.preventDefault();save(false)}
    $('Copy').onclick=()=>save(true)
@@ -278,7 +296,7 @@
    const start=b.spec
    const x={...start}
    let arrival=false
-   const end={...(resume?a.order.arrival:b.spec)}
+   const end={...(resume?a.order.arrival:b.arrival??b.spec)}
    const grid=$('Allocation'),rows=[]
    grid.replaceChildren()
    const head=node('div','')
@@ -373,7 +391,7 @@
      const note=gap?'Fund Movement from your bank or release energy from other equipment.':q.reason||(!legal?'Another unit claims this tile.':action)
      $('Explain').textContent=note
      const due=q.reserve?' · '+q.reserve+' reserved':q.release?' · +'+q.release+' on arrival':''
-     const purchase=a?'':'Blueprint '+S.cost(start)+' ⚡ · '
+     const purchase=a?'':'Blueprint '+price(b)+' ⚡ · '
      const bank=player().cash
      const balance=q.pay>bank?' · Short '+(q.pay-bank)+' ⚡':q.cost==null?'':' → '+(bank-q.cost)+' ⚡ left'
      $('Final').textContent=purchase+bank+' ⚡'+balance+due
@@ -412,13 +430,13 @@
    pen.beginPath();pen.arc(...xy(S.board[path.at(-1)]),28,0,2*Math.PI);pen.stroke();pen.restore()
  }
  function tile(b){
-   const mobile=b.spec.speed>0
+   const mobile=b.spec.speed>0&&!b.arrival
    const el=button((b.spec.strategic?'◉ ':mobile?'● ':'▲ ')+b.name,e=>{
      if(e.detail===0)choose()
    })
-   el.title=describe(b.spec)
-   el.append(node('span',S.cost(b.spec)+' ⚡ · '+(mobile?'Queue':'Send')))
-   el.disabled=g.status!==4||!S.canBuy(g,0,b.spec,-1,origin)
+   el.title=summary(b)
+   el.append(node('span',priceLabel(b)+' · '+(mobile?'Queue':'Send')))
+   el.disabled=g.status!==4||!S.canBuy(g,0,b.spec,-1,origin,b.arrival)
    el.setAttribute('aria-pressed',b===selected)
    el.oncontextmenu=e=>e.preventDefault()
    function choose(){

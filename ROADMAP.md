@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Proposed round · Save and replay both blueprint stages.** Joe’s 10-energy Tower failed to reproduce. Save currently copies only the live configuration. New trips reuse it for arrival and a tap can bypass placement. Preserve the last committed transit and arrival equipment, including inactive slots, through queue, travel and successful arrival. Save independent copies of both, free of damage, cooldown, spawn identity, target and coordinates. Let the player edit both stages, rename and duplicate without mutating existing units. Keep old single-stage designs usable without guessing lost settings.
 
