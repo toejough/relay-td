@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · A04a validation** — Train Echo as the challenger, then test both policies against the same opponents on fresh starts. Iris won more often in the pilot, and swapping seats never changed who trained as challenger. [Decision and evidence](#a04a-validation)
+**Proposed · K + G · Seed and slot audit.** In all four paired starts the same seed won with either targeting circuit. Trace the first decision that changes when seeds switch hands. Test purchase scoring, targeting ties and unit storage order separately. [Decision and exit criteria](#seed-and-slot-audit)
 
-**Priority queue** · After validation, investigate slot order (K), then playtest the Observatory (H). Joe can reorder or insert work at each check-in. [Current work](#current-work) tracks progress across the wider backlog.
+**Priority queue** · Observatory playtest (H), writable memory (A02), messages (A03), local movement (A04b). Revisit redeployment after the audit. [Current work](#current-work) tracks the broader backlog.
 
-**Now · [A04a pilot complete](DESIGN.md#a04a-automatic-orders).** All four starts finished with learned redeployment on both sides. The unchanged controls stayed open through round 60. No live changes.
+**Now · [A04a validation complete](DESIGN.md#a04a-role-reversal-and-transfer).** Reversing training selected identical weights. The learned policy beat unchanged orders but struggled against always assault. No live changes.
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
 
@@ -18,9 +18,15 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Seed and slot audit
+
+**Awaiting review · K and G.** Hold order weights, terrain and grants fixed. Replay the four paired starts, exchange player seeds and isolate seed-driven purchase noise from targeting tie keys. Independently permute storage slots without changing physical identity. Compare first actions and final outcomes on fresh pairs too.
+
+**Exit criteria.** Reproduce the first physical divergence and show whether it changes outcomes. If purchase noise dominates, return to B and D for broader training. If ties or slot order dominate, keep the case in K. Leave balance and live behavior unchanged while diagnosing.
+
 ### A04a validation
 
-**Awaiting review · D and M**
+**Complete · D and M.** [Results and replays](DESIGN.md#a04a-role-reversal-and-transfer) show the same weights in both searches. On fresh assignments the learned policy went 14 wins, zero losses and two open against original orders. Against always assault with the usual targeting pair it went 4 wins, 8 losses and 4 open. The five tested omissions changed finish times in three cases and never changed the winner. Check seed effects before attributing these results to targeting or movement.
 
 **Why now.** The [pilot](DESIGN.md#a04a-automatic-orders) restored finishes, but the learned policy won three of four starts as Iris against always assault and only one of four as Echo. Training put the challenger on Iris. Swapping seats preserved that assignment, so the mirrors cannot resolve whether training favored one role.
 
@@ -51,8 +57,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
 - [x] **A01 · Controls** Run original, fixed-wiring and evolved targeting on four mirrored starts. Locate a first-volley divergence against the original controller.
 - [x] **B · A04a pilot** Evolve automatic orders and compare both seats with unchanged and always-assault controls. [Results](DESIGN.md#a04a-automatic-orders)
-- [ ] **D + M · A04a validation** Reverse training roles, test unseen opponents and trace when retreat or advance contributes to a win.
-- [ ] **K · Parity** Separate target ties from shooter reservation order in evolved matches. Vary one side at a time and trace the first physical divergence.
+- [x] **D + M · A04a validation** [Role reversal, archived opponents and five replay interventions](DESIGN.md#a04a-role-reversal-and-transfer).
+- [ ] **K + G · Parity** Separate seed-driven purchases, target ties and shooter reservation order in evolved matches. Vary one side at a time and trace the first physical divergence.
 - [ ] **H · Playtest** Can a player explain why the selected target changed and why the armies stopped?
 - [ ] **A02 · Memory** Give each unit one writable register. Clear it mid-replay to reveal what the unit remembered.
 - [ ] **A03 · Messages** Send one bounded signal per hop. Shuffle its content without cutting the link. Does coordination break?
@@ -77,7 +83,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · B → D and M, alongside K.** All four paired starts now finish. Check whether learned order timing generalizes across targeting policies. Use G to inspect wins and losses before changing N’s prices.
+**Current handoff · D and M → K and G.** Mirror checks passed. Exchanging player seeds changed winners even with identical order weights. Trace first divergence before changing policy or pricing.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
@@ -126,7 +132,8 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and test role dependence. | Matched orders restore contact but losses still get replaced indefinitely. |
+| [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
+| [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and check starting conditions. | Matched orders restore contact but losses still get replaced indefinitely. |
 | [Targeting remains experimental](DESIGN.md#evolving-local-targeting) · O → G, D, N | Skirmish wins alone cannot justify a Neuron price change or a live controller swap. | Matched full games and slot tests explain the current failures. |
 | [Sight, map targets and radio are distinct](DESIGN.md#duel-orders) · M → E, K, H | Preserve independent indicators. A known destination grants neither live vision nor an instant report. | A new detector or message channel changes who knows what and when. |
 | [One entity, one price list](DESIGN.md#one-entity-one-price-list) · K → L, N, J | Compare equivalent parts across bodies before attributing value to mobility. | A service, upkeep or access rule depends on role instead of equipment and state. |
@@ -144,7 +151,7 @@ Track each decision separately, even when several belong to one purchasable part
 | A01 · Lab | Mobiles first, slot ties, wounded-target preference and allied damage reservations tied to neuron levels | [Evolve local scoring](DESIGN.md#evolving-local-targeting). Still limited to ten inputs, three hidden neurons and equipment gates. Resolve slot sensitivity and full-board stalls before promotion. |
 | A02 · Next 1 | One occupied-site record, prescribed capture and delivery, 64 extra steps of retention per Memory level | Let a circuit write, retain and read one register. Clear it in a replay to test tracking or target persistence. Preserve source and age. |
 | A03 · Next 2 | Shared observations and shot commitments have predefined meanings | Let a unit encode, forward or ignore one bounded message per hop. Shuffle payloads while retaining links to test learned coordination. |
-| A04a · Lab | Automatic players lack follow-up orders for parked units | [Learned waypoint pilot](DESIGN.md#a04a-automatic-orders). Test transfer to other policies. Preserve existing execution. |
+| A04a · Lab | Automatic players lack follow-up orders for parked units | [Transfer tested](DESIGN.md#a04a-role-reversal-and-transfer). Isolate seed effects. Preserve existing execution. |
 | A04b · Third local experiment | Scripted waiting and retreat, two travel speeds, limited automatic orders | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
 | A05 · Open | Either endpoint can create a two-way link. Site order favors a tower when choosing the component. Sharing is instantaneous. | Separate transmission, reception, attenuation and delay. Cut a relay and look for rerouting or a courier. |
 | A06 · Open | Two Neurons and upgraded Radio on one connected unit grant a targeting service across the network | Meter computation, queue requests and return bounded results. Look for specialists or redundant processing when a hub dies. |

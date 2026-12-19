@@ -1,0 +1,139 @@
+[
+  {
+    "role": "iris",
+    "seed": 3,
+    "baseline": {
+      "result": "win",
+      "round": 13,
+      "ticks": 184,
+      "shots": 161,
+      "deaths": 46
+    },
+    "forks": [
+      {
+        "round": 9,
+        "i": 105,
+        "from": 26,
+        "to": 31,
+        "hp": 5,
+        "linked": 1,
+        "energy": 4,
+        "entities": 14,
+        "outcome": {
+          "result": "win",
+          "round": 18,
+          "ticks": 78,
+          "shots": 161,
+          "deaths": 44
+        }
+      },
+      {
+        "round": 2,
+        "i": 104,
+        "from": 2,
+        "to": 1,
+        "hp": 18,
+        "linked": 1,
+        "energy": 2,
+        "entities": 2,
+        "outcome": {
+          "result": "win",
+          "round": 13,
+          "ticks": 179,
+          "shots": 161,
+          "deaths": 46
+        }
+      }
+    ]
+  },
+  {
+    "role": "iris",
+    "seed": 23,
+    "baseline": {
+      "result": "win",
+      "round": 16,
+      "ticks": 247,
+      "shots": 203,
+      "deaths": 63
+    },
+    "forks": [
+      {
+        "round": 10,
+        "i": 104,
+        "from": 14,
+        "to": 21,
+        "hp": 10,
+        "linked": 1,
+        "energy": 8,
+        "entities": 13,
+        "outcome": {
+          "result": "win",
+          "round": 26,
+          "ticks": 228,
+          "shots": 276,
+          "deaths": 81
+        }
+      }
+    ]
+  },
+  {
+    "role": "echo",
+    "seed": 3,
+    "baseline": {
+      "result": "win",
+      "round": 13,
+      "ticks": 184,
+      "shots": 168,
+      "deaths": 47
+    },
+    "forks": [
+      {
+        "round": 2,
+        "i": 104,
+        "from": 2,
+        "to": 1,
+        "hp": 18,
+        "linked": 1,
+        "energy": 2,
+        "entities": 2,
+        "outcome": {
+          "result": "win",
+          "round": 13,
+          "ticks": 179,
+          "shots": 168,
+          "deaths": 47
+        }
+      }
+    ]
+  },
+  {
+    "role": "echo",
+    "seed": 23,
+    "baseline": {
+      "result": "win",
+      "round": 21,
+      "ticks": 340,
+      "shots": 252,
+      "deaths": 79
+    },
+    "forks": [
+      {
+        "round": 12,
+        "i": 106,
+        "from": 15,
+        "to": 28,
+        "hp": 6,
+        "linked": 1,
+        "energy": 12,
+        "entities": 14,
+        "outcome": {
+          "result": "win",
+          "round": 18,
+          "ticks": 130,
+          "shots": 89,
+          "deaths": 32
+        }
+      }
+    ]
+  }
+]

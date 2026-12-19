@@ -4,12 +4,15 @@ import './cell.js'
 import {compileDuel} from './duel-network.mjs'
 import {rivals} from './duel-replay.mjs'
 import {execFile} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 import {writeFileSync} from 'node:fs'
+const file=fileURLToPath(import.meta.url)
 const run=promisify(execFile)
-function play({weights,opponent,seed,mirror,limit}){
+function play({weights,opponent,seed,mirror,limit,targets=['iris','echo']}){
+ if(targets.length!==2||targets.some(name=>!Object.hasOwn(rivals,name)))throw Error('Unknown targeting circuit')
  const pair=(x,y)=>mirror?[y,x]:[x,y]
- const graph=compileDuel({circuits:pair(rivals.iris,rivals.echo),redeploy:pair(weights,opponent)})
+ const graph=compileDuel({circuits:pair(...targets.map(k=>rivals[k])),redeploy:pair(weights,opponent)})
  const f=createCell(graph)
  f('reset')
  let s=f(graph.validation[mirror?8*(seed%8)+Math.floor(seed/8):seed])
@@ -36,18 +39,18 @@ function play({weights,opponent,seed,mirror,limit}){
  const result=s.draw?'draw':s[mirror+'won']?'win':s[1-mirror+'won']?'loss':'open'
  return {seed,mirror,result,round:s.round,ticks,shots,late,last,deaths,orders}
 }
-async function batch(jobs){
+export async function batch(jobs){
  const results=[]
  let cursor=0
  await Promise.all(Array.from({length:8},async()=>{
   while(cursor<jobs.length){
    const i=cursor++
-   results[i]=JSON.parse((await run(process.execPath,[process.argv[1],JSON.stringify(jobs[i])])).stdout)
+   results[i]=JSON.parse((await run(process.execPath,[file,JSON.stringify(jobs[i])])).stdout)
   }
  }))
  return results
 }
-async function search(){
+export async function train(reverse=false){
  let rng=4321
  const rand=()=>((rng=Math.imul(1664525,rng)+1013904223>>>0)/2**32)
  const bounds=[16,1,2,2,4,6,6,3,1,48,2,2,2,6,12,12,3,1]
@@ -55,7 +58,7 @@ async function search(){
  const history=[]
  for(const seed of [10,28]){
   const children=Array.from({length:4},()=>parent.map((w,i)=>Math.max(-64,Math.min(64,w+Math.round((2*rand()-1)*bounds[i])))))
-  const results=await batch(children.flatMap(weights=>[0,1].map(mirror=>({weights,opponent:parent,seed,mirror,limit:30}))))
+  const results=await batch(children.flatMap(weights=>[0,1].map(mirror=>({weights,opponent:parent,seed,mirror,limit:30,targets:reverse?['echo','iris']:['iris','echo']}))))
   const trials=children.map((weights,i)=>{
    const games=results.slice(i*2,i*2+2)
    const score=games.reduce((v,g)=>v+(g.result==='win')-(g.result==='loss'),0)
@@ -70,6 +73,10 @@ async function search(){
  }
  const active=history.flatMap(h=>h.trials).sort((a,b)=>b.games[0].orders[0]-a.games[0].orders[0])[0]
  const selected=parent.some(Boolean)?parent:active.weights
+ return {history,selected}
+}
+async function search(){
+ const {history,selected}=await train()
  const validation={}
  const assault=Array(18).fill(0)
  assault[0]=1
@@ -80,5 +87,7 @@ async function search(){
  }
  writeFileSync('duel-orders.json',JSON.stringify({history,selected,validation},null,2)+'\n')
 }
-if(process.argv[2])console.log(JSON.stringify(play(JSON.parse(process.argv[2]))))
-else await search()
+if(process.argv[1]===file){
+ if(process.argv[2])console.log(JSON.stringify(play(JSON.parse(process.argv[2]))))
+ else await search()
+}

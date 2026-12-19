@@ -4,7 +4,7 @@
 
 [Atom discovery tracker](ROADMAP.md#atom-discovery-tracker) · [Unified roadmap](ROADMAP.md)
 
-**Current lab · [Automatic orders](#a04a-automatic-orders).** Test the learned redeployment policy across opponents and isolate slot priority before promoting changes. Live Duel retains its original controller and 32-point system.
+**Current lab · [Order validation](#a04a-role-reversal-and-transfer).** Automatic orders restored combat but lost more often than they won against always assault. Investigate seed and slot effects before promotion. Live Duel retains its original controller and 32-point system.
 
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
@@ -152,6 +152,28 @@ Two affine rows share eight inputs across all owned mobiles. They see progress f
 **What changed.** In the selected weights, the order score rises with missing HP and army size and falls with progress, gun strength and a live link. The displacement increases with energy and army size, and decreases with a live link. For a linked builder it equals twice the entity count plus energy minus 27, before clamping. This makes a short retreat possible with a small, depleted force. The coefficients describe the circuit. Testing whether those responses actually help requires ablations.
 
 **Handoff to D and M.** Compare role-reversed training, more unseen starts, archived targeting policies and always assault. Check for repeated trips to the same location and inspect isolated wins in G. Keep K's slot-order investigation independent. Leave manual play and N’s prices unchanged until these comparisons and human playtests.
+
+### A04a role reversal and transfer
+
+**Lab only.** With the same mutation stream, opponent, budget and start assignments, exchange which targeting circuit carries the challenger mutations and which carries the parent. In both searches, mutation three in generation one won both seat orientations. No second-generation challenger beat it. All 18 final coefficients matched. This is one replicated search path. Testing independent mutation streams remains open.
+
+**[Matched evaluation](duel-transfer.json).** Reuse identical order weights once per matchup. Four fresh pairs of player seeds yield eight assignments by exchanging who receives each seed. Separately, mirror each assignment with the entities, controllers and seeds attached to the same players. These mirrors test symmetry. They do not add independent evidence. The terrain, grants and local movement rules stay fixed. The seeds influence purchasing scores and the targeting tie key. The archived opponents change target selection. They share the macro policy.
+
+Counts are wins / losses / unresolved after 60 rounds for the learned challenger. No draws occurred. All 80 seat mirrors reproduced the physical match totals and outcomes. The rows reuse starts, and the paired row repeats assignments from opposite perspectives.
+
+| Opponent orders | Opponent targeting | Iris challenger | Echo challenger |
+| --- | --- | --- | --- |
+| Original | Other evolved circuit | 8 / 0 / 0 | 6 / 0 / 2 |
+| Learned | Other evolved circuit | 4 / 4 / 0 | 4 / 4 / 0 |
+| Always assault | Other evolved circuit | 2 / 3 / 3 | 2 / 5 / 1 |
+| Always assault | Other fixed-wiring lineage | 3 / 4 / 1 | 2 / 6 / 0 |
+| Always assault | Shipped heuristic | 2 / 5 / 1 | 3 / 5 / 0 |
+
+**Interpretation.** Giving the automatic player orders helped against the original policy. The pilot advantage over always assault did not transfer. The closest repeat was 4 / 8 / 4. Pooling the three always-assault matchups gives 14 / 28 / 6. That pooled comparison varies opponent targeting too. Do not use it as an isolated effect of orders. With learned orders on both sides, the same member of each seed pair won regardless of targeting assignment. The board and seat swap alone cannot explain that result. Four pairs cannot establish that it persists more broadly.
+
+**[Single-order replays](duel-order-forks.json).** Take all four wins against always assault with the other evolved targeter. For each, test the first advance and first retreat that were the sole destination change in a launch, when available. Silence the challenger’s redeployment output for that launch only. Check that exactly one destination changed and restore the original weights for the continuation. Iris on start 3 finished in round 18 instead of 13 without the advance from 26 to 31. On start 23, skipping its advance from 14 to 21 delayed victory from round 16 to 26. Echo on 23 won in round 18 instead of 21 without the advance from 15 to 28. The two retreats tested on start 3 had no effect on the finish round. None of five omissions changed the winner. The fork counters begin after the intervention. These winning examples cannot diagnose losses.
+
+**Decision.** Keep redeployment experimental. Investigate the first divergence when seed assignments change, with separate controls for purchasing perturbations, targeting ties and storage order. Keep prices, terrain, player orders and local execution fixed.
 
 ### One entity, one price list
 
@@ -906,7 +928,7 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
 | D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
 | D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
-| D3c · Lab implemented | [A04a player orders](#a04a-automatic-orders) | Compare with always assault and archived opponents. Keep A04b local movement separate. |
+| D3c · Lab implemented | [A04a player orders](#a04a-automatic-orders) | [Role reversal and transfer](#a04a-role-reversal-and-transfer) complete. Isolate seed and slot effects. Keep A04b local movement separate. |
 | D3c · Lab implemented | [Evolving local targeting](#evolving-local-targeting) | Test full-board stalls, tie dependence and archived opponents before adding one register, then one message channel |
 | D3c · After the probe | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
 | D3c · Parallel economy lab | Price parts in energy and compare with the 32-point baseline | Verify explicit swaps and refunds. Train on both economies, measure concentration versus swarms and feed held-out results into D6 |
