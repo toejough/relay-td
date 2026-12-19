@@ -1385,7 +1385,7 @@ setupObservatory()
    el('TheirGrant').textContent='+'+g.grants[1]
    const {A,B,C,D,E,F,G,power,coreRange,towerRange,mobRange}=rules
    el('Rules').textContent='Core · '+A+' armor, '+power+' damage each tick, range '+coreRange+
-     '. Tower · '+B+' armor, '+D+' damage every '+E+' ticks, range '+towerRange+
+     '. Tower · '+B+' armor, '+D+' damage '+(E===1?'each tick':'every '+E+' ticks')+', range '+towerRange+
      '. Runner · '+C+' armor, '+F+' damage every '+G+' ticks, range '+mobRange+'.'
    show()
  }

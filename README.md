@@ -76,6 +76,8 @@ node export-site.mjs ../relay-site
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 ```
 
+For the optional [local tower trial](DESIGN.md#local-tower-trial-and-controller-comparison), run `node tower-trial.mjs ../relay-site` on a fresh local export before serving. Open `/?tower=22#duel`. Run `node counter-train.mjs` separately to reproduce the offline controller comparison.
+
 The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js`, `running.js`, `running-weights.js` and `running-config.js`.
 
 ## Archived experiments

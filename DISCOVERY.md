@@ -28,6 +28,8 @@ You start with 24 energy. Each round restores 5, plus 4 per gold deposit within 
 
 ## Duel
 
+The [local playtest](DESIGN.md#local-tower-trial-and-controller-comparison) uses 22 tower armor and 3 damage every tick for both sides. The following stats describe the default checkout.
+
 [Play Duel](index.html#duel). Protect your teal core and destroy the coral one. Both sides see the full road. Orders are revealed together at the start of each wave.
 
 - **Core** has 40 armor and automatically hits an enemy runner within three spaces for 6 damage each tick.

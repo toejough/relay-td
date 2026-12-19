@@ -6,7 +6,9 @@
 
 ## Minimal ECS Duel
 
-**Current local Duel · armed cores and running fire.** [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Measured balance](#running-fire-balance-lab). Both the browser and [lab](running-lab.mjs) use [the same per-tick runner](running.js). The browser animates one transition at a time. The lab calls them until the wave resolves. Frozen rules and all 101 slider offsets come from [the report](running-balance.json). `node running-sweep.mjs browser` picks the mixed opening with the smallest absolute win/loss count difference against the other 15 controllers in fitting group 10462. It keeps that same rival at every difficulty. The [replay check](running-replay.test.mjs) verifies the original whole-wave lab digest across 73 grant pairs, 13 openings and up to three rounds each.
+**Local preview exception.** The [tower trial](#local-tower-trial-and-controller-comparison) currently overrides tower armor and fire interval on the local preview server.
+
+**Default Duel · armed cores and running fire.** [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Measured balance](#running-fire-balance-lab). Both the browser and [lab](running-lab.mjs) use [the same per-tick runner](running.js). The browser animates one transition at a time. The lab calls them until the wave resolves. Frozen rules and all 101 slider offsets come from [the report](running-balance.json). `node running-sweep.mjs browser` picks the mixed opening with the smallest absolute win/loss count difference against the other 15 controllers in fitting group 10462. It keeps that same rival at every difficulty. The [replay check](running-replay.test.mjs) verifies the original whole-wave lab digest across 73 grant pairs, 13 openings and up to three rounds each.
 
 Joe accepts deliberate inaction and wants to play before considering any forced ending. The repeated attack example below is still possible. No timeout or wear rule. Public deployment was outside this round.
 
@@ -81,6 +83,29 @@ Run `node rush-audit.mjs` for [the report](rush-report.json). The [audit](rush-a
 **Counterexample to a dominant rush.** With 22 armor and a shot each tick, all 23 holding pairs also win with a wave-four pivot. Place the leftmost tower in each row (indices 0 and 6). Replace the lower tower in waves two and three. End those waves with 20 then 36 banked credits and full core armor. Wave four brings 28 more. Send eight runners for 56 and win with 33 armor. Against that same defense, saving the first grant and sending eight in wave two wins before the counterattack. Sending four in wave one destroys the undefended saver. These are three reproducible matchups, not proof of general balance.
 
 **Outstanding risk.** The 22-armor browser opponent beats the rush but loses to a delayed burst. One active cycle was certified in the 190 learned matchups. A different candidate (runner damage 3, core interval 2, tower range 2 and launch spacing 3) left only 6 of 190 open at 128, but only three pairs held and all their towers were replaced in the example. No candidate adopted. Do not transfer the previous difficulty calibration to changed stats without validation.
+
+### Local tower trial and controller comparison
+
+**Playtest first.** Joe asked to play the 22-armor experiment while Iris and Echo trained. The local preview uses 3 damage every tick for both sides. [Trial overlay](tower-trial.mjs) changes only B and E in a separate static export. The checkout defaults and public game retain the previous rules. No new controller is selected for play. The old slider still changes income, so 50 grants 28 each. The old percentage calibration is inapplicable.
+
+**Training.** Run `node counter-train.mjs` to reproduce [the controllers and results](counter-results.json). Four initialization seeds supply four Iris and four Echo policies each per group. Match starting weights, random mutation increments, six generations of six proposals, six opponents per evaluation and a 20-wave budget. Score wins minus losses. Control uses six sampled policy vectors. Diverse uses one common sampled policy, the frozen browser rival, steady spending, every-other-wave bursts and two defensive pivots. Total budget is 7,104 training matches per group. Offline [order fixtures](rush-fixtures.mjs) and the browser use the same model transitions.
+
+**Results.** Each count is a matchup verified in both seats. Rush and burst are familiar training fixtures for the diverse group. Three new pivots vary timing and placement. The fresh group contains eight separately trained policies. Peer matches pair Iris and Echo from different seeds.
+
+| Measure | Control | Diverse |
+|---|---:|---:|
+| Wins vs rush | 29/32 | 32/32 |
+| Wins vs burst | 23/32 | 32/32 |
+| Wins vs new pivots | 67/96 | 95/96 |
+| Wins / losses / draws / open vs fresh opponents at 32 | 33 / 87 / 1 / 135 | 21 / 54 / 1 / 180 |
+| Peer games open after 32 waves | 86/192 | 128/192 |
+| Peer games still open after 128 waves | 24/192 | 49/192 |
+| Certified active peer cycles by 32 | 2 | 6 |
+| Iris spends everything on runners every wave vs Echo | 5/192 | 0/192 |
+| Iris buys defense then sends more than four runners vs Echo | 7/192 | 5/192 |
+| Wins among those pivots | 2 | 2 |
+
+**Interpretation.** All 32 diverse controllers opened with two towers and none launched a bank-funded attack larger than four runners against the steady rush. One replay shows the first Iris rebuilding two towers and sending single runners with spare credits on alternate waves. It kept full armor through wave six while damaging the exposed enemy core. This works against predictable spending. Facing other defenders, the controllers rarely exploited reserves. The pivot metric misses smaller counterattacks and the cycle count is a lower bound. A 128-wave open game is not necessarily a perpetual draw. Do not promote the trained weights or refit income from these results.
 
 ## Prior Duel research context
 
