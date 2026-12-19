@@ -1,6 +1,25 @@
 # Relay · Discovery
 
-Open index.html. Choose **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Switch roles at any time during play. Each board keeps its own wave, purchases, speed and pause state until reset or reload. Switching roles disengages Autoplay. **Reset** starts a new run in the selected role. Tap **?** beside a name or in the Observatory for a short explanation. Combat pauses while help is open.
+
+## Sandbox
+
+[Open Sandbox](index.html#sandbox). Destroy the coral core. You and the rival each get a 13-point core, 40 starting energy and 15 more after each wave. Change either budget under **Energy settings** to start a fresh match. Unspent energy carries over.
+
+| Stat | Mob | Tower | Core |
+|---|---:|---:|---:|
+| Armor (health) | 1 | 1 | 10 |
+| Attack power | 1 | 1 | 1 |
+| Reach in tiles | 1 | 2 | 1 |
+| Shots per second | 1 | 1 | 1 |
+| Movement in tiles per second | 1 | 0 | 0 |
+| Total points | 5 | 5 | 13 |
+
+Tap a mob card to queue it at your core. Drag a tower card to a + or select it and tap the site. Tap a queued mob or placed tower before a wave to edit it. Each point costs one energy. The first increase to a stat costs one extra on that unit. **Apply** spends the energy. Canceling an unapplied change costs nothing.
+
+**Try Roadrunner.** Queue a mob for 5. Increase Movement from 1 to 10 and apply for 10. Name it Roadrunner and save for free. Its pinned card builds another for 14. Tap the speed button to cycle through 1×, 3× and 10× playback.
+
+Use **Blueprints** to design and edit for free. Saving a blueprint never changes a purchase already made. Pin or unpin cards, search by name or stat, compare component values and sort. To rename, open **Edit**, change the name and save. To branch, change the name and choose **Save as copy**. The library lives in this browser on this site. Reset clears the match and keeps the library. Clearing site data removes saved designs.
 
 ## Frontier
 

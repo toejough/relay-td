@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
+const $=id=>document.getElementById(id), canvas=document.querySelector('#scene canvas'), c=canvas.getContext('2d')
 c.scale(2,2)
 const {pads,rows,towers,shots,slots,routes,modes,discoveries,branches}=model
 const mint='#66f4cd',coral='#ff736a',gold='#ffda78'
@@ -941,7 +941,7 @@ $('speed').onclick=()=>{speed=speed===1?3:1;$('speed').textContent=speed+'×'}
 restart()
 // One order per animation boundary. No queued action survives a takeover.
 function frame(now){
- if(document.body.matches(".duelling,.frontiering")){last=now;requestAnimationFrame(frame);return}
+ if(document.body.matches(".duelling,.frontiering,.sandboxing")){last=now;requestAnimationFrame(frame);return}
  if(planning){
    const result=planning.it.next()
    if(result.done){
@@ -1595,7 +1595,7 @@ setupObservatory()
    scrollTo(0,0)
  }
  $('duelMode').onclick=()=>open(true)
- for(const id of ['attacker','defender','frontMode'])$(id).addEventListener('click',()=>open(false),true)
+ for(const id of ['attacker','defender','frontMode','sbMode'])$(id).addEventListener('click',()=>open(false),true)
  if(location.hash==='#duel')open(true)
 })()
 
@@ -1629,7 +1629,7 @@ setupObservatory()
    $('defender').setAttribute('aria-pressed',String(!liveAttack))
    $('attacker').setAttribute('aria-pressed',String(!!liveAttack))
  }
- for(const id of ['attacker','defender','duelMode'])$(id).addEventListener('click',leave,true)
+ for(const id of ['attacker','defender','duelMode','sbMode'])$(id).addEventListener('click',leave,true)
  $('frontMode').onclick=()=>{
    if(active||planning||timelineRun)return
    if(auto)setAuto(false)

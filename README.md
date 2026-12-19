@@ -4,6 +4,8 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
+**[Play Sandbox](https://td.toejough.dev/#sandbox)** to invent mobs and towers. Tap a queued mob or placed tower to change its stats, then name and save it. Open **Blueprints** to design for free, organize your collection and pin cards. [Costs and controls](DISCOVERY.md#sandbox) · [Component model](DESIGN.md#player-designed-blueprint-sandbox).
+
 **[Play Duel online](https://td.toejough.dev/#duel)** with 22-armor towers firing every tick. [The baseline checkout](index.html#duel) uses 12-armor towers firing every other tick. Drag a tower to a teal +, queue runners and start the wave. Runners fire on the move and both cores defend themselves. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#running-fire-balance-lab) · [All 101 difficulty results](running-balance.json).
 
 ### Defender and Attacker
@@ -53,6 +55,7 @@ Use Node.js from the repository root. All scripts use built-in modules.
 
 ```sh
 node compile.mjs
+node sandbox.test.mjs
 node lane.test.mjs
 node running-lab.test.mjs
 node running-replay.test.mjs
@@ -79,6 +82,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory ../relay-site
 To reproduce the public build with the [tower trial](DESIGN.md#local-tower-trial-and-controller-comparison), run `node tower-trial.mjs ../relay-site` on a fresh local export before serving. Open `/?tower=22#duel`. Run `node counter-train.mjs` separately to reproduce the offline controller comparison.
 
 The export includes `index.html`, `cell.js`, `view.js`, `weights.js` and the Duel runtime in `lane.js`, `lane-weights.js`, `running.js`, `running-weights.js` and `running-config.js`.
+
+The exporter bundles [Sandbox weights](sandbox-weights.js), [simulation](sandbox.js) and [interface](sandbox-view.js) into the exported `view.js`. Regenerate weights with `node sandbox-network.mjs` after modifying [the circuit source](sandbox-network.mjs). Run `node sandbox.test.mjs` and `node running-replay.test.mjs` before publishing. With Playwright and Chromium installed, run `node sandbox.browser.cjs` for touch, mouse and storage tests. Pass the deployed root URL as an optional argument.
 
 ## Archived experiments
 

@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Playable blueprint sandbox.** Build the [player design loop](DESIGN.md#player-designed-blueprint-sandbox) alongside unchanged Duel. Start with adjustable energy and income, five-credit towers and mobs, and a 13-point core with 10 armor, 1 attack power, 1 reach and 1 shot per second. Edit individual placed towers and queued mobs during planning. Charge one per point plus one per newly modified attribute on that instance. Keep gameplay in weights. Provide a free named local library with editing, save as, rename, duplication, deletion, search, filtering, sorting and pinned deck tiles for tap or drag deployment.
+**Proposed round · Playtest the [live Sandbox](https://td.toejough.dev/#sandbox) with Joe.** Automated checks establish that costs, saving and mixed waves work. They cannot tell us whether inventing a unit feels worthwhile. Compare editing a queued mob with designing a blueprint directly. Check whether the first-change fee, copy price and on-board effects are clear. Record observations before changing the game. If a control gets in the way, explore 3–5 UX alternatives. If the loop already works well, move to component-aware opponents.
 
-**Verification** · Check that firing frequency contributes one point to each starting recipe. Build a speed-ten Roadrunner for 15, save free and deploy a 14-credit copy beside an ordinary mob. Check independent fees, cancellation, affordability, snapshots, storage across reloads, firing cadence and motion through bends on mobile and desktop. Preserve Duel replay parity. If higher speeds skip combat or mixed orders diverge, fix simulation before release. Redeploy and verify Studio OrbStack and public Duel plus Sandbox.
-
-**Priority queue** · Playable sandbox → Joe’s playtest and UX review → general component-aware opponents on unseen configurations → revisit pricing and progression. Park [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) as a diagnostic. Future playable rounds include OrbStack and public redeployment.
+**Priority queue** · Sandbox playtest → prioritize feedback → general component-aware opponents on unseen configurations → revisit pricing and progression. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) as a diagnostic. Future playable rounds include OrbStack and public redeployment.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +17,16 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sandbox playtest proposed
+
+B, C and H. Compare the two routes to a reusable design. Do players know what changes on an individual, what a copy costs and what produced the combat outcome? Awaiting review. No implementation proposed in the feedback round.
+
+### Blueprint sandbox shipped
+
+[Public Sandbox](https://td.toejough.dev/#sandbox) · [Guide](DISCOVERY.md#sandbox) · [Design and provisional bounds](DESIGN.md#player-designed-blueprint-sandbox). Both sides start with a 13-point core and adjustable 40 starting energy plus 15 per wave. Five-point mobs and towers, individual upgrades, free local blueprint library, deck pins, mixed queues and 20 simulation steps per second. The rival buys basic units. Library data stays in the current browser origin. No Duel balance changes.
+
+[Model checks](sandbox.test.mjs) covered 1–20 shots per second, all ten speeds in both directions, interception, simultaneous defeat, activation fees and banking. An additional local sweep resolved 281 waves across 100 starting budgets. The release suite passed both Duel replay baselines. All nine exported files matched on the Studio guest and public HTTPS. [Browser checks](sandbox.browser.cjs) passed on the raw checkout, local export, OrbStack and public site at 320, 390 and 1280px. Verified Roadrunner for 15, copies for 14, canceled edits, independent saved stats, reload, search, filter, sorting, duplication, deletion, drag cancellation, placement, wave resolution and role switching. Mobile touch was emulated in Chromium. No human playtest or physical iPhone result yet.
 
 ### Core budget correction
 
@@ -257,7 +265,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [ ] **Blueprint sandbox** [Design agreement](DESIGN.md#player-designed-blueprint-sandbox) recorded. Playable round awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). Joe’s playtest is next for review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 

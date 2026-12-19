@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=72"></script>
+<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=74"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -239,11 +239,49 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
 #traceSeek{width:100%;accent-color:#69f1cf}
 #traceReport{padding:10px;background:#13283b;border-radius:10px;line-height:1.5}
 #traceTime{font-size:12px}
+body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display:none!important}
+#sb{max-width:min(100%,85vh);margin:16px auto;color:#e8f4ff;--green:#76efd1;--gold:#ffda78}
+#sb .row{gap:6px}
+#sb button,#sb input,#sb select{padding:10px;font-size:14px;min-height:40px;overflow-wrap:anywhere}
+#sb h2{font-size:19px;margin:4px 0;overflow-wrap:anywhere}
+#sb input{border:1px solid #3d546a;border-radius:9px;background:#0b1b2a;color:white;font-size:16px;min-width:0}
+#sb label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+#sb input[type=number]{width:84px}
+#sbName{flex:1}
+#sbSearch{width:100%;margin:12px 0}
+#sb .sbStats{margin:14px 0 8px;font-size:14px;color:var(--green)}
+#sbOther{color:#ff9887}
+#sbCash{color:var(--gold);font-size:15px}
+#sbHint{margin:10px 0;font-size:14px;color:#b9d3e7;min-height:20px}
+#sbDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,48%),1fr));gap:7px;margin-bottom:12px}
+#sbDeck button{touch-action:none;user-select:none;text-align:left;-webkit-touch-callout:none}
+#sbDeck span{color:var(--gold)}
+#sbQueue{display:flex;gap:6px;overflow:auto;align-items:center;margin:10px 0}
+#sbQueue>*{flex:none;max-width:170px}
+#sbGo,#sb .sbPrimary{background:var(--green);color:#07362f;border-color:transparent;flex:1}
+#sb .sbPrimary{width:100%;margin-top:10px}
+#sb table{width:100%;text-align:right}
+#sb tbody td:first-child{text-align:left}
+#sb dialog{padding:16px;width:min(94vw,460px);background:#102235;color:inherit;border:1px solid #42607a;border-radius:18px;max-height:92dvh;overscroll-behavior:contain}
+#sb dialog::backdrop{background:#030b16bd}
+#sbInfo,#sb small,#sb p{color:#b4cee1;font-size:13px;line-height:1.5}
+#sbInfo,#sbBill{margin:10px 0}
+#sbBill{color:var(--gold);font-variant-numeric:tabular-nums}
+#sbParts>div{display:grid;align-items:center;grid-template-columns:1fr 40px 32px 40px;gap:4px;border-top:1px solid #253f54;padding:7px 0}
+#sbParts output{text-align:center;font-weight:700}
+#sbParts small,#sbNote{display:block}
+#sbList article{border-top:1px solid #38516a;padding:12px 0;overflow-wrap:anywhere}
+#sbList p{margin:5px 0 10px}
+#sbList button{font-size:13px;padding:8px}
+#sbFilter{max-width:45%}
+@media(max-width:480px){#roles button{padding:10px 2px;font-size:13px;min-width:0}#sb button{padding:9px 7px;font-size:13px}#sb dialog{padding:12px}#sbRound{font-size:14px}#sb .sbStats,#sbCash{font-size:12px}}
 </style>
 <p role="status" id="loading" style="text-align:center;color:#66f4cd">◈ RELAY · Loading…</p>
 <main inert>
 <header><h1><span>◈</span> RELAY</h1><nav><small id="waveLabel">WAVE</small><b id="wave"></b><small>CORE</small><b id="life"></b><small id="cashLabel">ENERGY</small><b id="cash"></b></nav></header>
-<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button><button id="frontMode" hidden aria-pressed="false">Frontier</button></nav>
+<nav id="roles" aria-label="Play as"><button id="defender" aria-pressed="true">Defender</button><button id="attacker" aria-pressed="false">Attacker</button><button id="duelMode" aria-pressed="false">Duel</button><button id="sbMode" aria-pressed="false">Sandbox</button><button id="frontMode" hidden aria-pressed="false">Frontier</button></nav>
+
+
 
 
 <div class="row" id="sandbox" hidden><strong id="branchName"></strong><nav><button id="retry">Retry</button><button id="exitBranch">Exit</button></nav></div>
@@ -358,6 +396,52 @@ body.frontiering main> :not(#roles,#frontierGame,header),body.frontiering header
   <p><b>Fight.</b> Everyone with a weapon automatically shoots within three spaces after moving. New units can be hit but wait a round to fire. Dark tiles hide enemies.</p>
   <p><b>Energy.</b> Gain 5 per round, plus 4 per gold deposit within one space of a surviving miner. Store up to 64. Mines pay once per side. Unspent energy carries over.</p>
   <p>Watch self-play hands your side to Iris against Echo. Tap again to take over.</p>
+ </dialog>
+</section>
+<section id="sb" hidden>
+ <div class="row"><strong id="sbRound"></strong><button id="sbBudget">Energy settings</button><button id="sbBooks">Blueprints</button></div>
+ <div class="row sbStats"><strong id="sbOwn"></strong><b id="sbCash"></b><strong id="sbOther"></strong></div>
+ <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Tap a plus to build or your tower to edit."></canvas>
+ <div id="sbHint" role="status"></div>
+ <div id="sbDeck"></div>
+ <div id="sbQueue"></div>
+ <div class="row"><button id="sbReset">Reset</button><button id="sbSpeed">1×</button><button id="sbGo">Start wave</button></div>
+ <details><summary>Components &amp; costs</summary>
+ <p>Each side starts with a 13-point core. Armor is health. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
+ <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
+ <p>Tap a mob card to queue it at your core, or drag it onto the board. Drag a tower to a +. Tap a queued mob or placed tower to upgrade it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
+ <p>Both players bank unused energy. The rival uses basic designs. Mobs fire as they run and stop to attack the enemy core. Destroy the rival core to win.</p>
+ </details>
+ <dialog id="sbSettings" aria-label="Energy settings">
+  <form id="sbFunds">
+   <div class="row"><h2>Energy settings</h2><button type="button" data-close>Cancel</button></div>
+   <p>Both sides get the same budget. Applying it starts a new match.</p>
+   <label>Starting energy <input id="sbInitial" type="number" min="0" max="100" required value="40"></label>
+   <label>Per wave <input id="sbIncome" type="number" min="0" max="100" required value="15"></label>
+   <button class="sbPrimary">Start new match</button>
+  </form>
+ </dialog>
+ <dialog id="sbLibrary" aria-label="Blueprint library">
+  <div class="row"><h2>Blueprints</h2><button data-close>Close</button></div>
+  <div class="row"><button id="sbNewMob">+ Mob</button><button id="sbNewTower">+ Tower</button></div>
+  <input type="search" id="sbSearch" aria-label="Search blueprints" placeholder="Search name or component">
+  <div class="row"><select id="sbFilter" aria-label="Filter component"></select>
+   <select id="sbCompare" aria-label="Comparison"><option>≥</option><option>=</option><option>≤</option></select>
+   <input type="number" min="0" id="sbLimit" placeholder="Value" aria-label="Filter value"></div>
+  <div class="row"><label>Sort by <select id="sbSort"></select></label><button id="sbDir">Ascending ↑</button></div>
+  <div id="sbList"></div>
+ </dialog>
+ <dialog id="sbEditor" aria-label="Component editor">
+  <div class="row"><h2 id="sbTitle"></h2><button data-close>Cancel</button></div>
+  <div id="sbInfo"></div>
+  <div id="sbParts"></div>
+  <div id="sbBill" aria-live="polite"></div>
+  <button id="sbApply" class="sbPrimary">Apply</button>
+  <form id="sbSaveForm">
+   <label>Blueprint name<input id="sbName" required maxlength="36" placeholder="Name your design"></label>
+   <div class="row"><button id="sbSave">Save blueprint</button><button id="sbCopy" type="button">Save as copy</button></div>
+   <small id="sbNote"></small>
+  </form>
  </dialog>
 </section>
 </main>

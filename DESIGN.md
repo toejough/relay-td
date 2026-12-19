@@ -6,7 +6,7 @@
 
 ## Player-designed blueprint sandbox
 
-**Agreed direction, pending implementation.** Let the player invent a unit, field it, observe the consequences and reuse the design. Keep published Duel as a reference. Earlier price searches measured specific policies and scenarios. A transparent linear economy is the sandbox starting point. Defer calibration and specialized opponent training.
+**Playable Sandbox.** Let the player invent a unit, field it, observe the consequences and reuse the design. Keep published Duel as a reference. Earlier price searches measured specific policies and scenarios. A transparent linear economy is the sandbox starting point. Defer calibration and specialized opponent training.
 
 - Show the current component values, cost, energy remaining and next purchase before confirmation. Starting energy and income per round are adjustable, with unused energy carried forward.
 - One credit buys one point. During planning the first committed change to an attribute on a particular entity costs one extra credit. Subsequent increases to that attribute on that entity cost only the added points. Inspecting or canceling is free. A different attribute or a new instance starts locked. No inherited unlocks.
@@ -15,6 +15,10 @@
 - A blueprint stores values, never live HP, cooldowns or paid unlocks. Create named designs, save changes or save as a copy, duplicate, rename and delete. Persist locally across resets and reloads. Search by name or component, filter by values and sort by cost or component. Pin favorites as deck tiles. Tap to spawn or drag to deploy. Existing orders and fielded units keep their snapshots even after a design is edited or deleted.
 - Allow free design work in the sandbox library. Building still costs the full component sum and editing a purchased unit still costs energy. A possible future competitive mode would require funding an invention before saving it. Do not import sandbox advantages into Duel.
 - Keep costs, unlocks, legality and simulated outcomes in model weights. Presentation, names and local storage belong in the client. A mixed queue and speed ten need per-order data, bounded movement and correct timing through bends. Current Duel uses a shared runner recipe, speed one or two and cooldown ticks. Preserve its replay controls.
+
+[Sandbox circuits](sandbox-network.mjs) share the sparse ReLU compiler with Duel. [Simulation](sandbox.js) keeps individual order snapshots, fixed-point positions and a 20-step clock per simulated second. The compiled circuits price purchases and changes, check attributes, rank targets, advance movement and accumulate fire cadence. The client schedules calls, measures geometry, stores state and resolves the ordered list of targets. Reuse Duel's outcome, balance and opponent planning networks. The rival starts with basic recipes and plans from the previous board. It cannot design units or use the player's library yet.
+
+First-play defaults are 40 energy and 15 income, adjustable from 0 to 100 for both sides. The core comes with the board. Positive integer attribute limits are 100 armor, 50 attack power, 15 reach, 20 shots per second and 10 movement for mobs. Towers and cores stay fixed. A purchased unit can only increase stats. Library editing can decrease them too. These are provisional sandbox bounds. Check [the model tests](sandbox.test.mjs) before changing cadence, spatial precision or compiler thresholds.
 
 Future investigations include blueprint ancestry, sharing and evolution. For general opponents, evaluate actions from component and price inputs across varied games and hold out unseen designs. Revisit learned component pricing only when it supports player experimentation.
 

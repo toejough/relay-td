@@ -1,6 +1,6 @@
 // AOT sparse ReLU layers. Compile to straight-line multiply/adds to avoid
 // interpreting a graph for every pair of entities on every simulation tick.
-export function laneSource(running=false){
+export function compiler(){
  const layers={}
  function network(name,args,build){
    const rows=[]
@@ -14,6 +14,10 @@ export function laneSource(running=false){
    const out=build(r,ge,and)
    layers[name]=name+'('+args+'){\n'+rows.join('\n')+'\nreturn '+out+'\n}'
  }
+ return {network,source:name=>'globalThis.'+name+'={\n'+Object.values(layers).join(',\n')+'\n}\n'}
+}
+export function laneSource(running=false){
+ const {network,source}=compiler()
  network('legal','cash,cost,occupied',(r,ge,and)=>and(ge('cash*4','cost*4'),r(1,['occupied',-1])))
  network('append','current,amount',r=>r('current',['amount']))
  network('launch','i',r=>r(0,['i',2]))
@@ -51,5 +55,5 @@ export function laneSource(running=false){
    const linear=(from,x)=>r(100000,...x.map((k,i)=>[k,'w['+(from+i)+']']))
    return '[100000,'+linear(0,f.slice(0,8))+','+linear(8,f)+']'
  })
- return (running?'globalThis.runningWeights':'globalThis.laneWeights')+'={\n'+Object.values(layers).join(',\n')+'\n}\n'
+ return source(running?'runningWeights':'laneWeights')
 }
