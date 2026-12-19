@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Phone playtest of travel decisions.** The accounting works in automated tests. Can a player predict the cost and vulnerability before committing? Try moving the original Core to A3, increasing arrival Armor by one, then sending a basic Tower. Check whether the 40 → 40 balance, the extra 1 for the upgrade and the Tower's unarmed trip are obvious without coaching. Verify that Back keeps edits and Cancel leaves the bank untouched. Record Joe’s observations before changing defaults. If players miss the risk, prioritize the transit display. If they understand it and dislike the trade, revisit the donor rule.
+**Proposed round · Make every energy transfer visibly balance.** Joe’s phone screenshot shows Armor −2 and Movement +1 with 40 → 40 in the bank. The journey editor suppresses the equipment delta whenever power also changes. Establish the invariant in DESIGN.md and apply it across Sandbox travel, arrival, refits and blueprint pricing. Show signed energy entering or leaving each changed capability beside its value. When both pieces change, show the split inline, e.g. Movement +2 ⚡ (equip +1, power +1). Keep Required visible. Show the inverse on removal. Account for any remainder in the bank or arrival reserve, distinguishing actual transfers from optional button actions. Keep existing prices and model decisions.
 
-**Priority queue** · Phone playtest → component-aware opponents → pricing and progression.
+**Check** · Verify both directions, installed but inactive, already powered, multiple donors, explicit spending, refunds and reserved energy against compiled costs. At 320 and 390 pixels and desktop, ensure the source and destination are readable together without a second list. If cramped, shorten labels and retain both amounts. Redeploy after verification.
+
+**Priority queue** · Visible energy transfers → resume phone playtest including Tower vulnerability → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Phone feedback on transfer equivalence
+
+Joe spotted an invisible equip point during the Core move. The ledger balances but the rows do not explain it. Prioritize inline accounting before continuing the playtest. No evidence yet to change donor order or combat balance.
 
 ### Two-stage transfers shipped
 
@@ -407,7 +413,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback pending.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Transfer clarity pending](#up-next).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
