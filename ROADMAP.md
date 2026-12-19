@@ -1,16 +1,16 @@
 # Relay roadmap
 
-[Up next](#up-next) · [Round log](#round-log) · [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
+[Up next](#up-next) · [UX workshops](#ux-workshops) · [Round log](#round-log) · [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
 
 ## Up next
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed · K + G · Seed and slot audit.** In all four paired starts the same seed won with either targeting circuit. Trace the first decision that changes when seeds switch hands. Test purchase scoring, targeting ties and unit storage order separately. [Decision and exit criteria](#seed-and-slot-audit)
+**Proposed · Workshop A · Battlefield and commands.** Compare four interactive treatments of the same Duel opening. [Scope and playtest](#workshop-a)
 
-**Priority queue** · Observatory playtest (H), writable memory (A02), messages (A03), local movement (A04b). Revisit redeployment after the audit. [Current work](#current-work) tracks the broader backlog.
+**Priority queue** · B technology → C economy → D settings → E Observatory. [Workshop plans](#ux-workshops) cover all ten annotations. Joe chooses which designs to keep and when to ship them.
 
-**Now · [A04a validation complete](DESIGN.md#a04a-role-reversal-and-transfer).** Reversing training selected identical weights. The learned policy beat unchanged orders but struggled against always assault. No live changes.
+**Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
 
@@ -18,9 +18,17 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Workshop A
+
+**Awaiting Joe’s review · Step 4 of 7 · Track H.** The opening board made the mobile factory look like an empty site. The legend omitted deposits, and the order labels implied combat even when a builder was only travelling. Start here because these problems occur before the first round.
+
+**Proposed demos.** Use identical model states and orders in four isolated, switchable prototypes. Compare quiet sites revealed on Build, player-controlled tactical overlays, actions revealed by selecting an entity, and distinct silhouettes with animated intent. In each, compare “Start wave”, “Start round” and “Execute orders”. Identify home on the map, show the destination and distinguish moving, engaging along the way and holding on arrival.
+
+**Playtest.** Without coaching, can Joe find the factory, a build site, home and a deposit, distinguish known terrain from sight and radio, order a build, and predict what happens next? Check touch and mouse. If a misunderstanding persists across treatments, revisit the order or information model with M and O. Record preferences before scheduling any live change.
+
 ### Seed and slot audit
 
-**Awaiting review · K and G.** Hold order weights, terrain and grants fixed. Replay the four paired starts, exchange player seeds and isolate seed-driven purchase noise from targeting tie keys. Independently permute storage slots without changing physical identity. Compare first actions and final outcomes on fresh pairs too.
+**Parked for UX review · K and G.** Hold order weights, terrain and grants fixed. Replay the four paired starts, exchange player seeds and isolate seed-driven purchase noise from targeting tie keys. Independently permute storage slots without changing physical identity. Compare first actions and final outcomes on fresh pairs too.
 
 **Exit criteria.** Reproduce the first physical divergence and show whether it changes outcomes. If purchase noise dominates, return to B and D for broader training. If ties or slot order dominate, keep the case in K. Leave balance and live behavior unchanged while diagnosing.
 
@@ -51,7 +59,21 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 
 Keep the manual hold after construction. If contact returns but casualties are continually replaced, switch to N and J before changing prices. K investigates slot order independently.
 
+## UX workshops
+
+**Human playtest · ten browser annotations.** Workshop letters indicate sequence. Track IDs refer to [parallel research](#parallel-work). For each proposed change, offer 3–5 interactive alternatives in isolation. Keep game state comparable. Label hypothetical mechanics. After Joe chooses, log the decision, rationale, dependencies and implementation priority. A design can be accepted and deferred. Check comprehension at every playable milestone.
+
+| Workshop and comments | What Joe could not tell | Alternatives to compare | Tracks and consequences |
+| --- | --- | --- | --- |
+| [A · Battlefield](#workshop-a) · 4, 5, 6 | Which marker is mine? What are diamonds? Where is home? Does advancing require a fight? | Build-only sites, overlays, contextual selection, animated intent | H, M, O · Preserve sight, radio and map distinctions and explicit player orders. |
+| B · Technology · 7, 8, 10 | Why do branches subtract parts? What can 32 points buy? What does Memory retain? Where are range, forks, chains, area and cooldown? | Prerequisite tree, blueprint cards, modular workbench, capability-first design, discovery plus separate fitting | L, E · A21/A24 budget and reversible fitting. Show a disconnected unit carrying one observation until reconnection or expiry. Explore A02 and A10/A11 independently. |
+| C · Economy · 2, 9 | What pays +6? Where are the battery and generator? | Global dashboard, physical infrastructure, local grids, hybrid | N, L · Explain current side-wide purchases and six energy per worked deposit per round. Test variable yields and physical ownership separately under A16/A20. |
+| D · Settings · 2, 3 | Why is Mining the highest complexity? What does each intelligence step add? | Progressive presets, independent toggles, behavior profiles, side-by-side demonstrations | C, B · Separate enabled systems from rival skill. Show differences in threat awareness, reports and randomness. Veteran currently reduces randomness. |
+| E · Observatory · 1 | What am I watching and how can I use it? | Loss explanation, selected-unit thinking, what-if replay, evolutionary discovery | G, H · Identify recorded versus live play. Start with a question, reveal activations on demand and test whether the player can explain a changed target. |
+
 ## Current work
+
+- [ ] **H · [Workshop A](#workshop-a)** Compare four battlefield demos before choosing a design. [B–E](#ux-workshops) remain queued.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -83,7 +105,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · D and M → K and G.** Mirror checks passed. Exchanging player seeds changed winners even with identical order weights. Trace first divergence before changing policy or pricing.
+**Current handoff · H first.** The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
