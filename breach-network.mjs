@@ -9,6 +9,11 @@ export function breachNetwork(cells){
  n('seed','goal',r=>r(0,['goal',peak]))
  n('edge','score,enemy',r=>r(-1,['score'],['enemy',-toll]))
  n('advance','free,atObjective,mobile',(r,ge,and)=>and('free',ge(0,'atObjective'),'mobile'))
+ // Keep this archived experiment's mobile-only engagements reproducible.
+ n('rank','a,b,d',(r,ge,and)=>{
+   const eligible=and(ge('a.radius2','d'),ge(r(0,['a.mobile'],['b.mobile']),1))
+   return r(-400000,[eligible,500000],['b.spec.strategic',200000],['b.mobile',100000],['d',-1])
+ })
  n('fireRank','rank,obstacle',(r,ge)=>r(0,['rank'],[ge('rank',1),'obstacle*1000000']))
  n('block','mobile,hostile',(r,ge,and)=>and(ge(0,'mobile'),'hostile'))
  n('arrive','hp,atGoal,speed,occupied',(r,ge,and)=>{

@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · [Orders on any unit](DESIGN.md#orders-on-any-unit).** Skip the three separate demos. Give every owned Sandbox unit and new purchase the same target interaction on the three-wide winding field. Drag to a point to hold or explicitly settle and transfer Movement. Drag to a unit to follow or attack it, including Strategic targets. Allow existing units to buy Movement. Preview the journey, cost and resulting stats. First pass uses planning between waves. Preserve source selection, model-weight decisions and Duel.
+**Proposed round · Playtest [shared orders](https://td.toejough.dev/#sandbox) with Joe.** The mechanics passed [verification](#unified-orders-shipped). We still need to learn whether the journey, purchase price, follow target and final stats are understandable on a phone. Collect feedback on the live build and record findings before changing controls or training opponents.
 
-**Verification** · Move a former tower twice, follow a moving then stationary target without converting, lose a tracked target, settle with damage preserved, and verify blocked paths, simultaneous arrival, moving spawn sources and wave completion in mirrored tests. Revisit if pursuit prevents planning or conversion can mint points. Verify touch and desktop and redeploy to Studio OrbStack and the public site.
+**Verification** · Can Joe send a Tower, move it again, split two points at settlement and escort a moving Strategic unit without coaching? Compare expected and actual source, route, cost and arrival. Prioritize a specific interaction if any result surprises him. If the controls work and the rival fails to respond, move to component-aware opponents.
 
-**Priority queue** · Unified Sandbox orders → Joe’s playtest → component-aware opponents → pricing and progression. Revisit separate demos only if controls need comparison. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
+**Priority queue** · Joe’s playtest → fixes driven by feedback → component-aware opponents → pricing and progression. Revisit separate demos only if controls need comparison. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -20,11 +20,25 @@
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
+### Shared orders playtest proposed
+
+H, B and K. Confirm player understanding before extending opponent decisions. Record where an order produces a different outcome from Joe’s expectation. Awaiting review.
+
+### Unified orders shipped
+
+[Public Sandbox](https://td.toejough.dev/#sandbox) · [Controls](DISCOVERY.md#sandbox). Deployed to Studio OrbStack and td.toejough.dev. All nine files, root and versioned URLs verified. [Browser checks](sandbox.browser.cjs) passed on both endpoints at 320, 390 and 1280 pixels using Chromium touch emulation and mouse. This includes drag, split allocation, Follow, moving a second core, spawn attribution, blueprint migration and mode switching. Duel replay and the published 22-armor wave passed. Physical phone usability remains open.
+
+B, H, K and A04b. [Orders](DESIGN.md#orders-on-any-unit) use the same 135-tile field for the starting core, purchases and survivors. Hold keeps Movement, explicit settlement moves it once into chosen combat stats, a lock follows one identity and Advance seeks the next objective. Every purchase travels. The order preview shows the source, estimated route, cost and final allocation. Dragging onto a friendly Strategic unit now defaults to Follow. Choose the source separately in the preview or deck.
+
+[Model checks](sandbox.test.mjs) passed for both directions, all ten speeds, repeated movement, preserved damage and unlocks, split and canceled transfers, moving targets, target death, delayed launches, refunds, contested arrivals and sealed lines. The first stride implementation discarded part of a tick at tile centers. Carrying the remainder fixes the speed distinction. Preserved the original lab's mobile-only engagement rule in [its own circuit](breach-network.mjs) and reran [the bend checks](breach.test.mjs).
+
+An ad hoc seeded check (284, 80 starts, up to eight waves, 80 initial energy and 35 income) produced 176 waves and 605 conversions. No duplicate fixed positions, invalid health or changed component totals. Longest wave was 1,003 ticks. No unit hit the 2,700 movement-tick safeguard. The checks establish execution and accounting only. The frozen rival still chooses basic designs and old site candidates. Its ability to counter a wall remains unmeasured.
+
 ### Unified orders proposed
 
-Joe described direct manipulation of any unit. The bend lab proved one-way settlement only. Separate target tracking, holding and voluntary conversion so a unit can change jobs repeatedly. B, H, K and A04b must preserve identity, timing and accounting. This supersedes the three-demo proposal. Awaiting review.
+Joe described direct manipulation of any unit. The bend lab proved one-way settlement only. Separate target tracking, holding and voluntary conversion so a unit can change jobs repeatedly. B, H, K and A04b must preserve identity, timing and accounting. This superseded the three-demo proposal. Approved.
 
-### Deployment demos proposed
+### Deployment demos proposed (superseded)
 
 H, B and A04b. The five-point conversion works in isolation. The player needs to see the journey, exposure and final allocation before spending. Compare three local controls and ask Joe to choose before replacing the live interface. Awaiting review.
 
@@ -309,7 +323,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). Unified orders awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). Playtest awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -421,6 +435,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Unified orders](DESIGN.md#orders-on-any-unit) · B, H, K, A04b | Preserve explicit target identity, deployment source, Movement budget and paid unlocks. Fixed-tile orders and tracking have distinct arrival behavior. | Play reveals ambiguous targets, repeated conversion, blocked arrivals or pursuit interruptions. |
 | [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | The five-point transfer preserves damage and cost. Coverage depends on the launch lane. Separate starts and preview the path. | Mixed speeds, multiple objectives or closing gaps break the observed reachability or timing. |
 | [Strategic](DESIGN.md#one-blueprint-and-strategic-objectives) · B, C, H, K | Only deployed objectives can spawn. Refund lost-source orders before counting living objectives. | Playtests show source selection, timing or refunds create confusing outcomes. |
 | [Blueprint sandbox](DESIGN.md#player-designed-blueprint-sandbox) · B, C, H, K | Save values for free. Unlock fees belong to individual instances. Preserve Duel as the replay reference. | Playtests show that editing, energy accounting or reuse obscures the intended trade-offs. |
@@ -452,7 +467,7 @@ Track each decision separately, even when several belong to one purchasable part
 | A02 · Next 1 | One occupied-site record, prescribed capture and delivery, 64 extra steps of retention per Memory level | Let a circuit write, retain and read one register. Clear it in a replay to test tracking or target persistence. Preserve source and age. |
 | A03 · Next 2 | Shared observations and shot commitments have predefined meanings | Let a unit encode, forward or ignore one bounded message per hop. Shuffle payloads while retaining links to test learned coordination. |
 | A04a · Lab | Automatic players lack follow-up orders for parked units | [Transfer tested](DESIGN.md#a04a-role-reversal-and-transfer). Isolate seed effects. Preserve existing execution. |
-| A04b · Third local experiment | Scripted waiting and retreat, two travel speeds, limited automatic orders | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
+| A04b · Third local experiment | Sandbox has shared orders and deterministic breach paths. Learned execution remains open | Give both agents equivalent legal orders. Evolve advance, hold, return and speed choices within player instructions. Test regrouping under fire. |
 | A05 · Open | Either endpoint can create a two-way link. Site order favors a tower when choosing the component. Sharing is instantaneous. | Separate transmission, reception, attenuation and delay. Cut a relay and look for rerouting or a courier. |
 | A06 · Open | Two Neurons and upgraded Radio on one connected unit grant a targeting service across the network | Meter computation, queue requests and return bounded results. Look for specialists or redundant processing when a hub dies. |
 | A07 · Open | Sight reveals a disk. Sensing and communication have separate fixed range rules. | Combine emission, reflection, detection and elapsed time. Compare passive sight, radar and narrow laser links behind one obstruction. Keep map knowledge, sight and contact distinct. |

@@ -39,7 +39,7 @@ assert(!S.edit(g,c,c.spec))
 assert(!S.buy(g,0,S.mob,'Mob'))
 assert.equal(b.delay,10)
 S.tick(g)
-assert.equal(a.step,10)
+assert.equal(a.x,10)
 assert.equal(b.step,0)
 while(!g.status){assert(g.tick<2000);S.tick(g)}
 assert.equal(g.status,4)
@@ -72,32 +72,18 @@ for(const side of [0,1])for(let speed=1;speed<=10;speed++){
 const test=S.setup()
 const t=S.buy(test,0,S.tower,'Tower',0)
 assert(!S.buy(test,0,S.tower,'Tower',0))
-assert(S.edit(test,t,{...S.tower,hp:4}))
+assert(S.edit(test,t,{...t.spec,hp:4}))
 test.orders=[]
-S.start(test);S.tick(test)
+S.start(test);resolve(test)
 assert.equal(S.quote(test,t,{...t.spec,hp:5}).cost,1)
 assert.equal(S.quote(test,t,{...t.spec,reach:3}).cost,2)
 assert.equal(S.setup(0,0).orders.length,0)
 console.log('Sandbox costs, mixed queue, legal edits, cadence, motion, armor and banking passed')
-// A fast unit cannot pass a tower without crossing its firing volume.
-for(const side of [0,1]){
- const game=S.setup(40,0)
- game.orders=[]
- const target=S.buy(game,side,fast,'Fast')
- const shooter=S.buy(game,1-side,S.tower,'Tower',0)
- S.start(game)
- let hit=false
- while(!game.status){
-   assert(game.tick<100)
-   S.tick(game,(a,b)=>{if(a===shooter&&b===target)hit=true})
- }
- assert(hit)
- assert.equal(target.hp,0)
-}
 // Mutually lethal first shots must resolve together.
 const simultaneous=S.setup(40,0)
 simultaneous.orders=[]
 for(const side of [0,1])S.buy(simultaneous,side,{...fast,reach:15,power:10},'Siege')
+Object.assign(simultaneous.players[1].units[0],S.board[118],{cell:118})
 S.start(simultaneous)
 S.tick(simultaneous)
 assert.equal(simultaneous.status,3)
@@ -113,70 +99,6 @@ const quiet=()=>{
 function resolve(game){
  while(!game.status){assert(game.tick<3000,'unresolved wave');S.tick(game)}
 }
-const moved=quiet()
-const start=moved.players[0].units[0]
-assert(S.edit(moved,start,{...start.spec,speed:2}))
-assert.equal(moved.players[0].cash,97)
-const site=S.buy(moved,0,S.basic,'Base',0)
-assert.equal(S.quote(moved,site,{...site.spec,strategic:1}).cost,2)
-assert(S.edit(moved,site,{...site.spec,strategic:1,speed:1}))
-assert.equal(moved.players[0].cash,89)
-assert.equal(S.objectives(moved.players[0]),2)
-assert(!S.buy(moved,0,S.tower,'Occupied',0))
-S.start(moved)
-const sy=site.y
-S.tick(moved)
-assert.equal(start.step,2)
-assert.equal(site.y,sy-1)
-assert.equal(site.x,40)
-resolve(moved)
-
-// A backup in any site can be attacked even at minimum reach and speed 7.
-// The shot on the starter leaves a survivor holding until the next wave.
-for(const side of [0,1])for(let index=0;index<12;index++){
- const game=quiet(),owner=game.players[side],enemy=1-side
- const spare=S.buy(game,side,{...S.basic,strategic:1},'Spare',index)
- const assault=S.buy(game,enemy,{...S.mob,hp:20,power:10,speed:7},'Assault')
- // Start close to the original objective, past all construction sites.
- S.start(game)
- assault.step=42*S.hz
- Object.assign(assault,S.position(enemy,assault.step))
- resolve(game)
- assert.equal(game.status,4)
- assert.deepEqual(owner.units,[spare])
- assert.equal(S.objectives(owner),1)
- assert.equal(assault.hold,1)
- const recruit=S.buy(game,side,S.mob,'Recruit')
- assert.equal(recruit.source,spare)
- game.orders=[]
- S.start(game)
- assert.deepEqual([recruit.x,recruit.y],[spare.x,spare.y])
- resolve(game)
- assert.equal(spare.hp,0)
- assert.equal(game.status,side+1)
-}
-// The last surviving Strategic unit may be mobile. It holds after taking
-// an objective, carries its position into planning, then resumes the attack.
-const convoy=quiet()
-const flagship=S.buy(convoy,0,{...S.mob,hp:20,power:12,speed:4,strategic:1},'Flagship')
-const decoy=S.buy(convoy,1,{...S.basic,strategic:1},'Outpost',4)
-const strike=S.buy(convoy,1,{...S.mob,power:10},'Strike')
-S.start(convoy)
-flagship.step=4*S.hz
-Object.assign(flagship,S.position(0,flagship.step))
-strike.step=41*S.hz
-Object.assign(strike,S.position(1,strike.step))
-S.tick(convoy)
-assert.equal(S.objectives(convoy.players[0]),1)
-assert.equal(convoy.status,0)
-resolve(convoy)
-assert.equal(convoy.status,4)
-assert.equal(decoy.hp,0)
-assert.equal(flagship.hold,1)
-assert(convoy.players[0].units.includes(flagship))
-convoy.orders=[]
-S.start(convoy);resolve(convoy)
-assert.equal(convoy.status,2)
 // Unreleased Strategic orders are canceled before last-objective evaluation.
 const reserves=quiet()
 const released=S.buy(reserves,0,S.mob,'First')
@@ -184,6 +106,7 @@ const backup=S.buy(reserves,0,{...S.mob,strategic:1},'Last')
 assert(S.edit(reserves,backup,{...backup.spec,hp:3}))
 assert(S.edit(reserves,backup,{...backup.spec,hp:4}))
 S.buy(reserves,1,{...S.mob,reach:15,power:10},'Siege')
+Object.assign(reserves.players[1].units[0],S.board[118],{cell:118})
 S.start(reserves)
 S.tick(reserves)
 assert.equal(reserves.status,1)
@@ -192,99 +115,210 @@ assert.equal(reserves.players[0].cash,95)
 assert.deepEqual(reserves.players[0].units,[released])
 assert(!released.source)
 
-// Two identical designs, independent sources and the same team-wide cadence.
-// A source on a site can be moving along the connector on release.
+const wave=g=>{g.orders=[];S.start(g);resolve(g)}
+const put=(a,cell)=>Object.assign(a,{cell,to:null,...S.board[cell]})
+const settle=(cell,split={reach:1})=>({kind:'settle',cell,split})
+const point=cell=>({kind:'point',cell})
+const track=target=>({kind:'track',target})
+assert.deepEqual(S.travel(S.tower),S.mob)
+assert.equal(S.cost(S.travel(S.basic)),5)
+assert.equal(S.result(S.mob,settle(2,{reach:2})),undefined)
+assert(!S.result(S.mob,settle(2,{reach:-1})))
 for(const side of [0,1]){
+ const at=i=>side?134-i:i
  const game=quiet(),p=game.players[side],home=p.units[0]
- const forward=S.buy(game,side,S.core,'Core',5)
- const ordinary=S.buy(game,side,S.tower,'Core',2)
- assert.equal(S.preferred(p),forward)
- assert.deepEqual(S.sources(p),[home,forward])
- assert(!S.buy(game,side,S.mob,'Invalid',-1,ordinary))
- assert(!S.buy(game,side,S.mob,'Invalid',-1,game.players[1-side].units[0]))
- assert(!S.buy(game,side,S.mob,'Invalid',-1,{...home}))
- const first=S.buy(game,side,{...S.mob,strategic:1},'Mobile',-1,home)
- assert(!S.buy(game,side,S.mob,'Invalid',-1,first))
- const second=S.buy(game,side,S.mob,'Mobile',-1,forward)
- const third=S.buy(game,side,S.mob,'Mobile',-1,home)
- assert.equal(second.source,forward)
- assert.equal(third.source,home)
- S.start(game)
- assert.equal(first.step,0)
- assert.equal(second.delay,10)
- assert.equal(third.delay,20)
- const launches=[]
- while(game.tick<21)S.tick(game,null,null,a=>{
-   launches.push([game.tick,a.x,a.y,a.index,a.join])
- })
- assert.deepEqual(launches,[[11,forward.x,forward.y,5,20],[21,home.x,home.y,-1,0]])
- assert(!second.source)
- assert.equal(second.join,9)
- resolve(game)
-}
-for(const speed of [1,4]){
- const game=quiet(),p=game.players[0]
- const carrier=S.buy(game,0,S.tower,'Carrier',4)
- assert(S.edit(game,carrier,{...carrier.spec,speed,strategic:1}))
- S.buy(game,0,S.mob,'First',-1,p.units[0])
- const second=S.buy(game,0,S.mob,'Second',-1,carrier)
+ const t=S.buy(game,side,{...S.tower,hp:4},'Tower',at(17))
+ assert(t.queued)
+ assert(!S.command(game,t,track(t)))
+ assert.equal(S.sources(p).length,1)
+ wave(game)
+ assert.equal(t.cell,at(17))
+ assert.equal(t.mobile,0)
+ t.hp-=2
+ const budget=p.cash
+ assert(S.command(game,t,settle(at(33),{power:1,hp:1}),2))
+ assert.equal(p.cash,budget-3)
+ assert(!S.command(game,t,settle(at(32),{power:3}),2))
+ wave(game)
+ assert.deepEqual([t.hp,t.max,t.spec.power,t.spec.speed],[3,5,2,0])
+ assert.equal(S.cost(t.spec),10)
+ assert(S.command(game,t,settle(at(34))))
+ assert.equal(p.cash,budget+6)
+ wave(game)
+ assert.equal(t.spec.reach,3)
+ assert.equal(t.hp,3)
+ assert.equal(t.cell,at(34))
+ assert(S.command(game,t,settle(at(35))))
+ assert(S.command(game,t,point(at(36))))
+ wave(game)
+ assert.equal(t.spec.reach,3)
+ assert.equal(t.spec.speed,1)
+ assert.equal(t.cell,at(36))
+ assert(S.command(game,t,track(home)))
+ assert(S.command(game,home,point(at(25))))
+ const lead=S.buy(game,side,S.mob,'Lead',at(16),home)
+ const late=S.buy(game,side,S.mob,'Late',at(17),home)
+ game.orders=[]
  S.start(game)
  for(let i=0;i<10;i++)S.tick(game)
- const expected=[carrier.x,carrier.y,carrier.step,carrier.join]
- assert.equal(carrier.join,speed===1?10:0)
- let actual
- S.tick(game,null,null,a=>{
-   assert.equal(a,second)
-   actual=[a.x,a.y,a.step,a.join]
- })
- assert.deepEqual(actual,expected)
+ assert(lead&&!lead.queued&&late.queued)
+ const {x,y}=home
+ let seen=false
+ S.tick(game,null,null,a=>{seen=true;assert.deepEqual([a.x,a.y],[x,y])})
+ assert(seen)
  resolve(game)
+ assert.equal(home.cell,at(25))
+ assert(Math.hypot(t.x-home.x,t.y-home.y)<=20*t.spec.reach)
+ assert.equal(t.spec.speed,1)
+ wave(game)
+ assert.equal(game.tick,1)
+ assert(S.command(game,home,point(at(20))))
+ wave(game)
+ assert(Math.hypot(t.x-home.x,t.y-home.y)<=20*t.spec.reach)
+ assert.equal(t.order.target,home)
+ // All tile paths respect the two divider edges in both directions.
+ for(let i=0;i<135;i++){
+   const path=S.route(game,home,i)
+   assert.equal(path.at(-1),i)
+   for(let j=1;j<path.length;j++){
+     const a=path[j-1],b=path[j],u=Math.min(a,b)
+     assert([1,15].includes(Math.abs(a-b)))
+     if(Math.abs(a-b)===15)assert(!(u>=30&&u<42||u>=78&&u<90))
+   }
+ }
+ for(const gap of [false,true]){
+   const g=quiet(),op=g.players[1-side]
+   const blockers=[]
+   for(const i of gap?[4,19]:[4,19,34]){
+     const b=S.buy(g,1-side,S.tower,'Block',at(i))
+     put(b,at(i))
+     Object.assign(b,{queued:false,spec:S.basic,mobile:0,order:{kind:'hold'}})
+     blockers.push(b)
+   }
+   const runner=S.buy(g,side,{...S.mob,hp:30,speed:5},'Siege',at(22))
+   const path=S.route(g,g.players[side].units[0],at(22))
+   assert.equal(path.some(i=>blockers.some(b=>b.cell===i)),!gap)
+   S.start(g)
+   while(!g.status){
+     assert(g.tick<200)
+     S.tick(g)
+     assert(!blockers.some(b=>b.hp&&b.cell===runner.cell))
+   }
+   assert.equal(runner.cell,at(22))
+   if(!gap)assert(blockers.some(b=>!b.hp))
+ }
+ const hunt=quiet(),enemy=hunt.players[1-side].units[0]
+ const prey=S.buy(hunt,1-side,S.mob,'Prey',at(18))
+ put(enemy,at(19))
+ const hunter=S.buy(hunt,side,{...S.mob,hp:10},'Hunter')
+ S.start(hunt)
+ hunter.order=track(prey)
+ resolve(hunt)
+ assert(!prey.hp)
+ assert.equal(hunter.order.kind,'hold')
+ assert.equal(hunter.spec.speed,1)
 }
-// Cancel only the destroyed source's pending purchases. Keep the original
-// release clock and refund once even when the team survives the wave.
-const multi=quiet(),defense=multi.players[0],home=defense.units[0]
-const spare=S.buy(multi,0,S.core,'Core',0)
-const one=S.buy(multi,0,S.mob,'First',-1,home)
-const two=S.buy(multi,0,S.mob,'Second',-1,home)
-const three=S.buy(multi,0,S.mob,'Third',-1,spare)
-assert(S.edit(multi,two,{...two.spec,strategic:1,power:3}))
-const before=defense.cash
-const blast=S.buy(multi,1,{...S.mob,power:10},'Blast')
-S.start(multi)
-blast.step=42*S.hz
-Object.assign(blast,S.position(1,blast.step))
-S.tick(multi)
-assert.equal(defense.cash,before+10)
-assert(!defense.units.includes(two))
-assert(defense.units.includes(one))
-assert.equal(three.delay,19)
-assert.equal(S.objectives(defense),1)
-assert.equal(S.preferred(defense),spare)
-resolve(multi)
-assert.equal(defense.refund,10)
-assert.equal(defense.cash,before+10+10)
-console.log('Independent sources, mirrored launches, live positions and full refunds passed')
-// On tick 11 the second order releases before a lethal shot. On tick 10
-// the same shot must instead refund the reserve and end the game.
+const tie=quiet()
+for(const side of [0,1]){
+ put(tie.players[side].units[0],side?69:65)
+ S.buy(tie,side,{...S.tower,hp:4},'Tie',67)
+}
+S.start(tie)
+for(let i=0;i<40;i++)S.tick(tie)
+for(const p of tie.players)assert.equal(p.units[1].mobile,1)
+resolve(tie)
+assert(tie.players.flatMap(p=>p.units).filter(a=>a.cell===67&&!a.mobile).length<=1)
+console.log('Mirrored traversal, transfer, breach, pursuit, refunds and simultaneous arrivals passed')
+for(let speed=1;speed<=10;speed++){
+ const g=quiet()
+ const a=S.buy(g,0,{...S.mob,speed},'Pace',26)
+ S.start(g)
+ for(let i=0;i<20;i++)S.tick(g)
+ assert.equal(a.x,speed*20)
+}
+// Release precedes shooting on tick 11. A loss on tick 10 refunds instead.
 for(const lethalTick of [10,11]){
  const game=quiet(),p=game.players[0]
+ put(game.players[1].units[0],118)
  S.buy(game,0,S.mob,'Lead')
  const reserve=S.buy(game,0,{...S.mob,strategic:1},'Reserve')
  const enemy=S.buy(game,1,{...S.mob,power:10,reach:15},'Siege')
  S.start(game)
- // A released mobile objective has priority over the starting objective.
  enemy.charge=21-lethalTick
  for(let i=1;i<lethalTick;i++)S.tick(game)
- assert.equal(reserve.queued,true)
+ assert(reserve.queued)
  S.tick(game)
  if(lethalTick===10){
    assert.equal(game.status,1)
    assert.equal(p.refund,6)
  }else{
-   assert.equal(reserve.queued,false)
-   assert.equal(reserve.hp,0)
-   assert.equal(p.units[0].hp,10)
+   assert(!reserve.queued)
+   assert.equal(reserve.hp,1)
    assert.equal(p.refund,0)
    assert.equal(S.objectives(p),1)
  }
 }
+// A canceled order cannot affect a second live source or its slot.
+for(const side of [0,1]){
+ const g=quiet(),p=g.players[side],home=p.units[0]
+ const other=S.buy(g,side,S.core,'Core',side?117:17)
+ assert(!S.buy(g,side,S.mob,'Mob',-1,other))
+ wave(g)
+ assert.equal(S.sources(p).length,2)
+ const a=S.buy(g,side,S.mob,'Mob',side?116:18,home)
+ const b=S.buy(g,side,S.mob,'Mob',side?115:19,home)
+ const c=S.buy(g,side,S.mob,'Mob',side?114:20,other)
+ assert(S.edit(g,b,{...b.spec,power:3,strategic:1}))
+ const before=p.cash
+ g.orders=[]
+ S.start(g)
+ home.pending=10
+ S.tick(g)
+ assert.equal(p.cash,before+10)
+ assert(!p.units.includes(b))
+ assert(!a.source)
+ assert.equal(c.source,other)
+ assert.equal(c.delay,19)
+ resolve(g)
+ assert.equal(p.refund,10)
+ assert.equal(p.cash,before+20)
+ assert.equal(c.cell,side?114:20)
+}
+// Target locks track identity even after movement, then stay put on loss.
+for(const side of [0,1]){
+ const game=quiet(),at=i=>side?134-i:i
+ const runner=S.buy(game,1-side,{...S.mob,hp:5},'Runner',at(22))
+ S.start(game)
+ put(runner,at(18))
+ const escort=game.players[side].units[0]
+ Object.assign(escort,{spec:{...S.core,speed:2},mobile:1,order:track(runner)})
+ resolve(game)
+ assert(!runner.hp)
+ assert.equal(escort.cell,at(21))
+ assert.equal(escort.order.kind,'hold')
+ assert.equal(escort.spec.speed,2)
+ const position=[escort.x,escort.y]
+ wave(game)
+ assert.deepEqual([escort.x,escort.y],position)
+}
+// An interrupted transfer carries no arrival bonus. Movement service
+// can resume next wave without a fresh unlock or a second conversion.
+const interrupted=quiet()
+const traveler=S.buy(interrupted,0,S.tower,'Tower',18)
+S.start(interrupted)
+traveler.travelTicks=2700
+resolve(interrupted)
+assert.deepEqual(traveler.spec,S.mob)
+wave(interrupted)
+assert.deepEqual(traveler.spec,S.tower)
+wave(interrupted)
+assert.deepEqual(traveler.spec,S.tower)
+const fatal=quiet()
+const lost=S.buy(fatal,0,S.tower,'Tower',16)
+S.start(fatal)
+for(let i=0;i<19;i++)S.tick(fatal)
+lost.pending=1
+S.tick(fatal)
+assert(!lost.hp)
+assert.deepEqual(lost.spec,S.mob)
+console.log('Release boundaries, multiple sources, speed, target loss and interruption passed')

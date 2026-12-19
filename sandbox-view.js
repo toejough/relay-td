@@ -118,6 +118,10 @@
    $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
    $('Info').textContent=unit?'First change to each stat costs 1 extra on this unit.':'Each point costs 1 energy when you build.'
    $('Apply').hidden=!unit
+   $('Direct').hidden=$('Advance').hidden=!unit
+   $('Direct').textContent=unit?orderName(unit.order)+' · Retarget':''
+   $('Direct').onclick=()=>{modal.close();selected=unit;render()}
+   $('Advance').onclick=()=>{modal.close();plan(unit)}
    const rows=[]
    $('Parts').replaceChildren()
    for(const k of S.keys){
@@ -133,20 +137,21 @@
        out.textContent=x[k]
        minus.disabled=unit?x[k]<=unit.spec[k]:!S.valid({...x,[k]:x[k]-1})
        const next={...x,[k]:x[k]+1}
-       plus.disabled=!S.valid(next)
-       fee.textContent=k==='strategic'&&x[k]?'Counts for survival':plus.disabled?'Maximum':unit?'Next +'+(S.quote(g,unit,next).cost-S.quote(g,unit,x).cost)+' ⚡':'+1 ⚡'
+       plus.disabled=!S.valid(next)||!!unit&&!S.result(next,unit.order)
+       fee.textContent=k==='strategic'&&x[k]?'Counts for survival':plus.disabled&&unit&&S.valid(next)?'Change order first':plus.disabled?'Maximum':unit?'Next +'+(S.quote(g,unit,next).cost-S.quote(g,unit,x).cost)+' ⚡':'+1 ⚡'
      })
    }
    function update(){
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x)
-     const move=x.speed?(unit?.queued?'From '+sourceName(unit.source):unit?'Moves from here':'Launches from a Strategic unit'):(unit?'Stays in place':'Place on a +')
+     const move=x.speed?(unit?.queued?'From '+sourceName(unit.source):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels before settling')
      $('Behavior').textContent=move+' · '+(x.strategic?'Spawn point when deployed':'Lose your last Strategic unit and you lose.')
      $('Bill').textContent='Build cost '+S.cost(x)+' ⚡'+(unit?' · Available '+player().cash+' ⚡':'')
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
      $('Save').disabled=!!q?.cost
      if(unit){
+       $('Advance').disabled=$('Direct').disabled=!!q.cost
        $('Apply').disabled=!q.ok
        $('Apply').textContent=q.cost?'Apply · '+q.cost+' ⚡'+(q.cost>player().cash?' · Short '+(q.cost-player().cash):''):'No changes'
        $('Note').textContent=q.cost?'Apply changes before saving.':'Free to save. Copies start with fresh modification fees.'
@@ -185,14 +190,6 @@
    selected=null
    render()
  }
- function sourceAt(p){
-   let nearest=null,distance=.72
-   for(const a of S.sources(player())){
-     const d=Math.hypot(p.x-a.x/S.hz,p.y-a.y/S.hz)
-     if(d<distance||d===distance&&a===origin){nearest=a;distance=d}
-   }
-   return nearest
- }
  function deploy(b,index,source=origin){
    const a=S.buy(g,0,b.spec,b.name,index,source)
    selected=preview=null
@@ -203,13 +200,97 @@
    const r=map.getBoundingClientRect()
    return {x:15*(e.clientX-r.left)/r.width-.5,y:9*(e.clientY-r.top)/r.height-.5}
  }
+ const tileName=i=>String.fromCharCode(65+i%15)+(1+Math.floor(i/15))
+ const orderName=o=>o.target?(o.target.side?'Attack ':'Follow ')+sourceName(o.target):
+   o.cell!=null?(o.kind==='settle'?'Settle ':'Hold ')+tileName(o.cell):o.kind==='advance'?'Advance':'Hold'
  function site(p){
-   return Lane.sites[0].findIndex(t=>Math.hypot(t.x-p.x,t.y-p.y)<.62)
+   const x=Math.round(p.x),y=Math.round(p.y)
+   return x>=0&&x<15&&y>=0&&y<9?S.cell(x,y):null
  }
- function destination(b,p){
-   if(b.spec.speed)return sourceAt(p)
-   const i=site(p)
-   return i>=0&&S.canBuy(g,0,b.spec,i)?i:null
+ function at(p){
+   return g.players.flatMap(team=>team.units).filter(a=>!a.queued&&Math.hypot(p.x-a.x/S.hz,p.y-a.y/S.hz)<.62)
+ }
+ function plan(b,p){
+   const a=b.id&&player().units.includes(b)?b:null
+   const cell=p?site(p):null
+   const pace=$('SpeedChoice'),launch=$('From'),sources=S.sources(player())
+   $('Launch').hidden=!!a||sources.length<2
+   $('Pace').hidden=!a
+   launch.replaceChildren(...sources.map(t=>new Option(sourceName(t),t.id,false,t===origin)))
+   const min=b.spec.speed||1
+   pace.replaceChildren(...Array.from({length:11-min},(_,i)=>new Option((i+min)+' tiles/s',i+min)))
+   if(p&&cell===null)return
+   const targets=p?at(p).filter(t=>t!==a):[]
+   const modal=$('Orders'),kind=$('Kind'),loan=$('Loan')
+
+   const options=targets.map(target=>({kind:'track',target}))
+   if(p){
+     const point={kind:'point',cell},settle={kind:'settle',cell}
+     options.push(...(b.spec.speed||a?[point,settle]:[settle,point]))
+   }
+   options.push({kind:'advance'})
+   kind.replaceChildren(...options.map((o,i)=>new Option(orderName(o),i)))
+   const loans=a||b.spec.speed?[]:S.loans(b.spec)
+   $('Borrow').hidden=!loans.length
+   loan.replaceChildren(...loans.map(k=>new Option('−1 '+labels[k],k)))
+   let split
+   function init(){
+     split={[loan.value||'reach']:+pace.value}
+     refresh()
+   }
+   function refresh(){
+     const option=options[+kind.value],settle=option.kind==='settle'
+     const o=settle?{...option,split:{...split}}:option
+     const from=a?.source||a||sources.find(t=>t.id===+launch.value)
+     $('Heading').textContent=(a?sourceName(a):b.name)+(from!==a?' from #'+from.id:'')
+     const x=a?{...a.spec,speed:+pace.value}:S.travel(b.spec,loan.value)
+     const cost=a?S.quote(g,a,x).cost:S.cost(x)
+     const left=x.speed-Object.values(split).reduce((n,v)=>n+v,0)
+     const alloc=$('Allocation')
+     alloc.replaceChildren()
+     if(settle){
+       alloc.append(node('strong','On arrival · '+left+' Movement left to assign'))
+       for(const k of S.stats){
+         const row=node('div',''),n=split[k]||0
+         const minus=button('−',()=>{split[k]=n-1;refresh()})
+         const plus=button('+',()=>{split[k]=n+1;refresh()})
+         minus.disabled=!n;plus.disabled=!left||!S.valid({...x,[k]:x[k]+n+1})
+         minus.ariaLabel='Remove '+labels[k];plus.ariaLabel='Assign '+labels[k]
+         row.append(node('span',labels[k]),minus,node('output','+'+n),plus)
+         alloc.append(row)
+       }
+     }
+     const goal=o.target?.cell??o.cell??g.players[1].units.find(t=>t.spec.strategic)?.cell
+     const path=S.route(g,from,goal)
+     const pen=$('Route').getContext('2d')
+     draw(performance.now())
+     pen.drawImage(map,0,0)
+     trace(pen,from,path)
+     const end=S.result(x,o),legal=S.legalOrder(g,0,a,x,o)
+     const note=o.kind==='advance'?'Seek enemy objectives.':o.target?'Stay in range. Hold if the target falls.':settle?'Stop and transfer Movement once.':'Stay here on arrival. Keep Movement.'
+     const extra=a&&cost?'Buy +'+(x.speed-a.spec.speed)+' Movement'+(a.paid.speed?'': ' and unlock for 1 ⚡')+'. ':!a&&!b.spec.speed&&!loan.value?'Buy 1 extra Movement for travel. ':''
+     $('Explain').textContent=extra+note+' Travel at '+x.speed+' tiles/s.'
+     $('Final').textContent=end?describe(end):'Use − and + to distribute all Movement within stat limits.'
+     const ok=$('Confirm')
+     ok.disabled=!legal||cost>player().cash
+     ok.textContent=!end?'Check allocation':!legal?'Site already claimed':cost>player().cash?'Short '+(cost-player().cash)+' ⚡':orderName(o)+' · '+cost+' ⚡'
+     ok.onclick=()=>{
+       if(a?S.command(g,a,o,x.speed):S.buy(g,0,b.spec,b.name,-1,from,o,loan.value||undefined)){
+         modal.close();selected=null;render()
+         $('Hint').textContent=b.name+' · '+orderName(o)+' · '+cost+' ⚡'
+       }
+     }
+   }
+   launch.onchange=refresh
+   kind.onchange=loan.onchange=pace.onchange=init
+   init();modal.showModal();modal.scrollTop=0
+ }
+ function trace(pen,from,path){
+   pen.save();pen.strokeStyle=gold;pen.lineWidth=7;pen.setLineDash([14,10])
+   pen.beginPath();pen.moveTo(...xy(from))
+   for(const i of path)pen.lineTo(...xy(S.board[i]))
+   pen.stroke();pen.setLineDash([])
+   pen.beginPath();pen.arc(...xy(S.board[path.at(-1)]),28,0,2*Math.PI);pen.stroke();pen.restore()
  }
  function tile(b){
    const mobile=b.spec.speed>0
@@ -217,8 +298,8 @@
      if(e.detail===0)choose()
    })
    el.title=describe(b.spec)
-   el.append(node('span',S.cost(b.spec)+' ⚡ · '+(mobile?'Queue':'Place')))
-   el.disabled=g.status!==4||!(mobile?S.canBuy(g,0,b.spec,-1,origin):Lane.sites[0].some((_,i)=>S.canBuy(g,0,b.spec,i)))
+   el.append(node('span',S.cost(S.travel(b.spec))+' ⚡ · '+(mobile?'Queue':'Send')))
+   el.disabled=g.status!==4||!S.canBuy(g,0,b.spec,-1,origin)
    el.setAttribute('aria-pressed',b===selected)
    el.oncontextmenu=e=>e.preventDefault()
    function choose(){
@@ -241,21 +322,26 @@
      const moved=preview||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7
      drag=preview=null
      if(!moved)return choose()
-     const i=destination(b,point(e))
-     if(i===null)return
-     if(mobile)deploy(b,-1,i)
-     else deploy(b,i)
+     plan(b,point(e))
    }
    return el
  }
- map.onclick=e=>{
-   if(g.status!==4)return
-   const p=point(e),i=site(p)
-   const a=player().units.find(t=>!t.queued&&Math.hypot(p.x-t.x/S.hz,p.y-t.y/S.hz)<.57)
-   if(a){selected=null;render();return editor(a)}
-   if(selected&&i>=0)return deploy(selected,i)
-   if(i>=0&&S.canBuy(g,0,S.tower,i))return deploy(basics[0],i)
-   selected=null;render()
+ map.onpointerdown=e=>{
+   if(!e.isPrimary||g.status!==4||e.button!==0)return
+   map.setPointerCapture(e.pointerId)
+   drag={b:selected||at(point(e)).find(t=>!t.side),x:e.clientX,y:e.clientY}
+ }
+ map.onpointermove=e=>{
+   if(e.isPrimary&&drag?.b&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)preview=point(e)
+ }
+ map.onpointercancel=()=>{drag=preview=null}
+ map.onpointerup=e=>{
+   if(!drag||!e.isPrimary)return
+   const {b}=drag,p=point(e),moved=preview
+   drag=preview=null
+   if(selected||moved&&b){selected=null;render();return plan(b,p)}
+   if(b)return editor(b)
+   if(!moved)plan(basics[0],p)
  }
  function scores(){
    for(const p of g.players){
@@ -284,7 +370,7 @@
    $('Go').disabled=!g.status
    $('Go').textContent=done?'Play again':planning?'Start wave':'In motion'
    $('Books').disabled=!g.status
-   $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Tap a + to place '+selected.name+'.':'Tap a unit to edit. Drag a mobile card to a gold ring to spawn there.'
+   $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Choose a tile or unit for '+selected.name+'.':'Drag a card or unit to a target. Tap a unit to edit.'
    $('Deck').replaceChildren(...[...basics,...books.filter(b=>b.pin)].map(tile))
    const queue=$('Queue')
    queue.replaceChildren()
@@ -293,13 +379,13 @@
      if(units.length)queue.append(node('small','Queue · '+units.length))
      for(const [i,a] of units.entries()){
        const order=button((i+1)+' · '+(a.spec.strategic?'◉ ':'')+a.name,()=>editor(a))
-       order.append(node('span','From '+sourceName(a.source)))
+       order.append(node('span','From '+sourceName(a.source)),node('small',orderName(a.order)))
        queue.append(order)
      }
      queue.scrollLeft=queue.scrollWidth
      // Stacked survivors can share the same coordinates.
-     for(const a of player().units.filter(a=>a.mobile&&!a.queued))
-       queue.append(button('Edit '+a.name,()=>editor(a)))
+     for(const a of player().units.filter(a=>!a.queued&&player().units.length>1))
+       queue.append(button(sourceName(a)+' · '+orderName(a.order),()=>editor(a)))
    }
  }
  const px=v=>40+v*80, color=a=>a.side?red:mint
@@ -328,22 +414,26 @@
  function draw(now){
    ctx.fillStyle='#0e1e30';ctx.fillRect(0,0,1200,720)
    ctx.lineJoin=ctx.lineCap='round'
-   ctx.beginPath()
-   for(const p of Lane.route)ctx.lineTo(px(p.x),px(p.y))
-   ctx.strokeStyle='#274157';ctx.lineWidth=62;ctx.stroke()
-   ctx.strokeStyle='#0a1725';ctx.lineWidth=56;ctx.stroke()
-   ctx.strokeStyle='#547088';ctx.lineWidth=2;ctx.setLineDash([7,16]);ctx.stroke();ctx.setLineDash([])
-   for(const [i,t] of Lane.sites[0].entries()){
-     if(player().units.some(a=>a.join&&a.index===i))continue
-     const x=px(t.x),y=px(t.y),c=selected?mint:'#75a7b9'
-     circle(x,y,24,'#163248',c,2)
-     line(x-10,y,x+10,y,c,4);line(x,y-10,x,y+10,c,4)
+   for(const [i,t] of S.board.entries()){
+     const [x,y]=xy(t)
+     ctx.fillStyle=i%2?'#152b40':'#14293d'
+     ctx.fillRect(x-39,y-39,78,78)
+     circle(x,y,selected?5:3,selected?mint:'#486178')
    }
-   const hover=preview&&drag?destination(drag.b,preview):null
-   if(preview&&drag){
-     const x=px(preview.x),y=px(preview.y),b=drag.b,c=hover===null?red:mint
-     circle(x,y,b.spec.reach*80,c+'18',c+'aa')
-     icon(x,y,b.spec.speed,c,b.spec.strategic)
+   for(const [x,y,u] of [[0,240,960],[240,480,1200]]){
+     line(x,y,u,y,'#071523',18);line(x,y,u,y,'#7393aa',4)
+   }
+   if(g.status===4)for(const a of player().units){
+     if(a.order.cell!=null)circle(...xy(S.board[a.order.cell]),24,gold+'18',gold+'aa')
+   }
+   if(preview&&drag?.b){
+     const b=drag.b,i=site(preview),c=i===null?red:mint
+     if(i!==null){
+       const from=b.source||(player().units.includes(b)?b:origin)
+       trace(ctx,from,S.route(g,from,i))
+     }
+     circle(px(preview.x),px(preview.y),b.spec.reach*80,c+'18',c+'aa')
+     icon(px(preview.x),px(preview.y),b.spec.speed,c,b.spec.strategic)
    }
    const stacks=new Map()
    for(const p of g.players)for(const a of p.units){
@@ -351,9 +441,8 @@
      let [x,y]=xy(a)
      if(a.mobile&&previous.has(a)){
        const before=previous.get(a)
-       const t=before.step+(a.step-before.step)*acc
-       const join=before.join+(a.join-before.join)*acc
-       ;[x,y]=xy(S.location(a,t,join))
+       x=px((before.x+(a.x-before.x)*acc)/S.hz)
+       y=px((before.y+(a.y-before.y)*acc)/S.hz)
      }
      const key=x+','+y
      const count=stacks.get(key)||0
@@ -368,7 +457,7 @@
      if(a.spec.strategic)circle(x,y,34,'#102538',gold,5)
      icon(x,y,a.mobile,c,a.spec.strategic)
      if(g.status===4&&!a.side&&a.spec.strategic){
-       if(a===(preview&&drag?.b.spec.speed?hover:origin))circle(x,y,42,null,mint,5)
+       if(a===origin)circle(x,y,42,null,mint,5)
        const label=String(a.id)
        ctx.font='bold 32px system-ui'
        const w=Math.max(40,ctx.measureText(label).width+12)
@@ -399,10 +488,10 @@
      acc+=delta*rate*S.hz/1000
      while(acc>=1&&!g.status){
        previous.clear()
-       for(const p of g.players)for(const a of p.units)if(a.mobile&&!a.queued)previous.set(a,{step:a.step,join:a.join})
+       for(const p of g.players)for(const a of p.units)if(a.mobile&&!a.queued)previous.set(a,{x:a.x,y:a.y})
        S.tick(g,(a,b)=>fx.push({at:xy(a),to:xy(b),time:now,life:170,color:color(a)}),
          a=>fx.push({at:xy(a),time:now,life:500,color:color(a),size:a.spec.strategic?125:48}),
-         a=>previous.set(a,{step:a.step,join:a.join}))
+         a=>previous.set(a,{x:a.x,y:a.y}))
        acc--
        if(g.status){
          previous.clear()

@@ -120,7 +120,7 @@ export function arena(mirror=false,lane=1,capture=false,defenseLane=4){
          }
          let best=0,target
          for(const b of enemies){
-           const rank=W.rank(a,b,(a.x-b.x)**2+(a.y-b.y)**2)
+           const rank=N.rank(a,b,(a.x-b.x)**2+(a.y-b.y)**2)
            const score=N.fireRank(rank,+(obstacle===b))
            if(score>best){best=score;target=b}
          }

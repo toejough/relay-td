@@ -26,34 +26,36 @@ export function sandboxSource(){
  n('release','delay',(r,ge)=>ge(0,'delay'))
  n('refund','hp,spent',(r,ge)=>r(0,[ge(0,'hp'),'spent']))
  n('delay','i',r=>r(0,['i',10]))
- // Target projection is measured along the route, independent of firing range.
- n('guide','a,b,end',r=>{
-   const ahead=r('end',['b.step',-1],['a.step',-1])
-   const behind=r('a.step',['b.step'],['end',-1])
-   return r(0,['b.spec.strategic',1000],[ahead,-1],[behind,-1])
+
+ // Sparse field over 135 cells. Crossing one blocker costs more than
+ // traversing every free tile. Each relaxation propagates one edge.
+ n('seed','goal',r=>r(0,['goal',20000]))
+ n('edge','score,enemy',r=>r(-1,['score'],['enemy',-136]))
+ n('obstacle','mobile,hostile',(r,ge,and)=>and(ge(0,'mobile'),'hostile'))
+ n('loan','value',(r,ge)=>ge('value',2))
+ n('put','value,amount',r=>r('value',['amount']))
+ n('take','value,amount',r=>r('value',['amount',-1]))
+ n('arrive','hp,point,here,occupied',(r,ge,and)=>and(ge('hp',1),'point','here',ge(0,'occupied')))
+ n('chase','mobile,point,here,locked,inRange,blocked,tick',(r,ge,and)=>{
+   const toward=and('point',ge(0,'here'))
+   const track=and('locked',ge(0,'inRange'))
+   return and('mobile',ge(r(0,[toward],[track]),1),ge(0,'blocked'),ge(2700,'tick'))
  })
- n('settled','hold,strategic,hp',(r,ge,and)=>ge(r(0,['hold'],[and('strategic',ge(0,'hp'))]),1))
- n('busy','mobile,hold,found',(r,ge,and)=>ge(r(0,[and('mobile',ge(0,'hold'))],['found']),1))
- n('rank','a,b,d',(r,ge,and)=>{
-   const eligible=and(ge('a.radius2','d'),ge(r(0,['a.mobile'],['b.mobile']),1))
-   return r(-400000,[eligible,500000],['b.spec.strategic',200000],['b.mobile',100000],['d',-1])
+ n('stride','speed,distance,move',r=>r('speed',[r('speed',['distance',-1]),-1],['move',10],['1',-10]))
+ n('guide','strategic,d',r=>r(-100000,['strategic',200000],['d',-1]))
+ n('rank','a,b,d,lock=0,wall=0',(r,ge,and)=>{
+   const eligible=ge('a.radius2','d')
+   return r(-2000000,[eligible,2200000],['lock',400000],['wall',800000],['b.spec.strategic',100000],['d',-1])
  })
- n('step','a,found,arrived,goal',(r,ge,and)=>{
+ n('range','a,d',(r,ge)=>ge('a.radius2','d'))
+ n('step','a,found',(r,ge,and)=>{
    const fire=and('found',ge('a.charge',20))
    const next=r(0,['a.charge'],[fire,-20],['a.spec.rate'])
    // Preserve fractional cadence while firing. Idle units bank only one shot.
    const overflow=r(-20,[next],['found',-40])
    const charge=r(0,[next],[overflow,-1])
    const hit=r(-50,['a.spec.power'],[fire,50])
-   // Move to the lane first. Clamp route travel to the nearest objective's
-   // projection so even a fast, short-range unit can hit a site at a tangent.
-   const speed=r(0,['a.spec.speed'],['arrived',-10],['a.hold',-10])
-   const join=r('a.join',[speed,-1])
-   const travel=r(0,[speed],['a.join',-1])
-   const forward=r('goal',['a.step',-1])
-   const reverse=r('a.step',['goal',-1])
-   const step=r('goal',[r(0,[forward],[travel,-1]),-1],[r(0,[reverse],[travel,-1])])
-   return '{hit:'+hit+',charge:'+charge+',step:'+step+',join:'+join+'}'
+   return '{hit:'+hit+',charge:'+charge+'}'
  })
  return source('sandboxWeights')
 }

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Discovery</title>
-<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=78"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
+<script defer src="weights.js?v=59"></script><script defer src="cell.js?v=28"></script><script defer src="lane-weights.js"></script><script defer src="lane.js"></script><script defer src="running-weights.js"></script><script defer src="running-config.js"></script><script defer src="running.js"></script><script defer src="view.js?v=80"></script><script defer src="sandbox-weights.js"></script><script defer src="sandbox.js"></script><script defer src="sandbox-view.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ecf5ff;background:radial-gradient(ellipse at top,#112435,#080f19 66%);font:15px system-ui;min-height:100vh}
 #loading+main{visibility:hidden}main{margin:auto;padding:18px 0;width:min(94vw,880px,110vh)}
@@ -272,7 +272,11 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sbInfo,#sb small,#sb p{color:#b4cee1;font-size:13px;line-height:1.5}
 #sbInfo,#sbBill{margin:10px 0}
 #sbBill{color:var(--gold);font-variant-numeric:tabular-nums}
-#sbParts>div{display:grid;align-items:center;grid-template-columns:1fr 40px 32px 40px;gap:4px;border-top:1px solid #253f54;padding:7px 0}
+#sbMap{touch-action:none}
+#sb #sbRoute{width:100%;height:auto;max-height:26vh;object-fit:contain;margin-top:10px}
+#sbOrders select{min-width:0;max-width:72%}
+#sbFinal{font-size:14px;color:var(--green)}
+#sbAllocation>div,#sbParts>div{display:grid;align-items:center;grid-template-columns:1fr 40px 32px 40px;gap:4px;border-top:1px solid #253f54;padding:7px 0}
 #sbParts output{text-align:center;font-weight:700}
 #sbParts small,#sbNote,#sbBehavior{display:block}
 #sb #sbBehavior{color:var(--green);margin-top:6px}
@@ -408,7 +412,7 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 <section id="sb" hidden>
  <div class="row"><strong id="sbRound"></strong><button id="sbBudget">Energy settings</button><button id="sbBooks">Blueprints</button></div>
  <div class="row sbStats"><strong id="sbOwn"></strong><b id="sbCash"></b><strong id="sbOther"></strong></div>
- <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Tap a plus to build or any of your units to edit."></canvas>
+ <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Drag a card or unit to a destination. Tap your units to edit."></canvas>
  <div id="sbHint" role="status"></div>
  <div id="sbRefund" role="status" hidden></div>
  <label id="sbOrigin">Spawn from <select id="sbSource"></select></label>
@@ -418,9 +422,10 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
  <details><summary>Components &amp; costs</summary>
  <p>Each side starts with a 14-point core. The gold ring marks a Strategic unit. Lose your last one and you lose the match. Armor is health. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
  <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
- <p>Movement 0 places a unit on a +. For a moving unit, choose a deployed Strategic unit under <strong>Spawn from</strong> and tap the card. Or drag the card onto a gold ring. Each purchase keeps its own source. Add movement to a placed unit and it joins the route from its site. Tap any of your units to edit it. The first change to each stat costs one extra energy on that unit. Save a named design for free. New copies pay only for their stats.</p>
+ <p>Drag a card or your unit to a tile or another unit. Tap a moving design to advance toward enemy objectives. Choose its origin under <strong>Spawn from</strong>. Tap a unit or queue entry to edit or redirect. The first increase to each stat costs one extra energy per unit. Saving designs is free.</p>
+ <p>Hold keeps Movement. Settle spends it once on arrival. Stationary designs borrow a spare point for travel or buy one if needed. Shots cross dividers. Units go around them, pass allies and break through enemy lines.</p>
  <p>One unit launches every half second across your team. Moving sources launch from their current position. If a source falls, its waiting orders are canceled and fully refunded. A queued unit can only spawn others once deployed.</p>
- <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. After capturing an objective they hold and keep firing until the next wave. Destroy every rival Strategic unit to win.</p>
+ <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. Advance finds another objective. A specific lock ends when that unit falls. Destroy every rival Strategic unit to win.</p>
  </details>
  <dialog id="sbSettings" aria-label="Energy settings">
   <form id="sbFunds">
@@ -441,9 +446,21 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
   <div class="row"><label>Sort by <select id="sbSort"></select></label><button id="sbDir">Ascending ↑</button></div>
   <div id="sbList"></div>
  </dialog>
+ <dialog id="sbOrders" aria-label="Unit orders">
+  <div class="row"><h2 id="sbHeading"></h2><button data-close>Cancel</button></div>
+  <canvas id="sbRoute" width="1200" height="720" aria-label="Planned route"></canvas>
+  <label id="sbLaunch">From <select id="sbFrom"></select></label>
+  <label>Order <select id="sbKind"></select></label>
+  <label id="sbPace">Movement <select id="sbSpeedChoice"></select></label>
+  <label id="sbBorrow">Travel point <select id="sbLoan"></select></label>
+  <div id="sbAllocation"></div>
+  <p id="sbExplain"></p><div id="sbFinal"></div>
+  <button class="sbPrimary" id="sbConfirm"></button>
+ </dialog>
  <dialog id="sbEditor" aria-label="Component editor">
   <div class="row"><h2 id="sbTitle"></h2><button data-close>Cancel</button></div>
   <div id="sbInfo"></div>
+  <button id="sbDirect">Give order</button> <button id="sbAdvance">Advance</button>
   <div id="sbParts"></div>
   <small id="sbBehavior"></small>
   <div id="sbBill" aria-live="polite"></div>

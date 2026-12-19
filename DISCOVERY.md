@@ -16,17 +16,24 @@ Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Swi
 | Strategic | 0 | 0 | 1 |
 | Total points | 5 | 5 | 14 |
 
-Choose **Blueprints → + New blueprint** to start with one point each in Armor, Attack power, Reach and Shots per second. Leave Movement at zero to place the design on a +. Raise Movement to launch it from a deployed Strategic unit. Tower, Mob and Core are ready-made examples.
+Choose **Blueprints → + New blueprint** to start with one point each in Armor, Attack power, Reach and Shots per second. Tower, Mob and Core are examples. Only the first core starts in place.
 
-Tap a placed or queued unit before a wave to edit it, including your starting core. Add Movement to a placed unit and it joins the route from its location. Each point costs one energy. The first increase to a stat costs one extra on that unit. **Apply** spends the energy. Canceling an unapplied change costs nothing.
+**Give an order.** Drag a card or one of your units to a tile or unit. Check the dotted route, energy cost and final stats, then confirm. Tap a stationary design and then the board for the same preview. Tap a mobile design for a quick **Advance**. Tap an owned unit or a queue entry to edit, retarget or advance. Orders change between waves.
 
-**Try a backup.** Place a Tower for 5 and add Strategic for 2. Save the design. Future copies cost 6. Now your starting core can fall without ending the match. A queued Strategic unit depends on its source until it launches. Losing both sides’ last objectives simultaneously gives a draw.
+| Order | What happens |
+|---|---|
+| Hold | Go to that tile and keep Movement. Fire at enemies within reach. |
+| Settle | Reach that tile and turn all Movement into Armor, Attack power, Reach or Shots per second. Use − to free a point, then + to assign it. |
+| Follow / Attack | Keep a friendly or hostile unit in range. Resume pursuit when it moves. Hold when it falls. |
+| Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
 
-Mobile units move toward the nearest enemy objective along the route. They fire on the move and stop in range of an objective. After clearing one they hold and keep firing, then move again next wave. Survivors keep their positions.
+**Try a moving tower.** Send a Tower for 5. It travels with 1 Reach and converts its Movement to a second Reach on arrival. Next wave drag it elsewhere. Choose Movement 2 and Settle. The first move after settling costs 3 including the unlock. Split the points between Attack power and Reach. Moving it again at speed 1 costs just 1. Missing HP stays missing.
 
-**Choose where to spawn.** Select a numbered unit under **Spawn from** and tap a mobile card. You can also drag the card onto a friendly gold ring for a single order. Your queue shows each source by number and name. Changing the selection only affects new orders. Tap the unit on the board to edit it.
+Each added point costs one energy. The first increase to a stat costs one extra per unit. A stationary design borrows one spare combat point for travel. If none is available, the preview includes an extra point for Movement. A four-point design costs five to send. The original blueprint stays intact.
 
-A new Strategic site can launch units immediately. A queued unit must reach the field first. Your team releases one order every half second from its source’s current position. If the source falls, its waiting orders are canceled and their full cost, including upgrades, is returned. Units already launched fight on.
+**Block a lane.** Shots cross thin walls. Units must travel around them. Allies pass through settled units. Enemies seek a gap or attack the blocker. A destination marker leaves the tile open until arrival. Contested arrivals wait for a survivor. Routes are estimates and can change during combat.
+
+**Choose where to spawn.** Pick a numbered gold ring under **Spawn from**. Every order remembers its own source. Your team releases a unit every half second from its source’s current position. Losing a source refunds all its unreleased orders including edits. Deployed Strategic units can spawn, queued ones cannot. Losing both sides’ last objectives simultaneously gives a draw.
 
 **Try Roadrunner.** Queue a mob for 5. Increase Movement from 1 to 10 and apply for 10. Name it Roadrunner and save for free. Its pinned card builds another for 14. Tap the speed button to cycle through 1×, 3× and 10× playback.
 

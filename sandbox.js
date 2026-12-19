@@ -6,31 +6,57 @@ globalThis.Sandbox=(()=>{
  const tower={...basic,reach:2}
  const mob={...basic,speed:1}
  const keys=Object.keys(core)
- const path=Lane.route,end=(path.length-1)*hz
- function position(side,step){
-   const t=side?end-step:step,i=Math.floor(t/hz),a=path[i],b=path[i+1]||a
-   return {x:a.x*hz+(b.x-a.x)*(t%hz),y:a.y*hz+(b.y-a.y)*(t%hz)}
- }
+ const stats=['reach','power','hp','rate']
+ const cell=(x,y)=>y*15+x
+ const board=Array.from({length:135},(_,i)=>({x:i%15*hz,y:Math.floor(i/15)*hz}))
+ const links=board.map(({x,y})=>{
+   x/=hz;y/=hz
+   return [[1,0],[0,1],[0,-1],[-1,0]].flatMap(([dx,dy])=>{
+     const edge=Math.min(y,y+dy)
+     if(x+dx<0||x+dx>=15||y+dy<0||y+dy>=9||
+       dy&&(edge===2&&x<12||edge===5&&x>=3))return []
+     return [cell(x+dx,y+dy)]
+   })
+ })
+ const distance=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
  const valid=(x,mobile=x?.speed>0)=>x&&keys.every(k=>Number.isSafeInteger(x[k]))&&!!N.valid(x,+mobile)
- // Every site on this map adjoins a route node. Keep this coordinate when a
- // player adds movement so the unit can actually travel to the route.
- const entrances=Lane.sites.map((sites,side)=>sites.map(site=>{
-   const index=path.findIndex(p=>Math.abs(p.x-site.x)+Math.abs(p.y-site.y)===1)
-   if(index<0)throw Error('Site missing lane entrance')
-   return side?end-index*hz:index*hz
- }))
- function location(a,step=a.step,join=a.join){
-   const p=position(a.side,step)
-   if(!join)return p
-   const site=Lane.sites[a.side][a.index]
-   return {x:p.x+(site.x-p.x/hz)*join,y:p.y+(site.y-p.y/hz)*join}
- }
  function actor(side,spec,name,index,queued){
-   const a={side,index,name,queued,spec:{...spec},mobile:+(spec.speed>0),
+   const home=side?119:15
+   return {side,index,name,queued,spec:{...spec},mobile:+(spec.speed>0),
      paid:Object.fromEntries(keys.map(k=>[k,0])),max:spec.hp,hp:spec.hp,
-     step:index<0?0:entrances[side][index],join:index<0?0:hz,hold:0,
+     cell:home,to:null,...board[home],step:0,order:{kind:'hold'},
      charge:hz,pending:0,delay:0,radius2:(spec.reach*hz)**2}
-   return Object.assign(a,location(a))
+ }
+ // Propagate only changed activations. The score on entering a tile
+ // includes its toll, even when the occupied tile is the destination.
+ function field(goal,blocks){
+   const scores=new Int32Array(board.length),queue=[goal]
+   scores[goal]=N.edge(N.seed(1),+blocks.has(goal))
+   for(let i=0;i<queue.length;i++){
+     const u=queue[i]
+     for(const v of links[u]){
+       const score=N.edge(scores[u],+blocks.has(v))
+       if(score>scores[v]){scores[v]=score;queue.push(v)}
+     }
+   }
+   return scores
+ }
+ const progress=[15,119].map(home=>field(home,new Set()).map(v=>19999-v))
+ function neighbor(a,u,scores){
+   const edges=links[u]
+   let best=-1,v
+   for(let j=0;j<edges.length;j++){
+     const i=edges[a.side?edges.length-1-j:j]
+     if(scores[i]>best){v=i;best=scores[i]}
+   }
+   return v
+ }
+ const obstacles=(g,side)=>new Map(g.players[1-side].units.filter(a=>!a.queued&&N.obstacle(a.mobile,1)).map(a=>[a.cell,a]))
+ function route(g,a,goal){
+   const blocks=obstacles(g,a.side),scores=field(goal,blocks)
+   const path=[a.to??a.cell]
+   while(path.at(-1)!==goal&&path.length<=board.length)path.push(neighbor(a,path.at(-1),scores))
+   return path
  }
  function objectives(p){
    return p.units.reduce((n,a)=>L.append(n,a.spec.strategic),0)
@@ -69,33 +95,65 @@ globalThis.Sandbox=(()=>{
    }
    return chosen
  }
- function canBuy(g,side,spec,index,source=preferred(g.players[side])){
-   const p=g.players[side],mobile=index===-1
-   if(g.status!==4||!valid(spec,mobile)||(!mobile&&!Lane.sites[side][index]))return false
-   if(mobile&&(!p.units.includes(source)||!N.source(source)))return false
-   const occupied=+(!mobile&&p.units.some(a=>a.join&&a.index===index))
-   return !!L.legal(p.cash,N.cost(spec),occupied)
+ function loans(x){return stats.filter(k=>N.loan(x[k]))}
+ function travel(x,loan=loans(x)[0]){
+   if(x.speed)return {...x}
+   const spec={...x,speed:1}
+   if(loan&&loans(x).includes(loan))spec[loan]=N.take(x[loan],1)
+   return spec
  }
- function buy(g,side,spec,name,index=-1,source=preferred(g.players[side])){
+ function result(spec,order){
+   const x={...spec}
+   if(order.kind==='settle')for(const k of stats){
+     const count=order.split?.[k]??0
+     if(!Number.isSafeInteger(count)||count<0||count>x.speed)return
+     x.speed=N.take(x.speed,count)
+     x[k]=N.put(x[k],count)
+   }
+   if(valid(x)&&(order.kind!=='settle'||x.speed===0))return x
+ }
+ function legalOrder(g,side,a,spec,o){
+   if(!result(spec,o))return false
+   if(o.kind==='track')return o.target!==a&&!o.target?.queued&&g.players.some(p=>p.units.includes(o.target))
+   if(o.kind==='settle'||o.kind==='point')return Number.isInteger(o.cell)&&!!board[o.cell]&&
+     (o.kind==='point'||!g.players[side].units.some(b=>b!==a&&
+       ((!b.mobile&&b.cell===o.cell)||(b.order.kind==='settle'&&b.order.cell===o.cell))))
+   return o.kind==='advance'
+ }
+ function canBuy(g,side,spec,index=-1,source=preferred(g.players[side])){
+   const p=g.players[side]
+   return g.status===4&&valid(spec)&&p.units.includes(source)&&!!N.source(source)&&
+     !!L.legal(p.cash,N.cost(travel(spec)),0)
+ }
+ function buy(g,side,spec,name,index=-1,source=preferred(g.players[side]),order,loan=loans(spec)[0]){
    if(!canBuy(g,side,spec,index,source))return
-   const p=g.players[side],a=actor(side,spec,name,index,index===-1)
-   a.id=++p.serial
-   a.spent=N.cost(spec)
-   if(a.queued)a.source=source
+   const x=travel(spec,loan)
+   order??=index<0?{kind:'advance'}:spec.speed?{kind:'point',cell:index}:
+     {kind:'settle',cell:index,split:{[loan||'reach']:1}}
+   if(!legalOrder(g,side,null,x,order))return
+   const p=g.players[side],a=actor(side,x,name,-1,true)
+   Object.assign(a,{id:++p.serial,spent:N.cost(x),source,order})
    p.cash=L.balance(p.cash,0,a.spent)
    p.units.push(a)
    return a
  }
- function quote(g,a,spec){
+ function command(g,a,order,speed=a.spec.speed||1){
+   const x={...a.spec,speed}
+   if(g.status!==4||!g.players[a.side].units.includes(a)||!speed||!legalOrder(g,a.side,a,x,order))return false
+   if(speed!==a.spec.speed&&!edit(g,a,x,order))return false
+   a.order=order
+   return true
+ }
+ function quote(g,a,spec,order=a.order){
    const q=N.upgrade(a.spec,spec,a.paid)
-   const p=g.players[0]
-   q.ok=g.status===4&&p.units.includes(a)&&valid(spec)&&q.valid&&q.cost>0&&!!L.legal(p.cash,q.cost,0)
+   const p=g.players[a.side]
+   q.ok=g.status===4&&p.units.includes(a)&&valid(spec)&&!!result(spec,order)&&q.valid&&q.cost>0&&!!L.legal(p.cash,q.cost,0)
    return q
  }
- function edit(g,a,spec){
-   const q=quote(g,a,spec)
+ function edit(g,a,spec,order=a.order){
+   const q=quote(g,a,spec,order)
    if(!q.ok)return false
-   g.players[0].cash=L.balance(g.players[0].cash,0,q.cost)
+   g.players[a.side].cash=L.balance(g.players[a.side].cash,0,q.cost)
    a.spent=L.append(a.spent??0,q.cost)
    a.hp=L.append(a.hp,L.settle(spec.hp,a.spec.hp))
    a.mobile=+(spec.speed>0)
@@ -108,19 +166,23 @@ globalThis.Sandbox=(()=>{
  // Copy the live route attachment once. A released unit has no dependency
  // on its source, including if the source is killed on this same tick.
  function release(a){
-   const {step,join,index,x,y}=a.source
-   Object.assign(a,{step,join,index,x,y,queued:false})
+   const {step,cell,to,x,y}=a.source
+   Object.assign(a,{step,cell,to,x,y,queued:false})
    delete a.source
  }
  function start(g){
    if(g.status!==4)return
-   for(const i of g.orders)buy(g,1,i<0?mob:tower,i<0?'Mob':'Tower',i)
+   for(const i of g.orders){
+     const t=Lane.sites[1][i]
+     const a=buy(g,1,i<0?mob:tower,i<0?'Mob':'Tower',t?cell(t.x,t.y):-1)
+     if(a)a.index=i
+   }
    for(const p of g.players){
      p.refund=0
      let count=0
      for(const a of p.units){
        a.charge=hz
-       a.hold=0
+       a.travelTicks=0
        if(a.queued){
          a.delay=N.delay(count++)
          if(N.release(a.delay))release(a)
@@ -139,25 +201,43 @@ globalThis.Sandbox=(()=>{
        launch?.(a)
      }
    }
-   // All actors observe the same positions. Settle all damage before
-   // counting objectives, including units waiting for their release slot.
+   const blocks=g.players.map(p=>obstacles(g,p.side))
+   const cache=[new Map(),new Map()]
+   function nextCell(a,u,goal){
+     const fields=cache[a.side]
+     if(!fields.has(goal))fields.set(goal,field(goal,blocks[a.side]))
+     return neighbor(a,u,fields.get(goal))
+   }
    const turns=[]
    for(const p of g.players)for(const a of p.units){
      if(a.queued){turns.push({a});continue}
-     let target,best=0,priority=0,goal=a.step
-     for(const b of g.players[1-a.side].units){
+     const o=a.order,enemies=g.players[1-a.side].units
+     let lock=o.target,priority=0
+     if(o.kind==='advance')for(const b of enemies){
        if(b.queued)continue
-       const rank=N.rank(a,b,(a.x-b.x)**2+(a.y-b.y)**2)
-       if(rank>best){best=rank;target=b}
-       const guide=N.guide(a,b,end)
-       if(guide>priority){priority=guide;goal=end-b.step}
+       const score=N.guide(b.spec.strategic,distance(a,b))
+       if(score>priority){lock=b;priority=score}
      }
-     const next=N.step(a,+!!target,target?.spec.strategic??0,goal)
+     const goal=lock?.to??lock?.cell??o.cell
+     const here=+(goal===a.cell&&a.to===null)
+     let to=a.to
+     if(a.mobile&&goal!=null&&!here&&to===null){
+       to=nextCell(a,a.cell,goal)
+     }
+     const wall=blocks[a.side].get(to)
+     const move=N.chase(a.mobile,+(o.cell!=null),here,+!!lock,lock?N.range(a,distance(a,lock)):0,+!!wall,a.travelTicks+1)
+     let target,best=0
+     for(const b of enemies){
+       if(b.queued)continue
+       const rank=N.rank(a,b,distance(a,b),+(b===lock),+(b===wall))
+       if(rank>best){best=rank;target=b}
+     }
+     const next=N.step(a,+!!target)
      if(next.hit){
        target.pending=L.append(target.pending,next.hit)
        beam?.(a,target)
      }
-     turns.push({a,next,target})
+     turns.push({a,next,target,move,to,goal})
    }
    for(const {a} of turns){
      a.hp=L.settle(a.hp,a.pending)
@@ -165,14 +245,31 @@ globalThis.Sandbox=(()=>{
      if(!a.hp)death?.(a)
    }
    let busy=0
-   for(const {a,next,target} of turns){
+   for(const {a,next,target,move,to,goal} of turns){
      if(!a.hp)continue
      if(next){
        a.charge=next.charge
-       a.step=next.step
-       a.join=next.join
-       if(a.mobile)Object.assign(a,location(a))
-       if(target)a.hold=N.settled(a.hold,target.spec.strategic,target.hp)
+       if(a.order.target&&!a.order.target.hp)a.order={kind:'hold'}
+       else if(move&&to!=null){
+         // Spend the remaining fraction of a tick after crossing a
+         // tile center. Speeds 7, 8 and 9 must remain distinct.
+         a.travelTicks=L.append(a.travelTicks,1)
+         let budget=a.spec.speed,v=to
+         while(budget){
+           const dx=board[v].x-a.x,dy=board[v].y-a.y
+           const d=Math.abs(dx)+Math.abs(dy),stride=N.stride(budget,d,move)
+           a.x+=Math.sign(dx)*stride;a.y+=Math.sign(dy)*stride
+           a.to=v
+           if(stride<d)break
+           a.cell=v;a.to=null
+           budget=N.take(budget,stride)
+           if(!budget||v===goal)break
+           v=nextCell(a,v,goal)
+           if(blocks[a.side].has(v))break
+         }
+         a.step=progress[a.side][a.cell]
+       }
+       busy+=move+Number(!!target)
      }else{
        const refund=N.refund(a.source.hp,a.spent)
        if(refund){
@@ -183,8 +280,23 @@ globalThis.Sandbox=(()=>{
          continue
        }
        a.delay=L.clock(a.delay)
+       busy++
      }
-     busy+=N.busy(a.mobile,a.hold,+!!target)
+   }
+   // Count all arrivals before conversion so simultaneous claims tie.
+   const claims=new Map()
+   for(const {a} of turns)if(a.hp&&!a.queued&&a.to===null&&(!a.mobile||a.order.kind==='settle'&&a.order.cell===a.cell))
+     claims.set(a.cell,(claims.get(a.cell)||0)+1)
+   for(const {a} of turns){
+     if(!a.hp)continue
+     if(a.order.target&&!a.order.target.hp)a.order={kind:'hold'}
+     if(a.queued||a.order.kind!=='settle'||a.to!==null||a.order.cell!==a.cell)continue
+     if(N.arrive(a.hp,1,1,+(claims.get(a.cell)>1))){
+       const spec=result(a.spec,a.order)
+       a.hp=L.append(a.hp,L.settle(spec.hp,a.max))
+       Object.assign(a,{spec,max:spec.hp,mobile:0,radius2:(spec.reach*hz)**2})
+       a.order={kind:'hold'}
+     }
    }
    for(const p of g.players)p.units=p.units.filter(a=>a.hp)
    g.status=L.status(objectives(g.players[0]),objectives(g.players[1]),busy)
@@ -194,5 +306,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {basic,core,tower,mob,hz,keys,position,location,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

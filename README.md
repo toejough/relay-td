@@ -4,7 +4,7 @@
 
 Relay is a two-sided tower defense game whose rules run inside a small recurrent neural network. **Open [index.html](index.html) in a browser to play.** The model is included. You need no server, install step, or API key.
 
-**[Play Sandbox](https://td.toejough.dev/#sandbox)** to design a unit from components. Movement determines how it deploys. Every deployed Strategic unit keeps your side alive and can launch reinforcements. Choose **Spawn from** or drag a mobile card onto a gold ring. Open **Blueprints** to design for free, organize your collection and pin cards. [Costs and controls](DISCOVERY.md#sandbox) · [Component model](DESIGN.md#player-designed-blueprint-sandbox).
+**[Play Sandbox](https://td.toejough.dev/#sandbox)** to design a unit from components. Drag a card or a deployed unit onto a tile to move, hold or settle. Drop on a unit to follow or attack. Every deployed Strategic unit keeps your side alive and can launch reinforcements. Choose **Spawn from** before launch. Open **Blueprints** to design for free, organize your collection and pin cards. [Costs and controls](DISCOVERY.md#sandbox) · [Component model](DESIGN.md#player-designed-blueprint-sandbox).
 
 **[Play Duel online](https://td.toejough.dev/#duel)** with 22-armor towers firing every tick. [The baseline checkout](index.html#duel) uses 12-armor towers firing every other tick. Drag a tower to a teal +, queue runners and start the wave. Runners fire on the move and both cores defend themselves. Destroy the coral core. Both sides bank credits. Difficulty only changes income. [Rules](DISCOVERY.md#duel) · [ECS and self-play findings](DESIGN.md#running-fire-balance-lab) · [All 101 difficulty results](running-balance.json).
 
