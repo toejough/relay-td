@@ -6,9 +6,11 @@ For every round of project work, including successive rounds in one session, fol
 
 1. Review the roadmap, previous outcomes, relevant design notes and linked evidence. Resume an existing planned or in-progress entry when appropriate.
 2. State what the evidence supports, what remains uncertain and which other tracks or assumptions are affected.
-3. Choose a direction. Before implementation or experiment runs, update ROADMAP.md with the decision, rationale, expected evidence and switch criteria. Mark the entry planned or in progress.
-4. Execute and verify the agreed scope. Close the entry with actual results, limitations and evidence links. Record inconclusive, failed or blocked work accurately.
-5. Reassess priorities and update Now, Next, current work and affected dependencies. Repeat before the next round. Keep the latest handoff visible in the same file.
+3. Choose a proposed direction and identify the affected tracks.
+4. Record the proposal, rationale, expected evidence and switch criteria in the round log. Update [Up next](ROADMAP.md#up-next) and the priority queue. Mark the round awaiting review. **Stop and check in with Joe in chat. Wait for his explicit go-ahead before step 5, every round, including after a handoff.** Offer to reorder or insert work. If the proposal changes, update the roadmap and check in on the revised direction.
+5. After approval, mark the round in progress, execute and verify the agreed scope.
+6. Record results, limitations and evidence links, including failed or blocked work. Reassess priorities and update Up next, current work and affected dependencies.
+7. Repeat from step 1. Approval covers only the agreed round.
 
 Read [README.md](README.md) for the project map and [DISCOVERY.md](DISCOVERY.md) for the current rules. At the start of a fresh or resumed session, read [DESIGN.md](DESIGN.md) for player feedback, architectural intent, open experiments and the roadmap. Check the current code before treating any proposal as implemented.
 

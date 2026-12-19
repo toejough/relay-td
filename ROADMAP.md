@@ -1,18 +1,26 @@
 # Relay roadmap
 
-[Round log](#round-log) · [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
+[Up next](#up-next) · [Round log](#round-log) · [Current work](#current-work) · [Track switches](#parallel-work) · [Shared decisions](#decisions-that-cross-tracks) · [Atoms](#atom-discovery-tracker)
 
-**Now · [A04a lab results](DESIGN.md#a04a-automatic-orders).** All four starts finished with learned redeployment on both sides. The unchanged controls stayed open through round 60. Seat mirrors agreed. No live changes.
+## Up next
 
-**Next · D and M.** Test more opponents and reverse the training roles. The learned policy had mixed results against always assault. Keep K’s parity work independent and preserve manual hold orders.
+**Awaiting Joe’s review · Step 4 of 7**
+
+**Proposed · A04a validation** — Train Echo as the challenger, then test both policies against the same opponents on fresh starts. Iris won more often in the pilot, and swapping seats never changed who trained as challenger. [Decision and evidence](#a04a-validation)
+
+**Priority queue** · After validation, investigate slot order (K), then playtest the Observatory (H). Joe can reorder or insert work at each check-in. [Current work](#current-work) tracks progress across the wider backlog.
+
+**Now · [A04a pilot complete](DESIGN.md#a04a-automatic-orders).** All four starts finished with learned redeployment on both sides. The unchanged controls stayed open through round 60. No live changes.
 
 **Goal ·** Discover strategies and technologies that players can understand, combine and counter. Keep gameplay in model weights. Preserve player orders, fair observation, accounted resources, physical travel, simultaneous resolution, deterministic replay and bounded execution.
 
 ## Round log
 
-Every round, review the current roadmap and prior evidence, interpret what changed across tracks, choose a direction and **write it here before execution**. After execution, add the outcome, limitations and next decision to the same entry. Update Now, Next and affected tracks. Repeat at the next decision, including within a session. Keep the newest round first and link detailed evidence.
+Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
 
-### A04a validation · Planned · D and M
+### A04a validation
+
+**Awaiting review · D and M**
 
 **Why now.** The [pilot](DESIGN.md#a04a-automatic-orders) restored finishes, but the learned policy won three of four starts as Iris against always assault and only one of four as Echo. Training put the challenger on Iris. Swapping seats preserved that assignment, so the mirrors cannot resolve whether training favored one role.
 
