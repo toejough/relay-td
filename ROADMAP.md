@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+**Proposed round · Minimal ECS Duel and income calibration.** Joe wants to recover the tower defense loop before extending the simulation. Replace the playable Duel rules and controls locally, keeping the shared Canvas presentation and other modes. Build and verify the complete playable baseline and headless calibration together. [Rules and measurement](#minimal-duel-brief). No public deployment in this round.
 
-**Priority queue** · Factory training comparison → writable memory and computation → revisit Workshop B. C economy shares the resource findings → D settings → E Observatory. Minimal remains the battlefield choice. [Workshop plans](#ux-workshops).
+**Priority queue** · Minimal Duel and loss curve → Joe playtest and review measured gaps → choose the next single mechanic. Park the general ECS walkthrough, workshops, factory training and writable memory. Reassess old dependencies against the new baseline.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,20 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Reconsider the unit of design
+
+**Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
+
+**Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Minimal Duel brief
+
+**Revised direction · awaiting review.** One fixed symmetric S route between two cores, visible build sites and full public battlefield. Keep smooth movement, quiet board, drag placement with Euclidean range preview, queued mob count and Start wave. No fog, upgrades, randomized outcomes, mining, builders, tech tree or intelligence slider in Duel. Commit orders simultaneously from the same prior state. Bank unspent income. Give each side a fixed per-round grant from round one. Build towers immediately at free sites on its half, release purchased mobs from its core at fixed spacing and speed. Towers fire at mobs. Mobs engage enemy mobs, towers and core within reach, then advance. Use deterministic mirrored target ordering, simultaneous damage and persistent surviving structures. Resolve through the last mob or core loss. Mutual core loss draws. Detect stalemates and report unresolved simulation limits separately. These are proposed defaults.
+
+**ECS in weights.** Entity records for players, route/sites, cores, towers and mobs. Components for owner, position, route progress, armor (depletable HP), weapon (damage, interval, reach), cooldown, balance and queue. Compile income, purchasing, movement, targeting, combat, removal and victory systems into neural weights. Use identical transitions in browser and headless lab. Verify replay, economy, Euclidean coverage, mirrored outcomes and touch controls.
+
+**Measurement.** Search base grant X, costs Y/Z, armor A/B/C and damage/rates D/E and F/G. Keep all rules fixed across slider positions except income. At 50 both earn X. Fit symmetric fixed grants X ± delta with the same combined income. Seek viable offense and defense and low stalemate rates. A deterministic fixture yields only one outcome. Vary strategies across fixtures using a matched pool of deterministic Iris/Echo policies with identical compute and information, swap seats, hold out policy pairings for validation. Include identical-policy mirrors as symmetry checks. Target actual player losses / all starts near d% at slider d, counting draws and unfinished games separately. Fit a monotone income table on training results. Validate 0–100 on held-out pairs, publish actual rates, error, plateaus, reversals, match lengths and attainable endpoints. Never force outcomes. Previous [Duel evidence](DESIGN.md#duel-research) includes stalled matchups, so decisive-only rates can mislead.
 
 ### Learned factory allocation
 
@@ -141,7 +155,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Factory lab](DESIGN.md#factory-lab-results)** Verify timing and conservation with one stock.
 - [x] **L + E · [Split work](DESIGN.md#split-work-results)** Compare mixed orders with alternating tasks across deadlines.
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
-- [ ] **L + E · Training signal** Compare single-plan and all-action targets.
+- [ ] **Minimal Duel** Build the playable ECS baseline and validate income-only difficulty after approval.
+- [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
 - [x] **G · Replay inspector** Compare a target switch, a stalled match and a six-round assault fork in Duel → Observatory. [Reproduce](README.md#duel-observatory)
@@ -173,7 +188,7 @@ The stage references connect [Duel](DESIGN.md#duel-milestones) and [Discovery](D
 
 ## Parallel work
 
-**Current handoff · H → L and E.** Minimal puts equipment details in the deck. Workshop B exposed a rules problem. Resolve the factory training comparison before returning to writable memory. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
+**Current handoff · H → L and E.** Minimal Duel supersedes the proposed general ECS walkthrough. Prior UX findings apply where the controls still exist. The ten annotations moved battlefield comprehension ahead of the seed audit. Use the [workshops](#ux-workshops) to distinguish unclear presentation from a missing capability. Keep K and G’s audit queued before promoting redeployment.
 
 | If the replay shows… | Switch to | Return to targeting when… |
 | --- | --- | --- |
