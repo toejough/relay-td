@@ -1,23 +1,69 @@
 globalThis.sandboxWeights={
+armed(x){
+const v0=Math.max(0,1+x.power*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,1+x.reach*-1)
+const v3=Math.max(0,1+v2*-1)
+const v4=Math.max(0,1+x.rate*-1)
+const v5=Math.max(0,1+v4*-1)
+const v6=Math.max(0,-2+v1*1+v3*1+v5*1)
+return v6
+},
+health(x){
+const v0=Math.max(0,1+x.hp*1)
+return v0
+},
+contactRange(x){
+const v0=Math.max(0,x.reach+0*-1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,x.reach+v1*1)
+return v2
+},
 points(x){
 const v0=Math.max(0,0+x.hp*1+x.power*1+x.reach*1+x.rate*1+x.strategic*1+x.speed*1)
 return v0
 },
-cost(x){
-const v0=Math.max(0,2+x.hp*-1)
+equipped(level,bit){
+const v0=Math.max(0,0+level*1+bit*1)
 const v1=Math.max(0,1+v0*-1)
-const v2=Math.max(0,2+x.power*-1)
-const v3=Math.max(0,1+v2*-1)
-const v4=Math.max(0,2+x.reach*-1)
+const v2=Math.max(0,1+v1*-1)
+return v2
+},
+cost(x){
+const v0=Math.max(0,0+x.hp*1+(x.hpEquipped??0)*1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,1+v1*-1)
+const v3=Math.max(0,0+x.power*1+(x.powerEquipped??0)*1)
+const v4=Math.max(0,1+v3*-1)
 const v5=Math.max(0,1+v4*-1)
-const v6=Math.max(0,2+x.rate*-1)
+const v6=Math.max(0,0+x.reach*1+(x.reachEquipped??0)*1)
 const v7=Math.max(0,1+v6*-1)
-const v8=Math.max(0,1+x.strategic*-1)
-const v9=Math.max(0,1+v8*-1)
-const v10=Math.max(0,1+x.speed*-1)
+const v8=Math.max(0,1+v7*-1)
+const v9=Math.max(0,0+x.rate*1+(x.rateEquipped??0)*1)
+const v10=Math.max(0,1+v9*-1)
 const v11=Math.max(0,1+v10*-1)
-const v12=Math.max(0,0+x.hp*1+v1*1+x.power*1+v3*1+x.reach*1+v5*1+x.rate*1+v7*1+x.strategic*1+v9*1+x.speed*1+v11*1)
-return v12
+const v12=Math.max(0,0+x.strategic*1+(x.strategicEquipped??0)*1)
+const v13=Math.max(0,1+v12*-1)
+const v14=Math.max(0,1+v13*-1)
+const v15=Math.max(0,0+x.speed*1+(x.speedEquipped??0)*1)
+const v16=Math.max(0,1+v15*-1)
+const v17=Math.max(0,1+v16*-1)
+const v18=Math.max(0,0+x.hp*1+v2*1+x.power*1+v5*1+x.reach*1+v8*1+x.rate*1+v11*1+x.strategic*1+v14*1+x.speed*1+v17*1)
+return v18
+},
+adjust(level,bit,delta,remove){
+const v0=Math.max(0,0+level*1+bit*1)
+const v1=Math.max(0,1+v0*-1)
+const v2=Math.max(0,1+v1*-1)
+const v3=Math.max(0,remove+0*-1)
+const v4=Math.max(0,1+v3*-1)
+const v5=Math.max(0,level+delta*1+v2*1+1*-1+remove*-101)
+const v6=Math.max(0,0+delta*1)
+const v7=Math.max(0,0+v2*1+v6*1)
+const v8=Math.max(0,1+v7*-1)
+const v9=Math.max(0,1+v8*-1)
+const v10=Math.max(0,-1+v4*1+v9*1)
+return {level:v5,equipped:v10}
 },
 invoice(old,travel,arrival){
 const v0=Math.max(0,arrival+travel*-1)
@@ -28,7 +74,7 @@ const v4=Math.max(0,v1+arrival*-1)
 return {reserve:v0,total:v1,pay:v2,refund:v3,release:v4}
 },
 refit(a,x,count,linked,blocked){
-const v0=Math.max(0,a.hp+x.hp*1+a.max*-1)
+const v0=Math.max(0,1+a.hp*1+x.hp*1+a.max*-1)
 const v1=Math.max(0,x.strategic+0*-1)
 const v2=Math.max(0,1+v1*-1)
 const v3=Math.max(0,-1+a.spec.strategic*1+v2*1)
@@ -42,32 +88,53 @@ const v10=Math.max(0,-2+a.mobile*1+v9*1+blocked*1)
 return {hp:v0,last:v6,busy:v7,stranded:v10}
 },
 valid(x,mobile){
-const v0=Math.max(0,1+x.hp*-1)
+const v0=Math.max(0,0+x.hp*1+(x.hpEquipped??0)*1)
 const v1=Math.max(0,1+v0*-1)
-const v2=Math.max(0,x.hp+100*-1)
-const v3=Math.max(0,1+v2*-1)
-const v4=Math.max(0,1+x.power*-1)
+const v2=Math.max(0,1+v1*-1)
+const v3=Math.max(0,0+x.power*1+(x.powerEquipped??0)*1)
+const v4=Math.max(0,1+v3*-1)
 const v5=Math.max(0,1+v4*-1)
-const v6=Math.max(0,x.power+50*-1)
+const v6=Math.max(0,0+x.reach*1+(x.reachEquipped??0)*1)
 const v7=Math.max(0,1+v6*-1)
-const v8=Math.max(0,1+x.reach*-1)
-const v9=Math.max(0,1+v8*-1)
-const v10=Math.max(0,x.reach+15*-1)
+const v8=Math.max(0,1+v7*-1)
+const v9=Math.max(0,0+x.rate*1+(x.rateEquipped??0)*1)
+const v10=Math.max(0,1+v9*-1)
 const v11=Math.max(0,1+v10*-1)
-const v12=Math.max(0,1+x.rate*-1)
+const v12=Math.max(0,0+x.strategic*1+(x.strategicEquipped??0)*1)
 const v13=Math.max(0,1+v12*-1)
-const v14=Math.max(0,x.rate+20*-1)
-const v15=Math.max(0,1+v14*-1)
-const v16=Math.max(0,0+x.strategic*-1)
+const v14=Math.max(0,1+v13*-1)
+const v15=Math.max(0,0+x.speed*1+(x.speedEquipped??0)*1)
+const v16=Math.max(0,1+v15*-1)
 const v17=Math.max(0,1+v16*-1)
-const v18=Math.max(0,x.strategic+1*-1)
+const v18=Math.max(0,0+v2*1+v5*1+v8*1+v11*1+v14*1+v17*1)
 const v19=Math.max(0,1+v18*-1)
-const v20=Math.max(0,mobile+x.speed*-1)
-const v21=Math.max(0,1+v20*-1)
-const v22=Math.max(0,x.speed+mobile*10*-1)
-const v23=Math.max(0,1+v22*-1)
-const v24=Math.max(0,-11+v1*1+v3*1+v5*1+v7*1+v9*1+v11*1+v13*1+v15*1+v17*1+v19*1+v21*1+v23*1)
-return v24
+const v20=Math.max(0,1+v19*-1)
+const v21=Math.max(0,0+x.hp*-1)
+const v22=Math.max(0,1+v21*-1)
+const v23=Math.max(0,x.hp+100*-1)
+const v24=Math.max(0,1+v23*-1)
+const v25=Math.max(0,0+x.power*-1)
+const v26=Math.max(0,1+v25*-1)
+const v27=Math.max(0,x.power+50*-1)
+const v28=Math.max(0,1+v27*-1)
+const v29=Math.max(0,0+x.reach*-1)
+const v30=Math.max(0,1+v29*-1)
+const v31=Math.max(0,x.reach+15*-1)
+const v32=Math.max(0,1+v31*-1)
+const v33=Math.max(0,0+x.rate*-1)
+const v34=Math.max(0,1+v33*-1)
+const v35=Math.max(0,x.rate+20*-1)
+const v36=Math.max(0,1+v35*-1)
+const v37=Math.max(0,0+x.strategic*-1)
+const v38=Math.max(0,1+v37*-1)
+const v39=Math.max(0,x.strategic+1*-1)
+const v40=Math.max(0,1+v39*-1)
+const v41=Math.max(0,mobile+x.speed*-1)
+const v42=Math.max(0,1+v41*-1)
+const v43=Math.max(0,x.speed+mobile*10*-1)
+const v44=Math.max(0,1+v43*-1)
+const v45=Math.max(0,-12+v20*1+v22*1+v24*1+v26*1+v28*1+v30*1+v32*1+v34*1+v36*1+v38*1+v40*1+v42*1+v44*1)
+return v45
 },
 source(a){
 const v0=Math.max(0,1+a.hp*-1)
@@ -173,11 +240,18 @@ return v0
 rank(a,b,d,lock=0,wall=0){
 const v0=Math.max(0,d+a.radius2*-1)
 const v1=Math.max(0,1+v0*-1)
-const v2=Math.max(0,-2000000+v1*2200000+lock*400000+wall*800000+b.spec.strategic*100000+d*-1)
-return v2
+const v2=Math.max(0,1+a.spec.power*-1)
+const v3=Math.max(0,1+v2*-1)
+const v4=Math.max(0,1+a.spec.rate*-1)
+const v5=Math.max(0,1+v4*-1)
+const v6=Math.max(0,1+a.spec.reach*-1)
+const v7=Math.max(0,1+v6*-1)
+const v8=Math.max(0,-3+v1*1+v3*1+v5*1+v7*1)
+const v9=Math.max(0,-2000000+v8*2200000+lock*400000+wall*800000+b.spec.strategic*100000+d*-1)
+return v9
 },
 range(a,d){
-const v0=Math.max(0,d+a.radius2*-1)
+const v0=Math.max(0,d+a.contact2*-1)
 const v1=Math.max(0,1+v0*-1)
 return v1
 },

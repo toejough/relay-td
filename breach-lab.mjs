@@ -71,6 +71,7 @@ export function arena(mirror=false,lane=1,capture=false,defenseLane=4){
  let clock=0
  for(const [i,p] of teams.entries()){
    const a=p.units[0]
+   a.hp=a.max=a.spec.hp // Original experiment predates intrinsic HP.
    at(a,home[i])
    a.tag=i?'defense':'attack'
    a.path=[a.cell]
@@ -85,6 +86,7 @@ export function arena(mirror=false,lane=1,capture=false,defenseLane=4){
    p.cash+=S.cost(spec)-S.points(spec)
    const a=S.buy(g,p.side,spec,tag,-1,source)
    p.cash=cash-S.points(spec)
+   a.hp=a.max=spec.hp
    a.spent=S.points(spec)
    assert(a,'unaffordable or invalid order')
    Object.assign(a,{tag,dest,path:[],visits:[],origin:source})

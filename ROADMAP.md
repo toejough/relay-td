@@ -6,15 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Separate equipping from allocating energy.** Joe clarified that Equip alone costs 1 and provides no functional points. Preserve the local removable-capabilities work. Represent equipped status independently of the point value for each of the six capabilities. A zero value alone cannot distinguish unequipped from equipped but inactive.
+**Proposed round · Playtest [optional capabilities](https://td.toejough.dev/#sandbox) with Joe.** The [shipped model](#optional-capabilities-shipped) passed ownership and refund checks. The new prices and inline controls need a phone playtest before extending the rival.
 
-**Price and controls** · Equip costs 1, leaves level 0 and shows Inactive. Each + costs 1. Reducing 1 to 0 returns 1, keeps the capability equipped and disables its effect. Unequip returns all points plus 1 in one action. Store both values in blueprints, live entities and both journey columns. Migrate old designs with positive values equipped. Keep free saves, net quotes, protected commitments and the arrival summary. Positive starter prices stay unchanged from the local iteration.
+**Verification** · Check whether an equipped zero is distinguishable from an absent slot, whether a player can predict the price of powering and removing it and whether signed arrival changes are readable. Try an unarmed courier and a cheap wall. Compare the risk of stripping starting Armor against its 11-energy refund. Prioritize clarity if prices surprise players, or economy diagnosis if one opening dominates.
 
-**Rules** · Each entity needs at least one equipped slot. An inactive slot satisfies ownership only. One intrinsic HP remains. Only allocated points confer Armor, Movement, Strategic status, range, power and firing rate. Preserve damage, last-objective and launch checks, adjacent contact and incomplete weapon warnings. Require active Movement in transit and positive power, Reach and rate to fire.
-
-**Verification** · Test off → equipped at 0 → level 1 → level 2 → 0 → off, exact refunds, inactive-only units, no free blockers, last Strategic at zero, zero-Armor survival, non-firing stalemates, saved copies, both journey configurations and both armies. Keep decisions in compiled weights. Recheck touch and desktop and deploy to Studio OrbStack and td.toejough.dev. Revisit if inactive slots leak effects or ownership is lost in a round trip.
-
-**Priority queue** · Separate equipment ownership and allocation → mobile playtest and opening prices → component-aware opponents → balance and progression.
+**Priority queue** · Mobile playtest → issues from feedback → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -23,6 +19,20 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Optional capability playtest proposed
+
+B, H and C. Test comprehension, trip prices and opening trades before spending time on opponent training. Awaiting Joe’s review.
+
+### Optional capabilities shipped
+
+[Live Sandbox](https://td.toejough.dev/#sandbox) published to Studio OrbStack and td.toejough.dev. All nine assets, root and versioned scripts verified. [Browser tests](sandbox.browser.cjs) passed on both endpoints at 320, 390 and 1280 pixels, including saving and reloading an inactive slot and both directions of arrival changes. The broader release suite and Duel 22-armor wave checks passed. Touch was emulated in Chromium. Physical phone play remains open.
+
+B, C, H and K. [Player guide](DISCOVERY.md#sandbox) · [Design](DESIGN.md#refundable-equipment). All six slots can be absent, equipped at zero or powered. Yellow and zero identify inactivity. Arrival values show signed green and red changes in place of the extra summary. Charge 1 for the slot and 1 per point. Decreasing to zero keeps the slot, Unequip releases it. The first browser run caught a lost ownership bit on decrement. Corrected the compiled transition and checked saved designs, loading older saves and travel.
+
+[Model checks](sandbox.test.mjs) passed for all 729 combinations of absent, inactive and level-one slots, all 64 on/off subsets, damage, firing, inactive Strategic, refunds, couriers, armor walls and stalled attackers. A blocked unarmed unit returns to planning and can breach after rearming. The archived bend lab retains its original HP and prices. Local Chromium checks passed at 320, 390 and 1280 pixels.
+
+With 40 starting energy the existing rival ordered two Mobs and two Towers at 10 each. A Tower is worth 9 after arrival. A placed Core is worth 19 with 11 HP. Removing all starting Armor yields 11 energy. In a mirrored no-income test three empty Movement slots with one travel point each cost 6 up front and returned 3 after forming a three-tile wall. Repeated refits preserved the bank. These are functional checks only. The rival still uses fixed recipes, so cheap blockers and opener strength need a player check.
 
 ### Equipment ownership clarified during implementation
 
@@ -387,7 +397,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. Local implementation paused for [equipment ownership clarification](#equipment-ownership-clarified-during-implementation).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). Playtest awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
@@ -500,6 +510,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
 | [Journey editor](DESIGN.md#orders-on-any-unit) · B, C, H, K, A04b | Future refits remain available at zero Movement. First contact applies equipment once. Keep a target only with Movement. | Players misread between-tile blocking, changed Reach, or arrival failures. |
+| [Optional capabilities](DESIGN.md#refundable-equipment) · B, C, H, K | Price ownership and level separately. No effects from an inactive slot. Preserve installed zeros across blueprints and journeys. | Inactive walls dominate, ownership disappears or color alone is needed to read changes. |
 | [Refundable equipment](DESIGN.md#refundable-equipment) · B, C, H, K | Fund only current equipment and outstanding settlement commitments. Quote the net change before Apply. Keep historical point-only lab results separate. | Removing core Armor dominates openings, settlement surprises players or refunds create energy. |
 | [Unified orders](DESIGN.md#orders-on-any-unit) · B, H, K, A04b | Preserve explicit target identity, deployment source, Movement budget and equipment value. Fixed-tile orders and tracking have distinct arrival behavior. | Play reveals ambiguous targets, repeated conversion, blocked arrivals or pursuit interruptions. |
 | [Travel and settlement](DESIGN.md#travel-settlement-and-breach) · B, H, K, A04b | The five-point transfer preserves damage and cost. Coverage depends on the launch lane. Separate starts and preview the path. | Mixed speeds, multiple objectives or closing gaps break the observed reachability or timing. |

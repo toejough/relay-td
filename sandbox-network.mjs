@@ -6,9 +6,23 @@ export function sandboxSource(){
  const {network:n,source}=compiler()
  const sum=(r,x)=>r(0,...x.map(v=>[v]))
  const keys=['hp','power','reach','rate','strategic','speed']
- const minimum=k=>k==='speed'||k==='strategic'?0:1
+ const armed=(r,ge,and)=>and(...['power','reach','rate'].map(k=>ge('x.'+k,1)))
+ n('armed','x',armed)
+ n('health','x',r=>r(1,['x.hp']))
+ n('contactRange','x',(r,ge)=>r('x.reach',[ge(0,'x.reach')]))
  n('points','x',r=>sum(r,keys.map(k=>'x.'+k)))
- n('cost','x',(r,ge)=>sum(r,keys.flatMap(k=>['x.'+k,ge('x.'+k,minimum(k)+1)])))
+ // Positive levels imply ownership for earlier saves. A separate bit
+ // distinguishes an installed, unpowered capability from an empty slot.
+ const owned=(r,ge,v,bit)=>ge(r(0,[v],[bit]),1)
+ const slot=(r,ge,k)=>owned(r,ge,'x.'+k,'(x.'+k+'Equipped??0)')
+ n('equipped','level,bit',(r,ge)=>owned(r,ge,'level','bit'))
+ n('cost','x',(r,ge)=>sum(r,keys.flatMap(k=>['x.'+k,slot(r,ge,k)])))
+ n('adjust','level,bit,delta,remove',(r,ge,and)=>{
+   const installed=owned(r,ge,'level','bit')
+   const keep=ge(0,'remove')
+   const powered=r('level',['delta'],[installed,1],['1',-1],['remove',-101])
+   return '{level:'+powered+',equipped:'+and(keep,ge(r(0,[installed],[r(0,['delta'])]),1))+'}'
+ })
  // A reservation funds the more expensive of travel and settlement.
  n('invoice','old,travel,arrival',r=>{
    const reserve=r('arrival',['travel',-1]),total=r('travel',[reserve])
@@ -16,15 +30,15 @@ export function sandboxSource(){
    return '{reserve:'+reserve+',total:'+total+',pay:'+pay+',refund:'+refund+',release:'+r(total,['arrival',-1])+'}'
  })
  n('refit','a,x,count,linked,blocked',(r,ge,and)=>{
-   const hp=r('a.hp',['x.hp'],['a.max',-1])
+   const hp=r(1,['a.hp'],['x.hp'],['a.max',-1])
    const remove=and('a.spec.strategic',ge(0,'x.strategic'))
    const last=and(remove,ge(1,'count'))
    const busy=and(remove,'linked')
    const stranded=and('a.mobile',ge(0,'x.speed'),'blocked')
    return '{hp:'+hp+',last:'+last+',busy:'+busy+',stranded:'+stranded+'}'
  })
- n('valid','x,mobile',(r,ge,and)=>and(...keys.flatMap(k=>[
-   ge('x.'+k,k==='speed'?'mobile':k==='strategic'?0:1),
+ n('valid','x,mobile',(r,ge,and)=>and(ge(sum(r,keys.map(k=>slot(r,ge,k))),1),...keys.flatMap(k=>[
+   ge('x.'+k,k==='speed'?'mobile':0),
    ge(({hp:100,power:50,reach:15,rate:20,strategic:1,speed:'mobile*10'})[k],'x.'+k)])))
  // Same eligibility for both armies. The rival prefers the furthest
  // deployed objective along its route. Ties preserve purchase order.
@@ -57,10 +71,10 @@ export function sandboxSource(){
  n('stride','speed,distance,move',r=>r('speed',[r('speed',['distance',-1]),-1],['move',10],['1',-10]))
  n('guide','strategic,d',r=>r(-100000,['strategic',200000],['d',-1]))
  n('rank','a,b,d,lock=0,wall=0',(r,ge,and)=>{
-   const eligible=ge('a.radius2','d')
+   const eligible=and(ge('a.radius2','d'),ge('a.spec.power',1),ge('a.spec.rate',1),ge('a.spec.reach',1))
    return r(-2000000,[eligible,2200000],['lock',400000],['wall',800000],['b.spec.strategic',100000],['d',-1])
  })
- n('range','a,d',(r,ge)=>ge('a.radius2','d'))
+ n('range','a,d',(r,ge)=>ge('a.contact2','d'))
  n('step','a,found',(r,ge,and)=>{
    const fire=and('found',ge('a.charge',20))
    const next=r(0,['a.charge'],[fire,-20],['a.spec.rate'])

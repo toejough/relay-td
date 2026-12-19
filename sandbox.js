@@ -1,6 +1,7 @@
 // Component snapshots and execution of the compiled Sandbox circuits.
 globalThis.Sandbox=(()=>{
  const N=sandboxWeights,L=runningWeights,hz=20
+ const empty={hp:0,power:0,reach:0,rate:0,strategic:0,speed:0}
  const basic={hp:1,power:1,reach:1,rate:1,strategic:0,speed:0}
  const core={...basic,hp:10,strategic:1}
  const tower={...basic,reach:2}
@@ -19,13 +20,22 @@ globalThis.Sandbox=(()=>{
    })
  })
  const distance=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
- const valid=(x,mobile=x?.speed>0)=>x&&keys.every(k=>Number.isSafeInteger(x[k]))&&!!N.valid(x,+mobile)
+ const equipped=(x,k)=>N.equipped(x[k],x[k+'Equipped']??0)
+ function adjust(x,k,delta){
+   const flag=k+'Equipped'
+   const next=N.adjust(x[k],x[flag]??0,delta,+(delta===0))
+   return {...x,[k]:next.level,[flag]:next.equipped}
+ }
+ const valid=(x,mobile=x?.speed>0)=>x&&keys.every(k=>Number.isSafeInteger(x[k])&&[0,1].includes(x[k+'Equipped']??0))&&!!N.valid(x,+mobile)
+ function physical(spec){
+   return {max:N.health(spec),radius2:(spec.reach*hz)**2,contact2:(N.contactRange(spec)*hz)**2}
+ }
  function actor(side,spec,name,index,queued){
    const home=side?119:15
    return {side,index,name,queued,spec:{...spec},mobile:+(spec.speed>0),
-     spent:N.cost(spec),max:spec.hp,hp:spec.hp,
+     spent:N.cost(spec),hp:N.health(spec),
      cell:home,to:null,...board[home],step:0,order:{kind:'idle'},
-     charge:hz,pending:0,delay:0,radius2:(spec.reach*hz)**2}
+     charge:hz,pending:0,delay:0,...physical(spec)}
  }
  // Propagate only changed activations. The score on entering a tile
  // includes its toll, even when the occupied tile is the destination.
@@ -76,7 +86,7 @@ globalThis.Sandbox=(()=>{
  }
  function setup(cash=40,income=15){
    if(![cash,income].every(x=>Number.isInteger(x)&&x>=0&&x<=100))throw Error('Use whole numbers from 0 to 100')
-   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(tower),A:core.hp,towerRange:tower.reach})
+   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(travel(tower)),A:N.health(core),towerRange:tower.reach})
    g.grants=[income,income]
    g.players=g.players.map(({side,cash})=>({side,cash,serial:1,refund:0,
      units:[{...actor(side,core,'Core',-1,false),id:1}]}))
@@ -134,7 +144,7 @@ globalThis.Sandbox=(()=>{
    if(!canBuy(g,side,spec,index,source))return
    const x=travel(spec,loan)
    order??=index<0?{kind:'advance'}:{kind:'point',cell:index,
-     arrival:spec.speed||loan?spec:{...spec,reach:2}}
+     arrival:spec}
    if(!legalOrder(g,side,null,x,order))return
    const p=g.players[side],a=actor(side,x,name,-1,true)
    const q=invoice(x,order)
@@ -151,7 +161,7 @@ globalThis.Sandbox=(()=>{
  }
  function quote(g,a,spec,order=a.order,source=a.source){
    const p=g.players[a.side]
-   const changed=keys.some(k=>a.spec[k]!==spec[k])||source!==a.source||order!==a.order
+   const changed=keys.some(k=>a.spec[k]!==spec[k]||equipped(a.spec,k)!==equipped(spec,k))||source!==a.source||order!==a.order
    const reset=!spec.speed&&a.mobile
    if(reset)order={kind:'idle'}
    const blocked=a.queued||a.to!==null||g.players.some(team=>team.units.some(b=>
@@ -159,7 +169,7 @@ globalThis.Sandbox=(()=>{
    const state=N.refit(a,spec,objectives(p),+p.units.some(b=>b.queued&&b.source===a),+blocked)
    const q=invoice(spec,order,a.spent)
    const arrival=q&&order.arrival&&N.refit(a,order.arrival,objectives(p),+p.units.some(b=>b.queued&&b.source===a),0)
-   const reason=arrival&&!arrival.hp?'Arrival Armor cannot cover existing damage.':
+   const reason=!N.cost(spec)?'Equip at least one capability.':arrival&&!arrival.hp?'Arrival Armor cannot cover existing damage.':
      arrival?.last?'Keep Strategic on arrival.':
      arrival?.busy?'Reassign launches before removing Strategic.':
      !state.hp?'Keep enough Armor to survive existing damage.':
@@ -177,8 +187,8 @@ globalThis.Sandbox=(()=>{
    const p=g.players[a.side]
    p.cash=L.balance(p.cash,q.refund,q.pay)
    if(a.queued)a.source=q.source
-   Object.assign(a,{spent:q.total,hp:q.hp,mobile:+(spec.speed>0),max:spec.hp,
-     spec:{...spec},radius2:(spec.reach*hz)**2,order:snapshot(q.order),notice:null})
+   Object.assign(a,{spent:q.total,hp:q.hp,mobile:+(spec.speed>0),...physical(spec),
+     spec:{...spec},order:snapshot(q.order),notice:null})
    return true
  }
  // Copy the live route attachment once. A released unit has no dependency
@@ -255,8 +265,8 @@ globalThis.Sandbox=(()=>{
    const p=g.players[a.side],spent=N.cost(spec)
    p.cash=L.append(p.cash,N.take(a.spent,spent))
    const hp=N.refit(a,spec,0,0,0).hp
-   Object.assign(a,{spec:{...spec},max:spec.hp,hp,mobile:+(spec.speed>0),
-     radius2:(spec.reach*hz)**2,order,spent,notice:reason})
+   Object.assign(a,{spec:{...spec},hp,mobile:+(spec.speed>0),
+     ...physical(spec),order,spent,notice:reason})
  }
  function tick(g,beam,death,launch){
    if(g.status)return
@@ -360,5 +370,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {invoice,points:N.points,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,travel,loans,stats,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()

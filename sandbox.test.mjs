@@ -7,16 +7,16 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 assert.equal(readFileSync(new URL('sandbox-weights.js',import.meta.url),'utf8'),sandboxSource())
 const S=Sandbox
-assert.deepEqual([S.core,S.tower,S.mob].map(S.cost),[16,6,6])
-const g=S.setup(),us=g.players[0]
+assert.deepEqual([S.core,S.tower,S.mob].map(S.cost),[19,9,10])
+const g=S.setup(52),us=g.players[0]
 assert(g.orders.length>0)
 const a=S.buy(g,0,S.mob,'Mob')
 const fast={...S.mob,speed:10}
 assert.equal(S.quote(g,a,fast).cost,9)
-assert.equal(us.cash,34)
+assert.equal(us.cash,42)
 assert(S.edit(g,a,fast))
-assert.equal(us.cash,25)
-assert.equal(S.cost(a.spec),15)
+assert.equal(us.cash,33)
+assert.equal(S.cost(a.spec),19)
 const b=S.buy(g,0,a.spec,'Fast')
 const c=S.buy(g,0,S.mob,'Mob')
 assert.equal(us.cash,4)
@@ -25,13 +25,13 @@ assert(!S.edit(g,c,fast))
 assert.equal(c.spec.speed,1)
 assert(S.edit(g,c,{...S.mob,speed:2}))
 assert.equal(S.quote(g,c,{...S.mob,speed:3}).cost,1)
-assert.equal(S.quote(g,c,{...S.mob,speed:3,power:2}).cost,3)
+assert.equal(S.quote(g,c,{...S.mob,speed:3,power:2}).cost,2)
 assert.equal(S.quote(g,b,S.mob).refund,9)
 assert.equal(S.quote(g,a,S.mob).refund,9)
 assert(!S.edit(g,us.units[0],fast))
 assert(!S.valid({...fast,speed:11},true))
 assert(!S.valid(fast,false))
-assert(!S.valid({...S.tower,rate:0},false))
+assert(S.valid({...S.tower,rate:0},false))
 assert(!S.valid({...fast,hp:.5},true))
 S.start(g)
 assert(!S.edit(g,c,c.spec))
@@ -65,7 +65,7 @@ for(const side of [0,1])for(let speed=1;speed<=10;speed++){
    S.tick(game,(a,b)=>{if(a===unit&&b.spec.strategic)hits++})
    assert(Math.abs(unit.x-x)+Math.abs(unit.y-y)<=speed)
  }
- assert.equal(hits,1)
+ assert.equal(hits,2)
  assert.equal(game.players[1-side].units[0].hp,9)
 }
 const test=S.setup()
@@ -79,15 +79,15 @@ assert.equal(S.quote(test,t,{...t.spec,reach:3}).cost,1)
 assert.equal(S.setup(0,0).orders.length,0)
 console.log('Sandbox costs, mixed queue, legal edits, cadence, motion, armor and banking passed')
 // Mutually lethal first shots must resolve together.
-const simultaneous=S.setup(40,0)
+const simultaneous=S.setup(50,0)
 simultaneous.orders=[]
-for(const side of [0,1])S.buy(simultaneous,side,{...fast,reach:15,power:10},'Siege')
+for(const side of [0,1])S.buy(simultaneous,side,{...fast,reach:15,power:11},'Siege')
 Object.assign(simultaneous.players[1].units[0],S.board[118],{cell:118})
 S.start(simultaneous)
 S.tick(simultaneous)
 assert.equal(simultaneous.status,3)
 
-assert.equal(S.cost(S.basic),4)
+assert.equal(S.cost(S.basic),8)
 assert(!S.valid({...S.basic,strategic:2}))
 assert(!S.valid({...S.basic,strategic:-1}))
 const quiet=()=>{
@@ -104,13 +104,13 @@ const released=S.buy(reserves,0,S.mob,'First')
 const backup=S.buy(reserves,0,{...S.mob,strategic:1},'Last')
 assert(S.edit(reserves,backup,{...backup.spec,hp:3}))
 assert(S.edit(reserves,backup,{...backup.spec,hp:4}))
-S.buy(reserves,1,{...S.mob,reach:15,power:10},'Siege')
+S.buy(reserves,1,{...S.mob,reach:15,power:11},'Siege')
 Object.assign(reserves.players[1].units[0],S.board[118],{cell:118})
 S.start(reserves)
 S.tick(reserves)
 assert.equal(reserves.status,1)
-assert.equal(reserves.players[0].refund,12)
-assert.equal(reserves.players[0].cash,94)
+assert.equal(reserves.players[0].refund,15)
+assert.equal(reserves.players[0].cash,90)
 assert.deepEqual(reserves.players[0].units,[released])
 assert(!released.source)
 
@@ -120,7 +120,7 @@ const moveTo=(cell,arrival)=>({kind:'point',cell,arrival})
 const point=cell=>({kind:'point',cell})
 const track=target=>({kind:'track',target})
 assert.deepEqual(S.travel(S.tower),S.mob)
-assert.equal(S.cost(S.travel(S.basic)),6)
+assert.equal(S.cost(S.travel(S.basic)),10)
 assert.equal(S.result(S.mob,moveTo(2,{...S.mob,reach:16})),undefined)
 assert(!S.result(S.mob,moveTo(2,{...S.mob,reach:-1})))
 for(const side of [0,1]){
@@ -139,13 +139,13 @@ for(const side of [0,1]){
  assert.equal(p.cash,budget-3)
  assert(!S.command(game,t,moveTo(at(32),{...t.spec,power:51}),2))
  wave(game)
- assert.deepEqual([t.hp,t.max,t.spec.power,t.spec.speed],[3,5,2,0])
- assert.equal(S.cost(t.spec),13)
+ assert.deepEqual([t.hp,t.max,t.spec.power,t.spec.speed],[4,6,2,0])
+ assert.equal(S.cost(t.spec),14)
  assert(S.command(game,t,moveTo(at(34),{...t.spec,reach:3})))
- assert.equal(p.cash,budget+5)
+ assert.equal(p.cash,budget+6)
  wave(game)
  assert.equal(t.spec.reach,3)
- assert.equal(t.hp,3)
+ assert.equal(t.hp,4)
  assert.equal(t.cell,at(34))
  assert(S.command(game,t,moveTo(at(35),{...t.spec,reach:4})))
  assert(S.command(game,t,point(at(36))))
@@ -241,7 +241,7 @@ for(const lethalTick of [10,11]){
  put(game.players[1].units[0],118)
  S.buy(game,0,S.mob,'Lead')
  const reserve=S.buy(game,0,{...S.mob,strategic:1},'Reserve')
- const enemy=S.buy(game,1,{...S.mob,power:10,reach:15},'Siege')
+ const enemy=S.buy(game,1,{...S.mob,power:11,reach:15},'Siege')
  S.start(game)
  enemy.charge=21-lethalTick
  for(let i=1;i<lethalTick;i++)S.tick(game)
@@ -249,10 +249,10 @@ for(const lethalTick of [10,11]){
  S.tick(game)
  if(lethalTick===10){
    assert.equal(game.status,1)
-   assert.equal(p.refund,8)
+   assert.equal(p.refund,12)
  }else{
    assert(!reserve.queued)
-   assert.equal(reserve.hp,1)
+   assert.equal(reserve.hp,2)
    assert.equal(p.refund,0)
    assert.equal(S.objectives(p),1)
  }
@@ -271,16 +271,16 @@ for(const side of [0,1]){
  const before=p.cash
  g.orders=[]
  S.start(g)
- home.pending=10
+ home.pending=11
  S.tick(g)
- assert.equal(p.cash,before+11)
+ assert.equal(p.cash,before+14)
  assert(!p.units.includes(b))
  assert(!a.source)
  assert.equal(c.source,other)
  assert.equal(c.delay,19)
  resolve(g)
- assert.equal(p.refund,11)
- assert.equal(p.cash,before+21)
+ assert.equal(p.refund,14)
+ assert.equal(p.cash,before+24)
  assert.equal(c.cell,side?114:20)
 }
 // Target locks track identity even after movement, then stay put on loss.
@@ -316,7 +316,7 @@ const fatal=quiet()
 const lost=S.buy(fatal,0,S.tower,'Tower',16)
 S.start(fatal)
 for(let i=0;i<19;i++)S.tick(fatal)
-lost.pending=1
+lost.pending=2
 S.tick(fatal)
 assert(!lost.hp)
 assert.deepEqual(lost.spec,S.mob)
@@ -327,16 +327,16 @@ for(const side of [0,1]){
  const refit=changes=>S.edit(g,a,{...a.spec,...changes})
  assert(!refit({strategic:0}))
  assert(refit({speed:1}));assert.equal(p.cash,1)
- assert(!refit({reach:2}))
+ assert(!refit({reach:3}))
  assert(refit({speed:2}));assert.equal(p.cash,0)
- assert(refit({speed:0,reach:3}));assert.equal(p.cash,0)
+ assert(refit({speed:0,reach:4}));assert.equal(p.cash,0)
  assert(refit({reach:1}));assert.equal(p.cash,3)
- assert(refit({hp:1}));assert.equal(p.cash,13)
+ assert(refit({hp:0}));assert.equal(p.cash,14)
  for(let i=0;i<20;i++){
-   assert(refit({speed:4}));assert.equal(p.cash,8)
-   assert(refit({speed:3}));assert.equal(p.cash,9)
-   assert(refit({speed:4}));assert.equal(p.cash,8)
-   assert(refit({speed:0}));assert.equal(p.cash,13)
+   assert(refit({speed:4}));assert.equal(p.cash,9)
+   assert(refit({speed:3}));assert.equal(p.cash,10)
+   assert(refit({speed:4}));assert.equal(p.cash,9)
+   assert(refit({speed:0}));assert.equal(p.cash,14)
    assert(!refit({speed:0}))
  }
  assert(refit({hp:10}));assert.equal(p.cash,3)
@@ -347,65 +347,65 @@ for(const side of [0,1]){
  assert.equal(p.cash,3)
 }
 const orders=quiet(),team=orders.players[0],start=team.units[0]
-const splitOrder=moveTo(17,{...S.tower,power:2})
+const splitOrder=moveTo(17,{...S.tower,power:4})
 const pair={...S.mob,speed:2}
 const second=S.buy(orders,0,S.core,'Forward',18)
-assert.equal(second.spent,17)
+assert.equal(second.spent,20)
 wave(orders)
-assert.equal(second.spent,16)
-assert.equal(team.cash,94)
+assert.equal(second.spent,19)
+assert.equal(team.cash,91)
 const waiting=S.buy(orders,0,pair,'Split',-1,start,splitOrder)
-assert.equal(waiting.spent,8)
+assert.equal(waiting.spent,12)
 assert(!S.edit(orders,start,{...start.spec,strategic:0}))
 assert(S.edit(orders,waiting,waiting.spec,waiting.order,second))
 assert(S.edit(orders,start,{...start.spec,strategic:0}))
-assert.equal(team.cash,88)
+assert.equal(team.cash,81)
 assert(S.command(orders,waiting,point(17)))
-assert.equal(team.cash,89)
+assert.equal(team.cash,82)
 assert(S.command(orders,waiting,splitOrder))
-assert.equal(team.cash,88)
+assert.equal(team.cash,81)
 assert(!S.edit(orders,waiting,{...waiting.spec,speed:0}))
 wave(orders)
-assert.equal(team.cash,98)
-assert.equal(waiting.spent,8)
+assert.equal(team.cash,91)
+assert.equal(waiting.spent,12)
 assert(S.edit(orders,waiting,{...S.basic,speed:4}))
-assert.equal(team.cash,97)
+assert.equal(team.cash,90)
 assert(S.edit(orders,waiting,S.basic))
-assert.equal(team.cash,102)
+assert.equal(team.cash,95)
 const cancel=quiet(),buyer=cancel.players[0]
 S.buy(cancel,0,S.mob,'First')
 const pending=S.buy(cancel,0,{...S.mob,speed:4},'Waiting')
 assert(S.edit(cancel,pending,pair))
 assert(S.command(cancel,pending,splitOrder))
-assert.equal(buyer.cash,86)
+assert.equal(buyer.cash,78)
 S.start(cancel)
-buyer.units[0].pending=10
+buyer.units[0].pending=11
 S.tick(cancel)
-assert.equal(buyer.cash,94)
-assert.equal(buyer.refund,8)
-const limited=S.setup(7,0)
+assert.equal(buyer.cash,90)
+assert.equal(buyer.refund,12)
+const limited=S.setup(11,0)
 assert(!S.buy(limited,0,pair,'Too costly',-1,undefined,splitOrder))
-assert.equal(limited.players[0].cash,7)
+assert.equal(limited.players[0].cash,11)
 console.log('Refunds, free swaps, damage, source reassignment and settlement escrow passed')
 // Compare compiled quotes with an independent sum of the equipped points.
 for(const side of [0,1]){
  const g=S.setup(100,0),p=g.players[side],a=p.units[0]
  for(let n=0;n<10000;n++){
    const x={...S.core,speed:n%11,hp:1+n%13,power:1+n%7,rate:1+n%5,reach:1+n%4}
-   const expected=S.keys.reduce((s,k)=>s+x[k]+Number(x[k]>S.basic[k]),0)
+   const expected=S.keys.reduce((s,k)=>s+x[k]+Number(x[k]>0),0)
    const q=S.quote(g,a,x)
    assert.equal(q.cost,expected-a.spent)
    assert(S.edit(g,a,x))
-   assert.equal(p.cash+expected,116)
-   assert.equal(a.hp,x.hp)
+   assert.equal(p.cash+expected,119)
+   assert.equal(a.hp,x.hp+1)
  }
 }
 // Fielded towers can fund repeated trips from existing equipment alone.
 for(const side of [0,1]){
  const at=i=>side?134-i:i
- const g=S.setup(10,0)
+ const g=S.setup(14,0)
  const p=g.players[side]
- const defense={...S.basic,hp:6},offense={...S.basic,power:6}
+ const defense={...S.basic,hp:7},offense={...S.basic,power:7}
  const travel={...S.mob,speed:5}
  const a=S.buy(g,side,travel,'Switch',-1,undefined,moveTo(at(17),defense))
  wave(g)
@@ -461,9 +461,9 @@ for(const side of [0,1]){
 const damage=quiet(),owner=damage.players[0]
 const fragile=S.buy(damage,0,{...S.mob,hp:4},'Fragile',-1,undefined,moveTo(16,{...S.basic,power:10}))
 S.start(damage)
-fragile.pending=2
+fragile.pending=4
 resolve(damage)
-assert.equal(fragile.hp,2)
+assert.equal(fragile.hp,1)
 assert.equal(fragile.spec.speed,1)
 assert.match(fragile.notice,/damage/)
 assert.equal(owner.cash,110-S.cost(fragile.spec))
@@ -478,16 +478,16 @@ wave(lostLock)
 const saved=ally.cash
 const tracker=S.buy(lostLock,0,S.mob,'Track',-1,undefined,
  {...track(friend),arrival:{...S.mob,power:12}})
-assert.equal(ally.cash,saved-18)
+assert.equal(ally.cash,saved-21)
 lostLock.orders=[]
 S.start(lostLock)
-friend.pending=1
+friend.pending=2
 resolve(lostLock)
-assert.equal(ally.cash,saved+10-6)
+assert.equal(ally.cash,saved+10-10)
 assert.match(tracker.notice,/Target lost/)
 assert.equal(tracker.order.kind,'idle')
 wave(lostLock)
-assert.equal(ally.cash,saved+20-6)
+assert.equal(ally.cash,saved+20-10)
 // A source can acquire new launches after the journey was confirmed.
 // Recheck dependencies at contact, before giving up Strategic.
 const linked=quiet(),side0=linked.players[0],primary=side0.units[0]
@@ -500,3 +500,121 @@ wave(linked)
 assert.match(primary.notice,/queued/)
 assert.equal(primary.spec.strategic,1)
 assert.equal(later.cell,22)
+// Every nonempty subset of the six capabilities has the same price law.
+for(let bits=0;bits<64;bits++){
+ const spec=Object.fromEntries(S.keys.map((k,i)=>[k,(bits>>i)&1]))
+ assert.equal(S.valid(spec),bits!==0)
+ assert.equal(S.cost(spec),2*Object.values(spec).filter(Boolean).length)
+ assert.equal(S.armed(spec),spec.power*spec.reach*spec.rate)
+ assert.equal(S.health(spec),1+spec.hp)
+}
+for(const side of [0,1]){
+ const at=i=>side?134-i:i
+ const g=quiet(),p=g.players[side],a=p.units[0],b=g.players[1-side].units[0]
+ const beacon={...S.empty,strategic:1}
+ assert(!S.buy(g,side,S.empty,'Empty',at(18)))
+ assert(!S.edit(g,a,S.empty))
+ assert(S.edit(g,a,beacon))
+ assert.equal(p.cash,117)
+ assert.equal(a.hp,1)
+ assert(S.edit(g,b,beacon))
+ assert(!S.edit(g,a,S.empty))
+ put(b,at(23))
+ for(const key of ['power','rate','reach']){
+   const partial={...S.core,[key]:0,reach:key==='reach'?0:12}
+   assert(S.edit(g,a,partial))
+   const location=b.cell
+   put(b,at(16))
+   wave(g)
+   assert.equal(g.tick,1)
+   assert.equal(b.hp,1)
+   assert.equal(g.status,4)
+   put(b,location)
+ }
+ assert(S.edit(g,a,beacon))
+ const courier=S.buy(g,side,{...S.empty,speed:3},'Courier',-1,a,track(b))
+ wave(g)
+ assert.equal(courier.cell,at(22))
+ assert.equal(courier.hp,1)
+ assert.equal(b.hp,1)
+ // An unarmed courier may be blocked indefinitely without stalling the wave.
+ const w=quiet(),wall={...S.empty,hp:4}
+ const origin=w.players[1-side].units[0]
+ put(origin,at(24))
+ for(const i of [4,19,34])assert(S.buy(w,1-side,wall,'Wall',at(i)))
+ wave(w)
+ assert(w.players[1-side].units.slice(1).every(t=>!t.mobile&&t.hp===5&&!S.armed(t.spec)))
+ const scout=S.buy(w,side,{...S.empty,speed:2},'Scout',at(22))
+ wave(w)
+ assert.equal(w.status,4)
+ assert(w.tick<100)
+ assert.equal(scout.cell,at(18))
+ wave(w)
+ assert.equal(w.tick,1)
+ assert(S.edit(w,scout,{...scout.spec,power:5,rate:1,reach:1}))
+ wave(w)
+ assert.equal(scout.cell,at(22))
+ const glass=quiet(),thin=glass.players[side].units[0]
+ assert(S.edit(glass,thin,beacon))
+ thin.pending=1
+ wave(glass)
+ assert.equal(thin.hp,0)
+ assert.equal(glass.status,side?2:1)
+}
+console.log('All 64 equipment combinations, unarmed stalls, wall breach and intrinsic HP passed')
+// Ownership survives a decrease to zero. Only Unequip returns the slot.
+for(const key of S.keys){
+ let spec=S.empty
+ for(const [action,value,cost] of [[1,0,1],[1,1,2],...(key==='strategic'?[]:[[1,2,3],[-1,1,2]]),[-1,0,1],[0,0,0]]){
+   spec=S.adjust(spec,key,action)
+   assert.equal(spec[key],value)
+   assert.equal(S.equipped(spec,key),+!!cost)
+   assert.equal(S.cost(spec),cost)
+   assert.equal(S.valid(spec),!!cost)
+ }
+}
+for(let mask=0;mask<729;mask++){
+ let code=mask,x=S.empty,price=0
+ for(const key of S.keys){
+   const n=code%3
+   code=Math.floor(code/3)
+   price+=n
+   for(let j=0;j<n;j++)x=S.adjust(x,key,1)
+ }
+ assert.equal(S.cost(x),price)
+ assert.equal(S.valid(x),mask!==0)
+ assert.equal(S.armed(x),x.power*x.reach*x.rate)
+ assert.equal(S.health(x),1+x.hp)
+ assert.equal(S.cost(JSON.parse(JSON.stringify(x))),price)
+}
+for(const side of [0,1]){
+ const g=S.setup(2,0),p=g.players[side],a=p.units[0]
+ const change=delta=>S.edit(g,a,S.adjust(a.spec,'speed',delta))
+ assert(change(1))
+ assert.equal(p.cash,1)
+ assert.equal(a.mobile,0)
+ assert(change(1))
+ assert.equal(p.cash,0)
+ assert.equal(a.mobile,1)
+ assert(change(-1))
+ assert.equal(p.cash,1)
+ assert.equal(a.mobile,0)
+ assert(!S.edit(g,a,S.adjust(a.spec,'strategic',-1)))
+ assert(change(0))
+ assert.equal(p.cash,2)
+ const inactive=S.adjust(S.empty,'strategic',1)
+ const transit=S.adjust(S.adjust(S.empty,'speed',1),'speed',1)
+ const arrived=S.buy(g,side,transit,'Shell',-1,a,moveTo(side?118:16,inactive))
+ assert(arrived)
+ wave(g)
+ assert.equal(S.objectives(p),1)
+ assert.equal(S.sources(p).length,1)
+ assert.equal(arrived.hp,1)
+ assert.equal(arrived.spent,1)
+ assert.equal(p.cash,1)
+ assert(!S.edit(g,arrived,S.empty))
+ assert(S.edit(g,arrived,S.adjust(arrived.spec,'strategic',1)))
+ assert.equal(p.cash,0)
+ assert.equal(S.sources(p).length,2)
+}
+console.log('729 slot configurations and inactive-state refunds, arrival and survival passed')

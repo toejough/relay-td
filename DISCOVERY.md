@@ -8,17 +8,18 @@ Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Swi
 
 | Stat | Mob | Tower | Core |
 |---|---:|---:|---:|
-| Armor (health) | 1 | 1 | 10 |
+| Armor | 1 | 1 | 10 |
 | Attack power | 1 | 1 | 1 |
 | Reach in tiles | 1 | 2 | 1 |
 | Shots per second | 1 | 1 | 1 |
 | Movement in tiles per second | 1 | 0 | 0 |
 | Strategic | 0 | 0 | 1 |
 | Total points | 5 | 5 | 14 |
-| Equipped value | 6 | 6 | 16 |
-| Energy to send | 6 | 6 | 17 |
+| HP | 2 | 2 | 11 |
+| Equipped value | 10 | 9 | 19 |
+| Energy to send | 10 | 10 | 20 |
 
-Choose **Blueprints → + New blueprint** to start with one point each in Armor, Attack power, Reach and Shots per second. Tower, Mob and Core are examples. Only the first core starts in place.
+Choose **Blueprints → + New blueprint** to start empty. Equip at least one capability. Every unit has 1 HP plus Armor. Power Attack power, Reach and Shots/sec together to fire. Unarmed units can still move or block. Without Reach, tracking uses a one-tile contact distance. Tower, Mob and Core are examples. Only the first core starts in place.
 
 **Give an order.** Drag a card or one of your units to a tile or unit. Check the dotted route, energy cost and final stats, then confirm. Tap a stationary design and then the board for the same preview. Tap a mobile design for a quick **Advance**. Tap an owned unit or a queue entry to edit, retarget or advance. Orders change between waves.
 
@@ -28,13 +29,13 @@ Choose **Blueprints → + New blueprint** to start with one point each in Armor,
 | Follow / Attack | On first entering range, change equipment once. Keep Movement to pursue when the target leaves the new range. Set Movement to zero to stay there. |
 | Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
 
-**Plan a journey.** Adjust **In transit** and **On arrival** independently. Gold outlines mark differences. Tap a value to reset it. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
+**Plan a journey.** Adjust **In transit** and **On arrival** independently. Green + and red − beside arrival values show the difference from transit. A signed slot label means only the equipment changes. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
 
-**Equip and unequip.** A gray row is at its base value. Equip costs 2 energy for the unlock and first extra point. Further points cost 1 each. Removing one point of Movement 4 gives back 1. Unequip returns all 5 and locks the row again. Check your remaining balance before **Apply**. You can spend a refund in the same edit. Cancel discards the changes.
+**Equip and power.** Equip costs 1 energy and leaves the slot yellow at zero. Press + to power it for another 1. Each point costs 1. Press − to release a point. At zero the slot stays equipped but inactive. Unequip returns the slot and any remaining points at once. Movement 4 returns 5. You can spend refunds in the same edit. Cancel discards changes.
 
-**Try a moving tower.** Send a Tower for 6. It travels with 1 Movement and 1 Reach, then arrives with 0 Movement and 2 Reach. Next wave, drag it to another tile. The same swap pays for the next trip with no extra energy. A stationary unit can always re-equip Movement during planning.
+**Try a moving tower.** Send a Tower for 10. It travels with Movement 1 and Reach 1, then removes Movement and raises Reach to 2. The Tower is now worth 9, so 1 returns on arrival. Drag it to another tile next wave to repeat the trip with that 1 energy.
 
-The starting Core comes equipped. A new Core borrows one Armor point for travel and needs an extra unlock for Movement. That energy returns when it settles back into Armor. A four-point design needs 2 extra energy for travel. Changing a unit leaves its saved design intact.
+A new Core borrows one Armor point and equips Movement for travel. Sending it costs 20. Its normal arrival configuration returns 1. The original Core starts on the board for free. Powering Strategic makes a unit both an objective and a spawn point.
 
 Missing HP stays missing. You cannot remove lethal amounts of Armor or your last Strategic. Reassign waiting launches in their editors before removing their source. Keep Movement until launch and stop on an open tile before unequipping it. Destroyed equipment is lost.
 
@@ -42,7 +43,7 @@ Missing HP stays missing. You cannot remove lethal amounts of Armor or your last
 
 **Choose where to spawn.** Pick a numbered gold ring under **Spawn from**. Every order remembers its own source. Your team releases a unit every half second from its source’s current position. Losing a source refunds the current value of its waiting orders including reserves. Deployed Strategic units can spawn, queued ones cannot. Losing both sides’ last objectives simultaneously gives a draw.
 
-**Try Roadrunner.** Queue a Mob for 6. Increase Movement from 1 to 10 and apply for 9. Name it Roadrunner and save for free. Its pinned card builds another for 15. Tap the speed button to cycle through 1×, 3× and 10× playback.
+**Try Roadrunner.** Queue a Mob for 10. Increase Movement from 1 to 10 and apply for 9. Name it Roadrunner and save for free. Its pinned card builds another for 19. Tap the speed button to cycle through 1×, 3× and 10× playback.
 
 Use **Blueprints** to design and edit for free. Saving a blueprint never changes a purchase already made. Pin or unpin cards, search by name or stat, compare component values and sort. To rename, open **Edit**, change the name and save. To branch, change the name and choose **Save as copy**. The library lives in this browser on this site. Reset clears the match and keeps the library. Clearing site data removes saved designs.
 

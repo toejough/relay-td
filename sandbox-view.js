@@ -5,8 +5,9 @@
  const storage='relay.sandbox.blueprints.v1'
  const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
  const points=n=>n+(n===1?' point':' points')
- const buildCost=x=>S.cost(S.travel(x))
- const describe=x=>S.keys.filter(k=>x[k]).map(k=>labels[k]+' '+x[k]).join(' · ')
+ const buildCost=x=>S.valid(x)?S.cost(S.travel(x)):0
+ const weapon=x=>S.armed(x)?'Armed':'Unarmed · needs '+['power','reach','rate'].filter(k=>!x[k]).map(k=>labels[k]).join(', ')
+ const describe=x=>S.keys.filter(k=>S.equipped(x,k)).map(k=>labels[k]+' '+(x[k]||'inactive')).join(' · ')
  function node(tag,text){
    const a=document.createElement(tag)
    a.textContent=text
@@ -110,7 +111,7 @@
    }
  }
  $('Books').onclick=()=>{list();$('Library').showModal()}
- $('New').onclick=()=>editor(null,{spec:S.basic})
+ $('New').onclick=()=>editor(null,{spec:S.empty})
  function editor(unit,source=unit,duplicate=false){
    const modal=$('Editor'),x={...source.spec}
    const existing=!unit&&source.id&&!duplicate?source:null
@@ -119,7 +120,7 @@
    $('Name').oninput=()=>$('Name').setCustomValidity('')
    $('Note').textContent=unit?'Saving is free and stores the applied stats only.':'Save for free. Each copy pays for its equipment.'
    $('Title').textContent=unit?source.name+' · '+unit.hp+' HP':source.name||'New blueprint'
-   $('Info').textContent='Equip = 1 unlock + 1 point. Further points cost 1 each. Unequip returns both points and unlock.'
+   $('Info').textContent='Equip for 1 ⚡, then + to power. Each point costs 1 ⚡. Yellow means equipped but inactive.'
    $('Apply').hidden=!unit
    $('Journey').hidden=!unit?.order.arrival
    $('Journey').onclick=()=>{modal.close();plan(unit,null,true)}
@@ -136,9 +137,9 @@
    $('Parts').replaceChildren()
    for(const k of S.keys){
      const line=node('div',''),caption=node('div',labels[k]),fee=node('small','')
-     const base=S.basic[k]
-     const minus=button('−',()=>{x[k]--;update()}),plus=button('+',()=>{x[k]++;update()}),out=node('output','')
-     const remove=button('',()=>{x[k]=base;update()})
+     const adjust=delta=>{Object.assign(x,S.adjust(x,k,delta));update()}
+     const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1)),out=node('output','')
+     const remove=button('',()=>adjust(0))
      remove.className='sbRemove'
      if(k==='strategic')line.className='sbStrategic'
      minus.ariaLabel='Decrease '+labels[k]
@@ -148,25 +149,30 @@
      line.append(caption,minus,out,plus,remove)
      $('Parts').append(line)
      rows.push(()=>{
-       const locked=x[k]===base,next={...x,[k]:x[k]+1}
+       const locked=!S.equipped(x,k),next=S.adjust(x,k,1)
+       line.classList.toggle('inactive',!locked&&!x[k])
+       minus.disabled=!x[k]
        line.classList.toggle('sbLocked',locked)
        out.textContent=x[k]
        minus.hidden=remove.hidden=locked
        out.hidden=locked
        plus.disabled=!S.valid(next)
-       const value=S.cost(x)-S.cost({...x,[k]:base})
+       const value=S.cost(x)-S.cost(S.adjust(x,k,0))
        remove.textContent='Unequip · +'+value+' ⚡'
        plus.textContent=locked?'Equip · '+(S.cost(next)-S.cost(x))+' ⚡':'+'
-       fee.textContent=locked?(base?'Base '+base+' · ':'')+'Locked':points(value-1)+' + 1 unlock'
-       minus.title='Return '+(value===2?2:1)+' ⚡'
-       plus.title=locked?'1 unlock + 1 point':'Add 1 point for 1 energy'
+       fee.textContent=locked?'Unequipped':!x[k]?'Inactive · + to power':points(value-1)+' + 1 slot'
+       minus.title='Return 1 ⚡'
+       plus.title=locked?'Equip unpowered for 1 energy':'Add 1 point for 1 energy'
      })
    }
    function update(){
      for(const refresh of rows)refresh()
      const q=unit&&S.quote(g,unit,x,unit.order,selectedSource())
+     const valid=S.valid(x)
      const move=x.speed?(unit?.queued?'From '+sourceName(selectedSource()):unit?'Ready for orders':'Launches from a Strategic unit'):(unit?'Stays in place':'Travels from a Strategic unit')
      $('Behavior').textContent=q?.reason|| (unit?.order.arrival&&!q?.reset?'Editing travel only. ':'')+ (q?.reset?'Cancels the current destination. ':'')+move+(x.strategic?' · Strategic spawn point':'')
+     if(!valid)$('Behavior').textContent='Equip at least one capability.'
+     else if(!q?.reason)$('Behavior').textContent+=' · '+(unit?q.hp:S.health(x))+' HP · '+weapon(x)
      const bill=$('Bill')
      bill.replaceChildren()
      if(unit){
@@ -175,22 +181,23 @@
        const details=[]
        for(const k of S.keys){
          const diff=x[k]-unit.spec[k]
-         if(!diff)continue
-         const price=Math.abs(S.cost(x)-S.cost({...x,[k]:unit.spec[k]}))
-         const unlock=price>Math.abs(diff)
-         details.push(labels[k]+' '+(diff>0?'−':'+')+price+' ⚡'+(unlock?' ('+points(Math.abs(diff))+' + 1 unlock)':''))
+         const slot=S.equipped(x,k)-S.equipped(unit.spec,k)
+         if(!diff&&!slot)continue
+         const change=diff+slot
+         details.push(labels[k]+' '+(change>0?'−':'+')+Math.abs(change)+' ⚡'+(slot&&diff?' ('+points(Math.abs(diff))+' + 1 slot)':''))
        }
-       const reserve=q.reserve-(unit.spent-S.cost(unit.spec))
+       const reserve=(q.reserve??0)-(unit.spent-S.cost(unit.spec))
        if(reserve)details.push('Arrival reserve '+(reserve>0?'−':'+')+Math.abs(reserve)+' ⚡')
        if(!q.reason&&details.length)bill.append(node('small',details.join(' · ')))
      }else{
        bill.append(node('strong','Build cost '+buildCost(x)+' ⚡'))
        const fees=S.cost(x)-S.points(x),travel=buildCost(x)-S.cost(x)
-       bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' unlock':' unlocks'):'')+(travel?' + '+travel+' for travel':'')))
+       bill.append(node('small',points(S.points(x))+(fees?' + '+fees+(fees===1?' slot':' slots'):'')+(travel?' + '+travel+' for travel':'')))
      }
      $('Copy').hidden=!existing
      $('Save').textContent=existing?'Save changes':'Save blueprint'
-     $('Save').disabled=!!q?.changed
+     $('Save').disabled=!valid||!!q?.changed
+     $('Copy').disabled=!valid
      if(unit){
        $('Journey').hidden=!unit.order.arrival
        $('Journey').disabled=$('Advance').disabled=$('Direct').disabled=q.changed
@@ -278,26 +285,38 @@
      const row=node('div',''),caption=node('span',labels[k])
      row.append(caption)
      for(const spec of [x,end]){
-       const group=node('div',''),min=spec===x&&k==='speed'?1:S.basic[k]
+       const group=node('div',''),min=spec===x&&k==='speed'?1:0
        const stage=spec===x?'In transit':'On arrival'
-       const minus=button('−',()=>{spec[k]--;refresh()})
-       const plus=button('+',()=>{spec[k]++;refresh()})
-       const value=button('',()=>{spec[k]=min;refresh()})
+       const adjust=delta=>{Object.assign(spec,S.adjust(spec,k,delta));refresh()}
+       const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1))
+       const value=node('output',''),delta=node('span','')
+       const remove=button('',()=>adjust(0))
+       remove.className='sbStrip'
        minus.ariaLabel=stage+' decrease '+labels[k]
        plus.ariaLabel=stage+' increase '+labels[k]
-       value.ariaLabel=stage+' reset '+labels[k]
-       group.append(minus,value,plus)
+       remove.ariaLabel=stage+' unequip '+labels[k]
+       group.append(minus,value,plus,remove)
        row.append(group)
        rows.push(()=>{
-         const locked=spec[k]===S.basic[k]
-         group.classList.toggle('different',spec===end&&x[k]!==end[k])
+         const locked=!S.equipped(spec,k)
+         group.classList.toggle('inactive',!locked&&!spec[k])
          group.classList.toggle('locked',locked)
-         minus.hidden=locked
-         minus.disabled=value.disabled=spec[k]===min
+         minus.hidden=value.hidden=remove.hidden=locked
+         minus.disabled=spec[k]<=min
          value.textContent=spec[k]
-         value.title='Reset to '+min
-         plus.disabled=!S.valid({...spec,[k]:spec[k]+1})
-         plus.textContent=locked?'Equip 2':'+'
+         remove.disabled=!!min
+         remove.textContent=min?'Required':'Unequip +'+(S.cost(spec)-S.cost(S.adjust(spec,k,0)))+' ⚡'
+         plus.disabled=!S.valid(S.adjust(spec,k,1))
+         plus.textContent=locked?'Equip · 1 ⚡':'+'
+         if(spec===end){
+           const diff=end[k]-x[k],slot=S.equipped(end,k)-S.equipped(x,k)
+           if(diff||slot){
+             delta.className='change '+((diff||slot)>0?'gain':'loss')
+             delta.textContent=diff?(diff>0?'+':'−')+Math.abs(diff):(slot>0?'+slot':'−slot')
+             delta.ariaLabel=labels[k]+' change '+delta.textContent
+             ;(locked?plus:value).append(delta)
+           }else delta.remove()
+         }
        })
      }
      grid.append(row)
@@ -312,22 +331,25 @@
      $('Heading').textContent=(a?sourceName(a):b.name)+(from!==a?' from #'+from.id:'')
      grid.classList.toggle('single',auto)
      for(const refreshRow of rows)refreshRow()
-     const q=a?S.quote(g,a,x,o):S.invoice(x,o)
+     const q=(a?S.quote(g,a,x,o):S.invoice(x,o))||{}
+     if(!auto&&!S.valid(end))q.reason='Equip at least one capability on arrival.'
      const legal=S.legalOrder(g,0,a,x,o)
-     during.textContent=q.travel+' ⚡'
-     after.textContent=q.arrival+' ⚡'
+     during.textContent=S.cost(x)+' ⚡'
+     after.textContent=S.cost(end)+' ⚡'
      const goal=o.target?.cell??o.cell??g.players[1].units.find(t=>t.spec.strategic)?.cell
      const pen=$('Route').getContext('2d')
      draw(performance.now())
      pen.drawImage(map,0,0)
      if(goal!=null)trace(pen,from,S.route(g,from,goal))
+     const report=spec=>(S.health(spec)-(a?a.max-a.hp:0))+' HP · '+weapon(spec)
+     $('Readiness').textContent=auto||report(x)===report(end)?report(x):'Travel · '+report(x)+' / Arrival · '+report(end)
      const action=auto?'Seek enemy objectives.':o.target?
-       'At '+x.reach+' tiles, '+(end.speed?'refit once and keep following.':'refit once and stop pursuing.'):
+       'Within '+S.contactRange(x)+(S.contactRange(x)===1?' tile, ':' tiles, ')+(end.speed?'refit once and keep following.':'refit once and stop pursuing.'):
        'At '+tileName(o.cell)+', '+(end.speed?'stop with '+end.speed+' Movement.':'stop and block the tile.')
      const note=q.reason||(!legal?'Another unit claims this tile.':action)
      $('Explain').textContent=note
      const due=q.reserve?' · '+q.reserve+' reserved':q.release?' · +'+q.release+' on arrival':''
-     $('Final').textContent=player().cash+' ⚡ available'+(q.pay>player().cash?'':' → '+(player().cash-q.cost)+' ⚡ left')+due
+     $('Final').textContent=player().cash+' ⚡ available'+(q.reason||q.pay>player().cash?'':' → '+(player().cash-q.cost)+' ⚡ left')+due
      const ok=$('Confirm')
      ok.disabled=!legal||!!q.reason||q.pay>player().cash
      ok.textContent=!legal||q.reason?'Check equipment':q.pay>player().cash?'Short '+(q.pay-player().cash)+' ⚡':
