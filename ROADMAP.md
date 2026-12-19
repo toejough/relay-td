@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Compare three deployment controls in local demos.** The [bend study](DESIGN.md#travel-and-breach-results) showed that placement and approach matter even with identical five-point units. Before replacing the live board, let Joe try three ways to issue the same orders on a three-wide bend. Compare dragging a card onto a destination, choosing Advance or Settle in the deck, and selecting the destination first. Preview the chosen source, actual path and change from Movement to Reach. Keep starts separated and preserve cross-wall fire. No deployment.
+**Proposed round · [Orders on any unit](DESIGN.md#orders-on-any-unit).** Skip the three separate demos. Give every owned Sandbox unit and new purchase the same target interaction on the three-wide winding field. Drag to a point to hold or explicitly settle and transfer Movement. Drag to a unit to follow or attack it, including Strategic targets. Allow existing units to buy Movement. Preview the journey, cost and resulting stats. First pass uses planning between waves. Preserve source selection, model-weight decisions and Duel.
 
-**Verification** · Compare a five-point unit advancing versus settling, a canceled order, source switching and an exposed destination on phone and desktop. Make the four-point minimum-cost ambiguity visible without changing saved designs. If the route or transfer is unclear, revise before integration.
+**Verification** · Move a former tower twice, follow a moving then stationary target without converting, lose a tracked target, settle with damage preserved, and verify blocked paths, simultaneous arrival, moving spawn sources and wave completion in mirrored tests. Revisit if pursuit prevents planning or conversion can mint points. Verify touch and desktop and redeploy to Studio OrbStack and the public site.
 
-**Priority queue** · Deployment demos → Joe’s selection and travel cost decision → playable three-wide Sandbox with moving objectives, traffic and breach checks → component-aware opponents → pricing and progression. Park [counterattack diagnosis](DESIGN.md#independent-roster-price-trials). Future approved playable rounds include OrbStack and public redeployment.
+**Priority queue** · Unified Sandbox orders → Joe’s playtest → component-aware opponents → pricing and progression. Revisit separate demos only if controls need comparison. Keep [counterattack diagnosis](DESIGN.md#independent-roster-price-trials) parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -19,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Unified orders proposed
+
+Joe described direct manipulation of any unit. The bend lab proved one-way settlement only. Separate target tracking, holding and voluntary conversion so a unit can change jobs repeatedly. B, H, K and A04b must preserve identity, timing and accounting. This supersedes the three-demo proposal. Awaiting review.
 
 ### Deployment demos proposed
 
@@ -305,7 +309,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). Deployment demos awaiting review.
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). Unified orders awaiting review.
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
