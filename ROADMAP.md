@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Decide how Duel ends when neither side makes progress.** [Option 3 results](DESIGN.md#running-fire-balance-lab) show a repeatable defense with untouched cores. Saving forever is also legal. Discuss a visible round limit with remaining core armor deciding the winner and equal armor drawing. Compare with a finite overtime triggered by no damage. Check the 40-wave replay, all-saving and late comebacks on paper. Choose how to handle exact ties before testing. No implementation or rule change proposed for this discussion.
+**Proposed round · Play option 3 locally.** Joe wants to play the [tested balance](DESIGN.md#running-fire-balance-lab) now. Share the lab’s armed-core and running-fire transitions with the browser, use the 28-credit configuration and fitted income table, and select a deterministic opponent from the matching training procedure. Preserve drag placement, wave controls and simultaneous settlement. Verify combat traces against the lab, check touch and desktop play, serve locally and open beside chat. No new end rule, balance sweep or public deployment.
 
-**Priority queue** · Ending decision → validate the chosen rule against loops, short rushes and the income curve → decide whether to integrate and playtest. Keep broad mechanics parked.
+**Priority queue** · Local option 3 playtest → Joe’s feedback → investigate persistent active combat loops if they affect play. Deliberate non-engagement needs no fix. Defer overtime and round limits.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -23,6 +23,10 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 **Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Playtest priority
+
+Joe is comfortable ignoring deliberate non-engagement. The recorded loop involves repeated attacks that cancel out, so intentional inactivity does not explain every case. Keep that distinction visible during playtesting. The current browser still uses passive cores. The Node lab resolves whole waves and needs browser-compatible tick playback.
 
 ### Option 3 calibration
 
@@ -182,7 +186,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
 - [x] **H + E · [Placement and endings](DESIGN.md#running-fire-balance-lab)** Balance sweep complete. No accepted configuration.
-- [ ] **H + E · Ending decision** Resolve the no-progress case with Joe.
+- [ ] **H + E · Playtest** Bring option 3 to the local browser for Joe. Defer ending changes.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -264,7 +268,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
-| [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Keep the range-two runner in the lab. Parameter tuning cannot rule out repeated no-damage orders. | An agreed termination rule resolves the saved loop and preserves meaningful placement. |
+| [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Keep the range-two runner in the lab. Parameter tuning cannot rule out repeated no-damage orders. | Local play shows that active combat stalls interfere with play. |
 | [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |
 | [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
 | [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and check starting conditions. | Matched orders restore contact but losses still get replaced indefinitely. |
