@@ -6,9 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Joe’s running-fire playtest.** [Open local Duel](http://127.0.0.1:63654/?running=1#duel) at 50. Try two runners plus a tower at the first and fourth top-row sites in separate new duels. Can you see why a different site changes the volley count? Does the core defending itself make breaches feel recoverable? Record what Joe notices before choosing a change. No automated ending rule or feature work proposed.
+**Proposed round · Can good defense hold and counterattack?** At 50 test the current browser rival and matched policies against spending every affordable credit on runners every round. Sweep all 66 two-tower opening pairs in both purchase orders and mirrored seats, then compare replenishment, banking, delayed bursts, mixed play and switching from defense to attack. Track core damage, surviving tower value, reserves, placement sensitivity, time to breach and whether the defender can actually win after pivoting. Separate intentional holds from repeated active locks. A healthy result has several effective placements, punishable poor placements and a viable pivot without automatic victory for turtling.
 
-**Priority queue** · Joe’s feedback → prioritize combat clarity, placement balance or active loops if they affect play. Defer deliberate non-engagement, overtime and limits.
+Use the same deterministic ECS. If no good response exists, search existing prices, income and combat stats. If the browser rival misses a viable response, test its existing policy weights against sustained rushes. Probe nearby income steps for purchase cliffs. Validate on fresh opponents before refitting any difficulty curve. Lab only, no new mechanics, AI advantages, forced endings or live changes.
+
+**Priority queue** · Strategy matchup audit → review counterexamples and tuning with Joe → recalibrate income and playtest only if the strategic balance holds.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +19,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Sustained rush feedback
+
+**Joe’s playtest.** At 50, repeatedly buying only runners reliably beats the fixed rival. Higher settings feel decided by runner count. Joe wants a well-placed full defense to hold an equal-budget attack until the defender chooses to counterattack. The earlier opening comparison forced just one wave before returning control to the bots. Mirrored equal-income win rates measure seat symmetry. Neither checks sustained rush dominance. The browser rival was selected for a mixed opening and near-even aggregate results. No balance change made.
 
 ### Running fire local playtest build
 
@@ -193,7 +199,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
 - [x] **H + E · [Placement and endings](DESIGN.md#running-fire-balance-lab)** Balance sweep complete. No accepted configuration.
 - [x] **H + E · Local build** Bring option 3 to the local browser.
-- [ ] **H · Playtest feedback** Record Joe’s impressions of placement and core defense.
+- [x] **H · Playtest feedback** Joe reports repeatable runner rushes.
+- [ ] **H + E · Strategy matchups** Test sustained defense and counterattacks before changing income.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -275,6 +282,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| Strategic balance · H, E, A23, A26 | Test pure and mixed policies over whole matches before interpreting population loss curves. | Strong defense holds and can pivot against repeated attacks in mirrored trials. |
 | [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Range-two runners are playable locally. Forced endings are deferred. Parameter tuning cannot rule out repeated no-damage orders. | Local play shows that active combat stalls interfere with play. |
 | [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |
 | [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
