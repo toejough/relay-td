@@ -2,6 +2,8 @@
 
 > Define the smallest set of understandable, fair and inviolable principles. Give the neural network the largest possible space of meaningful decisions within those principles. Let competition discover the strategies, let evolution discover the technologies, and let play determine their value.
 
+**Next design experiment · [Discovery and engineering](#discovery-and-engineering).** Separate what the player knows from what each unit carries. Test buying parts directly with energy. The live game still uses the 32-point system.
+
 **Current experiment · Duel orders.** Keep the switchback, shared atoms and mobile factory. Frontier is an archived research prototype outside the play menu.
 
 **Human playtest.** The open board made the player manually position a factory before expressing a build. The player wants to point at a site, choose a design and assign a particular builder. A trip home should be a deliberate decision. Preserve physical travel and its risks while letting the player express the whole order up front.
@@ -91,7 +93,7 @@ At two points the regular policy installed each tested capability on about 90% o
 
 | Area | Current behavior | Next comparison |
 |---|---|---|
-| Cost and lifetime | Both quick builds cost 16 energy and have the same 32-point design budget. The quick tower packs all three industry parts. The quick mobile spends on Movement, Weapon and Neurons. Only returning mobiles pay 2 upkeep. | Compare cost by actual movement or active parts against the current survivor fee. Rerun matched self-play before changing prices. |
+| Cost and lifetime | Both quick builds cost 16 energy and have the same 32-point design budget. The quick tower carries Production and Mining. The quick mobile spends on Movement, Weapon and Neurons. Each surviving mobile pays 2 upkeep. | Compare cost by actual movement or active parts against the current survivor fee. Rerun matched self-play before changing prices. |
 | Repair and refit | Linked towers and docked units share service. Queued purchases use the origin link. | Study mobility changes that preserve wounds, queues and location. |
 | Production and territory | Parts control launch, construction and mining. The first surviving tower still anchors radio before docked units. | Test alternatives to site order and compare mining on contact with time spent working. |
 | Initiative | Both use the same target and damage kernels. Target ties currently examine mobile enemies first. Shared shot reservations process towers first. | Permute storage order on mirrored boards and compare with a policy using observed target properties. |
@@ -133,13 +135,28 @@ In the longer games, three cost 12 side-rounds below 16 while two produced none.
 
 **Decision.** Design the physical possibilities and the qualities of good play. Let the players learn how to win. Let a separate designer search for worlds with several ways to win. Preserve one board, the existing order tokens, the shared simulation and fast placement. New experiments should be reversible, one capability at a time. Begin with play against a human after each step.
 
-**What a player sees.** Keep Quick builds. The director proposes two understandable branches. Show the change, the sacrifice and the resulting behavior before purchase. Let a curious player open the parts, edit them and follow a signal through the board. A favorite carries a recipe to another run under that run's budget. Never carry free strength. Aim for a seeded technology tree with a stable ancestry, useful names, a visual demonstration and an optional pinned starting branch. Offers should persist while a player saves up. Give both seats the same legal design space. Vary guidance separately from enemy skill and the energy handicap.
+**What a player sees.** Keep Quick builds. The director proposes two understandable branches. Show what each discovery makes possible. Preview any equipment trade before the player confirms a refit. Let a curious player open the parts, edit them and follow a signal through the board. A favorite carries a recipe to another run under that run's budget. Never carry free strength. Aim for a seeded technology tree with a stable ancestry, useful names, a visual demonstration and an optional pinned starting branch. Offers should persist while a player saves up. Give both seats the same legal design space. Vary guidance separately from enemy skill and the energy handicap.
 
 **Playtest · disappearing choices.** Players couldn't plan for a later upgrade when each tap replaced both choices. Keep the whole path visible. A player should be able to explore a sibling, return to the exact previous build and understand what the swap costs before applying it.
 
 **Playable · reversible tech tree.** At Design and Mining, one shared allocation kernel produces two children at each of seven forks. A run seed and a base design determine all three steps. Each edge either spends available design points or trades one part for another. Prefer retaining earlier gains, preserve mobility class and favor radio paired with compute. The network exposes all 15 allocations, including the base. Selecting a descendant takes all its prerequisites. Selecting a different path replaces the allocation in one model transition. Undo selects the parent. No browsing action changes the opponent seed or spends energy. Manual edits, presets and loading a favorite establish a new base. Saving preserves the allocation only. The opponent still allocates directly.
 
-**Refits and refunds.** Preserve location, launch assignments and accumulated damage. Reject a refit if it changes movement class or leaves zero HP. Design points and energy remain separate. Test whether free refits undermine commitment before introducing a fee.
+**Current refits and refunds.** Preserve location, launch assignments and accumulated damage. Reject a refit if it changes movement class or leaves zero HP. Design points and energy remain separate. Test whether free refits undermine commitment before introducing a fee.
+
+#### Discovery and engineering
+
+**Human playtest.** The branches felt unrelated. A player could not tell why gaining one part took another away, or why some parts stopped at one level and others went further. Both quick designs spend 31 of 32 points. With a minimum part cost of three, the first branch necessarily trades equipment. The generator searches legal swaps with a seeded preference for variety. Its edges do not establish technological prerequisites.
+
+**Agreed direction.** Keep two decisions separate.
+
+- **Discover a capability.** The director composes a stable tree for the run from the available atoms. Each edge should explain what the parent enables. For example, observing movement and remembering a past observation could enable tracking. Tracking could support prediction. Unlocks stay learned for the run. Browsing and discovering never strip equipment from an existing unit.
+- **Engineer a unit.** Choose which learned capabilities this particular body carries. Keep quick builds, saved recipes and reversible previews. Show the resulting behavior, total energy, running cost and any refund before confirmation. The player explicitly chooses what to remove. Preserve damage, position and queued work. A favorite still needs its parts unlocked and paid for.
+
+**Economy experiment.** Test replacing the 32-point allowance and flat purchase price with a body cost plus energy for installed parts, shared by both seats. Compare many cheap units against a few expensive specialists. A capability with one effect can be a switch. A repeatable part should say exactly what the next level buys. Give any ceiling a physical or computational reason. Keep runtime safety bounds explicit. Test increasing marginal prices, diminishing returns, operating energy and complexity-based upkeep one at a time. No prices, research currency, unlock schedule or refund rate have been selected.
+
+**First playable test.** Use one small technology family that the existing simulation can demonstrate. For example, a second targeting neuron can coordinate with allies over radio. Show why both inputs matter by replaying a volley with the link muted. Ask a player to unlock the capability, fit it to one unit and explain which other units changed. Check that a sibling remains available and that an unaffordable draft never silently sells another part.
+
+**Lab test.** Compile prerequisites, eligibility, quotes, payment and settlement into weights. Run the same model for humans and bots. Compare the current economy with direct energy pricing on matched seeds, swap seats and retrain both policies for each economy. Check held-out games for viable specializations, runaway leads, idle turns and refund exploits. Verify replay, saving and refit accounting before recalibrating difficulty. Human comprehension remains a separate playtest.
 
 #### Smallest useful vocabulary
 
@@ -631,7 +648,7 @@ The [roadmap](#roadmap) orders the work. These tracks preserve the questions tha
 | --- | --- | --- |
 | Duel · Scaling | Profile large armies, test recovery under upkeep and train players against resource pressure. Separate shared weights from radio access | D3b, D4, D6 |
 | Duel · Entity parity | [Audit movement-based exceptions](#one-entity-one-price-list) with identical equipment, position and connections. Record any remaining differences before shipping new atoms. |
-| Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Compare the reversible tree, editable parts and favorites while preserving the simple opening | D3b–D3e, D8 |
+| Duel · Technology | [Atoms and recipes](#smallest-useful-vocabulary). Test [permanent run discoveries and per-unit engineering](#discovery-and-engineering) with a simple opening and reusable recipes | D3b–D3e, D8 |
 | Duel · Local intelligence | [One unit, many roles](#one-unit-many-roles). Measure whether memory and radio regain value against opponents beyond the shared self-play champion. | D3–D5 |
 | Duel · Spatial strategy | [Physical geography](#duel-physical-geography). Measure whether crossing links and multi-pass fire reward player discovery. Compare maps and isolate the value of communicating over a link. | D2b, D3, D5 |
 | Duel · Economic calibration | [Separate economic advantage, intelligence and complexity](#duel-settings-and-economic-handicaps). Test whether mining creates recoverable territorial conflicts and compare self-play with human adaptation. | D2a, D4, D6 |
@@ -791,7 +808,8 @@ This is the active experimental sequence. The broader Discovery roadmap below re
 | D3c · Shipped | [One entity, one price list](#one-entity-one-price-list) · shared Vision and local sight | Compare the same coordinates across both seats and every Vision level, including loss of radio |
 | D3c · Playable | [Shared service and industry](#shared-service-and-industry) | [Price checks](#industry-pricing) complete. Evolve context-sensitive buying policies and recheck difficulty |
 | D3c · Parity audit | Compare target ties, network anchoring and upkeep against state-based eligibility | Test one change at a time in replay and self-play |
-| D3c · Next | Show why a shot changed | Replay the same volley with the signal muted. Compare linked targeting across two paths |
+| D3c · Next | [Separate discovery from engineering](#discovery-and-engineering) | Demonstrate one prerequisite chain, a locally equipped upgrade and a muted-link replay explaining why the shot changed |
+| D3c · Parallel economy lab | Price parts in energy and compare with the 32-point baseline | Verify explicit swaps and refunds. Train on both economies, measure concentration versus swarms and feed held-out results into D6 |
 | D3d · Lab | One obstruction, directional and broad emission plus a detector | Show occlusion, interception and a delayed echo in a tiny seeded board before adding radio, laser or radar recipes |
 | D3e · Lab | One surface with finite integrity or sustained energy | Compare passive cover and powered protection with accounting, overload and flanking tests |
 | D4 | Population self-play and mixed strategies | League and exploitability results across archived rivals |
