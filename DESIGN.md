@@ -6,6 +6,8 @@
 
 ## Minimal ECS Duel
 
+**Combat feedback.** Joe liked the stronger towers and asked for the same destruction cue on cores. Remove the fallen core and play its team-colored tower ring at twice the radius and line width. Both rings play on a draw. Result controls remain available during the fade.
+
 **Local preview exception.** The [tower trial](#local-tower-trial-and-controller-comparison) currently overrides tower armor and fire interval on the local preview server.
 
 **Default Duel · armed cores and running fire.** [Play](index.html#duel) · [Rules](DISCOVERY.md#duel) · [Measured balance](#running-fire-balance-lab). Both the browser and [lab](running-lab.mjs) use [the same per-tick runner](running.js). The browser animates one transition at a time. The lab calls them until the wave resolves. Frozen rules and all 101 slider offsets come from [the report](running-balance.json). `node running-sweep.mjs browser` picks the mixed opening with the smallest absolute win/loss count difference against the other 15 controllers in fitting group 10462. It keeps that same rival at every difficulty. The [replay check](running-replay.test.mjs) verifies the original whole-wave lab digest across 73 grant pairs, 13 openings and up to three rounds each.

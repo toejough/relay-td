@@ -1471,7 +1471,7 @@ setupObservatory()
      const p=L.sites[0][i];piece({side:0},X(p.x),Y(p.y),true)
    }
    for(const p of g.players){
-     piece(p.core,X(p.core.x),Y(p.core.y))
+     if(p.core.hp)piece(p.core,X(p.core.x),Y(p.core.y))
      for(const a of p.units)if(!a.delay){
        const origin=from.get(a)||a,t=Math.min(1,elapsed)
        piece(a,X(origin.x+(a.x-origin.x)*t),Y(origin.y+(a.y-origin.y)*t))
@@ -1480,7 +1480,7 @@ setupObservatory()
      const stack=p.units.filter(a=>a.mobile&&!a.delay&&from.get(a)?.x===a.x&&from.get(a)?.y===a.y)
      if(stack.length>1)label(X(stack[0].x),Y(stack[0].y)+(p.side?-65:65),'×'+stack.length,colors[p.side],32)
      const n=prep?(p.side?0:d.queue):p.units.filter(a=>a.delay).length
-     if(n)label(X(p.core.x)+70,Y(p.core.y)-62,'×'+n,amber,34)
+     if(n&&p.core.hp)label(X(p.core.x)+70,Y(p.core.y)-62,'×'+n,amber,34)
    }
    if(preview){
      const col=preview.valid?colors[0]:colors[1]
@@ -1494,7 +1494,7 @@ setupObservatory()
        const dx=e.to[0]-e.x,dy=e.to[1]-e.y,len=Math.hypot(dx,dy)||1
        const sx=-dy*7/len,sy=dx*7/len
        path([[e.x+sx,e.y+sy],[e.to[0]+sx,e.to[1]+sy]],e.color,8)
-     }else disc(e.x,e.y,22+e.age*32,e.color+'77',e.color,5)
+     }else disc(e.x,e.y,(22+e.age*32)*e.scale,e.color+'77',e.color,5*e.scale)
    }
    pen.globalAlpha=1
  }
@@ -1507,9 +1507,12 @@ setupObservatory()
      while(elapsed>=1&&!g.status){
        elapsed--
        from.clear()
-       for(const p of g.players)for(const a of p.units)from.set(a,{x:a.x,y:a.y})
+       for(const p of g.players){
+         from.set(p.core,{x:p.core.x,y:p.core.y})
+         for(const a of p.units)from.set(a,{x:a.x,y:a.y})
+       }
        L.tick(g,(a,b)=>effects.push({x:X(a.x),y:Y(a.y),to:[X(b.x),Y(b.y)],age:0,life:1.4,color:colors[a.side]}))
-       for(const [a,pos] of from)if(!a.hp)effects.push({x:X(pos.x),y:Y(pos.y),age:0,life:2.2,color:colors[a.side]})
+       for(const [a,pos] of from)if(!a.hp)effects.push({x:X(pos.x),y:Y(pos.y),age:0,life:2.2,scale:a.kind==='core'?2:1,color:colors[a.side]})
        if(g.status===4)d=L.draft(g,0)
        if(g.status)from.clear()
        show()

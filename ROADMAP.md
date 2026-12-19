@@ -6,9 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Core destruction animation.** Joe likes the current tower trial and wants the tower death effect scaled up for cores. The renderer currently tracks only ordinary units for casualties. When a core falls, remove its intact marker and play the same expanding, fading team-colored ring at roughly twice the size. Verify victory, defeat, simultaneous destruction and reset at normal and fast speed. Preserve the local trial, result controls, combat, income and opponent.
+**Proposed round · Diagnose missed counterattacks.** Revisit [the long games](DESIGN.md#local-tower-trial-and-controller-comparison) between trained controllers. Replay delayed purchases and earlier attacks against the same responding opponents. Check whether changing timing alone converts a stalled match into a win before revising training. Lab only.
 
-**Priority queue** · Core death feedback → return to missed counterattack replays if Joe chooses → revisit training and calibration.
+**Priority queue** · Counterattack replays if approved → review training and balance with Joe → revisit income calibration.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -17,6 +17,10 @@
 ## Round log
 
 Review evidence, interpret it, choose a direction and record it here and in [Up next](#up-next). **Stop after step 4 and check in with Joe. Wait for his go-ahead before executing each round.** If priorities change, revise the proposal and queue first. After execution, add outcomes and limitations, reassess dependencies and repeat. Keep the newest round first.
+
+### Core destruction animation
+
+**Local build complete.** Destroyed cores lose their marker and queue label. The tower death ring plays at twice the radius and stroke width in the owning side’s color. Verified growth, fade, end state and reset at 390 and 1280 px in Chrome at 1× and 3× for wins, losses and simultaneous destruction. The draw fixture used mirrored purchases. Lab replay and running-fire tests passed. No gameplay or public site changes.
 
 ### Tower trial feedback
 
@@ -219,7 +223,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **H + E · Strategy matchups** Tested sustained defense and counterattacks.
 - [x] **H + B + E · Local trial and training** Local trial running. Offline training complete.
 - [x] **H · Tower trial feedback** Joe likes the trial.
-- [ ] **H · Core destruction** Scale up the tower death animation for fallen cores.
+- [x] **H · Core destruction** Scale up the tower death animation for fallen cores.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
