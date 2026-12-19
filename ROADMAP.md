@@ -6,11 +6,9 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Balance option 3 only.** In the isolated weight-based ECS lab, cores shoot runners. Runners keep moving while firing past towers and opposing runners, then stop within firing range of the enemy core and prioritize it. Keep persistent armor damage, simultaneous resolution, fixed rules within a match and income-only difficulty. No comparison with other rule sets.
+**Proposed round · Decide how Duel ends when neither side makes progress.** [Option 3 results](DESIGN.md#running-fire-balance-lab) show a repeatable defense with untouched cores. Saving forever is also legal. Discuss a visible round limit with remaining core armor deciding the winner and equal armor drawing. Compare with a finite overtime triggered by no damage. Check the 40-wave replay, all-saving and late comebacks on paper. Choose how to handle exact ties before testing. No implementation or rule change proposed for this discussion.
 
-Sweep income, tower and runner prices, armor, damage, firing interval and range for all three bodies, runner travel speed and launch spacing. Screen for survivable breaches, meaningful placement, competitive mixed purchases and low first-wave wins. Check for repeating defenses, ties and unresolved games separately. Reject observed loops as a failure of the no-stalemate requirement. If none qualifies, report the best trade-offs and remaining blockers. Validate finalists on held-out mirrored Iris/Echo pairs, rushes and matched site swaps. Measure the income handicap curve for the strongest candidate. No public or playable build changes this round.
-
-**Priority queue** · Option 3 balance sweep → review finalists and stalemate evidence → decide on integration or further tuning. Keep deterioration and expendable hits parked.
+**Priority queue** · Ending decision → validate the chosen rule against loops, short rushes and the income curve → decide whether to integrate and playtest. Keep broad mechanics parked.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -25,6 +23,10 @@ Review evidence, interpret it, choose a direction and record it here and in [Up 
 **Discussion · H, L, E and simulation.** The factory and memory proposals lacked a clear player payoff. Joe proposed ECS as a vocabulary for composing the battlefield. A component stores state, a system gives that state consequences and an entity gives a player something to affect. Keep the [factory evidence](DESIGN.md#learned-factory-allocation). No ECS implementation approved.
 
 **Parked proposal** · Does the training signal hide good factory decisions? · A16–18, A23.** [Imitation results](DESIGN.md#learned-factory-allocation) showed rare useful splits and costly waiting. Compare single-plan imitation with training on the attainable score of every legal action from the same training states. Keep the architecture, information, objective, seeds and update budgets matched. Before cutoff evaluate shared commitments across both futures. Measure lost deliveries, costly waits, strict split gains and fixed baselines. Reserve new timing cases for confirmation. If results still trail mine-first, park factory training and move to memory. No live changes.
+
+### Option 3 calibration
+
+**Lab complete · integration blocked by stalemates.** [Findings and reproduction](DESIGN.md#running-fire-balance-lab) · [Full data](running-balance.json). Only armed cores with running fire were tested. After excluding a range shortcut that bypassed nine sites, a tower and two runners won 621 of 992 at the best site and 509 at the weakest. Four runners won 575. In 140,160 held-out difficulty starts, loss-rate error averaged 1.28 percentage points. 178 were still open after 32 rounds, including eight certified cycles. Reproduced unchanged combat for 40 waves. Full sweep rerun matched byte for byte. Lab and baseline tests passed. The playable game is unchanged.
 
 ### Option 3 scope revision
 
@@ -179,7 +181,8 @@ Keep the manual hold after construction. If contact returns but casualties are c
 - [x] **L + E · [Factory policy](DESIGN.md#learned-factory-allocation)** Test learned decisions on held-out timing combinations.
 - [x] **Minimal Duel** Playable local ECS baseline and income-only calibration.
 - [x] **H · Opening feedback** Joe flagged tower relevance and stalemates.
-- [ ] **H + E · Placement and endings** Balance armed cores and running fire together using matched simulations.
+- [x] **H + E · [Placement and endings](DESIGN.md#running-fire-balance-lab)** Balance sweep complete. No accepted configuration.
+- [ ] **H + E · Ending decision** Resolve the no-progress case with Joe.
 - [ ] **L + E · Training signal (parked)** Compare single-plan and all-action targets.
 
 - [x] **A01 · Lab** Evolve targeting inputs, connections and weights. Three training seeds produced distinct policies. Mutable wiring has no clear advantage over fixed wiring yet.
@@ -261,6 +264,7 @@ Keep this table short. Record the assumption that changed, the work it affects a
 
 | Decision or finding | Carry forward | Reopen when |
 | --- | --- | --- |
+| [Option 3](DESIGN.md#running-fire-balance-lab) · A10, A11, A25, A26 | Keep the range-two runner in the lab. Parameter tuning cannot rule out repeated no-damage orders. | An agreed termination rule resolves the saved loop and preserves meaningful placement. |
 | [Baseline reset](DESIGN.md#minimal-ecs-duel) · A, H, L, E, A10–14, A21–26 | One fixed route and three blueprints. Income is the only difficulty input. The old atom tracker describes prior experiments. | Playtest identifies a specific missing decision or the loss curve fails on a new opponent pool. |
 | [Order transfer](DESIGN.md#a04a-role-reversal-and-transfer) · D → K, G, B | Keep redeployment in the lab. Seed assignment predicted the winner in four paired starts. | Separate purchasing noise, targeting ties and storage order on fresh pairs. |
 | [Parked builders](DESIGN.md#causal-replay-inspector) · G → B, O, H | New orders restored contact. The [learned policy](DESIGN.md#a04a-automatic-orders) finished four paired starts. Keep manual holds and check starting conditions. | Matched orders restore contact but losses still get replaced indefinitely. |

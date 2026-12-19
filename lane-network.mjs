@@ -1,6 +1,6 @@
 // AOT sparse ReLU layers. Compile to straight-line multiply/adds to avoid
 // interpreting a graph for every pair of entities on every simulation tick.
-export function laneSource(){
+export function laneSource(running=false){
  const layers={}
  function network(name,args,build){
    const rows=[]
@@ -30,6 +30,15 @@ export function laneSource(){
    const move=r(0,['a.mobile'],['found',-1])
    return '{move:'+move+',hit:'+r(-100,[fire,100],['a.damage'])+',cd:'+r(0,['a.cd'],['1',-1],[fire,'a.rate'])+'}'
  })
+ if(running){
+   network('spacing','i,gap',r=>r(0,['i','gap']))
+   network('rank','a,b,distance',(r,ge,and)=>{
+     const core=r(1,['b.mobile',-1],['b.stationary',-1])
+     const eligible=and(ge('a.reach','distance'),ge(r(0,['a.mobile'],['b.mobile']),1))
+     return r(-1000,[eligible,1100],[core,200],['b.mobile',100],['distance',-1])
+   })
+   network('advance','a,arrived,speed',r=>r(0,['a.mobile','speed'],['arrived',-2]))
+ }
  network('settle','hp,damage',r=>r('hp',['damage',-1]))
  network('clock','delay',r=>r(-1,['delay']))
  network('status','left,right,moving',(r,ge)=>{
