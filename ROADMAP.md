@@ -6,9 +6,13 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Resume blueprint phone playtesting.** Check whether the highlighted stage stays clear while scrolling and whether a saved pair deploys as expected. Include a single-stage conversion. If values are hard to compare, consider showing both stage values together. Otherwise resume component-aware opponents.
+**Proposed round · Quick placement and corrections between waves.** Joe wants to place or queue without a mandatory editor and correct a misplaced destination directly on a small screen. Today a mobile card tap queues immediately, most drops open the journey dialog, and destination rings cannot be grabbed. Make a funded, legal drop commit the order directly, preserving source and both stages. Show a draggable ghost at the planned tile. Keep the path preview, tap a card then a tile as an alternative to dragging, and offer Undo and Edit in the command deck. Retain deliberate access to customization before purchase.
 
-**Priority queue** · Blueprint phone playtest → component-aware opponents → pricing and progression.
+**Correction and cost** · Drag a ghost or select it then tap a tile to revise the same order free until launch. Drag an owned unit between waves to give a new destination. Preview the intended tile clearly. Real movement still happens during the wave. For the starter Tower, propose an explicitly priced ready-to-send pair (11 ⚡ up front, 2 back on arrival, 9 installed). Keep manual allocation for cheaper alternatives. If an existing tower or single-stage design lacks powered Movement, offer inline funding for the exact gap with the refund shown, or open the editor by choice. Never silently borrow or charge extra. Keep existing targets, dual-stage saves, refunds and model validation intact. Invalid or canceled drops leave state unchanged.
+
+**Check** · Verify one-step placement, repeated corrections with unchanged queue and bank, undo, wrong-tile recovery, actual travel from a settled tower, overlap, low funds, cancellation, combat lockout and tap versus drag on phone and desktop. Reconsider the starter preset if the price is surprising. Verify and redeploy to OrbStack and td.toejough.dev.
+
+**Priority queue** · Quick placement and corrections → phone playtest including blueprint stages → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -25,6 +29,10 @@ fa83c2b deployed to Studio OrbStack and td.toejough.dev. Sandbox now uses Duel�
 ### Sandbox shading proposed
 
 Joe requested Duel’s board treatment. The two canvases share dimensions, so the same diagonal gradient can be used directly. Sandbox needs translucent tiles to reveal it. Pause the blueprint playtest for this visual change.
+
+### Placement friction reported
+
+Joe’s phone feedback shifts priority from the blueprint library to using the board. Separate correcting a pending destination from moving an already deployed unit. The former has no equipment cost. The latter must respect powered travel and player control over funding. Proposed for review.
 
 ### Blueprint stage tabs shipped
 
