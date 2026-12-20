@@ -4,15 +4,11 @@
 
 ## Up next
 
-**In progress · Step 5 of 7**
+**Awaiting Joe’s review · Step 4 of 7**
 
-**Revised round · Quick placement and corrections between waves.** Joe wants to place or queue without a mandatory editor and correct a misplaced destination directly on a small screen. Today a mobile card tap queues immediately, most drops open the journey dialog, and destination rings cannot be grabbed. Make a funded, legal drop commit the order directly, preserving source and both stages. Show a draggable ghost at the planned tile. Keep the path preview, tap a card then a tile as an alternative to dragging, and offer Undo and Edit in the command deck. Retain deliberate access to customization before purchase.
+**Proposed round · Phone playtest of quick placement.** Try correcting an adjacent tile, undoing an accidental purchase and moving a landed Tower in the following wave. Include a custom two-stage card. Are the marker, Edit and Customize controls clear without interrupting placement? If touch errors persist, prioritize hit areas or destination feedback. Otherwise resume component-aware opponents.
 
-**Correction and cost** · Drag a ghost or select it then tap a tile to revise the same order free until launch. Drag an owned unit between waves to give a new destination. Preview the intended tile clearly. Real movement still happens during the wave. Use an explicit two-stage default Tower blueprint for both sides. Swap Attack power (1 equip + 1 power) for Movement (1 equip + 1 power) during travel, then swap back. Keep Armor, Reach and Shots/sec unchanged. Costs 9 ⚡ throughout, travels unarmed with 2 HP, lands armed and blocks. Reuse the preset for unchanged starter Towers moving again. Preserve custom loadouts and intentional refunds. For other unfunded relocations show the gap and let the player choose funding. Keep existing targets, dual-stage saves, refunds and model validation intact. Invalid or canceled drops leave state unchanged.
-
-**Check** · Verify one-step placement, repeated corrections with unchanged queue and bank, undo, wrong-tile recovery, actual travel from a settled tower, overlap, low funds, cancellation, combat lockout and tap versus drag on phone and desktop. Verify the compiled invoice charges 9 with zero reserve or release, no firing before landing, restored Attack on arrival and no overwritten custom allocations. Verify and redeploy to OrbStack and td.toejough.dev.
-
-**Priority queue** · Quick placement and corrections → phone playtest including blueprint stages → component-aware opponents → pricing and progression.
+**Priority queue** · Phone playtest including blueprint stages → component-aware opponents → pricing and progression.
 
 **Research queue** · [Seed and slot audit](#seed-and-slot-audit) parked during UX review. Preserve weapon and resource atom research, memory (A02), messages (A03) and individual movement (A04b). [Redeployment remains experimental](DESIGN.md#a04a-role-reversal-and-transfer).
 
@@ -29,6 +25,12 @@ fa83c2b deployed to Studio OrbStack and td.toejough.dev. Sandbox now uses Duel�
 ### Sandbox shading proposed
 
 Joe requested Duel’s board treatment. The two canvases share dimensions, so the same diagonal gradient can be used directly. Sandbox needs translucent tiles to reveal it. Pause the blueprint playtest for this visual change.
+
+### Quick placement shipped
+
+093ab4c deployed to Studio OrbStack and td.toejough.dev. Immediate funded orders, draggable gold destinations, tap selection, Customize, Edit and planning Undo. Unfunded designs still request explicit movement allocation. Both starter Towers swap Attack for Movement during travel, keep 2 HP and rearm on landing for 9 total. The same swap applies when moving an unchanged starter Tower again.
+
+Simulations verified both sides, physical movement, zero reserve and zero release. Local and public Chromium checks at 320, 390 and 1280 pixels passed for repeated tap and drag corrections, unchanged queue and bank, invalid drops, Undo, low funds, combat lockout and relocation. Local blueprint, warning, editor and release regressions passed. The rival keeps more Armor during travel than before. No balance recalibration or physical phone test this round.
 
 ### Default Tower transfer revised
 
@@ -479,7 +481,7 @@ Keep the manual hold after construction. If contact returns but casualties are c
 
 ## Current work
 
-- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped). [Blueprint stage tabs shipped](#blueprint-stage-tabs-shipped). [Sandbox shading shipped](#sandbox-shading-shipped).
+- [x] **Blueprint sandbox** [Released and verified](#blueprint-sandbox-shipped). [Unified editor and Strategic](#unified-blueprints-and-strategic-shipped) released. [Source selection](#strategic-spawn-sources-shipped) released. [Offline bend experiment complete](#offline-bend-experiment-completed). [Unified orders shipped](#unified-orders-shipped). [Refundable modifications shipped](#refundable-modifications-shipped). [Journey editor shipped](#journey-editor-shipped). [All capabilities removable](#all-capabilities-removable-confirmed) confirmed. [Optional capabilities shipped](#optional-capabilities-shipped). [Two-stage transfers shipped](#two-stage-transfers-shipped). Phone feedback exposed a hidden equip point. [Player-directed Movement shipped](#player-directed-movement-shipped). [Two-stage blueprints shipped](#two-stage-blueprints-shipped). [Movement warning narrowed](#movement-warning-narrowed). [Arrival inheritance shipped](#arrival-inheritance-shipped). [Blueprint stage tabs shipped](#blueprint-stage-tabs-shipped). [Sandbox shading shipped](#sandbox-shading-shipped). [Quick placement shipped](#quick-placement-shipped).
 
 - [x] **Duel recipes** Shipped with baseline and published replay controls. [Offline recipe exploration](DESIGN.md#offline-recipe-evolution) complete. [Price trials](DESIGN.md#independent-roster-price-trials) complete. Controller diagnostics parked for the player sandbox.
 
