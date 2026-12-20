@@ -57,7 +57,13 @@ export function sandboxSource(){
  n('obstacle','mobile,hostile',(r,ge,and)=>and(ge(0,'mobile'),'hostile'))
  // A requirement is independent of the bank and of the rival's funding policy.
  n('movementGap','x',(r,ge)=>r(0,[ge(0,'x.speed'),2],[slot(r,ge,'speed'),-1]))
- // Rival only. Borrow power in display order. Damage is the minimum safe Armor.
+ // The starter Tower swaps the entire Attack slot for powered Movement.
+ n('towerTravel','x',r=>'{power:'+r(0)+',powerEquipped:0,speed:'+r(0,['x.power'])+',speedEquipped:1}')
+ n('sameGear','x,y',(r,ge,and)=>and(...keys.flatMap(k=>{
+   const a=slot(r,ge,k),b=owned(r,ge,'y.'+k,'(y.'+k+'Equipped??0)')
+   return [ge('x.'+k,'y.'+k),ge('y.'+k,'x.'+k),ge(a,b),ge(b,a)]
+ })))
+ // Research policy. Borrow power in display order. Damage is the minimum safe Armor.
  n('rivalTransfer','x,damage',(r,ge)=>{
    const stopped=ge(0,'x.speed')
    let need=r(0,[stopped,2],[slot(r,ge,'speed'),-1])

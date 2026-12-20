@@ -699,3 +699,47 @@ for(const side of [0,1]){
  assert.deepEqual(S.blueprint(b),{spec:travel,arrival:cheap})
 }
 console.log('Two-stage blueprint isolation, inactive slots, reserves and refunds passed')
+
+// Both sides send the same Tower and can redirect it without buying another.
+for(const side of [0,1]){
+ const g=S.setup(40,0),team=g.players[side]
+ const at=i=>side?134-i:i
+ const order=moveTo(at(18),S.tower)
+ const q=S.invoice(S.towerTravel,order)
+ assert.deepEqual([q.total,q.reserve,q.release],[9,0,0])
+ assert.equal(S.armed(S.towerTravel),0)
+ assert.equal(S.equipped(S.towerTravel,'power'),0)
+ const tower=S.buy(g,side,S.towerTravel,'Tower',-1,undefined,order)
+ const source=tower.source
+ assert(tower.queued&&tower.hp===2)
+ assert(S.command(g,tower,moveTo(at(19),S.tower)))
+ assert.equal(tower.source,source)
+ assert.equal(team.units.length,2)
+ assert.equal(team.cash,31)
+ g.orders=[]
+ S.start(g)
+ let moving=false
+ while(!g.status){
+   assert(g.tick<500)
+   S.tick(g,a=>{if(a===tower)assert(!tower.mobile)})
+   if(tower.mobile){
+     assert(!S.armed(tower.spec))
+     if(tower.cell!==source.cell)moving=true
+   }
+ }
+ assert(moving)
+ assert.deepEqual([tower.cell,tower.hp,tower.spec.power,tower.mobile,team.cash],[at(19),2,1,0,31])
+ const trip=S.relocation(tower)
+ assert.deepEqual(trip.spec,S.towerTravel)
+ assert(S.command(g,tower,moveTo(at(17),trip.arrival),trip.spec))
+ assert.equal(tower.cell,at(19))
+ wave(g)
+ assert.deepEqual([tower.cell,tower.spec,team.cash],[at(17),S.tower,31])
+ assert(S.edit(g,tower,{...S.tower,reach:3}))
+ assert.equal(S.relocation(tower).spec.speed,0)
+}
+const rival=S.setup(40,0)
+rival.orders=[0]
+S.start(rival)
+assert.deepEqual(rival.players[1].units[1].spec,S.towerTravel)
+console.log('Default Tower parity, travel, redirection, rearming and relocation passed')

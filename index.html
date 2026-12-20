@@ -257,6 +257,9 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 #sbRefund{color:var(--gold);font-size:14px;margin:8px 0}
 #sbQueue span{color:var(--gold)}
 #sbHint{margin:10px 0;font-size:14px;color:#b9d3e7;min-height:20px}
+#sbTools{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+#sb #sbTools button{padding:8px;font-size:13px;min-height:38px}
+#sb #sbCustomize[aria-pressed=true],#sb #sbEdit{color:#07362f;background:var(--green)}
 #sbDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,48%),1fr));gap:7px;margin-bottom:12px}
 #sbDeck:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 #sbDeck button{touch-action:none;user-select:none;text-align:left;-webkit-touch-callout:none}
@@ -461,17 +464,23 @@ body.sandboxing main> :not(#roles,#sb,header),body.sandboxing header nav{display
 <section id="sb" hidden>
  <div class="row"><strong id="sbRound"></strong><button id="sbBudget">Energy settings</button><button id="sbBooks">Blueprints</button></div>
  <div class="row sbStats"><strong id="sbOwn"></strong><b id="sbCash"></b><strong id="sbOther"></strong></div>
- <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Drag a card or unit to a destination. Tap your units to edit."></canvas>
+ <canvas id="sbMap" width="1200" height="720" aria-label="Sandbox board. Drag a card or unit to a destination. Select a unit or destination to move it."></canvas>
  <div id="sbHint" role="status"></div>
  <div id="sbRefund" role="status" hidden></div>
  <label id="sbOrigin">Spawn from <select id="sbSource"></select></label>
+ <div id="sbTools">
+  <button id="sbUndo" disabled>Undo</button>
+  <button id="sbCustomize" aria-pressed="false">Customize</button>
+  <button id="sbEdit" hidden>Edit</button>
+  <button id="sbCancel" hidden>Cancel</button>
+ </div>
  <div id="sbDeck"></div>
  <div id="sbQueue"></div>
  <div class="row"><button id="sbReset">Reset</button><button id="sbSpeed">1×</button><button id="sbGo">Start wave</button></div>
  <details><summary>Components &amp; costs</summary>
  <p>Each side starts with a 14-point core worth 19 energy. The gold ring marks a Strategic unit. Lose your last one and you lose the match. Each unit has 1 HP plus Armor. Firing requires Attack power, Reach and Shots/sec. Without Reach, contact is one tile away. Reach is in tiles and movement is in tiles per second. Every point costs one energy.</p>
  <table><thead><tr><th></th><th>Mob</th><th>Tower</th><th>Core</th></tr></thead><tbody id="sbStats"></tbody></table>
- <p>Drag a card or your unit to a tile or another unit. Tap a moving design to advance toward enemy objectives. Choose its origin under <strong>Spawn from</strong>. Tap a unit or queue entry to edit or redirect. Equip for 1 energy. The yellow slot stays inactive until you allocate a point. Each point costs 1 energy. Unequip to get the slot and points back. An order reserves any extra cost and returns any surplus on arrival. Saving designs is free.</p>
+ <p>Tap an empty tile to send a Tower for 9. It travels unarmed and swaps Movement back into Attack on arrival. Tap a Mob to queue. Drag a gold marker to correct its destination, or drag a unit to move next wave. Undo is available until the wave starts. Choose its origin under <strong>Spawn from</strong>. Tap a unit and choose Edit. Choose Customize before placement to design your own trip. Equip for 1 energy. The yellow slot stays inactive until you allocate a point. Each point costs 1 energy. Unequip to get the slot and points back. An order reserves any extra cost and returns any surplus on arrival. Saving designs is free.</p>
  <p>Equip and power Movement yourself. Spend banked energy or release it from other capabilities. New orders keep transit equipment on arrival. At a tile, set Movement to zero to block or keep it to stop without blocking. At first contact with a unit, keep Movement to continue tracking it or set Movement to zero to stop. Shots cross dividers. Units go around them, pass allies and break through enemy lines.</p>
  <p>One unit launches every half second across your team. Moving sources launch from their current position. If a source falls, its waiting orders are canceled and fully refunded. A queued unit can only spawn others once deployed.</p>
  <p>Both players bank unused energy. The rival uses basic designs. Moving units seek Strategic targets and stop in range. Advance finds another objective. A specific lock ends when that unit falls. Destroy every rival Strategic unit to win.</p>

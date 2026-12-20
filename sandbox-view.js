@@ -3,7 +3,7 @@
  const map=$('Map'),ctx=map.getContext('2d'),mint='#74efd1',red='#ff9385',gold='#ffda78'
  const labels={hp:'Armor',power:'Attack power',reach:'Reach',rate:'Shots / sec',strategic:'Strategic',speed:'Movement'}
  const storage='relay.sandbox.blueprints.v1'
- const basics=[{name:'Tower',spec:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
+ const basics=[{name:'Tower',spec:S.towerTravel,arrival:S.tower},{name:'Mob',spec:S.mob},{name:'Core',spec:S.core}]
  const points=n=>n+(n===1?' point':' points')
  const buildCost=x=>S.valid(x)?S.cost(x):0
  const price=b=>S.invoice(b.spec,b)?.total??0
@@ -44,10 +44,42 @@
  const player=()=>g.players[0]
  let g,origin,active=false,selected,drag,preview,fx=[],previous=new Map(),rate=1,acc=0,lastTime=0,frameId
  let budget=[40,15]
+ let customize=false,lastUnit=null
+ const history=[]
+ function clearSelection(){
+   selected=preview=drag=null
+   customize=false
+ }
+ function change(apply){
+   if(g.status!==4)return
+   // Clone the whole graph together so references to sources and targets survive Undo.
+   const before=structuredClone({g,origin,lastUnit})
+   const unit=apply()
+   if(!unit)return
+   history.push(before)
+   lastUnit=unit
+   clearSelection()
+   render()
+   return unit
+ }
+ $('Undo').onclick=()=>{
+   if(g.status!==4||!history.length)return
+   const prior=history.pop()
+   g=prior.g;origin=prior.origin;lastUnit=prior.lastUnit
+   previous.clear();fx=[]
+   clearSelection();render()
+ }
+ $('Customize').onclick=()=>{customize=!customize;render()}
+ $('Cancel').onclick=()=>{clearSelection();render()}
+ $('Edit').onclick=()=>{
+   const a=selected||lastUnit
+   if(!player().units.includes(a))return
+   clearSelection();render();editor(a)
+ }
  function reset(){
    g=S.setup(...budget)
    origin=null
-   selected=preview=drag=null
+   clearSelection();history.length=0;lastUnit=null
    fx=[];previous.clear();acc=0
    render()
  }
@@ -69,7 +101,7 @@
  }
  $('Go').onclick=()=>{
    if(g.status!==4)return reset()
-   selected=preview=drag=null
+   clearSelection();history.length=0;lastUnit=null
    S.start(g)
    lastTime=performance.now();acc=0
    render()
@@ -175,7 +207,7 @@
    $('Journey').onclick=()=>{modal.close();plan(unit,null,true)}
    $('Direct').hidden=$('Advance').hidden=!unit
    $('Direct').textContent=unit?orderName(unit.order)+' · Retarget':''
-   $('Direct').onclick=()=>{modal.close();selected=unit;render()}
+   $('Direct').onclick=()=>{modal.close();selected=unit;customize=true;render()}
    $('Advance').onclick=()=>{modal.close();plan(unit)}
    const launch=$('EditFrom')
    $('Reassign').hidden=!unit?.queued
@@ -262,9 +294,9 @@
      }
    }
    $('Apply').onclick=()=>{
-     if(S.edit(g,unit,x)){
+     if(change(()=>S.edit(g,unit,x,unit.order,selectedSource())&&unit)){
        $('Title').textContent=unit.name+' · '+unit.hp+' HP'
-       render();update()
+       update()
        $('Direct').textContent=orderName(unit.order)+' · Retarget'
        modal.querySelector('[data-close]').textContent='Done'
      }
@@ -295,11 +327,37 @@
    selected=null
    render()
  }
- function deploy(b,index,source=origin){
-   const a=S.buy(g,0,b.spec,b.name,index,source)
-   selected=preview=null
-   render()
-   if(a)$('Hint').textContent=a.mobile?'Queued '+a.name+' from '+sourceName(a.source):'Placed '+a.name+' · Tap it on the board to edit.'
+ function commit(a,b,spec,order,from=origin){
+   return change(()=>a?(S.command(g,a,order,spec)&&a):S.buy(g,0,spec,b.name,-1,from,order))
+ }
+ function destination(p){
+   const cell=site(p)
+   return player().units.find(a=>a.order.cell===cell)
+ }
+ function quickOrder(b,p){
+   const a=player().units.includes(b)?b:null
+   const design=a?S.relocation(a):b
+   const arrival=design.arrival??design.spec
+   const targets=at(p).filter(t=>t!==a)
+   const target=targets.length===1&&(arrival.speed||targets[0].side)?targets[0]:null
+   const order=target?{kind:'track',target,arrival}:{kind:'point',cell:site(p),arrival}
+   return {a,design,order}
+ }
+ function drop(b,p){
+   if(g.status!==4||site(p)===null)return
+   const {a,design,order}=quickOrder(b,p)
+   if(customize||S.movementGap(design.spec)){
+     // Manual design starts with the stationary Tower so the player can
+     // choose any funding source instead of inheriting the quick preset.
+     clearSelection();render()
+     return plan(b===basics[0]?{name:b.name,spec:S.tower}:b,p)
+   }
+   if(!commit(a,b,design.spec,order)){
+     render()
+     $('Hint').textContent='Cannot place here. Choose another tile.'
+     return
+   }
+   $('Hint').textContent=b.name+' · '+orderName(order)+(order.target?'':' · Drag marker to move.')
  }
  function point(e){
    const r=map.getBoundingClientRect()
@@ -332,7 +390,7 @@
    let arrival=false
    // Existing plans own both stages. New plans inherit transit per capability
    // until the player edits that capability on the arrival screen.
-   const planned=resume?a.order.arrival:b.arrival
+   const planned=resume?a.order.arrival:a?.order.arrival??b.arrival
    const end={...(planned??x)}
    const overrides=new Set()
    const grid=$('Allocation'),rows=[]
@@ -462,8 +520,8 @@
        return
      }
      ok.onclick=()=>{
-       if(a?S.command(g,a,o,x):S.buy(g,0,x,b.name,-1,from,o)){
-         modal.close();selected=null;render()
+       if(commit(a,b,x,o,from)){
+         modal.close()
          $('Hint').textContent=b.name+' · '+ok.textContent
        }
      }
@@ -490,7 +548,7 @@
    el.setAttribute('aria-pressed',b===selected)
    el.oncontextmenu=e=>e.preventDefault()
    function choose(){
-     if(mobile)return deploy(b,-1)
+     if(mobile&&!customize)return commit(null,b,b.spec,{kind:'advance'})
      selected=selected===b?null:b
      render()
    }
@@ -509,14 +567,15 @@
      const moved=preview||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7
      drag=preview=null
      if(!moved)return choose()
-     plan(b,point(e))
+     drop(b,point(e))
    }
    return el
  }
  map.onpointerdown=e=>{
    if(!e.isPrimary||g.status!==4||e.button!==0)return
    map.setPointerCapture(e.pointerId)
-   drag={b:selected||at(point(e)).find(t=>!t.side),x:e.clientX,y:e.clientY}
+   const p=point(e)
+   drag={b:selected||destination(p)||at(p).find(t=>!t.side),x:e.clientX,y:e.clientY}
  }
  map.onpointermove=e=>{
    if(e.isPrimary&&drag?.b&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)preview=point(e)
@@ -524,11 +583,16 @@
  map.onpointercancel=()=>{drag=preview=null}
  map.onpointerup=e=>{
    if(!drag||!e.isPrimary)return
-   const {b}=drag,p=point(e),moved=preview
+   const {b}=drag,p=point(e),moved=preview||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7
    drag=preview=null
-   if(selected||moved&&b){selected=null;render();return plan(b,p)}
-   if(b)return editor(b)
-   if(!moved)plan(basics[0],p)
+   if(g.status!==4||site(p)===null)return
+   if(!moved&&selected&&player().units.includes(selected)&&
+     (destination(p)===selected||at(p).includes(selected))){
+     clearSelection();render();return editor(b)
+   }
+   if(selected||moved&&b)return drop(b,p)
+   if(b){selected=b;render();return}
+   if(!moved&&!at(p).length)drop(basics[0],p)
  }
  function scores(){
    for(const p of g.players){
@@ -558,6 +622,14 @@
    $('Go').textContent=done?'Play again':planning?'Start wave':'In motion'
    $('Books').disabled=!g.status
    $('Hint').textContent=done?['','Your last Strategic unit fell.','All rival Strategic units fell.','Both sides lost their last Strategic unit.'][g.status]:!planning?'Gold rings mark Strategic units. Protect at least one.':selected?'Choose a tile or unit for '+selected.name+'.':'Drag a card or unit to a target. Tap a unit to edit.'
+   const editTarget=selected||lastUnit
+   $('Tools').hidden=!planning
+   $('Undo').disabled=!history.length
+   $('Edit').hidden=!player().units.includes(editTarget)
+   $('Cancel').hidden=!selected&&!customize
+   $('Customize').setAttribute('aria-pressed',String(customize))
+   if(planning&&!selected)$('Hint').textContent=customize?'Choose a destination to customize your next order.':'Drag to place or move. Tap a unit to select it.'
+   if(planning&&selected&&player().units.includes(selected))$('Hint').textContent=sourceName(selected)+' · Choose a destination or edit.'
    $('Deck').replaceChildren(...[...basics,...books.filter(b=>b.pin)].map(tile))
    const queue=$('Queue')
    queue.replaceChildren()
@@ -618,16 +690,26 @@
      line(x,y,u,y,'#071523',18);line(x,y,u,y,'#7393aa',4)
    }
    if(g.status===4)for(const a of player().units){
-     if(a.order.cell!=null)circle(...xy(S.board[a.order.cell]),24,gold+'18',gold+'aa')
+     if(a===selected&&!a.queued)circle(...xy(a),32,null,gold,4)
+     if(a.order.cell!=null){
+       const [x,y]=xy(S.board[a.order.cell]),end=a.order.arrival??a.spec
+       circle(x,y,30,'#122539',gold,3)
+       icon(x,y,end.speed,gold+'bc',end.strategic)
+       if(a===selected)circle(x,y,36,null,mint,4)
+     }
    }
    if(preview&&drag?.b){
-     const b=drag.b,i=site(preview),c=i===null?red:mint
+     const b=drag.b,i=site(preview)
+     const {a,design,order}=quickOrder(b,preview),end=order.arrival
+     const blocked=i===null||(!customize&&!S.movementGap(design.spec)&&!S.legalOrder(g,0,a,design.spec,order))
+     const c=blocked?red:mint
      if(i!==null){
        const from=b.source||(player().units.includes(b)?b:origin)
        trace(ctx,from,S.route(g,from,i))
+       circle(...xy(S.board[i]),35,c+'30',c,5)
      }
-     circle(px(preview.x),px(preview.y),b.spec.reach*80,c+'18',c+'aa')
-     icon(px(preview.x),px(preview.y),b.spec.speed,c,b.spec.strategic)
+     circle(px(preview.x),px(preview.y),end.reach*80,c+'18',c+'aa')
+     icon(px(preview.x),px(preview.y),end.speed,c,end.strategic)
    }
    const stacks=new Map()
    for(const p of g.players)for(const a of p.units){

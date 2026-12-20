@@ -18,6 +18,7 @@ const {join}=require('node:path')
        else await map.click({position})
      }
      await tile(1)
+     await tap(p.locator('#sbEdit'))
      await tap(p.locator('#sbDirect'))
      await tile(2)
      const group=p.locator('#sbAllocation .sbNeed').first().locator('..')

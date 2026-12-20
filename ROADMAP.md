@@ -4,7 +4,7 @@
 
 ## Up next
 
-**Awaiting Joe’s review · Step 4 of 7**
+**In progress · Step 5 of 7**
 
 **Revised round · Quick placement and corrections between waves.** Joe wants to place or queue without a mandatory editor and correct a misplaced destination directly on a small screen. Today a mobile card tap queues immediately, most drops open the journey dialog, and destination rings cannot be grabbed. Make a funded, legal drop commit the order directly, preserving source and both stages. Show a draggable ghost at the planned tile. Keep the path preview, tap a card then a tile as an alternative to dragging, and offer Undo and Edit in the command deck. Retain deliberate access to customization before purchase.
 

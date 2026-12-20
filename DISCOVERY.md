@@ -21,7 +21,9 @@ Open index.html. Choose **Sandbox**, **Duel**, **Defender** or **Attacker**. Swi
 
 Choose **Blueprints → + New blueprint** to start empty. Equip at least one capability. Every unit has 1 HP plus Armor. Power Attack power, Reach and Shots/sec together to fire. Unarmed units can still move or block. Without Reach, tracking uses a one-tile contact distance. Tower, Mob and Core are examples. Only the first core starts in place.
 
-**Give an order.** Drag a card or one of your units to a tile or unit. Check the dotted route, energy cost and final stats, then confirm. Tap a stationary design and then the board for the same preview. Tap a mobile design for a quick **Advance**. Tap an owned unit or a queue entry to edit, retarget or advance. Orders change between waves.
+**Place or queue.** Tap an empty tile to send a Tower. Tap a Mob to queue it. Drag a card to aim or select a design and tap a tile. A funded order commits immediately. Choose **Customize** before placing to edit the trip first.
+
+**Correct an order.** Drag the gold marker or select it and tap another tile. The destination changes for free. **Undo** reverses planning actions until the wave starts. Drag a deployed unit to move it next wave. Tap a unit or marker and choose **Edit** to change equipment. Queue entries also open the editor.
 
 | Order | What happens |
 |---|---|
@@ -29,11 +31,11 @@ Choose **Blueprints → + New blueprint** to start empty. Equip at least one cap
 | Follow / Attack | On first entering range, change equipment once. Keep Movement to pursue when the target leaves the new range. Set Movement to zero to stay there. |
 | Advance | Seek the nearest enemy Strategic unit and retarget if it falls. |
 
-**Plan a journey.** Compare **Start** with **In transit**. If Movement is missing, equip it and press + to power it. Already equipped? Power alone is enough. Cover the cost with your bank, release energy from another row, or mix both. The game leaves those choices to you. Tap **Next** to compare **In transit** with **On arrival**. New trips keep your transit equipment on arrival. If you go Back and change transit, only capabilities you have not edited on arrival follow those changes. Saved pairs and reopened orders keep their separate arrival plans. Green + and red − show changes from the preceding stage. Only the final button commits the order. A signed slot label means only the equipment changes. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Tap the unit or queue entry and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
+**Plan a journey.** Compare **Start** with **In transit**. If Movement is missing, equip it and press + to power it. Already equipped? Power alone is enough. Cover the cost with your bank, release energy from another row, or mix both. The game leaves those choices to you. Tap **Next** to compare **In transit** with **On arrival**. New trips keep your transit equipment on arrival. If you go Back and change transit, only capabilities you have not edited on arrival follow those changes. Saved pairs and reopened orders keep their separate arrival plans. Green + and red − show changes from the preceding stage. Only the final button commits the order. A signed slot label means only the equipment changes. Travel needs at least 1 Movement. Fund the higher of the two totals. Any excess comes back on arrival. Open the unit editor and choose **Edit journey** to revise the plan. Retarget to choose a different destination.
 
 **Equip and power.** Equip costs 1 energy and leaves the slot yellow at zero. Press + to power it for another 1. Each point costs 1. Press − to release a point. At zero the slot stays equipped but inactive. Unequip returns the slot and any remaining points at once. Movement 4 returns 5. You can spend refunds in the same edit. Cancel discards changes.
 
-**Try a moving tower.** The blueprint is worth 9. Equip and power Movement for 2 more. It now travels armed with 2 HP and stops without blocking. To block, set Movement to zero on arrival for a 1 energy refund or unequip it for 2. You can put the released energy into other equipment instead.
+**Try a moving tower.** The starter Tower costs 9. It travels unarmed with 2 HP, then swaps Movement back into Attack and blocks its tile. No refund is needed. Drag it again between waves to repeat the trip. To choose a different transfer, select **Customize** before placing a Tower.
 
 **Move the Core.** Equip Movement and add one power. The starting bank goes from 40 to 38 on confirmation. The Core keeps Movement on arrival. To keep all 40 available, lower transit Armor from 10 to 8. It stays at 8 until you change it. The original Core starts on the board for free. Powering Strategic makes a unit both an objective and a spawn point.
 
@@ -45,7 +47,7 @@ Missing HP stays missing. You cannot remove lethal amounts of Armor or your last
 
 **Try Roadrunner.** Queue a Mob for 10. Increase Movement from 1 to 10 and apply for 9. Name it Roadrunner and save for free. Its pinned card builds another for 19. Tap the speed button to cycle through 1×, 3× and 10× playback.
 
-**Save a journey.** Name and save a queued unit or one that has arrived. Its card remembers both equipment stages. Tap the card and choose a new destination, or drag it there. Check the stages and confirm. The price covers the more expensive stage. Any excess returns on arrival. In **Blueprints → Edit**, the highlighted tab shows which stage you are editing. Each tab shows its energy value. Switch freely, then choose **Save both stages**. Component filters use arrival values.
+**Save a journey.** Name and save a queued unit or one that has arrived. Its card remembers both equipment stages. Tap the card and choose a new destination, or drag it there. The saved stages apply immediately unless you choose **Customize** first. The price covers the more expensive stage. Any excess returns on arrival. In **Blueprints → Edit**, the highlighted tab shows which stage you are editing. Each tab shows its energy value. Switch freely, then choose **Save both stages**. Component filters use arrival values.
 
 **Add a second stage.** On a new or older blueprint labeled **Single configuration**, choose **Add arrival stage**. Both stages start as copies of the current design. Power Movement in transit and choose what to keep on arrival. Cancel discards the draft. On a live unit, **Current equipment** edits the unit itself. Use **Edit journey** to revise an active travel plan.
 

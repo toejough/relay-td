@@ -5,6 +5,7 @@ globalThis.Sandbox=(()=>{
  const basic={hp:1,power:1,reach:1,rate:1,strategic:0,speed:0}
  const core={...basic,hp:10,strategic:1}
  const tower={...basic,reach:2}
+ const towerTravel={...tower,...N.towerTravel(tower)}
  const mob={...basic,speed:1}
  const keys=Object.keys(core)
  const cell=(x,y)=>y*15+x
@@ -85,7 +86,7 @@ globalThis.Sandbox=(()=>{
  }
  function setup(cash=40,income=15){
    if(![cash,income].every(x=>Number.isInteger(x)&&x>=0&&x<=100))throw Error('Use whole numbers from 0 to 100')
-   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(rivalTrip(tower)),A:N.health(core),towerRange:tower.reach})
+   const g=Running.setup({...runningConfig.c,X:cash,Y:N.cost(mob),Z:N.cost(towerTravel),A:N.health(core),towerRange:tower.reach})
    g.grants=[income,income]
    g.players=g.players.map(({side,cash})=>({side,cash,serial:1,refund:0,
      units:[{...actor(side,core,'Core',-1,false),id:1}]}))
@@ -136,6 +137,13 @@ globalThis.Sandbox=(()=>{
    if(a.order.arrival)return {spec:{...a.spec},arrival:{...a.order.arrival}}
    if(a.departure)return {spec:{...a.departure},arrival:{...a.spec}}
    return {spec:{...a.spec}}
+ }
+ // Retarget a committed trip without changing either stage. Only reuse
+ // the automatic swap when both halves still match the starter blueprint.
+ function relocation(a){
+   if(a.departure&&N.sameGear(a.spec,tower)&&N.sameGear(a.departure,towerTravel))
+     return {spec:towerTravel,arrival:a.spec}
+   return {spec:a.spec,arrival:a.order.arrival??a.spec}
  }
  function canBuy(g,side,spec,index=-1,source=preferred(g.players[side]),arrival){
    const bill=invoice(spec,{arrival})
@@ -208,7 +216,7 @@ globalThis.Sandbox=(()=>{
    for(const i of g.orders){
      const t=Lane.sites[1][i]
      const destination=t?cell(t.x,t.y):-1
-     const a=i<0?buy(g,1,mob,'Mob'):buy(g,1,rivalTrip(tower),'Tower',destination,undefined,
+     const a=i<0?buy(g,1,mob,'Mob'):buy(g,1,towerTravel,'Tower',destination,undefined,
        {kind:'point',cell:destination,arrival:tower})
      if(a)a.index=i
    }
@@ -378,5 +386,5 @@ globalThis.Sandbox=(()=>{
      g.orders=opponent(g)
    }
  }
- return {blueprint,equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,rivalTrip,movementGap:N.movementGap,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
+ return {towerTravel,relocation,blueprint,equipped,adjust,invoice,points:N.points,health:N.health,armed:N.armed,contactRange:N.contactRange,empty,basic,core,tower,mob,hz,keys,cell,board,links,route,command,rivalTrip,movementGap:N.movementGap,result,legalOrder,objectives,sources,preferred,setup,valid,canBuy,buy,quote,edit,start,tick,cost:N.cost}
 })()
