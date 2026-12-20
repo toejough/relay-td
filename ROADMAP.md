@@ -6,11 +6,11 @@
 
 **Awaiting Joe’s review · Step 4 of 7**
 
-**Proposed round · Quick placement and corrections between waves.** Joe wants to place or queue without a mandatory editor and correct a misplaced destination directly on a small screen. Today a mobile card tap queues immediately, most drops open the journey dialog, and destination rings cannot be grabbed. Make a funded, legal drop commit the order directly, preserving source and both stages. Show a draggable ghost at the planned tile. Keep the path preview, tap a card then a tile as an alternative to dragging, and offer Undo and Edit in the command deck. Retain deliberate access to customization before purchase.
+**Revised round · Quick placement and corrections between waves.** Joe wants to place or queue without a mandatory editor and correct a misplaced destination directly on a small screen. Today a mobile card tap queues immediately, most drops open the journey dialog, and destination rings cannot be grabbed. Make a funded, legal drop commit the order directly, preserving source and both stages. Show a draggable ghost at the planned tile. Keep the path preview, tap a card then a tile as an alternative to dragging, and offer Undo and Edit in the command deck. Retain deliberate access to customization before purchase.
 
-**Correction and cost** · Drag a ghost or select it then tap a tile to revise the same order free until launch. Drag an owned unit between waves to give a new destination. Preview the intended tile clearly. Real movement still happens during the wave. For the starter Tower, propose an explicitly priced ready-to-send pair (11 ⚡ up front, 2 back on arrival, 9 installed). Keep manual allocation for cheaper alternatives. If an existing tower or single-stage design lacks powered Movement, offer inline funding for the exact gap with the refund shown, or open the editor by choice. Never silently borrow or charge extra. Keep existing targets, dual-stage saves, refunds and model validation intact. Invalid or canceled drops leave state unchanged.
+**Correction and cost** · Drag a ghost or select it then tap a tile to revise the same order free until launch. Drag an owned unit between waves to give a new destination. Preview the intended tile clearly. Real movement still happens during the wave. Use an explicit two-stage default Tower blueprint for both sides. Swap Attack power (1 equip + 1 power) for Movement (1 equip + 1 power) during travel, then swap back. Keep Armor, Reach and Shots/sec unchanged. Costs 9 ⚡ throughout, travels unarmed with 2 HP, lands armed and blocks. Reuse the preset for unchanged starter Towers moving again. Preserve custom loadouts and intentional refunds. For other unfunded relocations show the gap and let the player choose funding. Keep existing targets, dual-stage saves, refunds and model validation intact. Invalid or canceled drops leave state unchanged.
 
-**Check** · Verify one-step placement, repeated corrections with unchanged queue and bank, undo, wrong-tile recovery, actual travel from a settled tower, overlap, low funds, cancellation, combat lockout and tap versus drag on phone and desktop. Reconsider the starter preset if the price is surprising. Verify and redeploy to OrbStack and td.toejough.dev.
+**Check** · Verify one-step placement, repeated corrections with unchanged queue and bank, undo, wrong-tile recovery, actual travel from a settled tower, overlap, low funds, cancellation, combat lockout and tap versus drag on phone and desktop. Verify the compiled invoice charges 9 with zero reserve or release, no firing before landing, restored Attack on arrival and no overwritten custom allocations. Verify and redeploy to OrbStack and td.toejough.dev.
 
 **Priority queue** · Quick placement and corrections → phone playtest including blueprint stages → component-aware opponents → pricing and progression.
 
@@ -29,6 +29,10 @@ fa83c2b deployed to Studio OrbStack and td.toejough.dev. Sandbox now uses Duel�
 ### Sandbox shading proposed
 
 Joe requested Duel’s board treatment. The two canvases share dimensions, so the same diagonal gradient can be used directly. Sandbox needs translucent tiles to reveal it. Pause the blueprint playtest for this visual change.
+
+### Default Tower transfer revised
+
+Joe wants default travel funded from Attack with no arrival refund. Attack power 1 has exactly the two energy needed when the slot is removed as well. This replaces the 11-up-front proposal. The rival currently borrows from Armor first, so align its default Tower with the same blueprint and check both sides. Other designs keep their own choices.
 
 ### Placement friction reported
 
